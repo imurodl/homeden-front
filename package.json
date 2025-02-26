@@ -1,5 +1,5 @@
 {
-  "name": "HomeDen Connect",
+  "name": "homeden-front",
   "version": "0.1.0",
   "homepage": "/",
   "private": true,
@@ -64,7 +64,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "NODE_OPTIONS=--max_old_space_size=4096 react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "predeploy": "npm run build",
