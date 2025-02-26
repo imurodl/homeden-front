@@ -27,7 +27,7 @@ export const SignUp = () => {
         {/* heder */}
         <div className="text-end sign-up-header">
           <label>이미 계정이 있으신가요? </label>
-          <label className='ml-2 click-text' onClick={()=>{navigate("/signin")}} >로그인 →</label>
+          <label className='ml-2 click-text' onClick={()=>{navigate("/signin")}} >로그인 </label>
         </div>
 
 				{/* Left: 배경*/}
