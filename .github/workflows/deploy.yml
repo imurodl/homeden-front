@@ -24,12 +24,12 @@ jobs:
           cache: 'npm'
 
       # 3. 의존성 설치
-      - name: Install dependencies
-        run: npm install
+      #- name: Install dependencies
+      #  run: npm install
       
       # 4. 빌드 생성
-      - name: Build project
-        run: npm run build
+      #- name: Build project
+      #  run: npm run build
 
       # 5. AWS CLI 버전 확인
       - name: Check AWS CLI version
