@@ -1,0 +1,16 @@
+{
+	"compilerOptions": {
+		"baseUrl": "src",
+		"paths": {
+			"@/*": ["*"],
+			"@assets/*": ["assets/*"],
+			"@components/*": ["components/*"],
+			"@libs/*": ["libs/*"],
+			"@pages/*": ["pages/*"],
+			"@styles/*": ["styles/*"]
+		  }
+	},
+	"include": [
+		"src"
+, "src/pages/.jsx"	]
+}

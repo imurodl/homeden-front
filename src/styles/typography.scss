@@ -1,0 +1,48 @@
+@font-face {
+   //font-family: "Roboto";
+   //src: url("fonts/Roboto-Regular.ttf") format("truetype");
+    font-family: "Noto_Sans_KR variant0"; 
+    src: url("fonts/NotoSansKR-VariableFont_wght.ttf") format("truetype");
+}
+
+body,
+h1,
+h2,
+h3,
+span,
+label {
+   //font-family: "Roboto", sans-serif;
+   font-family: "Noto_Sans_KR variant0",Tofu !important; 
+   //font-style: normal;
+   //font-weight: normal;
+}
+.small-span {
+    font-size:smaller;
+}
+
+@media (min-width: 480px) {
+   h1 {
+       font-size: 1.5rem;
+       font-weight: 400;
+   }
+   h2 {
+       font-size: 1.25rem;;
+       font-weight: 200;
+   }
+}
+
+@media (min-width: 768px) { 
+   h1 {
+       font-size: 1.75rem;
+       font-weight: 400;
+   }
+   h2 {
+       font-size: 1.75rem;;
+       font-weight: 200;
+   }
+}
+
+
+.k-card-header {
+    font-family: "Noto_Sans_KR variant0",Tofu !important; 
+}

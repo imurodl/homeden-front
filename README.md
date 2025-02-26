@@ -2,32 +2,120 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
-## Available Scripts
+
+
+## 전제조건
+
+### 개발환경
+
+NVM(NodeJS Version Manager) 설치
+node 버전 18.18.2
+
+
+### 필수 추가 라이브러리
+| 항목										| 설치											  															|												|
+|-------------------------|-----------------------------------------------------------|-----------------------|
+|  jwt-decode							| npm i jwt-decode																					| JWT 토큰 Decode				|
+|  react-query						| npm install @tanstack/react-query													| API 호출							|
+|  kendoUI								| 각컴포넌트 메뉴얼 참조																		| 컴포넌트 UI						|
+|  zustand								| npm i zustand # or yarn add zustand												| 상태관리   						|
+|  xstate									| npm i xstate @xstate/react  															| 시나리오 스탭관리			|
+|  sass										| npm i sass -g																							| sass									|
+|  kendo bootstrap				| npm i --save @progress/kendo-theme-bootstrap							| kendo bootstrap				|
+|  konva									| npm i --save react-konva konva														| konva									|
+|  use-image							| npm i use-image																						| use-image							|
+|  Linq										| npm i linq																								| 											|
+|  CLDR										| npm i --save cldr-core cldr-numbers-full cldr-dates-full	| 국제화								|
+|  prosemirror-markdown		| npm i prosemirror-markdown																| 마크다운 편집					|
+|  tesseract							| npm i tesseract.js@4.1.1																	| OCR										|
+|  buffer									| npm i buffer																							| buffer								|
+|  daum-postcod						| npm i react-daum-postcode																	| 주소검색							|
+
+
+
+
+### 프로젝트 폴더 구조
+```
+├─build          --> react 빌드 결과 파일
+├─node_modules   --> react 모듈 (kendoUI 포함)
+├─public         --> single 페이지의 공용데이터 (아이콘, 바로가기, header meta 설정 등)   
+├─src            
+│  ├─assets      --> 소스내 이미지등의 자원
+│  ├─components  --> UI콤포넌트 모음 (확장 콤포넌트)
+│  ├─lib         --> 공통 라이브러리
+│  │   ├─apis    --> api 호출  
+│  │   ├─stores  --> zustand 상태 저장  
+│  │   └─utils
+│  ├─messages    --> 다국어 지원을위한 모든 메지지 정의 파일
+│  │   ├─en-US.js
+│  │   └─ko-KR.js
+│  │
+│  ├─pages       --> Page
+│  ├─resources   --> 데이터 소스 (대부분 DB에서 가져올것임)
+│  ├─styles      --> 스타일(scss)
+│  │   └─css
+│  │   └─scss
+│  │   └─fonts
+│  ├─validators  --> 입력에 대한 검증관련 함수 모음
+│  │
+│  │
+│  ├─App.jsx
+│  ├─App.scss
+│  ├─index.js	 --> 초기 진입 파일
+│  └─serviceWorker.js
+│
+├─package.json
+├─package-lock.json
+└─README.md
+
+```
+
+
+## 사용 가능한 스크립트
 
 In the project directory, you can run:
 
+### `npm install`
+
+package.json 기준으로 node modules 설치.<br />
+package 의 버전에 따른 의존성 체크 방법
+ncu (npm-check-updates) 설치
+
+```
+npm i -g npm-check-updates
+ncu -u
+npm install
+```
+
 ### `npm start`
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+개발 모드에서 앱을 실행합니다.<br />
+Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+http://localhost:3000을 열어 브라우저에서 확인.<br />
+
+수정하면 페이지가 다시 로드되고 콘솔에도 린트 오류가 표시.
+
+port 변경은 package.json의 script에서 start 부분 수정
+```
+예) "start": "set PORT=3002 && react-scripts start"
+```
 
 ### `npm test`
 
-Launches the test runner in the interactive watch mode.\
+대화형 감시 모드에서 테스트 실행기를 시작합니다.<br />
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+
 
 ### `npm run build`
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+배포를 위한 빌드 <br />
+build 폴더에 배포할 결과물 생성
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+port 변경은 package.json의 script에서 build 부분 수정
+```
+예)  "build": "set PORT=3002 && react-scripts build"
+```
 
 ### `npm run eject`
 

@@ -1,18 +1,74 @@
 {
-  "name": "homeden-front",
+  "name": "HomeDen Connect",
   "version": "0.1.0",
+  "homepage": "/",
   "private": true,
   "dependencies": {
-    "cra-template": "1.2.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "web-vitals": "^4.2.4"
+    "@progress/kendo-data-query": "^1.7.1",
+    "@progress/kendo-drawing": "^1.21.2",
+    "@progress/kendo-licensing": "^1.3.5",
+    "@progress/kendo-react-animation": "^9.3.1",
+    "@progress/kendo-react-buttons": "^9.3.1",
+    "@progress/kendo-react-charts": "^9.3.1",
+    "@progress/kendo-react-common": "^9.3.1",
+    "@progress/kendo-react-data-tools": "^9.3.1",
+    "@progress/kendo-react-dateinputs": "^9.3.1",
+    "@progress/kendo-react-dropdowns": "^9.3.1",
+    "@progress/kendo-react-editor": "^9.3.1",
+    "@progress/kendo-react-excel-export": "^9.3.1",
+    "@progress/kendo-react-form": "^9.3.1",
+    "@progress/kendo-react-gauges": "^9.3.1",
+    "@progress/kendo-react-grid": "^9.3.1",
+    "@progress/kendo-react-indicators": "^9.3.1",
+    "@progress/kendo-react-inputs": "^9.3.1",
+    "@progress/kendo-react-intl": "^9.3.1",
+    "@progress/kendo-react-layout": "^9.3.1",
+    "@progress/kendo-react-listview": "^9.3.1",
+    "@progress/kendo-react-notification": "^9.3.1",
+    "@progress/kendo-react-progressbars": "^9.3.1",
+    "@progress/kendo-react-treeview": "^9.3.1",
+    "@progress/kendo-react-upload": "^9.3.1",
+    "@progress/kendo-svg-icons": "^4.0.0",
+    "@progress/kendo-theme-bootstrap": "^10.1.0",
+    "@tanstack/react-query": "^5.66.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@xstate/react": "^5.0.2",
+    "axios": "^1.7.9",
+    "buffer": "^6.0.3",
+    "cldr-core": "^46.1.0",
+    "cldr-dates-full": "^46.1.0",
+    "cldr-numbers-full": "^46.1.0",
+    "hammerjs": "^2.0.8",
+    "jwt-decode": "^4.0.0",
+    "konva": "^9.3.18",
+    "linq": "^4.0.3",
+    "prosemirror-markdown": "^1.13.1",
+    "react": "^19.0.0",
+    "react-daum-postcode": "^3.2.0",
+    "react-dom": "^19.0.0",
+    "react-konva": "^19.0.2",
+    "react-router-dom": "7.1.5",
+    "react-scripts": "5.0.1",
+    "sass": "^1.83.4",
+    "tesseract.js": "^4.1.1",
+    "use-image": "^1.1.1",
+    "web-vitals": "^4.2.4",
+    "xstate": "^5.19.2",
+    "zustand": "^5.0.3"
+  },
+  "overrides": {
+    "nth-check": ">=2.0.1",
+    "postcss": ">=8.4.31"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d build "
   },
   "eslintConfig": {
     "extends": [
@@ -33,6 +89,6 @@
     ]
   },
   "devDependencies": {
-    "react-scripts": "^5.0.1"
+    "gh-pages": "^6.3.0"
   }
 }
