@@ -25,18 +25,8 @@ jobs:
 
       # 3. 의존성 설치
       - name: Install dependencies
-        run: rm -rf node_modules
-
-      - name: Install dependencies
-        run: rm package-lock.json 
-
-
-      - name: Install dependencies
         run: npm install
 
-      - name: Install dependencies
-        run: npm cache clean --force       
-      
       # 4. 빌드 생성
       - name: Build project
         run: npm run build
