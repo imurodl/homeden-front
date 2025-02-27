@@ -10,6 +10,7 @@ import React from 'react';
 import { useLocalization } from '@progress/kendo-react-intl';
 import { useNavigate } from 'react-router-dom';
 import { useLoginInfoStore,useLoginGet } from 'libs';
+import axios from "axios";
 
 export const Home = () => {
   const navigate = useNavigate();
@@ -24,6 +25,27 @@ export const Home = () => {
       navigate("/main");
     }
   },[data]);	
+
+  React.useEffect(() => {
+
+
+    const fn = async () => {
+      const getToken = await axios.get(
+        `https://api.portone.io/payments/0224121358627443`,
+        {
+          headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': '*',
+            "Authorization": 'PortOne LRqG6W0IIXUQfHts2sudKKpWuJQr88gKQm59VrMfZBNSzUcgzQQOAGj4KJ8zUkpUxIVmJRiodUND60h'
+          }
+        }
+      );
+    }
+    fn();
+
+
+    
+  },[]);	
+
+  
 
 
   return (

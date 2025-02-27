@@ -179,4 +179,12 @@ export const emptyExtInfo = {
   signature_file_url: null,
 };
 
-
+export const iamportCertificationResultDef = {
+	error_code:null,
+	error_msg:null,
+	imp_uid:"",
+	merchant_uid: "",
+	pg_provider: "",
+	pg_type: "",
+	success: true
+}
