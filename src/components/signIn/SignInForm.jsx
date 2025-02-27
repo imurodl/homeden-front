@@ -6,8 +6,6 @@
  */
 import React from 'react';
 import { useLocalization } from '@progress/kendo-react-intl';
-
-
 import { Form, Field, FormElement } from '@progress/kendo-react-form';
 import { Checkbox } from '@progress/kendo-react-inputs';
 import { useNavigate } from 'react-router-dom';
@@ -15,10 +13,8 @@ import { Button } from '@progress/kendo-react-buttons';
 import { useQueryClient } from '@tanstack/react-query';
 import { 
   usePost, 
-  useGet, 
-   getLocalStorageItem,
+  getLocalStorageItem,
   useLoginInfoStore,
-  useisLoginedStore
 } from 'libs';
 
 import { FormInput, FormPWInput } from 'components/common/SharedFormComponents';
@@ -27,23 +23,17 @@ import { MessageDialog } from 'components/common/MessageDialog';
 
 
 export const SignInForm = (props) => {
-  const localizationService = useLocalization();
-  const {loginInfo, setLoginInfo} = useLoginInfoStore();            //로그인정보
+  const {setLoginInfo} = useLoginInfoStore();            //로그인정보
   const [msg, setMsg] = React.useState({visible:false});
   const [rememberMe, setRememberMe] = React.useState(getLocalStorageItem("HOMEDEN_REMEMBER_ME")??false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const {isLogined,setIsLogined} = useisLoginedStore();      
 
-	/* 코딩 확인 */
-	//console.log("로그인폼 랜더링");
-  React.useEffect(() => {
-  }, []);
 
   /* 로그인 API */
   const { mutate: login, isPending, isError, isSuccess } = usePost(
       [`login`], [], 0, (data) => loginSuccess(data), (error) => loginFailed(error)
-    );
+  );
 
   const loginSuccess = (data) => {
     if(data?.success) {
@@ -67,7 +57,6 @@ export const SignInForm = (props) => {
     } else {
       setMsg({visible: true,title:"로그인",msg:data?.message});
     }
-
   }
 
   const loginFailed = (error) => {
@@ -78,8 +67,6 @@ export const SignInForm = (props) => {
 
   /* 로그인 클릭 */
   const onClickLogin = async (formDatas) => {  
-    setIsLogined(true); //test
-
     if(formDatas.isValid) {
       login({url:`/v1/member/auth/login`,body:formDatas.values});
     }

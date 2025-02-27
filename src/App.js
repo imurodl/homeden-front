@@ -43,19 +43,19 @@ import { koMessages } from 'messages/ko-KR';
 //import { Notifications } from './components/settings/Notifications.jsx';
 
 /* new */
-import { MainWrapper } from './pages/MainWrapper.jsx';
+
 import { SignIn } from './pages/SignIn.jsx';
 import { SignUp } from './pages/SignUp.jsx';
 import { Home } from './pages/Home.jsx'
 import { Main } from './pages/Main.jsx'
-import { DtCheckup } from './pages/DtCheckup.jsx'
+//import { DtCheckup } from './pages/DtCheckup.jsx'
 import { Profile } from './pages/Profile.jsx'
 import { Dashboard } from './pages/Dashboard.jsx'
 import { Management } from './pages/Management.jsx'
 import { Members } from './pages/Admin/Members.jsx'
 import { HospitalManage } from './pages/Admin/HospitalManage.jsx'
 import { Hospital } from './pages/Hospital.jsx'
-import { Test } from './pages/Admin/test.jsx'
+//import { Test } from './pages/Admin/test.jsx'
 
 /* 사용자 정의 다국어 메시지 로드 */
 loadMessages(koMessages, 'ko-KR');
@@ -83,25 +83,24 @@ const App = () => {
         <div className="App">
             <LocalizationProvider language={'ko-KR'}>
                 <IntlProvider locale={'ko-KR'}>
-                    <MainWrapper>
+
                         <Routes>
-                            
                             <Route path="/" element={<Home/>}/>
                             <Route path="/signin" element={<SignIn/>}/>
                             <Route path="/signup" element={<SignUp/>}/>
                            
                             <Route path="/main" element={<Main/>}>
                                 <Route path="/main/profile" element={<Profile/>}/>
-                                <Route path="/main/dashboard" element={<Dashboard/>}/>
                                 <Route path="/main/hospital" element={<Hospital/>}/>
 
-
+                                <Route path="/main/dashboard" element={<Dashboard/>}/>                                
                                 <Route path="/main/management" element={<Management/>}/>
+                                
                                 <Route path="/main/members" element={<Members/>}/>
                                 <Route path="/main/hospitalmanage" element={<HospitalManage/>}/>
-                                <Route path="/main/checkup" element={<DtCheckup/>}/>
-                            </Route>
 
+                                {/*<Route path="/main/checkup" element={<DtCheckup/>}/>*/}
+                            </Route>
 
                             {/*<Route path="/old" element={<HomeOld/>}>
                                     <Route path="/old/dashboard" element={<Dashboard/>}/>
@@ -112,7 +111,7 @@ const App = () => {
                                     <Route path="/old/notifications" element={<Notifications/>}/>
                             </Route>*/}
                         </Routes>
-                    </MainWrapper>
+
                 </IntlProvider>
             </LocalizationProvider>
         </div>

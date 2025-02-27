@@ -7,19 +7,13 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import { useLocalization } from '@progress/kendo-react-intl';
 import { useNavigate } from 'react-router-dom';
 import { SignUpForm } from 'components/signup/SignUpForm';
-import { backImageUrl2, logoUrl } from 'data/defineDatas';
 
 
 
 export const SignUp = () => {
-  const localizationService = useLocalization();
   const navigate = useNavigate();
-  React.useEffect(() => {
-  },[]);
-
 
   return (
 		<div className="App">
@@ -27,7 +21,7 @@ export const SignUp = () => {
         {/* heder */}
         <div className="text-end sign-up-header">
           <label>이미 계정이 있으신가요? </label>
-          <label className='ml-2 click-text' onClick={()=>{navigate("/signin")}} >로그인 </label>
+          <label className='ml-2 click-text' onClick={()=>{ navigate("/signin")}} >로그인 </label>
         </div>
 
 				{/* Left: 배경*/}
@@ -47,6 +41,7 @@ export const SignUp = () => {
 						</div>
 					</div>
 				</div>
+        
 			</div>  
 		<style>
 		{` 

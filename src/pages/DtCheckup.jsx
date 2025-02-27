@@ -27,11 +27,11 @@ export const DtCheckup = () => {
   const {linkedHospitals} = useLinkedHospitalStore(); //연결의료기관리스트
   const [selectedTab, setSelectedTab] = React.useState(0);
 
-  const {isLogined,setIsLogined} = useisLoginedStore();            //test
+  /*const {isLogined,setIsLogined} = useisLoginedStore();            //test
 
   React.useEffect(() => {
     console.log("CKECK",isLogined);
-  }, [isLogined]);
+  }, [isLogined]);*/
 
   React.useEffect(() => {
   

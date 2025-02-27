@@ -12,13 +12,9 @@ import { useNavigate } from 'react-router-dom';
 import { useLoginInfoStore,useLoginGet } from 'libs';
 
 export const Home = () => {
-  const localizationService = useLocalization();
   const navigate = useNavigate();
   const {loginInfo, setLoginInfo} = useLoginInfoStore();            //로그인정보
 
-  React.useEffect(() => {
-      //console.log("HOME",loginInfo);
-  },[loginInfo]);
 
   /* 로그인 체크 (loginStore 상태가 false이면 항상 체크) -> loginStore 갱신 */
   const { data } = useLoginGet(`/v1/member/auth/islogin`,[`islogin`],0,!loginInfo,false);
@@ -27,7 +23,7 @@ export const Home = () => {
       setLoginInfo(data?.data);
       navigate("/main");
     }
-  },[data?.success]);	
+  },[data]);	
 
 
   return (
@@ -59,5 +55,4 @@ export const Home = () => {
 		</style>
 		</div>
   );
-
 }

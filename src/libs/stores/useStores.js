@@ -8,12 +8,6 @@ export const useLoginInfoStore = create(set => ({
 	}
 }));
 
-export const useisLoginedStore = create(set => ({
-	isLogined: false,
-	setIsLogined: (info) => {
-		set(state => ({ isLogined: info }))
-	}
-}));
 
 export const useLinkedHospitalStore = create(set => ({
 	linkedHospitals: [],
