@@ -14,10 +14,9 @@
  import { DropDownList } from '@progress/kendo-react-dropdowns';
  import { 
   useLoginPost, 
-  useGet, 
   useLinkedHospitalStore,
   getLocalStorageItem,
-  useLoginInfoStore,
+  useLoginInfoStore,useMyProfileStore,
 	CustomDrawItem,
 } from 'libs';
 
@@ -78,19 +77,19 @@ const CustomDrawItem2 = (props) => {
 	const navigate = useNavigate();
 	const {loginInfo, setLoginInfo} = useLoginInfoStore(state => state);			//로그인상태 정보
 	const {linkedHospitals} = useLinkedHospitalStore(); 											//연결의료기관리스트
+	const {myProfileInfo} = useMyProfileStore();                             	//내프로필
+
 	const [isSmallerScreen, setIsSmallerScreen] = React.useState(window.innerWidth < 768);
 	const [leftExpanded, setLeftExpanded] = React.useState(false);
 	const [rightExpanded, setRightExpanded] = React.useState(false);
 	const [leftItems, setLeftItems] = React.useState([]);
 	const [rightItems, setRightItems] = React.useState([]);
 
-
 	
 	/* 로그아웃 API */
 	const { mutate: logout} = useLoginPost(
 			[`logout`], [], 0, 
 			(data) => {
-				console.log(data);
 				/* 로그아웃 성공 -> 상태변경 -> 토큰 삭제 -> 페이지 이동 */
 				setLoginInfo(null); 
 				localStorage.removeItem('HOMEDEN_ACCESS_TOKEN');
@@ -98,20 +97,6 @@ const CustomDrawItem2 = (props) => {
 			}, (error) => console.log(error)
 	);
 	
-	const { data: myProfile } = useGet(`/v1/member/info`,[`myProfile`],0,true,false);
-	const profile = React.useMemo( 
-		() => {
-			if(myProfile?.success) {
-				let newProfile = Object.assign({},myProfile?.data);
-				newProfile = {...newProfile, ext_info: (newProfile?.ext_info === "" || !newProfile?.ext_info) ? {} : JSON.parse(newProfile?.ext_info) };
-
-				return newProfile;
-			}     
-			return null;
-	}, [myProfile]);
-
-
-
 	const resizeWindow = () => {
 			setIsSmallerScreen(window.innerWidth < 768);
 	}
@@ -148,10 +133,9 @@ const CustomDrawItem2 = (props) => {
 		if(selectMenuProps?.route !== "" ) {
 			navigate(selectMenuProps?.route);
 		}
-
-
 		//navigate(ev.itemTarget.props.route);
 	};
+
 	const handleRightSelect = ev => {
 		console.log(ev.itemTarget.props);
 		const selectMenuProps = ev?.itemTarget?.props;
@@ -178,7 +162,6 @@ const CustomDrawItem2 = (props) => {
 	};
 
 
-
 	return (
 		<>
 			{/* TOP Bar */}
@@ -200,7 +183,7 @@ const CustomDrawItem2 = (props) => {
 							)
 						)
 					}
-					item={(props) => <CustomDrawItem2 {...props} myInfo={profile} />}
+					item={(props) => <CustomDrawItem2 {...props} myInfo={myProfileInfo} />}
 
 					position={`start`}
 					mode={isSmallerScreen ? 'overlay' : 'push'}
@@ -230,7 +213,7 @@ const CustomDrawItem2 = (props) => {
 							)
 						)
 					}
-					item={(props) => <CustomDrawItem2 {...props} myInfo={profile}/>}
+					item={(props) => <CustomDrawItem2 {...props} myInfo={myProfileInfo}/>}
 					position={`end`}
 					mode={'overlay'}
 					mini={false}

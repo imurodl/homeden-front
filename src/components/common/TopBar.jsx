@@ -13,9 +13,6 @@
  import { useLoginInfoStore,useLinkedHospitalStore } from 'libs';
  import { defaultAvatar } from 'data/defineDatas';
  
- const kendokaAvatar = 'https://demos.telerik.com/kendo-react-ui/assets/suite/kendoka-react.png';
-
-
 
 export const TopBar = (props) => {
 	const {onLeftClick, onRightClick} = props;
@@ -23,10 +20,9 @@ export const TopBar = (props) => {
 	const {linkedHospitals} = useLinkedHospitalStore(state => state);			//연결의료기관리스트
 	
 
-
 	return (
 		<>
-		<AppBar themeColor={`inherit`} >
+		<AppBar themeColor={`inherit`} positionMode={`static`}>
 			{/* 메뉴아이콘, 타이틀 */}
 			<AppBarSection>
 				<Button type="button" fillMode="flat" svgIcon={menuIcon} onClick={onLeftClick}/>

@@ -126,7 +126,7 @@ return;
 
    return loginInfo?.member_type ? (
     <>
-      <MessageDialog msg={msg} setMsg={setMsg} />
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       {visiblePostDlg && <PostSearchDialog onCompletePost={completePost} onToggleDlg={togglePostDlg} />}
       <div className="mx-5 my-2 d-flex justify-content-center">
 

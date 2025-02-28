@@ -40,19 +40,19 @@ export const CommandCell = props => {
 
 
 export const ApproveCommandCell = props => {
-  const { dataItem, targetField, onAction } = props;
+  const { dataItem, targetField, data, onAction } = props;
   const [visible, setVisible] = React.useState(false);
 
 
 
   const onReject = () => {
-    onAction('거절', dataItem[`id`]);
+    onAction('거절', dataItem[`member_id`]);
     setVisible(!visible);
   };
   const toggleDialog = () => {
     setVisible(!visible);
   };
-  const getButton1 = () => {
+  /*const getButton1 = () => {
     if(dataItem[targetField] === "가입대기") {
       return (<Button themeColor={'primary'} onClick={() => onAction('승인', dataItem[`id`])}>승인</Button>)
     } else if(dataItem[targetField] === "활성") {
@@ -67,6 +67,21 @@ export const ApproveCommandCell = props => {
     } else if(dataItem[targetField] === "활성") {
       return (<Button themeColor={'error'} onClick={() => onAction('비활성', dataItem[`id`])}>비활성</Button>)
     } else if(dataItem[targetField] === "비활성") {
+      return null;
+    }
+  }*/
+
+  const getButton1 = () => {
+    if(dataItem[targetField] === 0) {
+      return (<Button themeColor={'primary'} onClick={() => onAction('승인', dataItem[`member_id`])}>승인</Button>)
+    } else  {
+      return null;
+    }
+  }
+  const getButton2 = () => {
+    if(dataItem[targetField] === 0) {
+      return (<Button themeColor={'error'} onClick={() => toggleDialog()}>거절</Button>)
+    } else {
       return null;
     }
   }

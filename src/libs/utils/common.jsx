@@ -17,7 +17,10 @@ import { SvgIcon } from '@progress/kendo-react-common';
 import { Button } from '@progress/kendo-react-buttons';
 import { fileImageIcon, infoSolidIcon } from '@progress/kendo-svg-icons';
 import { Window } from '@progress/kendo-react-dialogs';
-import { statusDef, memberTypeDef, emptyExtInfo, emptyImage  } from 'data/defineDatas'
+import { useInView } from "react-intersection-observer";
+
+
+import { statusDef, memberTypeDef, hospitalTypeDef, emptyImage  } from 'data/defineDatas'
 import axios from "axios";
 import { 
 	apiPost,
@@ -720,79 +723,8 @@ export const updateImage = async (data, file_name, prefix, errorCallback) => {
 
 /* iamport 인증결과 조회 */
 export const getCertificationInfo = async (imp_uid) => {
-	if(imp_uid) {
-		console.log("imp_uid",imp_uid);
-		try {
-			// 인증 토큰 발급 받기
-			const getToken = await axios.post(
-				`https://api.iamport.kr/users/getToken`,
-				{
-					imp_key: "0224121358627443", // REST API키
-					imp_secret: "dLRqG6W0IIXUQfHts2sudKKpWuJQr88gKQm59VrMfZBNSzUcgzQQOAGj4KJ8zUkpUxIVmJRiodUND60h" // REST API Secret
-				},
-				{
-					headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': '*'}
-				}
-			);
-
-			//{
-			// "code": 0,
-    	//	"message": null,
-    	//	"response": {
-      //  	"access_token": "269baf0d7b0a1125ad95415a9be62b12c0f2dd17",
-      //  	"now": 1740551712,
-      //  	"expired_at": 1740553512
-    	//	}
-			//}
-			const { access_token } = getToken.data;
-
-			// imp_uid로 인증 정보 조회
-			const getCertifications = await axios.get(
-				`https://api.iamport.kr/certifications/${imp_uid}`, 
-				{
-					headers: 
-					{ 
-						"Content-Type": "application/json", 
-						"Access-Control-Allow-Origin": '*',
-						"Authorization": access_token,
-					}
-				}
-			);
-
-			//{
-			//"code": 0,
-			//"message": null,
-			//"response": {
-			//		"birth": 175532400,
-			//		"birthday": "1975-07-26",
-			//		"carrier": "SKT",
-			//		"certified": true,
-			//		"certified_at": 1740551500,
-			//		"foreigner": false,
-			//		"foreigner_v2": false,
-			//		"gender": "male",
-			//		"imp_uid": "imp_970474063904",
-			//		"merchant_uid": "mid_1740551473230",
-			//		"name": "안석민",
-			//		"origin": "http://localhost:3000/#/signup",
-			//		"pg_provider": "danal",
-			//		"pg_tid": "202502261531141256885010",
-			//		"phone": "01023624064",
-			//		"unique_in_site": "MC0GCCqGSIb3DQIJAyEAIX2Rel4wUYjMnl/ithEpKzwVw7uezP+iDOe3ID8rs3g=",
-			//		"unique_key": "RmmRleDfmOfFIpHVYqNILmGWb928n329YB9WwoLmdw7HpREYygaE7oP8GHuEVa6cLPGyBPmQ31fiZ2cY4J2IuQ=="
-			//	}
-			//}
-			const certificationsInfo = getCertifications.data; // 조회한 인증 정보
-
-
-
-
-			console.log("certificationsInfo",certificationsInfo);
-			return certificationsInfo;
-
-		} catch(e) {
-			console.error(e);
-		}
+	if(imp_uid && imp_uid !== "") {
+		return await apiPost({url:`/v1/iamport/iamport-certifications`,body:{imp_uid:imp_uid}});
 	}
 	return undefined; //실패
 }
@@ -999,4 +931,24 @@ export const maskingName = (name) => {
 	}
 	return "";
 
+}
+
+
+
+/* 의료기관 데이터 가공 */
+export const setHospitalData= (datas) => {
+	return datas?.map((data) => {
+		const {config,...rest } = data;
+		 const obExtinfo = (config === "" || !config) ? {} : JSON.parse(config);
+		const newData = Object.assign(
+			{
+				...rest, 
+				status: statusDef[rest?.status], 
+				type: hospitalTypeDef[rest?.type],
+				updated: getFormatToDate(rest?.updated,"yyyy/MM/dd"),
+				created: getFormatToDate(rest?.created,"yyyy/MM/dd"),
+			}, 
+			obExtinfo);
+		return {...newData};
+ });	  
 }

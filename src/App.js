@@ -48,14 +48,17 @@ import { SignIn } from './pages/SignIn.jsx';
 import { SignUp } from './pages/SignUp.jsx';
 import { Home } from './pages/Home.jsx'
 import { Main } from './pages/Main.jsx'
-//import { DtCheckup } from './pages/DtCheckup.jsx'
+//import { DtCheckup } from './pages/test/DtCheckup.jsx'
+
+import { ChangePW } from './pages/ChangePW.jsx'
 import { Profile } from './pages/Profile.jsx'
 import { Dashboard } from './pages/Dashboard.jsx'
 import { Management } from './pages/Management.jsx'
 import { Members } from './pages/Admin/Members.jsx'
 import { HospitalManage } from './pages/Admin/HospitalManage.jsx'
 import { Hospital } from './pages/Hospital.jsx'
-//import { Test } from './pages/Admin/test.jsx'
+import { MdViewPage } from './pages/MdViewPage.jsx'
+import { Test } from './pages/test.jsx'
 
 /* 사용자 정의 다국어 메시지 로드 */
 loadMessages(koMessages, 'ko-KR');
@@ -85,19 +88,27 @@ const App = () => {
                 <IntlProvider locale={'ko-KR'}>
 
                         <Routes>
+                            <Route path="/test" element={<Test/>}/>
+
                             <Route path="/" element={<Home/>}/>
                             <Route path="/signin" element={<SignIn/>}/>
                             <Route path="/signup" element={<SignUp/>}/>
-                           
+                            
                             <Route path="/main" element={<Main/>}>
                                 <Route path="/main/profile" element={<Profile/>}/>
+                                <Route path="/main/changePasspord" element={<ChangePW/>}/>
                                 <Route path="/main/hospital" element={<Hospital/>}/>
+                                <Route path="/main/view/:id" element={<MdViewPage />} />    
+
+
 
                                 <Route path="/main/dashboard" element={<Dashboard/>}/>                                
                                 <Route path="/main/management" element={<Management/>}/>
                                 
                                 <Route path="/main/members" element={<Members/>}/>
                                 <Route path="/main/hospitalmanage" element={<HospitalManage/>}/>
+
+                               
 
                                 {/*<Route path="/main/checkup" element={<DtCheckup/>}/>*/}
                             </Route>

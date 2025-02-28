@@ -71,7 +71,7 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 			<Column 
 				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
 				editable={item?.editable??false}
-				cell={(props) => <ActionButtonCell2 {...props} name={item?.name} bgcolor={item?.bgcolor} showCondition={item?.showCondition} onAction={onAction} />} 
+				cell={(props) => <ActionButtonCell2 {...props} btname={item?.btname} bgcolor={item?.bgcolor} showCondition={item?.showCondition} data={item?.data} onAction={onAction} />} 
 				/>
 		);
 	} else if(item.type === "command") {
@@ -85,7 +85,7 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 			return (
 				<Column 
 				key={index} sortable={false} filterable={false} width={item.width??"200px"} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
-				cell={(props) => <ApproveCommandCell {...props} targetField={item?.targetField} onAction={onAction}/>} 
+				cell={(props) => <ApproveCommandCell {...props} targetField={item?.targetField} data={item?.data} onAction={onAction}/>} 
 				/>
 		);
 	} else {
@@ -368,22 +368,22 @@ export const ActionButtonCell = (props) => {
  * -------------------------------------------------------------------------------------------
  * */
 export const ActionButtonCell2 = (props) => {
-	const { dataItem, name, bgcolor, showCondition, onAction } = props;
+	const { dataItem, btname, bgcolor, showCondition, data, onAction } = props;
 	const value = dataItem[props?.field]; 
 
 	const handleAction = () => {
-		onAction(name, dataItem?.id);
+		onAction(btname, dataItem?.id);
 	}
 	if ( showCondition === value ) {
 		return (
 			<td>
-				<Button type="button" themeColor={bgcolor} fillMode="solid" onClick={handleAction}>{name}</Button>
+				<Button type="button" themeColor={bgcolor} fillMode="solid" onClick={handleAction}>{btname}</Button>
 			</td>
 		);
 	}
 	
 	return (
-		<td>{value}</td>
+		<td>{data[`${value}`]}</td>
 	);
 };
 

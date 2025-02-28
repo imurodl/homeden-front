@@ -33,65 +33,49 @@ const DetailComponent = (props) => {
   const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
 
   /* 의료기관 소속 멤버 상세 조회 */
-  const { data:data1 } = useGet(`/v1/admin/member/${dataItem?.member_id}`,[`memberInfo`,`${dataItem.member_id}`],0,true,false);
-
+  const { data } = useGet(`/v1/admin/member/${dataItem?.member_id}`,[`memberInfo`,`${dataItem.member_id}`],0,true,false);
+  const memberInfo = React.useMemo( 
+    () => {
+      if(data?.success && data?.data) {          
+          const {ext_info,...rest } =  data?.data;
+          const obExtinfo = (ext_info === "" || !ext_info) ? {} : JSON.parse(ext_info);
+          const newData = Object.assign(
+            {
+              ...rest, 
+              //status: statusDef[rest?.status], 
+              //member_type: memberTypeDef[rest?.member_type],
+              updated: getFormatDate(rest?.updated,"yyyy/MM/dd hh:mm:ss"),
+              created:getFormatDate(rest?.created,"yyyy/MM/dd hh:mm:ss"),
+            }, 
+            {
+              ...obExtinfo,
+              rrn: maskingRrn(obExtinfo?.rrn)
+            }
+          );
+          return {...newData};
+      }   
+      return {};
+  }, [data]);
+  
   /* 의료기관 활성 수정 */
-  const { mutate: activeHospital, isPending, isError, isSuccess } = usePut(
-    [`activeHospital`], [], 0, (data) => activeSuccess(data), (error) => fnFailed(error)
-  );
-
-
-const activeSuccess = (data) => {
-  console.log("결과",data);
-  if(data?.success) {
-    console.log("승인 성공",data);
-    queryClient.invalidateQueries({ queryKey: ["adminhospitallist"] }); //무효화하고 다시 조회
-  } else {
-    setMsg({visible: true,title:"의료기관 등록 승인",msg:data?.message});
+  const { mutate: activeHospital } = usePut([`activeHospital`], [], 0, (data) => activeSuccess(data), (error) => setMsg({visible: true, title:"의료기관 등록 승인",msg:"승인 실패했습니다."}) );
+  const activeSuccess = (data) => {
+    if(data?.success) {
+      queryClient.invalidateQueries({ queryKey: ["allMemberList"] }); //무효화하고 다시 조회
+      setMsg({visible: true,success:true, title:"멤버 활성",msg:`성공`});
+    } else {
+      setMsg({visible: true,title:"멤버 활성",msg:data?.message});
+    }
   }
-}
-
-const fnFailed = (error) => {
-  setMsg({visible: true, title:"의료기관 등록 승인",msg:"승인 실패했습니다."}
-  );
-}
-
-
-const memberInfo = React.useMemo( 
-  () => {
-    if(data1?.success && data1?.data) {          
-        const {ext_info,...rest } =  data1?.data;
-        const obExtinfo = (ext_info === "" || !ext_info) ? {} : JSON.parse(ext_info);
-        const newData = Object.assign(
-          {
-            ...rest, 
-            //status: statusDef[rest?.status], 
-            //member_type: memberTypeDef[rest?.member_type],
-            updated: getFormatDate(rest?.updated,"yyyy/MM/dd hh:mm:ss"),
-            created:getFormatDate(rest?.created,"yyyy/MM/dd hh:mm:ss"),
-          }, 
-          {
-            ...obExtinfo,
-            rrn: maskingRrn(obExtinfo?.rrn)
-          }
-        );
-        return {...newData};
-    }   
-    return {};
-}, [data1]);
-
-
-const handleActive = () => {
-  //if(detailInfo?.id) {
-  //  activeHospital({url:`/v1/admin/hospital/active/${detailInfo?.id}`,body:{}});
-  //}
-}
-
-  console.log("세부", memberInfo);
+  const handleActive = () => {
+    //if(detailInfo?.id) {
+    //  activeHospital({url:`/v1/admin/hospital/active/${detailInfo?.id}`,body:{}});
+    //}
+  }
 
   return (
     <div className='d-flex flex-row'>
-      
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <Card className='mx-2' style={{width: '80%'}} >
 		  <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
 		  <CardTitle>멤버 상세 정보</CardTitle>
@@ -127,16 +111,6 @@ const handleActive = () => {
 
 
 
-
-
-
-
-
-
-
-
-
-
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "name", dir: "acs"}];
 
@@ -146,11 +120,11 @@ export const Members = () => {
   const [msg, setMsg] = React.useState({visible:false});
 
   /* 멤버리스트 조회 */
-  const { data: data1 } = useGet(`/v1/admin/member/list`,[`dataList`],0,true,false);
-  const members = React.useMemo( 
+  const { data } = useGet(`/v1/admin/member/list`,[`allMemberList`],0,true,false);
+  const gridData = React.useMemo( 
     () => {
-      if(data1?.success && data1?.data) {   
-        return data1?.data.map((data) => {
+      if(data?.success && data?.data) {   
+        return data?.data.map((data) => {
           const {ext_info,...rest } = data;
           const obExtinfo = (ext_info === "" || !ext_info) ? emptyExtInfo : JSON.parse(ext_info);
           const newData = Object.assign(
@@ -166,7 +140,7 @@ export const Members = () => {
         });		
       }     
       return [];
-  }, [data1]);
+  }, [data]);
 
 
   /* 멤버 수정 */
@@ -185,9 +159,6 @@ export const Members = () => {
     setMsg({visible: true,title:"멤버수정",msg:"변경 실패했습니다."}
     );
   }
-
-
-
 
   const changeData = (datas) => {
     console.log("changeData",datas);
@@ -214,7 +185,7 @@ export const Members = () => {
 
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
-      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>{}}/>
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
 		<CardHeader>
 		  <CardTitle>멤버리스트</CardTitle>
 		</CardHeader>
@@ -237,7 +208,6 @@ export const Members = () => {
                 { type: "text", field: "member_type", title: `${localizationService.toLanguageString(`dbcolumms.member_type`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(memberTypeDef), editable:true  },
                 { type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(statusDef), editable:true},
                 //{ type: "text", field: "phone_number", title: `${localizationService.toLanguageString(`dbcolumms.phone_number`)}`,  width:"150px", editable:false, filterable: true, sortable:true },
-    
               ]
             },
             /*{ 
@@ -255,7 +225,7 @@ export const Members = () => {
             //{ type:"command",  field: "3", title: ``, editable:false, filterable: false, sortable:false}
           ]} 
 					onChange={changeData}
-					gridData={members}
+					gridData={gridData}
           />
 
       <section className='my-3' style={{backgroundColor: `lightgray`}}>

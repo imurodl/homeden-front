@@ -11,32 +11,21 @@ import {
   CardHeader,
   CardTitle,
   CardBody,
-  CardSubtitle,
 } from "@progress/kendo-react-layout";
-import { useGet } from 'libs';
+import { useMyProfileStore } from 'libs';
 import { SignUpForm } from 'components/signup/SignUpForm';
 
 
 export const Profile = () => {
-  const { data: myProfile } = useGet(`/v1/member/info`,[`myProfile`],0,true,false);
-  const profile = React.useMemo( 
-    () => {
-      if(myProfile?.success) {
-        let newProfile = Object.assign({},myProfile?.data);
-        newProfile = {...newProfile, ext_info: (newProfile?.ext_info === "" || !newProfile?.ext_info) ? {} : JSON.parse(newProfile?.ext_info) };
-
-        return newProfile;
-      }     
-      return null;
-  }, [myProfile]);
+  const {myProfileInfo} = useMyProfileStore();    //내프로필
 
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
-		{/*<CardHeader>
-		  <CardTitle>TEST</CardTitle>
-		</CardHeader>*/}
+		<CardHeader>
+		  <CardTitle>프로필 정보</CardTitle>
+		</CardHeader>
 		<CardBody className='d-flex flex-wrap justify-content-center'>    
-      <SignUpForm isCreate={false} profileData={profile}/>   
+      <SignUpForm isCreate={false} profileData={myProfileInfo}/>   
 		</CardBody>
 	  </Card>
   );

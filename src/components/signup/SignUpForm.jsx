@@ -6,7 +6,6 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import axios from "axios";
 import { useNavigate } from 'react-router-dom';
 import { useLocalization } from '@progress/kendo-react-intl';
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,16 +23,12 @@ import { Form, Field, FormElement } from '@progress/kendo-react-form';
 import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
 import { FormMaskedTextBox, FormInput,FormCheckbox,FormSignature,FormPWInput,FormImageInput } from 'components/common/SharedFormComponents';
 import { 
-	isEmptyObject, 
 	emailValidator, 
 	passwordValidator, 
 	termsValidator, 
 	emptyValidator,
 	maskTextValidator,
-	apiPost,
-	apiPut,
-	s3AapiPut,
-	base64ImageToBlob,
+	apiPost,apiPut,
 	LoadingPanel,
 	getImageType,
 	updateImage,
@@ -61,15 +56,14 @@ export const SignUpForm = (props) => {
 	const [visibleTosDlg, setVisibleTosDlg] = React.useState(false);
 	const [visiblePsDlg, setVisiblePsDlg] = React.useState(false);
 	const cardRef = React.useRef(null);
-	/* 입력 데이터 */
 	const [formKey, setFormKey] = React.useState(1);
+
+	/* 입력 데이터 */
 	const [selectMemberType, setSelectMemberType] = React.useState('D');
 	const [accountInfo, setAccountInfo] = React.useState(Object.assign(accountInfoDef,dentistOnlyInfoDef));
 
-
 	React.useEffect( () => {
 		if(profileData) {
-			console.log("profileData",profileData);
 			const {ext_info,...rest } = profileData;
 			setAccountInfo(Object.assign(rest,profileData?.ext_info));
 			setSelectMemberType(profileData?.member_type);
@@ -87,8 +81,10 @@ export const SignUpForm = (props) => {
 		accountInfo?.phone_number,
 		accountInfo?.rrn,
 		accountInfo?.license_number,
+		accountInfo?.license_file_url,
 		accountInfo?.signature_file_url,
-		accountInfo?.photo_file_url]);
+		accountInfo?.photo_file_url
+	]);
 
 
 	/* 개별 입력값 검증 */
@@ -99,113 +95,58 @@ export const SignUpForm = (props) => {
 		}
 		return code;
 	}
+
 	/* 회원 유형 선택 */
 	const changeMemberType = (e) => {
-		console.log(e.target.props.value)
-		setSelectMemberType(e.target.props.value);
-		setAccountInfo({...accountInfo, member_type: e.target.props.value});
+		const memberType = e.target.props.value;
+		setSelectMemberType(memberType);
+		setAccountInfo({...accountInfo, member_type: memberType});
 	}
 
+	/* 에러 메시지 출력 */
 	const setError = (message) => {
 		setShowLoading(false);
-		setMsg({visible: true,title:"회원가입 실패",msg:message}	);
+		setMsg({visible: true,title:"회원가입 실패",msg:message});
 		return;	
 	}
 
-	/* S3 upload URL 및 file id 조회 - S3 파일 업로드 */
-	/*const updateImage = async (data, file_name, prefix) => {
-		let message = "";
-		if(data) {
-			//S3 URL 조회 및 File ID 조회
-			let result = await apiPost({url:`/v1/file/signed-upload-url`,body:{file_name:file_name, prefix:prefix}});
-			if(result?.success) {
-				const blob = base64ImageToBlob(data);
-				if(blob) {
-					//S3 파일 업로드
-					let result2 = await s3AapiPut({url:result.data?.signedUrl,body:blob});
-					if(result2) {
-						console.log(`${prefix} 파일 등록`);
-						return result.data?.id; //성공
-					} else {
-						message = `${message} 파일업로드 실패.`;
-					}			
+	/* 본인 인증 */
+	const onClickCertification = (formRenderProps) => {
+
+		/* 3. 콜백 함수 정의하기 */
+		async function completeCertification(response) {
+
+			if (response?.success) {
+				
+				/* 서버로 부터 이름/폰번호 받기 */
+				const result = await getCertificationInfo(response?.imp_uid);
+				if(result?.success && result?.code === "0000") {
+				
+					formRenderProps.onChange('name', {
+						value: result?.data?.name
+					});
+					formRenderProps.onChange('phone_number', {
+						value: result?.data?.phone
+					});
+
+					//setMsg({visible: true,success:true, title:"본인인증",msg:"본인인증 성공"}	);
+				
+				} else {
+					setMsg({visible: true,success:true, title:"인증결과 수신 실패",msg:`${result?.message}`}	);
 				}
+
 			} else {
-				message = `${message} ${result?.message}.`;
+				setMsg({visible: true,title:"본인인증 실패",msg:`${response?.error_msg}`}	);
 			}
 		}
-		message = `${message} 데이터 없음.`;
-		setError(message);
-		return undefined; //실패
-	}*/
 
-	/* 개인 인증 */
-	/* 3. 콜백 함수 정의하기 */
-	async function completeCertification(response) {
-		console.log("개인인증 결과", response);
-		
-		const result = await getCertificationInfo(response?.imp_uid);
-		setAccountInfo({...accountInfo, name: result?.data?.name, phone_number: result?.data?.phone}); //인증된 결과로 변경
-
-		if (response?.success) {
-			alert('본인인증 성공');
-		} else {
-			alert(`본인인증 실패: ${response?.error_msg}`);
-		}
-		
+		/* 본인 인증창 띄우기 */
+		CertificationIamport(formRenderProps.valueGetter("name"),formRenderProps.valueGetter("phone"), completeCertification);
 	}
-
-	const onClickCertification = (name,phone) => {
-		CertificationIamport(name,phone, completeCertification);
-	}
-
-	/*const test = async (imp_uid) => {
-
-		if(imp_uid) {
-			try {
-				// 인증 토큰 발급 받기
-				const getToken = await axios({
-					url: "https://api.iamport.kr/users/getToken",
-					method: "post", 
-					headers: { "Content-Type": "application/json", 'Access-Control-Allow-Origin': '*'}, 
-					data: {
-						imp_key: "0224121358627443", // REST API키
-						imp_secret: "dLRqG6W0IIXUQfHts2sudKKpWuJQr88gKQm59VrMfZBNSzUcgzQQOAGj4KJ8zUkpUxIVmJRiodUND60h" // REST API Secret
-					}
-				});
-
-				const { access_token } = getToken.data;
-
-				// imp_uid로 인증 정보 조회
-				const getCertifications = await axios({
-					url: `https://api.iamport.kr/certifications/${imp_uid}`, 
-					method: "get", 
-					headers: { 
-						"Authorization": access_token,
-						'Access-Control-Allow-Origin': '*'
-				 } 
-			});
-
-			const certificationsInfo = getCertifications.data; // 조회한 인증 정보
-			console.log("certificationsInfo",certificationsInfo);
-			} catch(e) {
-				console.error(e);
-			}
-		}
-	};*/
-
-	const changeName = (e) => {
-		console.log(e,accountInfo);
-	};
-	const changePhone = (e) => {
-		console.log(e);
-	};
-
 
 	/* 등록 처리 */
 	const onClickSubmit = async (data) => {
 		console.log(data);
-	
 		/**
 		 * 로딩 시작
 		 * 3개의 이미지를 s3에 업도드 해야되므로 api 호출 과정이 비동기 처리
@@ -218,11 +159,9 @@ export const SignUpForm = (props) => {
 		if(data.isValid) {
 				setShowLoading(true);
 
-
 				const newData = Object.assign({}, data?.values);
-				console.log("1",newData);
 
-
+				/* 추가 정보의 이미지 처리 */
 				if(newData?.member_type === "D") {
 						//사인 파일
 						if(getImageType(newData?.signature_file_url) === "base64url") {
@@ -233,7 +172,6 @@ export const SignUpForm = (props) => {
 						if(!newData.signature_file_id) {
 							setError("사인이미지 업로드 실패"); return;
 						}
-
 						//프로필 파일
 						if(getImageType(newData?.photo_file_url) === "base64url") {
 							newData.photo_file_id = await updateImage(newData?.photo_file_url, "photo", "photo_file", setError);//변경
@@ -243,7 +181,6 @@ export const SignUpForm = (props) => {
 						if(!newData.photo_file_id) {
 							setError("프로필이미지 업로드 실패"); return;
 						}
-
 						//면허증 파일
 						if(getImageType(newData?.license_file_url) === "base64url") {
 							newData.license_file_id = await updateImage(newData?.license_file_url, "license", "license_file", setError);//변경
@@ -264,9 +201,6 @@ export const SignUpForm = (props) => {
 					member_type: newData?.member_type,
 					status: newData?.status
 				}
-				console.log("2",finalData);
-				
-
 				if(finalData?.member_type === "D") {
 					finalData = {
 						...finalData, 
@@ -285,15 +219,10 @@ export const SignUpForm = (props) => {
 					}
 				}
 
-				console.log("finalData",finalData);
-
-
 				if(isCreate) {
 					/* 신규 가입 */
 					let result = await apiPost({url:`/v1/member/join`,body:finalData});
-
 					if(result?.success) {
-						console.log("가입성공");
 						setShowLoading(false);
 						/* 가입 성공 후 로그인 페이지 */
 						navigate("/signin");
@@ -305,32 +234,45 @@ export const SignUpForm = (props) => {
 				} else {
 					/* 수정 */
 					let result = await apiPut({url:`/v1/member/info`,body:finalData});
-					
 					if(result?.success) {
-						console.log("수정성공");
 						setShowLoading(false);
 						/* 수정 성공 후 재쿼리 */
-						queryClient.invalidateQueries({ queryKey: ["myProfile"] }); 
-						
-
+						queryClient.invalidateQueries({ queryKey: [`myProfile`] }); 						
 					} else {
 						setError(result?.message);
 						return;
 					}				
 				}
-
-
 				setShowLoading(false);
 		}
 		
 	};
 
 
+	const getMemberTypeChip = () => {
+		const data = memberTypeDefs.find((item)=>item?.value === accountInfo?.member_type);
+		if(data) {
+			return data;
+		}
+
+		return {
+			text: `관리자/운영자`,
+			avatar: {
+				image: `${process.env.PUBLIC_URL}/front_resource/svg-icons/admin_icon.svg`,
+				imageAlt: `${memberTypeDef?.P}`,
+				rounded: 'full',
+				fillMode:'outline',
+				border: true
+			}
+		}
+
+	}
+
   return (   
 		<div ref={cardRef} style={{ height: `100%`}} >
-				<MessageDialog msg={msg} setMsg={setMsg} />
+				<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
 				{visibleTosDlg && <EditorDialog title={'서비스 약관'} width={700} height={600} value={tosMD} readonly={true} onToggleDlg={()=>setVisibleTosDlg(!visibleTosDlg)}/>}
-				{visiblePsDlg && <EditorDialog title={'개인정보 보호정책'} width={700} height={600} value={tosMD} readonly={true} onToggleDlg={()=>setVisiblePsDlg(!visiblePsDlg)}/>}
+				{visiblePsDlg && <EditorDialog title={'개인정보 보호정책'} width={700} height={600} value={psMD} readonly={true} onToggleDlg={()=>setVisiblePsDlg(!visiblePsDlg)}/>}
         
 				<Card className="m-3" style={{width: `700px`, maxHeight: (isCreate)?`900px`:`none`}}>
 				{showLoading ? <LoadingPanel targetRef={cardRef} tagerClassName={".k-card"} /> : null}	
@@ -361,7 +303,10 @@ export const SignUpForm = (props) => {
 								</>
 
 							) : (
-								<CardTitle className='mt-3 d-flex justify-content-center'>{memberTypeDef[accountInfo?.member_type]} 회원
+								<CardTitle className='d-flex justify-content-start'>
+									<Chip {...getMemberTypeChip()} 
+										size={'medium'}  fillMode={'outline'} themeColor={'info'} rounded={'medium'} selected={true}
+									/>
 								</CardTitle>
 							)
 
@@ -400,41 +345,39 @@ export const SignUpForm = (props) => {
 														<BadgeContainer><Badge themeColor={'secondary'} size={'large'}>기본 정보</Badge></BadgeContainer>
 													</div>
 													<span className={'k-form-separator'} />
-						
+				
 													<div className={'my-2'} style={{width: '400px'}}>
 														{ isCreate ? 
 															(<Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />) : 
 															(<Field id={"email"} name={"email"} component={FormMaskedTextBox}  label={"이메일"}  readonly={true} />)
 														}
-														
-													</div>
-														
+													</div>													
 													<div className={'my-2'} style={{width: '400px'}}>
 													{ isCreate ? 
 														(<Field id={"password"} name={"password"} component={FormPWInput} label={"비밀번호"} validator={(value) => eachValidator(value,passwordValidator)} />) : 
 														null
 													}
-													</div>
-						
+													</div>		
+
+
 													{ isCreate ? (
-															<div className={'mt-5 d-flex flex-row-reverse'} style={{width: '400px'}}>
-																<span className="span-button align-middle" onClick={() => { onClickCertification(formRenderProps.valueGetter("name"), formRenderProps.valueGetter("phone_number"))} } 
-																	style={{width:'290px', height:'50px', backgroundColor: 'var(--kendo-color-error)'}}>개인 인증</span>
+															<div className={'mt-4 d-flex flex-row-reverse'} style={{width: '400px'}}>
+																<span className="span-button align-middle" onClick={() => { onClickCertification(formRenderProps)} } 
+																	style={{width:'280px', height:'50px', backgroundColor: 'var(--kendo-color-error)'}}>본인 인증</span>
 															</div>
 														) : null
 													}
 													<div className={'my-2'} style={{width: '400px'}}>
 													{ isCreate ? 
-														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={false} hint={'개인인증을 통해서 입력됩니다.'} label={"이름"} onChange={changeName}/>) : 
+														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={false} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} />) : 
 														(<Field id={"name"} name={"name"} component={FormMaskedTextBox}  label={"이름"}  readonly={true} />)
 													}
 													</div>
-										
-													<div className={'my-2'} style={{width: '400px'}}>
+													<div className={'my-2 mb-5'} style={{width: '400px'}}>
 													{ isCreate ? 
-														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={false} hint={'개인인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} onChange={changePhone}/>) : 
+														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={false} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} />) : 
 														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox}  label={"휴대폰 번호"}  readonly={false} />)
-													}
+													}											
 														
 													</div>									
 													{
@@ -485,8 +428,6 @@ export const SignUpForm = (props) => {
 															</div>
 														) : null
 													}
-
-
 												</fieldset>
 						
 												<span className={'k-form-separator'} />

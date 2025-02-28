@@ -38,13 +38,13 @@ export const SignIn = () => {
 
 	return (
 		<div className="App">
-			<MessageDialog msg={msg} setMsg={setMsg} />
+			<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
 			<div className="sign-in-page">
 				{/*Left: 로그인폼*/}
 				<div className="sign-in-wrapper">
 					<div style={{width: '100%'}}>
 						<div className='pb-2 d-flex justify-content-center'>
-							<img src={`${logoUrl}`} alt={'kendoka'} width={300}/>
+							<img src={`${logoUrl}`} alt={'logo'} width={300} onClick={()=>navigate("/")}/>
 						</div>
 						<div className='pb-5 d-flex flex-wrap justify-content-center flex-wrap'>			
 							{isLoading ? (<FullLoading />) : (<SignInForm />	)}		

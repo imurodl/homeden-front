@@ -11,7 +11,7 @@ import React from 'react';
 //import { Outlet } from 'react-router-dom';
 import { DrawerRouterContainer } from 'components/common/DrawerRouterContainer'
 import { 
-  useLoginInfoStore, useLinkedHospitalStore, useRequestHospitalStore, useManageHospitalStore, 
+  useLoginInfoStore, useLinkedHospitalStore, useRequestHospitalStore, useManageHospitalStore, useMyProfileStore,
   useGet 
 } from 'libs';
 
@@ -20,10 +20,11 @@ import {
 export const Main = () => {
   //const navigate = useNavigate();
   const {loginInfo, setLoginInfo} = useLoginInfoStore();                      //로그인정보
-  const {setlinkedHospitals} = useLinkedHospitalStore();                      //연결 의료기관리스트
-  const {setRequestHospitals} = useRequestHospitalStore();                    //등록요청중인 의료기관리스트
-  const {setManageHospitals} = useManageHospitalStore();                      //관리중인 의료기관리스트
-
+  const {linkedHospitals,setlinkedHospitals} = useLinkedHospitalStore();                      //연결 의료기관리스트
+  const {requestHospitals, setRequestHospitals} = useRequestHospitalStore();                    //등록요청중인 의료기관리스트
+  const {manageHospitals, setManageHospitals} = useManageHospitalStore();                      //관리중인 의료기관리스트
+  const {setMyProfileInfo} = useMyProfileStore();                             //내프로필
+  
 
   /* 로그인 체크  */
   const { data: data1 } = useGet(`/v1/member/auth/islogin`,[`loginInfo`],0,!loginInfo,false);
@@ -34,7 +35,7 @@ export const Main = () => {
   },[data1]);	
 
   /* 소속 의료기관 조회 */
-  const { data: data2, refetch: getData2 } = useGet(`/v1/dentist/hospital/list`,[`my-linked-hospital-list`],0,true,false); 
+  const { data: data2, refetch: getData2 } = useGet(`/v1/dentist/hospital/list`,[`my-linked-hospital-list`],1000*60*5,true,false); 
   React.useEffect(() => {
     if(data2?.success && data2?.data) {   
       setlinkedHospitals(data2?.data);
@@ -42,7 +43,7 @@ export const Main = () => {
   },[data2]);	
   
   /* 요청 의료기관 조회 */
-  const { data: data3, refetch: getData3 } = useGet(`/v1/dentist/hospital/request/list`,[`my-request-hospital-list`],0,true,false);
+  const { data: data3, refetch: getData3 } = useGet(`/v1/dentist/hospital/request/list`,[`my-request-hospital-list`],1000*60*5,true,false);
   React.useEffect(() => {
     if(data3?.success && data3?.data) {   
       setRequestHospitals(data3?.data);
@@ -57,7 +58,17 @@ export const Main = () => {
     } 
   },[data4]);	
 
-
+  /* 내프로필 */
+  const { data: data5 } = useGet(`/v1/member/info`,[`myProfile`, `${loginInfo?.member_id}`],0,true,false);
+  React.useEffect(() => {
+    if(data5?.success && data5?.data) {   
+      let newProfile = Object.assign({},data5?.data);
+      newProfile = {...newProfile, ext_info: (newProfile?.ext_info === "" || !newProfile?.ext_info) ? {} : JSON.parse(newProfile?.ext_info) };
+      setMyProfileInfo(newProfile);
+    } 
+  },[data5]);	
+  
+console.log("main",linkedHospitals, requestHospitals, manageHospitals);
 
   //로그인되면 표시
   return loginInfo?.member_type ? (

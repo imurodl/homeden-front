@@ -33,9 +33,16 @@ const initialDataState = {
 	}
 };
 
+
+const customRowRender = (trElement,props) => {
+	if(props?.dataItem?.status === "가입대기") {
+		return <tr {...trElement.props} style={{backgroundColor: 'rgb(243, 23, 0, 0.32)'}}>{trElement.props.children}</tr>;
+	} 
+	return React.cloneElement(trElement, trElement.props, trElement.props.children);
+};
+
 export const DetailGrid = (props) => {
 	const { columns, onAction, gridData, width, isShowToolBar, detailComponent, dataItemKey, initialSort, totalFilterable, totalPageable} = props;
-	const localizationService = useLocalization();
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [data, setData] = React.useState([]);
 
@@ -43,9 +50,8 @@ export const DetailGrid = (props) => {
 		setData(gridData);
   }, [gridData]);
 
-
+	/* 디테일 확장 */
 	const expandChange = (event) => {
-		console.log("확장", event.dataItem);
     let newData = data.map((item) => {
       if (item.id === event.dataItem.id) {
         item.expanded = !event.dataItem.expanded;
@@ -56,19 +62,17 @@ export const DetailGrid = (props) => {
   };
 
 	const onDataStateChange = (event) => {
-		console.log("변화", event);
 		setDataState(event.dataState);
 	};
 
 
 	return (
 	<div style={{margin: 0, width:`${width}`, overflow:`auto`}}>			
-		{isShowToolBar ? 
+		{ isShowToolBar ? 
 			<GridToolbar>			
-				
 			</GridToolbar>
 			: null
-			}
+		}
 
 
 		<Grid 
@@ -87,6 +91,7 @@ export const DetailGrid = (props) => {
 				buttonCount: 4,
 				pageSizes: [5, 10, 15],
 			}: false }	
+			//rowRender={customRowRender}
 
 		>
 			{/* 일반컬럼*/}
@@ -96,7 +101,8 @@ export const DetailGrid = (props) => {
 						if(item1?.child) {
 							return (
 								<Column 
-									field={item1.field} title={item1.title}  key={index1} width={item1.width??"100px"} filterable={item1?.filterable??false} sortable={item1?.sortable??false} columnMenu={(item1?.columnMenu && item1?.filterable)?ColumnMenuTotal:null}
+									field={item1.field} title={item1.title}  key={index1} width={item1.width??"100px"} 
+									filterable={item1?.filterable??false} sortable={item1?.sortable??false} columnMenu={(item1?.columnMenu && item1?.filterable)?ColumnMenuTotal:null}
 								>
 								{
 									item1.child.map(
@@ -110,17 +116,13 @@ export const DetailGrid = (props) => {
 							return GetColumn(item1, index1, {}, onAction);
 						}
 					})
-
-
 			}
-			
 		</Grid>		 	
 		<style>
          {`
             .k-detail-row {
               background-color: lightgray !important;
             }
-
          `} 
         </style>
 	</div>

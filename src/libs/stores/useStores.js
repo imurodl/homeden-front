@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { testLoginInfo } from 'data/testData';
 
+
+/* 로그인 정보 */
 export const useLoginInfoStore = create(set => ({
 	loginInfo: null,
 	setLoginInfo: (info) => {
@@ -8,7 +10,15 @@ export const useLoginInfoStore = create(set => ({
 	}
 }));
 
+/* 내프로필 정보 */
+export const useMyProfileStore = create(set => ({
+	myProfileInfo: null,
+	setMyProfileInfo: (info) => {
+		set(state => ({ myProfileInfo: info }))
+	}
+}));
 
+/* 나의 소속 의료기관 정보 */
 export const useLinkedHospitalStore = create(set => ({
 	linkedHospitals: [],
 	setlinkedHospitals: (datas) => {
@@ -16,6 +26,7 @@ export const useLinkedHospitalStore = create(set => ({
 	}
 }));  
 
+/* 나의 소속신청 의료기관 정보 */
 export const useRequestHospitalStore = create(set => ({
 	requestHospitals: [],
 	setRequestHospitals: (datas) => {
@@ -23,12 +34,16 @@ export const useRequestHospitalStore = create(set => ({
 	}
 })); 
 
+/* 나의 관리 의료기관 정보 */
 export const useManageHospitalStore = create(set => ({
 	manageHospitals: [],
 	setManageHospitals: (datas) => {
 		set(state => ({ manageHospitals: datas }))
 	}
 }));
+
+
+
 
 
 
