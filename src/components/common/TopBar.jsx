@@ -10,15 +10,35 @@
  import { bellIcon, menuIcon } from '@progress/kendo-svg-icons';
  import { Button } from '@progress/kendo-react-buttons';
  import { DropDownList } from '@progress/kendo-react-dropdowns';
- import { useLoginInfoStore,useLinkedHospitalStore } from 'libs';
+ import { 
+	useLoginInfoStore,useLinkedHospitalStore,
+	getLocalStorageItem
+  } from 'libs';
  import { defaultAvatar } from 'data/defineDatas';
  
 
+
+ 
 export const TopBar = (props) => {
 	const {onLeftClick, onRightClick} = props;
-	const {loginInfo} = useLoginInfoStore(state => state);	//로그인정보
+	const {loginInfo} = useLoginInfoStore(state => state);								//로그인정보
 	const {linkedHospitals} = useLinkedHospitalStore(state => state);			//연결의료기관리스트
+	const [selHp, setSelHp] = React.useState(null);
+
+	React.useEffect(() => {	
+		const hospitalId = getLocalStorageItem('HOMEDEN_SELECT_HOSPITAL_ID');
+		if(hospitalId && linkedHospitals) {
+			const data = linkedHospitals.find((element) =>  element?.id === Number(hospitalId));
+			setSelHp(data);
+		}
+	}, [linkedHospitals]);
+
 	
+	const setSelectHospital = (e) => {
+		console.log(e.value);
+		setSelHp(e.value);
+		localStorage.setItem('HOMEDEN_SELECT_HOSPITAL_ID', e.value?.id);
+	}
 
 	return (
 		<>
@@ -41,13 +61,13 @@ export const TopBar = (props) => {
 			{	
 				(loginInfo?.member_type === "D") ?
 				<AppBarSection>
-					<span style={{marginRight:`var(--kendo-spacing-2)`}}>기관</span>
+					<span style={{marginRight:`var(--kendo-spacing-2)`}}>소속 의료 기관</span>
 					<DropDownList
 						textField={'name'}
 						dataItemKey={'id'}
 						data={linkedHospitals??[]}
-						//value={{id:0, name:"삼성"}}
-						//onChange={languageChange}
+						value={selHp}
+						onChange={setSelectHospital}
 					/>				
 				</AppBarSection>
 				: null					
