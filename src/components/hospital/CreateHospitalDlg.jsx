@@ -269,7 +269,7 @@ export const CreateHospitalDlg = (props) => {
                 {!hospitalInfo?.selhospital ? (
                     <>
                       <Field id={"name"} name={"name"} component={FormInput} readOnly={false} label={"의료기관명"} validator={(value) => eachValidator(value,emptyValidator)}/> 
-                      <Field id={"zip_code"} name={"zip_code"} component={FormInputPostZipCode} readonly={true} label={"우편번호"} onclickbutton={togglePostDlg} validator={(value) => eachValidator(value,emptyValidator)} />  
+                      <Field id={"zip_code"} name={"zip_code"} component={FormInputPostZipCode} readOnly={true} label={"우편번호"} onclickbutton={togglePostDlg} validator={(value) => eachValidator(value,emptyValidator)} />  
                       <Field id={"address1"} name={"address1"} component={FormMaskedTextBox} readonly={true} label={"주소"} validator={(value) => eachValidator(value,emptyValidator)}/>    
                       <Field id={"address2"} name={"address2"} component={FormInput} label={"주소상세"} />
                       <Field id={"phone_number"} name={"phone_number"} component={FormInput} readOnly={false} label={"전화 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>

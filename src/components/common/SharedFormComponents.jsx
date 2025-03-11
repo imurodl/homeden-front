@@ -202,8 +202,11 @@ export const FormInputPostZipCode = fieldRenderProps => {
             </Label>
             <div className={'k-form-field-wrap'}>
               <div className={'d-flex flex-row'}>
-                <Input valid={valid} type={type} id={id} disabled={disabled} ariaDescribedBy={`${hintId} ${errorId}`} {...others} 
-                  style={{ width:'90%', background: (others.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                <Input 
+                  valid={valid} type={type} id={id} disabled={disabled} 
+                  ariaDescribedBy={`${hintId} ${errorId}`} 
+                  {...others} 
+                  style={{ width:'90%', background: (others?.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
                 />
                 <Button className="ml-2" svgIcon={searchIcon} type="button" themeColor={'success'}  onClick={onclickbutton} />
  
@@ -241,7 +244,7 @@ export const FormInput = fieldRenderProps => {
             </Label>
             <div className={'k-form-field-wrap'}>
                 <Input valid={valid} type={type} id={id} disabled={disabled} ariaDescribedBy={`${hintId} ${errorId}`} {...others} 
-                  style={{ background: (others.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                  style={{ background: (others?.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
                 />
                 {showHint && <Hint id={hintId}>{hint}</Hint>}
                 {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
@@ -412,7 +415,8 @@ export const FormTextBox = fieldRenderProps => {
   }
   const keyDownHandler = (e) => {
     if(e.key === 'Enter'){
-      onclickbutton();
+      e.preventDefault();
+      //onclickbutton();
     }
   } 
 
@@ -428,11 +432,14 @@ export const FormTextBox = fieldRenderProps => {
             </Label>
             <div className={'k-form-field-wrap'}>
               <div className={'d-flex flex-row'}>
-                  <TextBox ariaDescribedBy={`${hintId} ${errorId}`} valid={valid} id={id} {...others}
-                  style={{ background: (others.readonly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                  <TextBox 
+                  //ariaDescribedBy={`${hintId} ${errorId}`} 
+                  valid={valid} id={id}
+                  style={{ background: (others?.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
                   ref={searchInputRef}
                   onChange={changeKeyword}
                   onKeyDown={keyDownHandler}
+                  {...others}
                   />
                   <Button className="ml-2" svgIcon={searchIcon} type="button" themeColor={'success'}  onClick={onclickbutton}/>
               </div>
@@ -467,7 +474,7 @@ export const FormMaskedTextBox = fieldRenderProps => {
             </Label>
             <div className={'k-form-field-wrap'}>
                 <MaskedTextBox ariaDescribedBy={`${hintId} ${errorId}`} valid={valid} id={id} {...others}
-                 style={{ background: (others.readonly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                 style={{ background: (others?.readonly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
                  />
                 {showHint && <Hint id={hintId}>{hint}</Hint>}
                 {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
