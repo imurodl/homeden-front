@@ -97,9 +97,8 @@ export const LoadingPanelMarkup = () => {
 	<>
 		<div className="k-loading-mask" key={10101}>
 				<span className="k-loading-text">Loading</span>
-			<div className="k-loading-image" />
-			<div className="k-loading-color" />
-			
+				<div className="k-loading-image" />
+				<div className="k-loading-color" />
 		</div>
 		<style>
 		{`
@@ -120,15 +119,17 @@ export const loadingPanelMarkup = () => {
 			backgroundColor:`var(--kendo-color-primary) !important`,
 			opacity:`0.8`,
 			overflow:`hidden`,
-			zIndex:1000,
+			zIndex:2000,
 			width:`100%`,
 			height:`100%`,
-			position:`absolute`
+			position:`absolute`,
+			top:`0`,
+			left:`0`
 			}}
 			key={10101} >
 				<span className="k-loading-text">Loading</span>
-			<div className="k-loading-image" />
-			<div className="k-loading-color" />
+				<div className="k-loading-image" />
+				<div className="k-loading-color" />
 		</div>
 	);
 }

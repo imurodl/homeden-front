@@ -36,8 +36,7 @@ import {
 } from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { CertificationIamport } from 'components/common/CertificationIamport';
-import { memberTypeDefs, memberTypeDef } from 'data/defineDatas';
-import { accountInfoDef,dentistOnlyInfoDef } from 'data/testData';
+import { memberTypeDefs, memberTypeDef,accountInfoDef,dentistOnlyInfoDef} from 'data/defineDatas';
 import { EditorDialog } from 'components/common/EditorDialog';
 
 import { tosMD } from 'data/termsOfService';
@@ -118,6 +117,11 @@ export const SignUpForm = (props) => {
 
 			if (response?.success) {
 				
+				formRenderProps.onChange('identity_verification_id', {
+					value: response?.imp_uid
+				});
+
+				
 				/* 서버로 부터 이름/폰번호 받기 */
 				const result = await getCertificationInfo(response?.imp_uid);
 				if(result?.success && result?.code === "0000") {
@@ -128,7 +132,6 @@ export const SignUpForm = (props) => {
 					formRenderProps.onChange('phone_number', {
 						value: result?.data?.phone
 					});
-
 					//setMsg({visible: true,success:true, title:"본인인증",msg:"본인인증 성공"}	);
 				
 				} else {
@@ -199,7 +202,8 @@ export const SignUpForm = (props) => {
 					name:newData?.name,
 					phone_number:newData?.phone_number,	
 					member_type: newData?.member_type,
-					status: newData?.status
+					status: newData?.status,
+					identity_verification_id:newData?.identity_verification_id
 				}
 				if(finalData?.member_type === "D") {
 					finalData = {
@@ -369,13 +373,13 @@ export const SignUpForm = (props) => {
 													}
 													<div className={'my-2'} style={{width: '400px'}}>
 													{ isCreate ? 
-														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={false} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} />) : 
+														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} />) : 
 														(<Field id={"name"} name={"name"} component={FormMaskedTextBox}  label={"이름"}  readonly={true} />)
 													}
 													</div>
 													<div className={'my-2 mb-5'} style={{width: '400px'}}>
 													{ isCreate ? 
-														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={false} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} />) : 
+														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} />) : 
 														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox}  label={"휴대폰 번호"}  readonly={false} />)
 													}											
 														
@@ -391,12 +395,12 @@ export const SignUpForm = (props) => {
 
 																<div className={'my-2'} style={{width: '400px'}}>
 																	<Field id={"rrn"} name={"rrn"} component={FormMaskedTextBox}  readonly={false} label={"주민번호"} mask="000000-0000000" hint={'국가검진청구시 필요'} 
-																	//validator={(value) => eachValidator(value,maskTextValidator)}
+																		validator={(value) => eachValidator(value,maskTextValidator)}
 																	/>
 																</div>	
 																<div className={'my-2'} style={{width: '400px'}}>
 																	<Field id={"license_number"} name={"license_number"} component={FormMaskedTextBox}  readonly={false} mask="000000" label={"면허번호"} 
-																	validator={(value) => eachValidator(value,maskTextValidator)}
+																		validator={(value) => eachValidator(value,maskTextValidator)}
 																	/>
 																</div>
 																{/* 이미지 첨부 */}

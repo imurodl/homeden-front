@@ -3,6 +3,12 @@
 
 
 //사용자 지정
+.k-grid td.k-selected,
+.k-grid tr.k-selected > td {
+    background-color: rgba(255, 99, 88, 0.25);
+}
+
+
 .k-drawer-item .k-item-text {
   display: grid;
   align-content: center;
@@ -32,6 +38,7 @@
 .click-text {
   cursor: pointer;
   text-decoration: underline;
+  color: #0058E9;
 }
 .img-selecor {
   cursor: pointer;
@@ -309,6 +316,16 @@ div.k-form-field:nth-child(3) {
   height: 60%;
 }
 
+.top-image-wrapper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
 .image-wrapper img {
   z-index: 9000;
   margin: auto;
@@ -473,7 +490,7 @@ my-app { padding: 0 !important; }
 .k-drawer-container {
     width: 100%;
     //height: 100%;
-    height:  calc(100vh - 5vh);
+    min-height:  calc(100vh - 5vh);
     position: relative;
 }
 

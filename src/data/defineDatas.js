@@ -84,6 +84,10 @@ export const defItemNameKor = {
 	primary_retention: "유치잔존"		
 }
 
+export const linkMemberTypes = [
+	"D",
+	"S"
+]
 
 export const memberTypeDef = {
 	A:'관리자',
@@ -154,12 +158,13 @@ export const memberTypeDefs = [
 /* 가입 기본 정보 */
 export const accountInfoDef = {
 	email:'',
-	password:'!',
+	password:'',
 	name:'',
 	phone_number:'',	
 	member_type: 'D',
 	status: 0,
 	is_agree: false,
+	identity_verification_id: ''
 };
 
 /* 의사 추가 정보 */
@@ -167,11 +172,11 @@ export const dentistOnlyInfoDef = {
 	rrn:'',
 	license_number:'',
 	license_file_id: null,	
-	license_file: '',
+	license_file_url: '',
 	signature_file_id: null,
-	signature_file: '',
+	signature_file_url: '',
 	photo_file_id: null,
-	photo_file: ''
+	photo_file_url: '',
 };
 
 

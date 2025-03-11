@@ -102,7 +102,7 @@ return;
       /* 최종 회원 등록 등록 */
       let finalData = {
         ...newData, 
-        dentist_id: loginInfo?.member_id,
+        member_id: loginInfo?.member_id,
         config: JSON.stringify({})
       }
 

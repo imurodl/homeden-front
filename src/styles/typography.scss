@@ -12,14 +12,19 @@ h3,
 span,
 label {
    //font-family: "Roboto", sans-serif;
-   font-family: "Noto_Sans_KR variant0",Tofu !important; 
+   font-family: Canva Sans,Noto Sans Variable,Noto Sans,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif !important; 
+   //font-family: "Noto_Sans_KR variant0",Tofu !important; 
    //font-style: normal;
    //font-weight: normal;
+    text-size-adjust: none;
+    overflow-wrap: break-word
 }
 .small-span {
     font-size:smaller;
 }
-
+.medium-span {
+    font-size: medium;
+}
 @media (min-width: 480px) {
    h1 {
        font-size: 1.5rem;

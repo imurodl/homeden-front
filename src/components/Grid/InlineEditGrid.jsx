@@ -41,9 +41,21 @@ const initialDataState = {
 	}
 };
 
+const customRowRender = (trElement,props) => {
+	const trProps = {
+		...trElement.props,
+		className: `${trElement.props.className || ''} ${
+			props.dataItem?.selected ? 'k-selected' : ''
+		}`.trim()
+	};
+	
+	return React.cloneElement(trElement, trProps, trElement.props.children);
+};
+
+
 
 export const InlineEditGrid = (props) => {
-	const { columns, onAction, onChange, gridData, width, isShowToolBar, detailComponent, initialSort, dataItemKey, totalFilterable, totalPageable} = props;
+	const { columns, onAction, onChange, gridData, width, isShowToolBar, detailComponent, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange} = props;
 	const localizationService = useLocalization();
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 
@@ -63,6 +75,13 @@ export const InlineEditGrid = (props) => {
 		setData(gridData);
   }, [gridData]);
 
+
+	//항목 선택
+	const selectionChange = (event) => {
+		const newData = data.map((item) => item[dataItemKey]  === event?.startDataItem[dataItemKey] ? 
+		{...item, selected: true} : {...item, selected: false});
+		setData(newData);
+	};
 
 	//항목 수정 모드
 	const enterEdit = (dataItem) => {
@@ -115,9 +134,6 @@ export const InlineEditGrid = (props) => {
     cancel: cancel,
 	};
 	
-	const customRowRender = (trElement,props) => {
-		return React.cloneElement(trElement, trElement.props, trElement.props.children);
-	};
 	const customCellRender = (tdElement,props) => {
 		return React.cloneElement(tdElement, tdElement.props, tdElement.props.children);
 	};
@@ -149,7 +165,7 @@ export const InlineEditGrid = (props) => {
 			resizable={true}	
 			dataItemKey={dataItemKey}
 			cellRender={customCellRender}
-			//rowRender={customRowRender}
+			rowRender={customRowRender}
 			editable={true}
 			onItemChange={itemChange}
 			data={ process(data, dataState) }
@@ -161,7 +177,9 @@ export const InlineEditGrid = (props) => {
 				buttonCount: 4,
 				pageSizes: [5, 10, 15],
 			}: false }	
-
+			selectable={selectable??false}
+			onSelectionChange={selectionChange}
+			selectedField="selected"
 		>
 			{/* 일반컬럼*/}
 			{ 

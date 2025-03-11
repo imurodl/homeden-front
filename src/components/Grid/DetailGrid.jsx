@@ -35,14 +35,18 @@ const initialDataState = {
 
 
 const customRowRender = (trElement,props) => {
-	if(props?.dataItem?.status === "가입대기") {
-		return <tr {...trElement.props} style={{backgroundColor: 'rgb(243, 23, 0, 0.32)'}}>{trElement.props.children}</tr>;
-	} 
-	return React.cloneElement(trElement, trElement.props, trElement.props.children);
+	const trProps = {
+    ...trElement.props,
+    className: `${trElement.props.className || ''} ${
+      props.dataItem?.selected ? 'k-selected' : ''
+    }`.trim()
+  };
+
+	return React.cloneElement(trElement, trProps, trElement.props.children);
 };
 
 export const DetailGrid = (props) => {
-	const { columns, onAction, gridData, width, isShowToolBar, detailComponent, dataItemKey, initialSort, totalFilterable, totalPageable} = props;
+	const { columns, onAction, gridData, width, isShowToolBar, detailComponent, dataItemKey, initialSort, totalFilterable, totalPageable, selectable, onSelectionChange} = props;
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [data, setData] = React.useState([]);
 
@@ -64,6 +68,16 @@ export const DetailGrid = (props) => {
 	const onDataStateChange = (event) => {
 		setDataState(event.dataState);
 	};
+
+	//항목 선택
+	const selectionChange = (event) => {
+		const newData = data.map((item) => item[dataItemKey]  === event?.startDataItem[dataItemKey] ? 
+		{...item, selected: true} : {...item, selected: false});
+		setData(newData);
+		onSelectionChange(event);	
+	};
+
+
 
 
 	return (
@@ -91,8 +105,10 @@ export const DetailGrid = (props) => {
 				buttonCount: 4,
 				pageSizes: [5, 10, 15],
 			}: false }	
-			//rowRender={customRowRender}
-
+			rowRender={customRowRender}
+			selectable={selectable??false}
+			onSelectionChange={selectionChange}
+			selectedField="selected"
 		>
 			{/* 일반컬럼*/}
 			{ 

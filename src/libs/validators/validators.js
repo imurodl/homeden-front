@@ -19,4 +19,16 @@ export const phoneValidator = (value) => (phoneRegex.test(value) ? '' : 'V004');
 export const termsValidator = (value) => value ? '' : 'V005';
 export const signatureValidator = (value) => value ? '' : 'V006';
 export const emptyValidator = (value) => value ? '' : 'V007';
-export const maskTextValidator = (value) => (!maskRegex.test(value) ? '' : 'V008');
+export const maskTextValidator = (value) => {
+  // value가 null 또는 undefined인 경우 처리
+  if (!value) return 'V008';
+  
+  // 빈 문자열인 경우
+  if (value.trim().length === 0) return 'V008';
+  
+  // 언더스코어가 있는 경우
+  if (maskRegex.test(value)) return 'V008';
+  
+  // 모든 조건을 통과하면 정상
+  return '';
+};

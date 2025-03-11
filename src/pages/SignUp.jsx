@@ -8,6 +8,8 @@
  */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AppBar, AppBarSection, AppBarSpacer } from '@progress/kendo-react-layout';
+import { Button  } from '@progress/kendo-react-buttons';
 import { SignUpForm } from 'components/signup/SignUpForm';
 
 
@@ -16,14 +18,22 @@ export const SignUp = () => {
   const navigate = useNavigate();
 
   return (
-		<div className="App">
+		<div>
+      {/* top bar */}
+      <AppBar  
+        className="text-end sign-up-header"
+        //themeColor={`inherit`} 
+        positionMode={`sticky`}
+        style={{backgroundColor: `#ffffff`}}
+      >
+        <AppBarSpacer />
+        <AppBarSection>
+        <label>이미 계정이 있으신가요? </label>
+          <Button className="mx-2" type="button" fillMode={'outline'}themeColor={'primary'} onClick={()=>navigate("/signin")}>로그인</Button>
+         </AppBarSection>
+      </AppBar> 
+      
       <div className="sign-up-page">
-        {/* heder */}
-        <div className="text-end sign-up-header">
-          <label>이미 계정이 있으신가요? </label>
-          <label className='ml-2 click-text' onClick={()=> navigate("/signin")} >로그인 </label>
-        </div>
-
 				{/* Left: 배경*/}
 				<div className='sign-up-bg-wrapper' style={{backgroundSize: "cover",backgroundImage: `url(${process.env.PUBLIC_URL}/front_resource/background/base3.jpeg)` }}>
 					<div className="text-wrapper">
@@ -36,7 +46,7 @@ export const SignUp = () => {
 				<div className='sign-up-wrapper'>
 					<div style={{width: '100%'}}>
             {/*<h4 className='px-3'>Sign up to GitHub</h4>*/}
-						<div className='d-flex flex-wrap justify-content-center flex-wrap'>			
+						<div className='d-flex flex-wrap justify-content-center'>			
 							<SignUpForm isCreate={true}/>
 						</div>
 					</div>
@@ -54,7 +64,6 @@ export const SignUp = () => {
       }
       .sign-up-header {
         position: absolute;
-        margin-right: 20px;
         right: 0;
         z-index: 1000;
       }
@@ -101,6 +110,17 @@ export const SignUp = () => {
         line-height: 1.3;
       }
 
+
+      @media (max-width: 1100px) {
+        .sign-up-wrapper {
+         width: 80%;
+        }
+        .sign-up-bg-wrapper {
+         width: 20%;
+        }
+      }
+
+      
       @media (max-width: 1000px) {
         .sign-up-wrapper {
           width: 100%;
@@ -116,6 +136,9 @@ export const SignUp = () => {
         .text-wrapper {
           margin-top: 5vh;
         }
+      }
+
+
 		
     `}
 		</style>

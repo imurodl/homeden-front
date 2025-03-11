@@ -13,19 +13,27 @@
  import { Button } from '@progress/kendo-react-buttons';
  import { Form, Field, FormElement } from '@progress/kendo-react-form';
  import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
-
  import { PostSearchDialog } from 'components/common/PostSearchDialog';
  import { MessageDialog } from 'components/common/MessageDialog';
+ import { filterBy } from '@progress/kendo-data-query';
+ import { Loader, LoaderType } from '@progress/kendo-react-indicators';
+
  import { 
   useLoginInfoStore, updateImage,
   apiPost,
-  emailValidator,emptyValidator,maskTextValidator
+  useGet,
+  emailValidator,emptyValidator,maskTextValidator,
  } from 'libs';
 
- import { FormMaskedTextBox, FormInput,FormCheckbox,FormSignature,FormPWInput,FormImageInput } from 'components/common/SharedFormComponents';
+ import { FormMaskedTextBox, FormInput,FormTextBox,FormMultiColumnComboBox2,FormInputPostZipCode,FormImageInput } from 'components/common/SharedFormComponents';
  import { hospitalInfoDef } from 'data/testData';
- import { MarkdownSerializerState } from 'prosemirror-markdown';
 
+
+
+const hospitalColumns = [
+  { field: "yadmNm", header: "의료기관명", width: '200px'},
+  { field: "addr", header: "주소", width: '400px' },
+]
 
 
 export const CreateHospitalDlg = (props) => {
@@ -34,21 +42,60 @@ export const CreateHospitalDlg = (props) => {
   const queryClient = useQueryClient();
   const localizationService = useLocalization();
   const [msg, setMsg] = React.useState({visible:false}); 
-  const [showLoading, setShowLoading] = React.useState(false);    
+  
   const [formKey, setFormKey] = React.useState(1);
   const [hospitalInfo, setHospitalInfo] = React.useState(hospitalInfoDef);
   const [visiblePostDlg, setvisiblePostDlg] = React.useState(false);
+  const [showLoading, setShowLoading] = React.useState(false);  
+
+  const [filter, setFilter] = React.useState();
+  const [keyword, setKeyword] = React.useState('');
+  
+  
 
 
+  /* 병원 검색  */
+  const { data, isLoading, refetch: getData } = useGet(`/v1/hospbasis/list/${keyword}/1/100`,[`hospitalSearch`, `${keyword}`],0,false,false);
+  const gridData = React.useMemo( 
+    () => {
+			if(data?.success && data?.code === "0000") {
+        return data?.data?.items
+      }
+      return [];
+  }, [data]);
 
-  React.useEffect(() => {
-    console.log("loginInfo",loginInfo);
-    //setMsg({visible: true,success:true, title:"의료기관 등록 성공",msg:"등록 신청 완료!"}	);
-  }, [loginInfo]);
+  /* 의료 기관 검색 */
+  const changeKeyword = (value) => {	
+    setKeyword(value);
+  }
+  const handleSearch = () => {
+    console.log("검색",keyword );
+    getData();
+  }
 
-  React.useEffect(() => {
-    console.log("hospitalInfo",hospitalInfo);
-  }, [hospitalInfo]);
+  /* 병원명 검색 필터 변경 */
+  const handleFilterChange = event => {
+    if (event) {
+      console.log("필터변경",event);
+      setFilter(event.filter);
+    }
+  };
+  const handleChange = (e) => {
+    console.log("결정",e);
+
+    setHospitalInfo(
+      {...hospitalInfo, 
+        zip_code: e.value?.postNo,
+        address1: e.value?.addr,
+        name: e.value?.yadmNm,
+        phone_number: e.value?.telno,
+        selhospital: e.value
+      });
+  }
+  const handleOpen = (e) => {
+    console.log("오픈",e);
+  }
+
 
   /* 폼요소값 변경에 따른 폼 갱신 */
   React.useEffect(() => {
@@ -64,6 +111,7 @@ export const CreateHospitalDlg = (props) => {
     hospitalInfo?.registration_file_url,
     hospitalInfo?.registration_number,
     hospitalInfo?.type,
+    hospitalInfo?.selhospital
   ]);
 
 	/* 개별 입력값 검증 */
@@ -74,22 +122,24 @@ export const CreateHospitalDlg = (props) => {
 		}
 		return code;
 	}
-
-  const togglePostDlg = () => {
-    setvisiblePostDlg(!visiblePostDlg);
-  }
   const setError = (message) => {
 		setMsg({visible: true,title:"의료기관 등록 실패",msg:message}	);
 		return;	
 	}
+
+  /* 주소 검색 */
+  const togglePostDlg = () => {
+    setvisiblePostDlg(!visiblePostDlg);
+  }
   const completePost = ( data ) => {
     console.log(data);
     togglePostDlg();
     setHospitalInfo({...hospitalInfo, zip_code:data?.zonecode,address1: data?.address});
   }
+
+  /* 등록 처리 */
 	const onClickSubmit = async (data) => {
     console.log(data);
-
     if(data.isValid) {
       setShowLoading(true);
 
@@ -102,7 +152,7 @@ export const CreateHospitalDlg = (props) => {
       /* 최종 회원 등록 등록 */
       let finalData = {
         ...newData, 
-        dentist_id: loginInfo?.member_id,
+        member_id: loginInfo?.member_id,
         config: JSON.stringify({})
       }
 
@@ -125,6 +175,8 @@ export const CreateHospitalDlg = (props) => {
       }
 
       setShowLoading(false);
+    } else {
+      setMsg({visible: true,title:"의료기관 등록",msg:`빈항목이 존재합니다.`}	);
     }
 	};
 
@@ -133,12 +185,15 @@ export const CreateHospitalDlg = (props) => {
     toggleDialog();
   }
 
-   return loginInfo?.member_type ? (
-    <Dialog title={title} onClose={toggleDialog} height={800} >
-      <MessageDialog msg={msg} setMsg={setMsg} onOk={successSubmit}/>
-      {visiblePostDlg && <PostSearchDialog onCompletePost={completePost} onToggleDlg={togglePostDlg} />}
-      <div className="mx-5 my-2 d-flex justify-content-center">
 
+
+   return loginInfo?.member_type ? (
+    <Dialog  title={title} onClose={toggleDialog} height={800} >
+
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={successSubmit}/>
+      {visiblePostDlg && <PostSearchDialog onCompletePost={completePost} onToggleDlg={togglePostDlg} />}   
+
+      <div className="mx-5 my-2 d-flex justify-content-center">
         <Form  
           initialValues={hospitalInfo}
           key={formKey}
@@ -150,7 +205,7 @@ export const CreateHospitalDlg = (props) => {
             horizontal={true}
             style={{width: 500}}
           >
-            <fieldset className={'k-form-fieldset my-2'}>         
+            <fieldset  className={'k-form-fieldset my-2'}>         
               {
                 formRenderProps.visited &&
                 formRenderProps.errors &&
@@ -162,54 +217,104 @@ export const CreateHospitalDlg = (props) => {
               }	
               {/* 기본 정보 */}
               <div className={'my-2'} style={{width: '100%'}}>
-              <BadgeContainer><Badge themeColor={'secondary'} size={'large'}>기본 정보</Badge></BadgeContainer>
+                <BadgeContainer><Badge themeColor={'secondary'} size={'large'}>기본 정보</Badge></BadgeContainer>
               </div>
               <span className={'k-form-separator'} />
-             
+
+   
+              {/* 검색 영역 정보 */}
+              <div className={'my-2'} style={{width: '500px'}}>
+                <Field defaultValue={keyword} component={FormTextBox} label={"의료기관 조회"} placeholder={"병원명 입력"} onChangeKeyword={changeKeyword} onclickbutton={handleSearch}/>    
+              </div> 
 
               <div className={'my-2'} style={{width: '500px'}}>
-                <Field id={"name"} name={"name"} component={FormInput}  label={"의료기관명"} validator={(value) => eachValidator(value,emptyValidator)}/>   
-              </div>  
+                {isLoading ? (
+                    <div className="k-loading-image" />
+                  ) : (
+                   <Field 
+                    id={"selhospital"} name={"selhospital"} component={FormMultiColumnComboBox2} label={"의료기관 선택"} 
+                    placeholder={`검색결과: ${gridData?.length}건`}
+                    data={filter && gridData ? filterBy(gridData, filter) : gridData}
+                    columns={hospitalColumns}
+                    textField={'yadmNm'}
+                    onFilterChange={handleFilterChange}
+                    onChange={handleChange}
+                    onOpen={handleOpen}
+                    popupSettings={{width: '350px'}}
+                    //required={true}
+                    />
+                  )
+                }
+              </div> 
+
+              {/* 검색 선택에 따른 자동 완성 */}
               <div className={'my-2'} style={{width: '500px'}}>
-                <div className='d-flex justify-space-between flex-row-reverse' style={{width: '470px'}}>
-                  <span className="span-button align-middle" onClick={togglePostDlg} style={{width:'100px', height:'50px', backgroundColor: 'var(--kendo-color-primary)'}}>주소 찾기</span>
-                  <Field id={"zip_code"} name={"zip_code"} component={FormMaskedTextBox} readOnly={true} label={"우편번호"} validator={(value) => eachValidator(value,emptyValidator)}/>  
-                  
-                </div>
-                <Field id={"address1"} name={"address1"} component={FormMaskedTextBox} readOnly={true} label={"주소"} validator={(value) => eachValidator(value,emptyValidator)}/>    
-                <Field id={"address2"} name={"address2"} component={FormInput} label={"주소상세"} />
-              </div>  
-              <div className={'my-2'} style={{width: '500px'}}>
-                <Field id={"facility_number"} name={"facility_number"} component={FormInput}  label={"요양기관 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>              
-                <Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />
-                <Field id={"phone_number"} name={"phone_number"} component={FormInput} readOnly={false} label={"전화 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>
-                <Field id={"registration_number"} name={"registration_number"} component={FormMaskedTextBox}  readOnly={false} mask="000-00-0000" label={"사업자 등록번호"} 
-                  validator={(value) => eachValidator(value,maskTextValidator)}
-                />
-                <Field id={'registration_file_url'} name={'registration_file_url'} imageUrl={hospitalInfo?.registration_file_url} component={FormImageInput} label={'사업자등록증 파일'} hint={''} 
-                    validator={(value) => eachValidator(value,emptyValidator)}
-                />
+              {hospitalInfo?.selhospital ? (
+                  <>
+                  <Field id={"name"} name={"name"} component={FormInput} readOnly={true} label={"의료기관명"} validator={(value) => eachValidator(value,emptyValidator)}/> 
+                  <Field id={"zip_code"} name={"zip_code"} component={FormMaskedTextBox} readonly={true} label={"우편번호"} validator={(value) => eachValidator(value,emptyValidator)}  />  
+                  <Field id={"address1"} name={"address1"} component={FormMaskedTextBox} readonly={true} label={"주소"} validator={(value) => eachValidator(value,emptyValidator)}/>    
+                  <Field id={"phone_number"} name={"phone_number"} component={FormInput} readOnly={true} label={"전화 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>
+                  </>
+                ) : (
+                  <div className={'my-2 d-flex justify-content-center'} style={{width: '500px'}}>
+                    <span className={'medium-span mr-3'}>조회가 되지 않나요? 아래 직접 입력바랍니다.</span>
+                  </div>
+                )
+              }
               </div>
 
-              {/* 추가 정보 
+              {/* 직접 입력 영역 */}
+              <div className={'my-2'} style={{width: '500px'}}>
+                {!hospitalInfo?.selhospital ? (
+                    <>
+                      <Field id={"name"} name={"name"} component={FormInput} readOnly={false} label={"의료기관명"} validator={(value) => eachValidator(value,emptyValidator)}/> 
+                      <Field id={"zip_code"} name={"zip_code"} component={FormInputPostZipCode} readonly={true} label={"우편번호"} onclickbutton={togglePostDlg} validator={(value) => eachValidator(value,emptyValidator)} />  
+                      <Field id={"address1"} name={"address1"} component={FormMaskedTextBox} readonly={true} label={"주소"} validator={(value) => eachValidator(value,emptyValidator)}/>    
+                      <Field id={"address2"} name={"address2"} component={FormInput} label={"주소상세"} />
+                      <Field id={"phone_number"} name={"phone_number"} component={FormInput} readOnly={false} label={"전화 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>
+                   
+                    </>
+                  ) : null
+                }
+              </div>
+
+              {/* 추가 정보 */}
               <div className={'my-2'} style={{width: '100%'}}>
-              <BadgeContainer><Badge themeColor={'secondary'} size={'large'}>추가 정보</Badge></BadgeContainer>
+                <BadgeContainer><Badge themeColor={'secondary'} size={'large'}>추가 정보</Badge></BadgeContainer>
               </div>
-              <span className={'k-form-separator'} />*/}		
-
+              <span className={'k-form-separator'} />		
+              <div className={'my-2'} style={{width: '500px'}}>
+                <Field id={"facility_number"} name={"facility_number"} component={FormMaskedTextBox}  readOnly={false} mask="00000000" label={"요양기관 번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>              
+                <Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />
+                <Field id={"registration_number"} name={"registration_number"} component={FormMaskedTextBox}  readonly={false} mask="000-00-0000" label={"사업자 등록번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>
+                <Field id={'registration_file_url'} name={'registration_file_url'} imageUrl={hospitalInfo?.registration_file_url} component={FormImageInput} label={'사업자등록증 파일'} hint={''} 
+                validator={(value) => eachValidator(value,emptyValidator)}
+                />
+              </div>
 
             </fieldset>
 
             <span className={'k-form-separator'} />
-            <div className="mb-5 k-form-buttons d-flex justify-content-center">
-              <Button type={'submit'} className="sign-button" style={{width: '300px'}}>등록</Button>
+            <div className="create-hospital-form mb-5 k-form-buttons d-flex justify-content-center">
+              <Button type={showLoading ? 'button' : 'submit'} className="sign-button" style={{width: '300px'}}>
+              {showLoading ? <Loader type={'converging-spinner'} /> : "등록"}
+              </Button> 
             </div>
       
           </FormElement>
           } 
         
         />	
-        
+      <style>
+        {`
+          .k-loading-image {
+            position: relative !important;
+            height: 100px !important;
+            background-color: var(--kendo-color-primary) !important;
+          }
+        `}
+      </style>
       </div>
     </Dialog>
    ) : null

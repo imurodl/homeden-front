@@ -3,13 +3,15 @@
 import Tesseract from 'tesseract.js';
 import React, { forwardRef } from "react";
 import { FieldWrapper } from '@progress/kendo-react-form';
-import { Input, MaskedTextBox, NumericTextBox, Checkbox, ColorPicker, Switch, RadioGroup, Slider, SliderLabel, RangeSlider, TextArea, Rating, Signature } from '@progress/kendo-react-inputs';
+import { Input, MaskedTextBox, NumericTextBox, TextBox, Checkbox, ColorPicker, Switch, RadioGroup, Slider, SliderLabel, RangeSlider, TextArea, Rating, Signature } from '@progress/kendo-react-inputs';
 import { DatePicker, TimePicker, DateTimePicker, DateRangePicker, DateInput } from '@progress/kendo-react-dateinputs';
 import { Label, Error, Hint, FloatingLabel } from '@progress/kendo-react-labels';
 import { Upload } from '@progress/kendo-react-upload';
 import { DropDownList, AutoComplete, MultiSelect, ComboBox, MultiColumnComboBox, DropDownTree } from '@progress/kendo-react-dropdowns';
-import { eyeIcon } from '@progress/kendo-svg-icons';
+import { eyeIcon,searchIcon } from '@progress/kendo-svg-icons';
 import { SvgIcon } from '@progress/kendo-react-common';
+import { Button } from '@progress/kendo-react-buttons';
+import { filterBy } from '@progress/kendo-data-query';
 import { s3ImageUrlToBase64 } from 'libs';
 import { emptyImage } from 'data/defineDatas';
 //import { processTreeData, expandedState } from './shared-fm-tree-data-operations.ts';
@@ -176,7 +178,46 @@ export const FormPWInput = fieldRenderProps => {
             
         </FieldWrapper>;
 };
+export const FormInputPostZipCode = fieldRenderProps => {
+  const {
+    validationMessage,
+    touched,
+    label,
+    id,
+    valid,
+    disabled,
+    hint,
+    type,
+    optional,
+    onclickbutton,
+    ...others
+  } = fieldRenderProps;
+  const showValidationMessage = touched && validationMessage;
+  const showHint = !showValidationMessage && hint;
+  const hintId = showHint ? `${id}_hint` : '';
+  const errorId = showValidationMessage ? `${id}_error` : '';
+  return <FieldWrapper>
+            <Label editorId={id} editorValid={valid} editorDisabled={disabled} optional={optional} className="k-form-label">
+                {label}
+            </Label>
+            <div className={'k-form-field-wrap'}>
+              <div className={'d-flex flex-row'}>
+                <Input valid={valid} type={type} id={id} disabled={disabled} ariaDescribedBy={`${hintId} ${errorId}`} {...others} 
+                  style={{ width:'90%', background: (others.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                />
+                <Button className="ml-2" svgIcon={searchIcon} type="button" themeColor={'success'}  onClick={onclickbutton} />
+ 
+              </div>
+                {showHint && <Hint id={hintId}>{hint}</Hint>}
+                {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
+            </div>
+        </FieldWrapper>;
+};
 
+
+/*
+  readOnly 대문자 포함
+ */
 export const FormInput = fieldRenderProps => {
   const {
     validationMessage,
@@ -199,7 +240,9 @@ export const FormInput = fieldRenderProps => {
                 {label}
             </Label>
             <div className={'k-form-field-wrap'}>
-                <Input valid={valid} type={type} id={id} disabled={disabled} ariaDescribedBy={`${hintId} ${errorId}`} {...others} />
+                <Input valid={valid} type={type} id={id} disabled={disabled} ariaDescribedBy={`${hintId} ${errorId}`} {...others} 
+                  style={{ background: (others.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                />
                 {showHint && <Hint id={hintId}>{hint}</Hint>}
                 {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
             </div>
@@ -347,6 +390,62 @@ export const FormSwitch = fieldRenderProps => {
             </div>
         </FieldWrapper>;
 };
+
+
+export const FormTextBox = fieldRenderProps => {
+  const {
+    validationMessage,
+    touched,
+    label,
+    id,
+    valid,
+    hint,
+    optional,
+    onChangeKeyword,
+    onclickbutton,
+    ...others
+  } = fieldRenderProps;
+
+  const searchInputRef = React.useRef(null);
+  const changeKeyword = (e) => {
+    onChangeKeyword(e.target.value);
+  }
+  const keyDownHandler = (e) => {
+    if(e.key === 'Enter'){
+      onclickbutton();
+    }
+  } 
+
+
+
+  const showValidationMessage = touched && validationMessage;
+  const showHint = !showValidationMessage && hint;
+  const hintId = showHint ? `${id}_hint` : '';
+  const errorId = showValidationMessage ? `${id}_error` : '';
+  return <FieldWrapper>
+            <Label editorId={id} editorValid={valid} optional={optional} className="k-form-label">
+                {label}
+            </Label>
+            <div className={'k-form-field-wrap'}>
+              <div className={'d-flex flex-row'}>
+                  <TextBox ariaDescribedBy={`${hintId} ${errorId}`} valid={valid} id={id} {...others}
+                  style={{ background: (others.readonly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                  ref={searchInputRef}
+                  onChange={changeKeyword}
+                  onKeyDown={keyDownHandler}
+                  />
+                  <Button className="ml-2" svgIcon={searchIcon} type="button" themeColor={'success'}  onClick={onclickbutton}/>
+              </div>
+                {showHint && <Hint id={hintId}>{hint}</Hint>}
+                {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
+            </div>
+        </FieldWrapper>;
+};
+
+
+/*
+  MaskedTextBox의 readonly 는 모두 소문자
+ */
 export const FormMaskedTextBox = fieldRenderProps => {
   const {
     validationMessage,
@@ -692,6 +791,53 @@ export const FormMultiColumnComboBox = fieldRenderProps => {
             </div>
         </FieldWrapper>;
 };
+
+export const FormMultiColumnComboBox2 = fieldRenderProps => {
+  const {
+    validationMessage,
+    touched,
+    label,
+    id,
+    valid,
+    disabled,
+    hint,
+    wrapperStyle,
+    columns,
+    textField,
+    onFilterChange,
+    ...others
+  } = fieldRenderProps;
+
+  const editorRef = React.useRef(null);
+  const showValidationMessage = touched && validationMessage;
+  const showHint = !showValidationMessage && hint;
+  const hintId = showHint ? `${id}_hint` : '';
+  const errorId = showValidationMessage ? `${id}_error` : '';
+  const labelId = label ? `${id}_label` : '';
+  
+  return <FieldWrapper style={wrapperStyle}>
+            <Label id={labelId} editorRef={editorRef} editorId={id} editorValid={valid} editorDisabled={disabled} className="k-form-label">
+                {label}
+            </Label>
+            <div className={'k-form-field-wrap'}>
+                <MultiColumnComboBox 
+                  ariaLabelledBy={labelId} ariaDescribedBy={`${hintId} ${errorId}`} 
+                  ref={editorRef} valid={valid} 
+                  id={id} disabled={disabled} 
+                  filterable={true}
+                  onFilterChange={onFilterChange} 
+                  columns={columns} 
+                  textField={textField} 
+                  {...others} 
+                  />
+                {showHint && <Hint id={hintId}>{hint}</Hint>}
+                {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
+            </div>
+        </FieldWrapper>;
+};
+
+
+
 export const FormMultiSelect = fieldRenderProps => {
   const {
     validationMessage,

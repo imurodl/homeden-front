@@ -79,24 +79,24 @@ export const testCheckupReport = {
 	aiReport:
 	{
 		maxilla: {
-			caries_resin: [],          //레진
-			caries_inlay: [testShape1],          			//인레이
+			caries_resin: [],          			//레진
+			caries_inlay: [testShape1],     //인레이
 			caries_crown_rct: [],       		//크라운
-			caries_ext_implant: [],    			 //임플란트
+			caries_ext_implant: [],    			//임플란트
 			suspected_cavity: [],       //충치의심
 			restoration: [],            //수복치아
 			missing:[],                 //상실치아
 
-			hygiene_status: {type: 'string',value: 'excellent'},        //위생상태 - excellent(우수), average(보통), improvement_required(개선필요)
+			hygiene_status: {type: 'string',value: 'excellent'},   //위생상태 - excellent(우수), average(보통), improvement_required(개선필요)
 			malocclusion: {type: 'string',value: 'none'},          //부정교합 - none(없음), exists(존재), orthodontic_treatment_in_progress(교정치료중)
 			gingivitis: {type: 'string',value: 'mild'},            //치은염   - none(없음), mild(경증), severe(중증)
-			calculus: {type: 'string',value: 'severe'},              //치석     - none(없음), mild(경증), severe(중증)
+			calculus: {type: 'string',value: 'severe'},            //치석     - none(없음), mild(경증), severe(중증)
 			
 			bruxism: {type: 'boolean',value: true },               //이갈이               - boolean
 			wisdom_tooth: {type: 'boolean',value: true },          //지혜니               - boolean
 			ulcer: {type: 'boolean',value: true },                 //궤양                 - boolean
 			attrition:{type: 'boolean',value: false },             //교모 (치아 마모일종)  - boolean
-			supernumerary_tooth: {type: 'boolean',value: false },   //과잉치 (초과치아)     - boolean
+			supernumerary_tooth: {type: 'boolean',value: false },  //과잉치 (초과치아)     - boolean
 			primary_retention: {type: 'boolean',value: false }     //맹출장애 (일차 정체)  - boolean			
 		},
 		mandible: {}
@@ -223,6 +223,7 @@ export const accountInfoDef = {
 	member_type: 'D',
 	status: 1,
 	is_agree: false,
+	identity_verification_id: ''
 }
 /* 의사 추가 정보 */
 export const dentistOnlyInfoDef = {
@@ -240,7 +241,8 @@ export const dentistOnlyInfoDef = {
 
 /* 의사 추가 정보 */
 export const hospitalInfoDef = {
-	dentist_id: "",
+	selhospital: null,
+	member_id: "",
 	email: "",
 	name: "",
 	zip_code: "",
