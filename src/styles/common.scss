@@ -15,6 +15,11 @@
 }
 .k-card-header {
   background-color: var(--kendo-color-app-surface) !important;
+  border-color: transparent;
+}
+.trans-card-header {
+  background-color: transparent !important;
+  border-color: transparent;
 }
 .k-chip-label {
   font-size: medium !important; 
@@ -35,6 +40,15 @@
     cursor: pointer;
 
 }
+.span-label {
+  padding: 5px;
+  justify-content: center;
+  width: 100%;
+  //background: darkgray;
+  color: white;
+  box-shadow: 4px 3px 10px 3px #00000016;
+  border-radius: var(--kendo-border-radius-md);
+}
 .click-text {
   cursor: pointer;
   text-decoration: underline;
@@ -42,8 +56,8 @@
 }
 .img-selecor {
   cursor: pointer;
-  width: 100%;
-  height: "auto";
+  //width: 100%;
+  //height: "auto";
   border: 1px solid var(--kendo-color-border)
 }
 
@@ -582,9 +596,6 @@ text-align: center;
   font-size: 20px;
 }
 
-.k-card-header {
-  border-color: transparent;
-}
 
 .gauge-div {
   margin-top: -60px;

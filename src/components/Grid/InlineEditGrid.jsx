@@ -55,7 +55,7 @@ const customRowRender = (trElement,props) => {
 
 
 export const InlineEditGrid = (props) => {
-	const { columns, onAction, onChange, gridData, width, isShowToolBar, detailComponent, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange} = props;
+	const { columns, onAction, onChange, gridData, width, isShowToolBar, detailComponent, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange, customClassName} = props;
 	const localizationService = useLocalization();
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 
@@ -161,6 +161,7 @@ export const InlineEditGrid = (props) => {
 
 
 		<Grid 
+			className={customClassName}
 			editField={EDIT_FIELD}	
 			resizable={true}	
 			dataItemKey={dataItemKey}
@@ -212,6 +213,14 @@ export const InlineEditGrid = (props) => {
 				) : null
 			}*/}
 		</Grid>		 	
+		<style>
+			{`
+				.reduce-text-cell-grid.k-grid td, .reduce-text-cell-grid.k-grid .k-table-td {
+					white-space: nowrap !important;
+					text-overflow: clip !important;
+				}
+			`} 
+		</style>
 	</div>
 
 	);

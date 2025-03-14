@@ -13,12 +13,12 @@ import {
   CardHeader,
   CardTitle,
   CardBody,
-  CardActions,
+  CardFooter,
 } from "@progress/kendo-react-layout";
 
 
 import { Button } from '@progress/kendo-react-buttons';
-import { useGet, usePut, getFormatDate,ShowImageButtom, ShowImageImg, maskingRrn} from 'libs';
+import { useGet, usePut, getFormatDate,ShowImageButtom, ShowImageImg, maskingRrn, isEmptyObject, Loading} from 'libs';
 import { DetailGrid } from 'components/Grid/DetailGrid'
 import { statusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
@@ -72,17 +72,22 @@ const DetailComponent = (props) => {
     //  activeHospital({url:`/v1/admin/hospital/active/${detailInfo?.id}`,body:{}});
     //}
   }
+  if(isEmptyObject(memberInfo)) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
     <div className='d-flex flex-row'>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-      <Card className='mx-2' style={{width: '80%'}} >
-		  <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
+      <Card className='mx-2' style={{width: '80%'}} type="warning">
+		  <CardHeader className="trans-card-header">
 		  <CardTitle>멤버 상세 정보</CardTitle>
 		  </CardHeader>
 		  <CardBody className='d-flex flex-row'> 
-        <div className="pr-3" style={{width:'300px'}}>
-          <ShowImageImg value={memberInfo?.photo_file_url} defaultImage={defaultAvatar}/>
+        <div className="pr-3" style={{width:'120px'}}>
+          <ShowImageImg value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
         </div>
         <section className='d-flex flex-column' style={{width: '100%'}}>
           <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.rrn`)}`}</strong> {memberInfo?.rrn} </span>
@@ -186,56 +191,54 @@ export const Members = () => {
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
-		<CardHeader>
-		  <CardTitle>멤버리스트</CardTitle>
-		</CardHeader>
-		<CardBody className='d-flex flex-wrap justify-content-start flex-wrap'>    
-      
-        <DetailGrid 
-          dataItemKey={DATA_ITEM_KEY}
-          initialSort={INITIAL_SORT}
-					width={"auto"}
-					isShowToolBar={true}
-          totalFilterable={true}
-          totalPageable={true}
-          detailComponent={DetailComponent }
-					columns={[
-            { 
-              field: "1", title: `기본정보`, editable:false, filterable: false, sortable:false,
-              child: [
-                { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true },		
-                { type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"200px", editable:false, filterable: true, sortable:true},		
-                { type: "text", field: "member_type", title: `${localizationService.toLanguageString(`dbcolumms.member_type`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(memberTypeDef), editable:true  },
-                { type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(statusDef), editable:true},
-                //{ type: "text", field: "phone_number", title: `${localizationService.toLanguageString(`dbcolumms.phone_number`)}`,  width:"150px", editable:false, filterable: true, sortable:true },
-              ]
-            },
-            /*{ 
-              field: "2", title: `추가정보`, editable:false, filterable: false, sortable:false,
-              child: [
-                {  type: "text", field: "rrn", title: `${localizationService.toLanguageString(`dbcolumms.rrn`)}`, width:"150px", editable:false, filterable: true, sortable:true },
-                {  type: "text", field: "license_number", title: `${localizationService.toLanguageString(`dbcolumms.license_number`)}`, width:"100px", editable:true, filterable: true, sortable:true },
-                {  type: "image", field: "license_file_url", title: `${localizationService.toLanguageString(`dbcolumms.license_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-                {  type: "image", field: "signature_file_url", title: `${localizationService.toLanguageString(`dbcolumms.signature_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-                {  type: "image", field: "photo_file_url", title: `${localizationService.toLanguageString(`dbcolumms.photo_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-              ]
-            },*/
-            { type: "date", field: "updated", title: `${localizationService.toLanguageString(`dbcolumms.updated`)}`, width:"200px", editable:false, filterable: true, sortable:true },
-            { type: "date", field: "created", title: `${localizationService.toLanguageString(`dbcolumms.created`)}`, width:"200px", editable:false, filterable: true, sortable:true },
-            //{ type:"command",  field: "3", title: ``, editable:false, filterable: false, sortable:false}
-          ]} 
-					onChange={changeData}
-					gridData={gridData}
-          />
-
-      <section className='my-3' style={{backgroundColor: `lightgray`}}>
-        <p className='m-2'>* 기능 </p>
-        <p className='m-2'>- Admin만 조회 가능</p>
-        <p className='m-2'>- 멤버 기본정보 및 상세 정보 조회 </p>
-        <p className='m-2'>- 이미지 크게 보기 및 개인 정보 마스킹 가능 처리 표현 가능 </p>
-        <p className='m-2'>*</p>
-      </section>
-		</CardBody>
+      <CardHeader>
+        <CardTitle>멤버리스트</CardTitle>
+      </CardHeader>
+      <CardBody className='d-flex flex-wrap justify-content-start'>    
+        
+          <DetailGrid 
+            dataItemKey={DATA_ITEM_KEY}
+            initialSort={INITIAL_SORT}
+            width={"auto"}
+            isShowToolBar={false}
+            totalFilterable={true}
+            totalPageable={true}
+            detailComponent={DetailComponent }
+            columns={[
+              { 
+                field: "1", title: `기본정보`, editable:false, filterable: false, sortable:false,
+                child: [
+                  { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true },		
+                  { type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"200px", editable:false, filterable: true, sortable:true},		
+                  { type: "select", field: "member_type", title: `${localizationService.toLanguageString(`dbcolumms.member_type`)}`, width:"200px", editable:false, filterable: true, sortable:true, data: Object.values(memberTypeDef), editable:true  },
+                  { type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(statusDef), editable:true},
+                  //{ type: "text", field: "phone_number", title: `${localizationService.toLanguageString(`dbcolumms.phone_number`)}`,  width:"150px", editable:false, filterable: true, sortable:true },
+                ]
+              },
+              /*{ 
+                field: "2", title: `추가정보`, editable:false, filterable: false, sortable:false,
+                child: [
+                  {  type: "text", field: "rrn", title: `${localizationService.toLanguageString(`dbcolumms.rrn`)}`, width:"150px", editable:false, filterable: true, sortable:true },
+                  {  type: "text", field: "license_number", title: `${localizationService.toLanguageString(`dbcolumms.license_number`)}`, width:"100px", editable:true, filterable: true, sortable:true },
+                  {  type: "image", field: "license_file_url", title: `${localizationService.toLanguageString(`dbcolumms.license_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
+                  {  type: "image", field: "signature_file_url", title: `${localizationService.toLanguageString(`dbcolumms.signature_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
+                  {  type: "image", field: "photo_file_url", title: `${localizationService.toLanguageString(`dbcolumms.photo_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
+                ]
+              },*/
+              { type: "date", field: "updated", title: `${localizationService.toLanguageString(`dbcolumms.updated`)}`, width:"200px", editable:false, filterable: true, sortable:true },
+              { type: "date", field: "created", title: `${localizationService.toLanguageString(`dbcolumms.created`)}`, width:"200px", editable:false, filterable: true, sortable:true },
+              //{ type:"command",  field: "3", title: ``, editable:false, filterable: false, sortable:false}
+            ]} 
+            onChange={changeData}
+            gridData={gridData}
+            />
+      </CardBody>
+      <CardFooter>
+          <section>
+            <p className='m-1'>* Admin만 조회 가능</p>
+            <p className='m-1'>* 상세 정보 표시 항목 결정 필요 </p>
+          </section>  
+        </CardFooter>
 	  </Card>
   );
 }

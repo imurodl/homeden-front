@@ -42,6 +42,15 @@ export const useManageHospitalStore = create(set => ({
 	}
 }));
 
+/* 선택 작업 의료기관 */
+export const useSelectHospitalIdStore = create(set => ({
+	selectHospitalId: null,
+	setSelectHospitalId: (id) => {
+		set(state => ({ selectHospitalId: id }))
+	}
+}));
+
+
 
 
 

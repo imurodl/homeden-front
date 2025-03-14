@@ -116,22 +116,20 @@ export const SignUpForm = (props) => {
 		async function completeCertification(response) {
 
 			if (response?.success) {
-				
-				formRenderProps.onChange('identity_verification_id', {
-					value: response?.imp_uid
-				});
 
-				
 				/* 서버로 부터 이름/폰번호 받기 */
 				const result = await getCertificationInfo(response?.imp_uid);
-				if(result?.success && result?.code === "0000") {
-				
+				if(result?.success && result?.code === "0000") {				
 					formRenderProps.onChange('name', {
 						value: result?.data?.name
 					});
 					formRenderProps.onChange('phone_number', {
 						value: result?.data?.phone
 					});
+					formRenderProps.onChange('identity_verification_id', {
+						value: result?.data?.id
+					});
+					
 					//setMsg({visible: true,success:true, title:"본인인증",msg:"본인인증 성공"}	);
 				
 				} else {
@@ -226,9 +224,11 @@ export const SignUpForm = (props) => {
 				if(isCreate) {
 					/* 신규 가입 */
 					let result = await apiPost({url:`/v1/member/join`,body:finalData});
+					console.log(result);
 					if(result?.success) {
 						setShowLoading(false);
 						/* 가입 성공 후 로그인 페이지 */
+						setMsg({visible: true,success:true, title:"회원가입",msg:"성공"}	);
 						navigate("/signin");
 					} else {
 						setError(result?.message);
@@ -350,6 +350,28 @@ export const SignUpForm = (props) => {
 													</div>
 													<span className={'k-form-separator'} />
 				
+													{/* 본인 인증 & 이름, 폰번호 */}
+													{ isCreate ? (
+															<div className={'mt-4 d-flex flex-row-reverse'} style={{width: '400px'}}>
+																<span className="span-button align-middle" onClick={() => { onClickCertification(formRenderProps)} } 
+																	style={{width:'280px', height:'50px', backgroundColor: 'var(--kendo-color-error)'}}>본인 인증</span>
+															</div>
+														) : null
+													}
+													<div className={'my-2'} style={{width: '400px'}}>
+													{ isCreate ? 
+														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} validator={(value) => eachValidator(value,emptyValidator)}/>) : 
+														(<Field id={"name"} name={"name"} component={FormMaskedTextBox}  label={"이름"}  readonly={true} />)
+													}
+													</div>
+													<div className={'my-2 mb-5'} style={{width: '400px'}}>
+													{ isCreate ? 
+														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>) : 
+														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox}  label={"휴대폰 번호"}  readonly={false} />)
+													}											
+													</div>	
+
+													{/* 이메일, 비밀번호 */}
 													<div className={'my-2'} style={{width: '400px'}}>
 														{ isCreate ? 
 															(<Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />) : 
@@ -361,29 +383,8 @@ export const SignUpForm = (props) => {
 														(<Field id={"password"} name={"password"} component={FormPWInput} label={"비밀번호"} validator={(value) => eachValidator(value,passwordValidator)} />) : 
 														null
 													}
-													</div>		
+													</div>	
 
-
-													{ isCreate ? (
-															<div className={'mt-4 d-flex flex-row-reverse'} style={{width: '400px'}}>
-																<span className="span-button align-middle" onClick={() => { onClickCertification(formRenderProps)} } 
-																	style={{width:'280px', height:'50px', backgroundColor: 'var(--kendo-color-error)'}}>본인 인증</span>
-															</div>
-														) : null
-													}
-													<div className={'my-2'} style={{width: '400px'}}>
-													{ isCreate ? 
-														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} />) : 
-														(<Field id={"name"} name={"name"} component={FormMaskedTextBox}  label={"이름"}  readonly={true} />)
-													}
-													</div>
-													<div className={'my-2 mb-5'} style={{width: '400px'}}>
-													{ isCreate ? 
-														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} />) : 
-														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox}  label={"휴대폰 번호"}  readonly={false} />)
-													}											
-														
-													</div>									
 													{
 														( selectMemberType === "D") ? (
 															<>

@@ -22,7 +22,7 @@ export const Profile = () => {
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
 		<CardHeader>
-		  <CardTitle>프로필 정보</CardTitle>
+		  <CardTitle><h4>프로필 정보</h4></CardTitle>
 		</CardHeader>
 		<CardBody className='d-flex flex-wrap justify-content-center'>    
       <SignUpForm isCreate={false} profileData={myProfileInfo}/>   

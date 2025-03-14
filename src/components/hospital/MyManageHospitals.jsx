@@ -7,6 +7,11 @@
  */
  import React from 'react';
  import { useLocalization } from '@progress/kendo-react-intl';
+ import {
+	Card,
+	CardBody,
+  CardFooter
+} from "@progress/kendo-react-layout";
  import { useLoginInfoStore,useManageHospitalStore, setHospitalData} from 'libs';
  import { DetailGrid } from 'components/Grid/DetailGrid'
  import { emptyImage, statusDef, hospitalTypeDef} from 'data/defineDatas'
@@ -32,7 +37,8 @@ export const MyManageHospitals = (props) => {
 	}, [manageHospitals]);
 
   return  (
-    <>
+    <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", padding: '20px', display: 'flex', flex: 1}}>
+    <CardBody className='p-0 d-flex flex-wrap justify-content-start'> 
     {/* 소속 의료기관 리스트 */}
       <DetailGrid 
         dataItemKey={DATA_ITEM_KEY}
@@ -54,14 +60,14 @@ export const MyManageHospitals = (props) => {
         onAction={onActionProcess}
         gridData={gridData}
         />
-
-    <section className='my-3' style={{backgroundColor: `lightgray`}}>
-      <p className='m-2'>* 기능 </p>
-      <p className='m-2'>- 의사 권한자에게만 표시됨</p>
-      <p className='m-2'>- 관리자 권한이 존재하는 의료기관의 목록 </p>
-      <p className='m-2'>- 관리자 권한 & 의료기간 등록자 이면 기관 탈퇴 표시 (정책에 따른 세부 기능 구현 필요) </p>
-      <p className='m-2'>*</p>
-    </section>
-    </>
+      </CardBody> 
+      <CardFooter>
+        <section>
+          <p className='m-1'>*  의사 권한자에게만 표시됨</p>
+          <p className='m-1'>*  관리자 권한이 존재하는 의료기관의 목록 </p>
+          <p className='m-1'>*  관리자 권한 & 의료기간 등록자 이면 기관 탈퇴 표시 (정책에 따른 세부 기능 구현 필요) </p>
+        </section>
+      </CardFooter>
+    </Card>
   );
 }

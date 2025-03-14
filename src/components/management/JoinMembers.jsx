@@ -9,6 +9,8 @@ import React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import Enumerable from "linq";
 import { useLocalization } from '@progress/kendo-react-intl';
+import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
+import { Button } from '@progress/kendo-react-buttons';
 import {
 	Card,
 	CardHeader,
@@ -21,8 +23,12 @@ import {
 import { 
   useGet,usePut,useDelete,
   useLoginInfoStore, getFormatDate,
-  ShowImageImg,ShowImageButtom
+  ShowImageImg,ShowImageButtom,
+  isEmptyObject,
+  Loading
   } from 'libs';
+
+
 import { DetailGrid } from 'components/Grid/DetailGrid'
 import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
 import { emptyImage, statusDef, memberTypeDef, roleTypeDef, defaultAvatar} from 'data/defineDatas'
@@ -35,29 +41,25 @@ const AUTH = ['A','O','D'];
 
 
 
-/* 그리드 상세 정보 */
+/* 멤버 상세 정보 */
 const DetailComponent = (props) => {
   const {dataItem, hospitalId} = props;
   const localizationService = useLocalization();
   const queryClient = useQueryClient();
   const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
 
-  console.log(dataItem,  hospitalId, dataItem.member_id);
+  console.log("사용자 정보", dataItem,  hospitalId, dataItem.member_id);
 
-   /* 의료기관 소속 멤버 상세 조회 */
+  /* 의료기관 소속 멤버 상세 조회 */
   const { data: data2 } = useGet(`/v1/dentist/hospital/joiner/${hospitalId}/${dataItem.member_id}`,[`joinerInfo`,`${hospitalId}`,`${dataItem.member_id}`], 0,true,false);
-  const dentistAdminInfo = React.useMemo( 
+  const memberInfo = React.useMemo( 
     () => {
-      console.log("xxx", data2);
-      if(data2?.success && data2?.data) {          
-        console.log("xxx", data2?.data);
+      if(data2?.success && data2?.data) {                
           const {ext_info,...rest } =  data2?.data;
           const obExtinfo = (ext_info === "" || !ext_info) ? {} : JSON.parse(ext_info);
           const newData = Object.assign(
           {
             ...rest, 
-            //status: statusDef[rest?.status], 
-            //member_type: memberTypeDef[rest?.member_type],
             updated: getFormatDate(rest?.updated,"yyyy/MM/dd hh:mm:ss"),
             created:getFormatDate(rest?.created,"yyyy/MM/dd hh:mm:ss"),
           }, 
@@ -66,28 +68,84 @@ const DetailComponent = (props) => {
       }   
       return {};
   }, [data2]);
+  console.log(" 소속 멤버 상세 조회", memberInfo);
 
-  return (
-   
+
+  /* 멤버 role 변경 */
+  const { mutate: changeRole} = usePut(
+    [`changeRole`], [], 0, (data) => changeRoleSuccess(data), (error) => setMsg({visible: true, title:`멤버 권한 변경`,msg:`변경 실패했습니다`})
+  );
+  const changeRoleSuccess = (data) => {
+    if(data?.success) {
+      queryClient.invalidateQueries({ queryKey: [`joinerInfo`,`${hospitalId}`,`${dataItem.member_id}`] }); //무효화하고 다시 조회
+      queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`, `${hospitalId}`] }); //무효화하고 다시 조회
+      setMsg({visible: true,success:true, title:"멤버 권한 변경",msg:`성공`});
+    } else {
+      setMsg({visible: true,title:"멤버 권한 변경",msg:data?.message});
+    }
+  }
+
+  const handleChangeRole = (role) => {
+    changeRole({url:`/v1/dentist/hospital/joiner/role/${hospitalId}/${dataItem.member_id}`,body:{role:role}});
+  }
+
+  if(isEmptyObject(memberInfo)) {
+    return (
+      <Loading />
+    );
+  }
+
+  return ( 
     <div className='d-flex flex-row'>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-      {/* 등록자 상세 카드 */}
+      {/* 상세 카드 */}
       <Card className='mx-2' style={{width: '50%'}} >
         <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
         <CardTitle>멤버 추가 정보</CardTitle>
         </CardHeader>
         <CardBody className='d-flex flex-row'> 
-          <div className="pr-3" style={{width:'300px'}}>
-            <ShowImageImg value={dentistAdminInfo?.photo_file_url} defaultImage={defaultAvatar} />
+          {/* 프로필 이미지 */}
+          <div className="pr-3" style={{width:'100px'}}>
+            <ShowImageImg value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
           </div>
+          {/* 상세 정보 */}
           <section className='d-flex flex-column' style={{width: '100%'}}>
-            <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.phone_number`)}`}</strong> {dentistAdminInfo?.phone_number} </span>
-            <span className='m-1 d-flex flex-row'>
-              <strong>{`${localizationService.toLanguageString(`dbcolumms.license_number`)}`}</strong> {dentistAdminInfo?.license_number}
-              <ShowImageButtom value={dentistAdminInfo?.license_file_url}/> 
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.name`)}`}</strong> 
+            {memberInfo?.name} 
+            <BadgeContainer className='mx-2'>
+              <Badge align={{ vertical: 'top', horizontal: 'end' }} position={'outside'} themeColor={'warning'} size={'large'}>
+                {memberTypeDef[memberInfo?.member_type]}
+              </Badge>
+            </BadgeContainer>
             </span>
+
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.phone_number`)}`}</strong> {memberInfo?.phone_number} </span>
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.role`)}`}</strong> {roleTypeDef[memberInfo?.role]} </span>
+
+            {/* 추가 정보 */}
+            {memberInfo?.member_type === "D" && (
+              <span className='m-1 d-flex flex-row'>
+                <strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.license_number`)}`}</strong> {memberInfo?.license_number}
+                <ShowImageButtom value={memberInfo?.license_file_url}/> 
+              </span>
+            )}
           </section>
         </CardBody>
+        {dataItem?.join_status === 1 && (
+          <CardActions layout="end" style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`, borderWidth: '1px'}}>
+              {memberInfo?.role === 0 ? (
+                <Button type="button" fillMode="solid" themeColor="secondary" onClick={()=>handleChangeRole(1)}>
+                  관리자 권한 부여
+                </Button>
+              ) : (
+              <Button type="button" fillMode="solid" themeColor="error" onClick={()=>handleChangeRole(0)}>
+                  관리자 권한 해제
+              </Button>
+              )}
+
+
+          </CardActions>
+        )}
       </Card>
     
     </div>

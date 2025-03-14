@@ -55,9 +55,13 @@ import { Profile } from './pages/Profile.jsx'
 import { Dashboard } from './pages/Dashboard.jsx'
 import { Management } from './pages/Management.jsx'
 import { Members } from './pages/Admin/Members.jsx'
+import { Patients } from './pages/Admin/Patients.jsx'
 import { HospitalManage } from './pages/Admin/HospitalManage.jsx'
 import { Hospital } from './pages/Hospital.jsx'
 import { MdViewPage } from './pages/MdViewPage.jsx'
+import { OnlineCheckup } from './pages/OnlineCheckup.jsx'
+import { InHospitalCheckup } from './pages/InHospitalCheckup.jsx'
+import { NationalCheckup } from './pages/NationalCheckup.jsx'
 import { Test } from './pages/test.jsx'
 
 /* 사용자 정의 다국어 메시지 로드 */
@@ -104,7 +108,12 @@ const App = () => {
 
                                 <Route path="/main/dashboard" element={<Dashboard/>}/>                                
                                 <Route path="/main/management" element={<Management/>}/>
-                                
+                                <Route path="/main/onlinecheckup" element={<OnlineCheckup/>}/>
+                                <Route path="/main/inhospitalcheckup" element={<InHospitalCheckup/>}/>
+                                <Route path="/main/nationalcheckup" element={<NationalCheckup/>}/>
+
+
+                                <Route path="/main/patients" element={<Patients/>}/>
                                 <Route path="/main/members" element={<Members/>}/>
                                 <Route path="/main/hospitalmanage" element={<HospitalManage/>}/>
 

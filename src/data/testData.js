@@ -258,6 +258,39 @@ export const hospitalInfoDef = {
 	config: {}
 }
 
+export const report2datas = [
+	{
+		id: 1,
+		patient_id: "",
+		checkup_image: {},
+		question: "안녕하세요. 오늘 방문한 누구누구 입니다. 항상 어지럽고 속이 않좋아서 오늘도 무엇무엇 했는데 통증이 사라지지 않습니다.",
+		ai_report: {},
+		hospital_id: 1,
+		status: '답변', 
+		member_id: "",
+		answer: "",
+		satisfaction: 4,
+		review: "만족",
+		created: '2025-02-28 13:47:15',
+		updated: '2025-02-28 13:47:15'
+	},
+	{
+		id: 3,
+		patient_id: "",
+		checkup_image: {},
+		question: "질문222",
+		ai_report: {},
+		hospital_id: 1,
+		status: '질문', 
+		member_id: "",
+		answer: "",
+		satisfaction: 0,
+		review: "만족",
+		created: '2025-02-28 13:47:15',
+		updated: '2025-02-28 13:47:15'
+	}
+];
+
 
 
 

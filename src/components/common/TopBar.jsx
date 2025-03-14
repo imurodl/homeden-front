@@ -12,7 +12,7 @@
  import { DropDownList } from '@progress/kendo-react-dropdowns';
  import { 
 	useLoginInfoStore,useLinkedHospitalStore,
-	getLocalStorageItem
+	getLocalStorageItem,useSelectHospitalIdStore
   } from 'libs';
  import { defaultAvatar } from 'data/defineDatas';
  
@@ -23,7 +23,9 @@ export const TopBar = (props) => {
 	const {onLeftClick, onRightClick} = props;
 	const {loginInfo} = useLoginInfoStore(state => state);								//로그인정보
 	const {linkedHospitals} = useLinkedHospitalStore(state => state);			//연결의료기관리스트
+	const {setSelectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
 	const [selHp, setSelHp] = React.useState(null);
+
 
 	React.useEffect(() => {	
 		const hospitalId = getLocalStorageItem('HOMEDEN_SELECT_HOSPITAL_ID');
@@ -36,6 +38,7 @@ export const TopBar = (props) => {
 	
 	const setSelectHospital = (e) => {
 		console.log(e.value);
+		setSelectHospitalId(e.value?.id);
 		setSelHp(e.value);
 		localStorage.setItem('HOMEDEN_SELECT_HOSPITAL_ID', e.value?.id);
 	}

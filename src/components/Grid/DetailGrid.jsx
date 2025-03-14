@@ -46,7 +46,7 @@ const customRowRender = (trElement,props) => {
 };
 
 export const DetailGrid = (props) => {
-	const { columns, onAction, gridData, width, isShowToolBar, detailComponent, dataItemKey, initialSort, totalFilterable, totalPageable, selectable, onSelectionChange} = props;
+	const { columns, onAction, gridData, width, isShowToolBar, detailComponent, dataItemKey, initialSort, totalFilterable, totalPageable, selectable, onSelectionChange, customClassName} = props;
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [data, setData] = React.useState([]);
 
@@ -90,6 +90,7 @@ export const DetailGrid = (props) => {
 
 
 		<Grid 
+			className={customClassName}
 			resizable={true}	
 			dataItemKey={dataItemKey}
 			data={ process(data, dataState) }
@@ -135,12 +136,16 @@ export const DetailGrid = (props) => {
 			}
 		</Grid>		 	
 		<style>
-         {`
-            .k-detail-row {
-              background-color: lightgray !important;
-            }
-         `} 
-        </style>
+			{`
+				.k-detail-row {
+					background-color: lightgray !important;
+				}
+				.reduce-text-cell-grid.k-grid td, .reduce-text-cell-grid.k-grid .k-table-td {
+					white-space: nowrap !important;
+					text-overflow: ellipsis !important;
+				}
+			`} 
+		</style>
 	</div>
 
 	);

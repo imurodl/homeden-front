@@ -74,7 +74,7 @@ export const Hospital = () => {
 		  <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: true})}/>
 			<Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
 				<CardHeader>
-					<CardTitle>의료기관</CardTitle>
+					<CardTitle><h4>의료기관</h4></CardTitle>
 				</CardHeader>
 				<CardBody className="d-flex flex-column" >
 					<TabStrip 

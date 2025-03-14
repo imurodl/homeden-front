@@ -15,9 +15,10 @@ import { Buffer } from 'buffer';
 import { DrawerItem } from '@progress/kendo-react-layout';
 import { SvgIcon } from '@progress/kendo-react-common';
 import { Button } from '@progress/kendo-react-buttons';
-import { fileImageIcon, infoSolidIcon } from '@progress/kendo-svg-icons';
+import { fileImageIcon, infoSolidIcon, starIcon, starOutlineIcon } from '@progress/kendo-svg-icons';
 import { Window } from '@progress/kendo-react-dialogs';
 import { useInView } from "react-intersection-observer";
+
 
 
 import { statusDef, memberTypeDef, hospitalTypeDef, emptyImage  } from 'data/defineDatas'
@@ -49,6 +50,17 @@ export const FullLoading = (props) => {
 		</div>
 	)
 }
+
+export const Loading = () => {
+	return (
+		<div style={{height: '50px',width: '100%'}}>
+				<div style={{position: 'absolute',width: '100%'}}>
+						<div className="k-loading-image" />
+				</div>
+			</div>
+		);
+}
+
  
 //현재 시간 
 export const getCurrentDate = (format) => {
@@ -807,7 +819,7 @@ export const ShowImageButtom = (props) => {
 * -------------------------------------------------------------------------------------------
 * */
 export const ShowImageImg = (props) => {
-	const { value, defaultImage } = props;
+	const { value, defaultImage, height, width } = props;
 	const [visible, setVisible] = React.useState(false);
 	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth-100, height:window.innerHeight-100});
 
@@ -832,8 +844,10 @@ export const ShowImageImg = (props) => {
 	},[windowSize]);
 
 	return (
-		<div  className="mx-2">
+		<div className="mx-2">
 			<img
+					height={height??'auto'}
+					width={width??'auto'}
 					className='img-selecor'
 					src={value? value : defaultImage ? defaultImage: emptyImage}
 					alt="image_file"
@@ -953,3 +967,38 @@ export const setHospitalData= (datas) => {
 		return {...newData};
  });	  
 }
+
+
+/**
+ * DataGrid 커스텀 cell 컴포넌트
+ * @param {*} props 
+ * @returns 
+ */
+
+/* 평가 별점 cell */
+export const ReviewRankCell = (props) => {
+	const {dataItem, totalCount} = props;
+	const satisfaction = dataItem[props?.field] || 0;
+	
+	const renderStars = () => {
+		const stars = [];
+		for (let i = 0; i < totalCount; i++) {
+			if(i < satisfaction) {
+				stars.push(<SvgIcon icon={starIcon} style={{color: '#ffce2a'}} />);
+			} else {
+				stars.push(<SvgIcon icon={starOutlineIcon} />);
+			}
+		}	
+		return stars;	
+	}
+	
+
+
+  return (
+    <td {...props.tdProps} colSpan={1} >
+        <span className="reviews">
+          {renderStars()} <span className="text-info">{satisfaction}/{totalCount}</span>
+        </span>
+    </td>
+  )
+};

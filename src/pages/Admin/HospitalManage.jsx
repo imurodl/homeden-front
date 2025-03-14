@@ -18,7 +18,7 @@ import {
 } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
 
-import { useGet, usePut, getFormatToDate,getFormatDate,ShowImageButtom, ShowImageImg } from 'libs';
+import { useGet, usePut, getFormatToDate,getFormatDate,ShowImageButtom, ShowImageImg, isEmptyObject, Loading } from 'libs';
 import { DetailGrid } from 'components/Grid/DetailGrid'
 import { statusDef,hospitalTypeDef,memberTypeDef,roleTypeDef, defaultAvatar } from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
@@ -94,15 +94,19 @@ const DetailComponent = (props) => {
       activeHospital({url:`/v1/admin/hospital/active/${hospitalInfo?.id}`,body:{}});
     }
   }
-
+  if(isEmptyObject(hospitalInfo) || isEmptyObject(dentistAdminInfo)) {
+    return (
+      <Loading />
+    );
+  }
 
   return (
    
     <div className='d-flex flex-row'>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       {/* 의료기관 상세 카드 */}
-      <Card className='mx-2' style={{width: '50%'}}>
-        <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
+      <Card className='mx-2' style={{width: '50%'}} type="primary">
+        <CardHeader className="trans-card-header">
         <CardTitle>의료기관 추가정보</CardTitle>
         </CardHeader>
         <CardBody className='d-flex flex-wrap justify-content-start flex-wrap'> 
@@ -116,7 +120,7 @@ const DetailComponent = (props) => {
         </CardBody>
         {
           (hospitalInfo?.status === 0) ? (
-            <CardActions>
+            <CardActions layout="end" >
               <Button type="button" themeColor={'primary'} fillMode="solid" onClick={handleActive}>등록승인</Button>
             </CardActions>          
           ) : null
@@ -124,21 +128,21 @@ const DetailComponent = (props) => {
       </Card>
 
       {/* 등록자 상세 카드 */}
-      <Card className='mx-2' style={{width: '50%'}} >
-        <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
+      <Card className='mx-2' style={{width: '50%'}} type="warning">
+        <CardHeader className="trans-card-header">
         <CardTitle>의료기관 등록자 정보</CardTitle>
         </CardHeader>
         <CardBody className='d-flex flex-row'> 
-          <div className="pr-3" style={{width:'300px'}}>
-            <ShowImageImg value={dentistAdminInfo?.photo_file_url} defaultImage={defaultAvatar} />
+          <div className="pr-3" style={{width:'120px'}}>
+            <ShowImageImg value={dentistAdminInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
           </div>
           <section className='d-flex flex-column' style={{width: '100%'}}>
-            <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.name`)}`}</strong> {dentistAdminInfo?.name} </span>
-            <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.email`)}`}</strong> {dentistAdminInfo?.email} </span>
-            <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.phone_number`)}`}</strong> {dentistAdminInfo?.phone_number} </span>
-            <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.license_number`)}`}</strong> {dentistAdminInfo?.license_number} </span>
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.name`)}`}</strong> {dentistAdminInfo?.name} </span>
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.email`)}`}</strong> {dentistAdminInfo?.email} </span>
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.phone_number`)}`}</strong> {dentistAdminInfo?.phone_number} </span>
+            <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.license_number`)}`}</strong> {dentistAdminInfo?.license_number} </span>
             <span className='m-1 d-flex flex-row'>
-              <strong>{`${localizationService.toLanguageString(`dbcolumms.license_file_url`)}`}</strong> <ShowImageButtom value={dentistAdminInfo?.license_file_url}/> 
+              <strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.license_file_url`)}`}</strong> <ShowImageButtom value={dentistAdminInfo?.license_file_url}/> 
             </span>
           </section>
         </CardBody>
@@ -162,7 +166,7 @@ export const HospitalManage = () => {
 
   /* 의료기관 조회 */
   const { data: data1 } = useGet(`/v1/admin/hospital`,[`adminhospitallist`],0,true,false);
-  const dataList = React.useMemo( 
+  const gridData = React.useMemo( 
     () => {
       if(data1?.success && data1?.data) {   
          return data1?.data.map((data) => {
@@ -183,13 +187,29 @@ export const HospitalManage = () => {
       return [];
   }, [data1]);
 
+
+  /* 가입 대기 수 컬러 처리 */
+  const CustomCell = props => {
+    console.log("props >>>",props);
+    return (
+      <td {...props.tdProps} colSpan={1} >
+        {props?.dataItem?.status=== "가입대기" ? (
+          <>
+          <span>{props.children}</span>
+          <span className="ml-2 px-1" style={{color: 'white', backgroundColor: 'var(--kendo-color-error)'}}>신규</span>
+          </>
+        ) : (props.children)}
+      </td>
+    )
+  };
+
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <CardHeader>
         <CardTitle>의료기관 관리</CardTitle>
       </CardHeader>
-      <CardBody className='d-flex flex-wrap justify-content-start flex-wrap'> 
+      <CardBody className='d-flex flex-wrap justify-content-start'> 
         <DetailGrid 
           dataItemKey={DATA_ITEM_KEY}
           initialSort={INITIAL_SORT}
@@ -199,9 +219,9 @@ export const HospitalManage = () => {
           totalPageable={true}
           detailComponent={DetailComponent}
           columns={[
-            { type: "text", field: "id", title: `${localizationService.toLanguageString(`dbcolumms.id`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(hospitalTypeDef)},
+            //{ type: "text", field: "id", title: `${localizationService.toLanguageString(`dbcolumms.id`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(hospitalTypeDef)},
+            { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:false,cells:{data:CustomCell}},
             { type: "select", field: "type", title: `${localizationService.toLanguageString(`dbcolumms.type`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(hospitalTypeDef)},
-            { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:false},
             { type: "text", field: "address1", title: `${localizationService.toLanguageString(`dbcolumms.address1`)}`, width:"250px", editable:false, filterable: true, sortable:true, columnMenu:false },
             { type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"200px", editable:false, filterable: true, sortable:true, columnMenu:false},		
             { type: "text", field: "phone_number", title: `전화번호`,  width:"150px", editable:false, filterable: true, sortable:true },
@@ -209,7 +229,7 @@ export const HospitalManage = () => {
             { type: "date", field: "created", title: `등록일`,  width:"200px", editable:false, filterable: true, sortable:true, columnMenu:false },   
           ]} 
           onChange={()=>{}}
-          gridData={dataList}
+          gridData={gridData}
           />
       </CardBody>
 	  </Card>

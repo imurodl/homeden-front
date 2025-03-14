@@ -22,7 +22,7 @@ import { MyManageHospitals } from 'components/management/MyManageHospitals';
 
 
 const INI_TAB_ITEMS = [
-  { id: 0, title: `의료기관 및 소속 멤버 관리`, content:<MyManageHospitals />, auth:["A","O","D"]},
+  { id: 0, title: `의료기관 및 소속 멤버 관리`, content:<MyManageHospitals />, auth:["A","O","D","S"]},
 	//{ id: 1, title: `소속 멤버 관리`, content: null},
 ];
 
@@ -41,7 +41,7 @@ export const Management = () => {
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
         <CardHeader>
-          <CardTitle>관리</CardTitle>
+          <CardTitle><h4>관리</h4></CardTitle>
         </CardHeader>
         <CardBody className="d-flex flex-column" >
           <TabStrip 
@@ -51,9 +51,9 @@ export const Management = () => {
             keepTabsMounted={true}
           >
           {
-            tabItems.map((item) => 
+            tabItems.map((item,index) => 
               (!item?.auth || item?.auth.includes(loginInfo?.member_type)) && 
-                <TabStripTab title={item.title} key={item.id}>
+                <TabStripTab title={item.title} key={item.id} aria-hidden={item.id === index}>
                 {item.content}
                 </TabStripTab>
             )

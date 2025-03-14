@@ -93,6 +93,7 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 			<Column
 				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
 				editable={item?.editable??false}
+				cells={item?.cells}
 				/>
 		);
 	}

@@ -28,6 +28,11 @@ export const enMessages = {
         "address1":"주소",
         "address2":"주소상세",
         "role":"권한",
+        "question":"질문",
+        "answer":"답변",
+        "checkup_image":"검진이미지",
+        "ai_report":"AI 보고서",
+        "satisfaction":"만족도"
     },
     "custom": {
         "signUp": "signUp",

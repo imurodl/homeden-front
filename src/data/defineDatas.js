@@ -14,7 +14,7 @@ export const userSideItems = [
 	{ name: 'myProfile', text: '내 프로필', type: 'image', image: 'profile_icon.svg', route: '/main/profile',  selected: false},
 	{ name: 'changePassword', text: '비빌번호 변경', type: 'image', image: 'password_icon.svg', route: '/main/changePasspord',  selected: false},
 	{ separator: true},
-	{ name: 'createHospital',text: '의료기관', type: 'image', image: "hospital2_icon.svg", route: '/main/hospital',  selected: false, auth:["A","O","D"] },
+	{ name: 'createHospital',text: '의료기관', type: 'image', image: "hospital2_icon.svg", route: '/main/hospital',  selected: false, auth:["A","O","D","S"] },
 	{ separator: true},
 	{ name: 'terms', text: '서비스 약관', type: 'text',  route: '/main/view/tos',  selected: false},
 	{ name: 'terms', text: '개인정보 보호정책',type: 'text',  route: '/main/view/ps',  selected: false},
@@ -26,11 +26,13 @@ export const userSideItems = [
 
 export const leftSideItems = [
 	{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
-	{ name: 'a', text: '비대면 정기 검진', type: 'image', image: 'calll_healthcare_icon.svg', route: '',  selected: false, auth:["A","O","D","S",]},
-	{ name: 'b', text: '원내검진', type: 'image', image: 'healthcare_icon.svg', route: '',  selected: false, auth:["A","O","D"] },
-	{ name: 'c', text: '국가검진', type: 'image', image: 'report_clipboard_icon.svg', route: '',  selected: false, auth:["A","O","D"] },
-	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/management',  selected: false, auth:["A","O","D"] },
-	{ name: 'members', text: '멤버(A)', type: 'image', image: 'members list_icon.svg', route: '/main/members',  selected: false, auth:["A","O"] },
+	{ name: 'a', text: '비대면 정기 검진', type: 'image', image: 'calll_healthcare_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
+	{ name: 'b', text: '원내검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D"] },
+	{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
+	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/management',  selected: false, auth:["A","O","D","S"] },
+	{ separator: true},
+	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'patients list_icon.svg', route: '/main/patients',  selected: false, auth:["A","O"] },
+	{ name: 'members', text: '멤버목록(A)', type: 'image', image: 'members list_icon.svg', route: '/main/members',  selected: false, auth:["A","O"] },
 	{ name: 'hospitalmanage', text: '의료기관(A)', type: 'image', image: 'hospital2_icon.svg', route: '/main/hospitalmanage',  selected: false, auth:["A","O"] },	
 	{ separator: true},
 ];
@@ -115,6 +117,10 @@ export const linkTypeDef = {
   0:'미소속',
 	1:'승인대기',
 	2:'소속'
+}
+export const report2StatusDef = {
+	0:'질문',
+	1:'답변',
 }
 
 /* 멤버 유형 */
