@@ -156,6 +156,7 @@
 			setSelectedShapeId(null);
 		}
 	}
+	
 	//stage mouse down
 	const handleMouseDown = React.useCallback(
 		(e) => {
@@ -299,8 +300,8 @@
 							onClick={stageClick}
 							onTouchStart={stageClick}
 							onMouseDown={handleMouseDown}
-							onMousemove={handleMouseMove}
-							onMouseup={handleMouseUp}
+							//onMousemove={handleMouseMove}
+							//onMouseup={handleMouseUp}
 						>
 							<Layer>
 								{/* 배경이미지 */}

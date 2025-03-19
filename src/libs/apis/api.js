@@ -13,7 +13,7 @@
 
  import axios from "axios";
  import { jwtDecode, JwtPayload } from 'jwt-decode';
- import { getLocalStorageItem } from 'libs';
+ import { getLocalStorageItem, Log } from 'libs';
 
 
 
@@ -90,7 +90,7 @@ const checkTokenExpired = async (config) => {
 		const currentTime = Date.now()/1000;
 
 		if (decodedToken?.exp !== undefined && expTime < currentTime) {
-			console.log('토큰 갱신 필요');
+			Log('토큰 갱신 필요');
 			const result = await api2.post(`/v1/member/auth/refresh`,{}); 
 			if(result.data.code === "0000") {
 				newToken = result?.data?.data?.token;
@@ -121,9 +121,9 @@ const checkTokenExpired = async (config) => {
  */
 	export const apiGet = async (url) => {
 	try {
-		console.log('get param =======>', url);
+		Log('get param =======>', url);
 		const result = await api.get(url); 
-		console.log('get result =======>',result );
+		Log('get result =======>',result );
 		return result;
 
 	} catch (e) {
@@ -138,9 +138,9 @@ const checkTokenExpired = async (config) => {
  */
 export const apiPost = async (input) => {
 	try {
-		console.log('post param =======>',input.url, input.body);
+		Log('post param =======>',input.url, input.body);
 		const result = await api.post(input.url, input.body); 
-		console.log('post result =======>',result);
+		Log('post result =======>',result);
 		return result;
 
 	} catch (e) {
@@ -155,9 +155,9 @@ export const apiPost = async (input) => {
  */
 export const apiPatch = async (input) => {
 	try {
-		console.log('patch param =======>',input.url, input.body);
+		Log('patch param =======>',input.url, input.body);
 		const { result } = await api.patch(input.url, input.body); 
-		console.log('patch result =======>',result );
+		Log('patch result =======>',result );
 		return result;
 
 	} catch (e) {
@@ -173,9 +173,9 @@ export const apiPatch = async (input) => {
  */
 export const apiPut = async (input) => {
 	try {
-		console.log('put param =======>',input.url, input.body);
+		Log('put param =======>',input.url, input.body);
 		const result = await api.put(input.url, input.body); 
-		console.log('put result =======>',result);
+		Log('put result =======>',result);
 		return result;
 		
 	} catch (e) {
@@ -191,9 +191,9 @@ export const apiPut = async (input) => {
  */
  export const apiDelete = async (url) => {
 	try {
-		console.log('delete param  =======>', url);
+		Log('delete param  =======>', url);
 		const result = await api.delete(url); 
-		console.log('delete result =======>',result );
+		Log('delete result =======>',result );
 		return result;
 
 	} catch (e) {
@@ -251,9 +251,9 @@ loginApi.interceptors.response.use(onLoginResponse,onRejected);
 
 export const loginGet = async (url) => {
 	try {
-		console.log('get param =======>', url);
+		Log('get param =======>', url);
 		const result = await loginApi.get(url); 
-		console.log('get result =======>',result );
+		Log('get result =======>',result );
 		return result;
 	} catch (e) {
 		throw new Error();
@@ -261,9 +261,9 @@ export const loginGet = async (url) => {
 };
 export const loginPost = async (input) => {
 	try {
-		console.log('post param =======>',input.url, input.body);
+		Log('post param =======>',input.url, input.body);
 		const result = await api.post(input.url, input.body); 
-		console.log('post result =======>',result);
+		Log('post result =======>',result);
 		return result;
 
 	} catch (e) {
@@ -278,7 +278,7 @@ export const loginPost = async (input) => {
  */
  export const s3AapiPut = async (input) => {
 	try {
-		console.log('input =======>',input.url, input.body);
+		Log('input =======>',input.url, input.body);
 		const { status } = await axios.put(input.url, input.body,
 			{
 				//withCredentials: true,
@@ -288,7 +288,7 @@ export const loginPost = async (input) => {
 				},
 			}
 		); 
-		console.log('s3AapiPut result =======>',status );
+		Log('s3AapiPut result =======>',status );
 		if (status !== 200) {
 			throw new Error('failed' + status);
 		}

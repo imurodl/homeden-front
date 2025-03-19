@@ -87,7 +87,7 @@ const DetailComponent = (props) => {
 		  </CardHeader>
 		  <CardBody className='d-flex flex-row'> 
         <div className="pr-3" style={{width:'120px'}}>
-          <ShowImageImg value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
+          <ShowImageImg isPopup={true} value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
         </div>
         <section className='d-flex flex-column' style={{width: '100%'}}>
           <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.rrn`)}`}</strong> {memberInfo?.rrn} </span>

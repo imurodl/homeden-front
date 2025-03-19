@@ -106,7 +106,7 @@ const DetailComponent = (props) => {
         <CardBody className='d-flex flex-row'> 
           {/* 프로필 이미지 */}
           <div className="pr-3" style={{width:'100px'}}>
-            <ShowImageImg value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
+            <ShowImageImg isPopup={true} value={memberInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
           </div>
           {/* 상세 정보 */}
           <section className='d-flex flex-column' style={{width: '100%'}}>

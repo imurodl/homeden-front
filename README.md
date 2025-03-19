@@ -30,6 +30,8 @@ node 버전 18.18.2
 |  tesseract							| npm i tesseract.js@4.1.1																	| OCR										|
 |  buffer									| npm i buffer																							| buffer								|
 |  daum-postcod						| npm i react-daum-postcode																	| 주소검색							|
+|  clipboard-polyfill			| npm i clipboard-polyfill																	| 클립보드							|
+
 
 
 

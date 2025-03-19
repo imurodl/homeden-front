@@ -56,6 +56,9 @@ export const DetailGrid = (props) => {
 
 	/* 디테일 확장 */
 	const expandChange = (event) => {
+		console.log("expandChange",event);
+
+		
     let newData = data.map((item) => {
       if (item.id === event.dataItem.id) {
         item.expanded = !event.dataItem.expanded;

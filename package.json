@@ -40,6 +40,7 @@
     "cldr-core": "^46.1.0",
     "cldr-dates-full": "^46.1.0",
     "cldr-numbers-full": "^46.1.0",
+    "clipboard-polyfill": "^4.1.1",
     "hammerjs": "^2.0.8",
     "jwt-decode": "^4.0.0",
     "konva": "^9.3.18",

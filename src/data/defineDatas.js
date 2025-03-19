@@ -59,7 +59,8 @@ export const DR_CHECKUP_COLORS = {
 
 
  //검진항목 종류
- export const drawItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing"];
+ export const drawItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing","etc"];
+ export const drawInfoItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing"];
  export const stringItems =["hygiene_status","malocclusion","gingivitis","calculus"];
  export const boolItems =["bruxism","wisdom_tooth","ulcer","attrition","supernumerary_tooth", "primary_retention"];
 

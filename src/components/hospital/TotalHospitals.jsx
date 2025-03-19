@@ -104,7 +104,7 @@ export const TotalHospitals = (props) => {
         {visibleCreateDlg && (<CreateHospitalDlg title={"의료기관 신규 등록"} toggleDialog={onToggleCreate}/>)}
         { 
           (AUTH.includes(loginInfo?.member_type)) &&
-            <Card className="mb-3" orientation="horizontal" style={{width:'450px'}}>
+            <Card className="mb-3" orientation="horizontal" style={{width:'450px'}} type="primary">
               <CardImage src={`${process.env.PUBLIC_URL}/front_resource/background/base4.jpg`} />
               <div className="k-vbox">
                 {/*<CardHeader className='border'>

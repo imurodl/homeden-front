@@ -12,7 +12,7 @@ import React from 'react';
 import { DrawerRouterContainer } from 'components/common/DrawerRouterContainer'
 import { 
   useLoginInfoStore, useLinkedHospitalStore, useRequestHospitalStore, useManageHospitalStore, useMyProfileStore,useSelectHospitalIdStore,
-  useGet,getLocalStorageItem
+  useGet,getLocalStorageItem,Log
 } from 'libs';
 import { linkMemberTypes } from 'data/defineDatas';
 
@@ -73,7 +73,7 @@ export const Main = () => {
     } 
   },[data5]);	
   
-console.log("main",linkedHospitals, requestHospitals, manageHospitals);
+  Log("main",linkedHospitals, requestHospitals, manageHospitals);
 
   //로그인되면 표시
   return loginInfo?.member_type ? (

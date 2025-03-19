@@ -819,7 +819,7 @@ export const ShowImageButtom = (props) => {
 * -------------------------------------------------------------------------------------------
 * */
 export const ShowImageImg = (props) => {
-	const { value, defaultImage, height, width } = props;
+	const { value, defaultImage, height, width, isPopup } = props;
 	const [visible, setVisible] = React.useState(false);
 	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth-100, height:window.innerHeight-100});
 
@@ -853,13 +853,14 @@ export const ShowImageImg = (props) => {
 					alt="image_file"
 					onClick={()=> value && toggleWindow()	}
 			/>
-			{visible && 
+			{visible && isPopup && 
 				<>
 				<Window 
 					className='image-window'
-					draggable={false}
+					resizable={true}
+					draggable={true}
 					title={``} 
-					width={windowSize?.width??350} height={windowSize?.height??350}
+					initialWidth={windowSize?.width??350} initialHeight={windowSize?.height??350}
 					onClose={toggleWindow} 
 				>
  					<img
@@ -868,23 +869,23 @@ export const ShowImageImg = (props) => {
 						style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`}}
 					/>
 				</Window>
-				<style>
-				{`
-					
-					.image-window {
-						margin: 20px;
-						width: 100%;
-						height: 100%;
-						background: #ffffff;
-						box-shadow: 4px 3px 10px 3px #00000016 !important;
-						border-radius: 10px;
-						font-family: 'Roboto', sans-serif;
-						font-size: 14px;
-					}					
-				`}
-				</style>
 				</>
 			}
+			<style>
+			{`
+				
+				.image-window {
+					margin: 20px;
+					width: 100%;
+					height: 100%;
+					background: #ffffff;
+					box-shadow: 4px 3px 10px 3px #00000016 !important;
+					border-radius: 10px;
+					font-family: 'Roboto', sans-serif;
+					font-size: 14px;
+				}					
+			`}
+			</style>
 		</div>
 
 	);
@@ -984,9 +985,9 @@ export const ReviewRankCell = (props) => {
 		const stars = [];
 		for (let i = 0; i < totalCount; i++) {
 			if(i < satisfaction) {
-				stars.push(<SvgIcon icon={starIcon} style={{color: '#ffce2a'}} />);
+				stars.push(<SvgIcon icon={starIcon} style={{color: '#ffce2a'}} key={i} />);
 			} else {
-				stars.push(<SvgIcon icon={starOutlineIcon} />);
+				stars.push(<SvgIcon icon={starOutlineIcon} key={i} />);
 			}
 		}	
 		return stars;	

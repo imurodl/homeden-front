@@ -48,10 +48,6 @@
   const inView2 = true;
   const inView3 = true;
 
-   React.useEffect(() => {
-    console.log(inView3);
-   },[inView3]);
- 
  
    return (
    <div>

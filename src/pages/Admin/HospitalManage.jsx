@@ -102,10 +102,10 @@ const DetailComponent = (props) => {
 
   return (
    
-    <div className='d-flex flex-row'>
+    <div className={'k-card-group'}>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       {/* 의료기관 상세 카드 */}
-      <Card className='mx-2' style={{width: '50%'}} type="primary">
+      <Card className='mx-2' style={{width: '40%'}} type="primary">
         <CardHeader className="trans-card-header">
         <CardTitle>의료기관 추가정보</CardTitle>
         </CardHeader>
@@ -128,13 +128,13 @@ const DetailComponent = (props) => {
       </Card>
 
       {/* 등록자 상세 카드 */}
-      <Card className='mx-2' style={{width: '50%'}} type="warning">
+      <Card className='mx-2' style={{width: '40%'}} type="warning">
         <CardHeader className="trans-card-header">
         <CardTitle>의료기관 등록자 정보</CardTitle>
         </CardHeader>
         <CardBody className='d-flex flex-row'> 
           <div className="pr-3" style={{width:'120px'}}>
-            <ShowImageImg value={dentistAdminInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
+            <ShowImageImg isPopup={true} value={dentistAdminInfo?.photo_file_url} defaultImage={defaultAvatar} width={'100px'} />
           </div>
           <section className='d-flex flex-column' style={{width: '100%'}}>
             <span className='m-1'><strong className='mx-2'>{`${localizationService.toLanguageString(`dbcolumms.name`)}`}</strong> {dentistAdminInfo?.name} </span>

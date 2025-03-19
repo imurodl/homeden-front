@@ -17,6 +17,8 @@ import {
   CardSubtitle,
 } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
+import { Rating  } from '@progress/kendo-react-inputs';
+
 import { 
   isEmptyObject,
   useGet, usePut, 
@@ -30,27 +32,7 @@ import { DetailGrid } from 'components/Grid/DetailGrid'
 import { report2StatusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
 import { report2datas} from 'data/testData'
-
-
-
-const DetailComponent = (props) => {
-  const {dataItem} = props;
-  const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
-
-  return (
-    <>
-      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: true})}/>
-      <Card className='mx-2' style={{width: '95%'}}>
-       
-        <CardBody className='d-flex flex-wrap justify-content-start flex-wrap'> 
-          {/*<EditHospital data={detailInfo}/>*/}
-          
-        </CardBody>
-      </Card>
-    </>
-  );
- }
-
+import { Report2Panel } from 'components/report2/Report2Panel'
 
 
 const DATA_ITEM_KEY = "id";
@@ -97,20 +79,6 @@ export const OnlineCheckup = () => {
   }, [selectHospitalId,linkedHospitals]);
 
 
-  /* 가입 대기 수 컬러 처리 */
-  const CustomCell = props => {
-    console.log("props >>>",props);
-    return (
-      <td {...props.tdProps} colSpan={1} >
-        {props?.dataItem?.status=== "가입대기" ? (
-          <>
-          <span>{props.children}</span>
-          <span className="ml-2 px-1" style={{color: 'white', backgroundColor: 'var(--kendo-color-error)'}}>신규</span>
-          </>
-        ) : (props.children)}
-      </td>
-    )
-  };
 
 
   if(!data) {
@@ -132,7 +100,7 @@ export const OnlineCheckup = () => {
           </h1>
         </CardTitle>
         <CardSubtitle>
-          <h4>비대면 정기 검진</h4>
+          <h4>비대면 정기 검진 테스트 ...</h4>
         </CardSubtitle>
       </CardHeader>
       <CardBody className='d-flex flex-wrap justify-content-start'>     
@@ -144,7 +112,7 @@ export const OnlineCheckup = () => {
             isShowToolBar={false}
             totalFilterable={true}
             totalPageable={true}
-            detailComponent={DetailComponent}
+            detailComponent={Report2Panel}
             columns={[
               //{ type: "text", field: "id", title: `${localizationService.toLanguageString(`dbcolumms.id`)}`, width:"100px", editable:false, filterable: false, sortable:true },		
               { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true },		
@@ -153,7 +121,9 @@ export const OnlineCheckup = () => {
               { type: "date", field: "updated", title: `${localizationService.toLanguageString(`dbcolumms.updated`)}`, width:"200px", editable:false, filterable: true, sortable:true },
               { type: "text", field: "satisfaction", title: `${localizationService.toLanguageString(`dbcolumms.satisfaction`)}`, width:"200px", editable:false, filterable: true, sortable:true, 
                 cells:{data:(props) =><ReviewRankCell {...props} totalCount={5}/>}
-              } 
+              },
+              { type: "empty", field: "", title: ``,  width:"300px"}   
+
             ]} 
             gridData={report2datas}
             />
