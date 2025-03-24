@@ -89,7 +89,7 @@
 				</div>
 
 				{/*입력 영역 */}
-				{selectData && (
+				{selectData && Object.keys(selectData).length > 1 && (
 					<InfoDraw selectData={selectData} selectImage={selectImage} editMode={editMode} isAionly={isAionly} width={200} onChangeData={changeData}/>
 				)}
 				

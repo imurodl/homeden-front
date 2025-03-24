@@ -23,7 +23,7 @@
  export const ImageListPanel = React.memo(
 	(props) => {
 	const {images, data, badgeTitle, orientation, layoutWidth, layoutHeight, imageWidth, imageHeight, overflow, hAlign, vAlign, onChangeSelectImage} = props;
-	
+
 	return (
 		<div style={{overflow:`${overflow}`}}>
 			<StackLayout
@@ -51,6 +51,11 @@
 										alt="image_file"
 									/>
 									<Badge align={{vertical: 'top',horizontal: 'start'}} position={'inside'}>{key}</Badge>
+									{
+										data[key] && (
+											<Badge align={{vertical: 'top',horizontal: 'end'}} position={'inside'} themeColor='error'>{badgeTitle}</Badge>
+										)
+									}
 									
 								</BadgeContainer>
 							</div>

@@ -30,7 +30,7 @@
 				<CardHeader className="p-2" 
 					style={{display: 'flex',justifyContent:'space-between', borderBottom: 'solid 1px var(--kendo-color-border)'}}
 					>	
-						<span>{selectImage.name}</span>
+						<span>{selectImage?.name}</span>
 						{editMode &&
 							<ButtonGroup width="150px">
 								<Button svgIcon={undoIcon}></Button>
