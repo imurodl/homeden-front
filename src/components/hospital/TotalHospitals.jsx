@@ -65,7 +65,7 @@ export const TotalHospitals = (props) => {
 
   
   React.useEffect(() => {
-    console.log(totalList);
+    //console.log(totalList);
   }, [totalList]);
 
   /* 의료기관 소속 가입 요청 */
@@ -84,7 +84,7 @@ export const TotalHospitals = (props) => {
 
 
   const actionProcess = (name,id) => {
-    console.log(name,id);
+    //console.log(name,id);
     if(name === ACTION_NAME) {
       requestHospital({url:`/v1/dentist/hospital/join/request/${id}`,body:{}});
     }

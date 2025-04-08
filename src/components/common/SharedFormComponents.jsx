@@ -410,8 +410,9 @@ export const FormTextBox = fieldRenderProps => {
   } = fieldRenderProps;
 
   const searchInputRef = React.useRef(null);
+  
   const changeKeyword = (e) => {
-    onChangeKeyword(e.target.value);
+    others.onChange(e.target.value);
   }
   const keyDownHandler = (e) => {
     if(e.key === 'Enter'){
@@ -419,7 +420,8 @@ export const FormTextBox = fieldRenderProps => {
       //onclickbutton();
     }
   } 
-
+ 
+  const newProps = {...others, onChange: changeKeyword};
 
 
   const showValidationMessage = touched && validationMessage;
@@ -433,13 +435,12 @@ export const FormTextBox = fieldRenderProps => {
             <div className={'k-form-field-wrap'}>
               <div className={'d-flex flex-row'}>
                   <TextBox 
-                  //ariaDescribedBy={`${hintId} ${errorId}`} 
-                  valid={valid} id={id}
-                  style={{ background: (others?.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
-                  ref={searchInputRef}
-                  onChange={changeKeyword}
-                  onKeyDown={keyDownHandler}
-                  {...others}
+                    //ariaDescribedBy={`${hintId} ${errorId}`} 
+                    valid={valid} id={id}
+                    style={{ background: (others?.readOnly===true) ? `var(--kendo-color-base-subtle)`: `white`} } 
+                    ref={searchInputRef}
+                    onKeyDown={keyDownHandler}
+                    {...newProps}
                   />
                   <Button className="ml-2" svgIcon={searchIcon} type="button" themeColor={'success'}  onClick={onclickbutton}/>
               </div>
@@ -815,6 +816,8 @@ export const FormMultiColumnComboBox2 = fieldRenderProps => {
     ...others
   } = fieldRenderProps;
 
+  
+
   const editorRef = React.useRef(null);
   const showValidationMessage = touched && validationMessage;
   const showHint = !showValidationMessage && hint;
@@ -835,11 +838,19 @@ export const FormMultiColumnComboBox2 = fieldRenderProps => {
                   onFilterChange={onFilterChange} 
                   columns={columns} 
                   textField={textField} 
+                  //opened={true}
                   {...others} 
                   />
                 {showHint && <Hint id={hintId}>{hint}</Hint>}
                 {showValidationMessage && <Error id={errorId}>{validationMessage}</Error>}
             </div>
+            <style>
+              {`
+                .k-table-scroller {
+                  max-height: 230px !important;
+                }
+              `}
+            </style>
         </FieldWrapper>;
 };
 

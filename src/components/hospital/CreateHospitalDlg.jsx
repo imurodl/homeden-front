@@ -69,20 +69,17 @@ export const CreateHospitalDlg = (props) => {
     setKeyword(value);
   }
   const handleSearch = () => {
-    console.log("검색",keyword );
     getData();
   }
 
   /* 병원명 검색 필터 변경 */
   const handleFilterChange = event => {
     if (event) {
-      console.log("필터변경",event);
       setFilter(event.filter);
     }
   };
   const handleChange = (e) => {
-    console.log("결정",e);
-
+  
     setHospitalInfo(
       {...hospitalInfo, 
         zip_code: e.value?.postNo,
@@ -93,7 +90,6 @@ export const CreateHospitalDlg = (props) => {
       });
   }
   const handleOpen = (e) => {
-    console.log("오픈",e);
   }
 
 
@@ -132,14 +128,13 @@ export const CreateHospitalDlg = (props) => {
     setvisiblePostDlg(!visiblePostDlg);
   }
   const completePost = ( data ) => {
-    console.log(data);
     togglePostDlg();
     setHospitalInfo({...hospitalInfo, zip_code:data?.zonecode,address1: data?.address});
   }
 
   /* 등록 처리 */
 	const onClickSubmit = async (data) => {
-    console.log(data);
+
     if(data.isValid) {
       setShowLoading(true);
 
@@ -160,12 +155,11 @@ export const CreateHospitalDlg = (props) => {
       let result = await apiPost({url:`/v1/dentist/hospital/create`,body:finalData});
 
       if(result?.success) {
-        console.log("등록 성공");
+
         queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
         queryClient.invalidateQueries({ queryKey: [`my-request-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
         queryClient.invalidateQueries({ queryKey: [`dentist-all-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
 
-        
         setShowLoading(false);
         setMsg({visible: true,success:true, title:"의료기관 등록 성공",msg:"등록 신청 완료!"}	);
         
@@ -224,7 +218,7 @@ export const CreateHospitalDlg = (props) => {
    
               {/* 검색 영역 정보 */}
               <div className={'my-2'} style={{width: '500px'}}>
-                <Field defaultValue={keyword} component={FormTextBox} label={"의료기관 조회"} placeholder={"병원명 입력"} onChangeKeyword={changeKeyword} onclickbutton={handleSearch}/>    
+                <Field defaultValue={keyword} component={FormTextBox} label={"의료기관 조회"} placeholder={"병원명 입력"} onChange={changeKeyword} onclickbutton={handleSearch}/>    
               </div> 
 
               <div className={'my-2'} style={{width: '500px'}}>
@@ -232,7 +226,7 @@ export const CreateHospitalDlg = (props) => {
                     <div className="k-loading-image" />
                   ) : (
                    <Field 
-                    id={"selhospital"} name={"selhospital"} component={FormMultiColumnComboBox2} label={"의료기관 선택"} 
+                    id={"selhospital"} name={"selhospital"} wrapperStyle={{width: '500px'}} component={FormMultiColumnComboBox2} label={"의료기관 선택"} 
                     placeholder={`검색결과: ${gridData?.length}건`}
                     data={filter && gridData ? filterBy(gridData, filter) : gridData}
                     columns={hospitalColumns}
