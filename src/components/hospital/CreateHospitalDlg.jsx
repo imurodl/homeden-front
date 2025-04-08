@@ -50,7 +50,7 @@ export const CreateHospitalDlg = (props) => {
 
   const [filter, setFilter] = React.useState();
   const [keyword, setKeyword] = React.useState('');
-  
+
   
 
 
@@ -154,7 +154,16 @@ export const CreateHospitalDlg = (props) => {
 
       /* 최종 회원 등록 등록 */
       let finalData = {
-        ...newData, 
+        address1: newData?.address1, 
+        address2: newData?.address2,
+        facility_number: newData?.facility_number,
+        name: newData?.name,
+        phone_number: newData?.phone_number,
+        email: newData?.email,
+        type: newData?.type,
+        zip_code: newData?.zip_code,
+        registration_file_id: newData?.registration_file_id,
+        registration_number: newData?.registration_number,
         member_id: loginInfo?.member_id,
         config: JSON.stringify({})
       }
@@ -241,7 +250,11 @@ export const CreateHospitalDlg = (props) => {
                     onFilterChange={handleFilterChange}
                     onChange={handleChange}
                     onOpen={handleOpen}
-                    popupSettings={{width: '350px'}}
+                    popupSettings={{
+                      width: '550px',
+                      anchorAlign: {horizontal: 'right',vertical: 'bottom'},
+                      popupAlign: {horizontal: 'right',vertical: 'top'}
+                    }}
                     //required={true}
                     />
                   )
@@ -288,7 +301,7 @@ export const CreateHospitalDlg = (props) => {
               <div className={'my-2'} style={{width: '500px'}}>
                 <Field id={"facility_number"} name={"facility_number"} component={FormMaskedTextBox}  readOnly={false} mask="00000000" label={"요양기관 번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>              
                 <Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />
-                <Field id={"registration_number"} name={"registration_number"} component={FormMaskedTextBox}  readonly={false} mask="000-00-0000" label={"사업자 등록번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>
+                <Field id={"registration_number"} name={"registration_number"} component={FormMaskedTextBox}  readonly={false} mask="000-00-00000" label={"사업자 등록번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>
                 <Field id={'registration_file_url'} name={'registration_file_url'} imageUrl={hospitalInfo?.registration_file_url} component={FormImageInput} label={'사업자등록증 파일'} hint={''} 
                 validator={(value) => eachValidator(value,emptyValidator)}
                 />

@@ -824,12 +824,13 @@ export const FormMultiColumnComboBox2 = fieldRenderProps => {
   const hintId = showHint ? `${id}_hint` : '';
   const errorId = showValidationMessage ? `${id}_error` : '';
   const labelId = label ? `${id}_label` : '';
-  
+  const anchorRef = React.useRef(null);
+
   return <FieldWrapper style={wrapperStyle}>
             <Label id={labelId} editorRef={editorRef} editorId={id} editorValid={valid} editorDisabled={disabled} className="k-form-label">
                 {label}
             </Label>
-            <div className={'k-form-field-wrap'}>
+            <div className={'k-form-field-wrap'} ref={anchorRef}>
                 <MultiColumnComboBox 
                   ariaLabelledBy={labelId} ariaDescribedBy={`${hintId} ${errorId}`} 
                   ref={editorRef} valid={valid} 
@@ -839,6 +840,7 @@ export const FormMultiColumnComboBox2 = fieldRenderProps => {
                   columns={columns} 
                   textField={textField} 
                   //opened={true}
+                  popupSettings={others.popupSettings}
                   {...others} 
                   />
                 {showHint && <Hint id={hintId}>{hint}</Hint>}
@@ -849,6 +851,7 @@ export const FormMultiColumnComboBox2 = fieldRenderProps => {
                 .k-table-scroller {
                   max-height: 230px !important;
                 }
+                
               `}
             </style>
         </FieldWrapper>;
