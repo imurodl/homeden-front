@@ -94,7 +94,7 @@ export const FormImageInput = (fieldRenderProps) => {
                   className='img-selecor'
                   src={(image === '')?emptyImage:image}
                   alt="image_file"
-                  //style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`}}
+                  style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`}}
                   onClick={handleClick}
                 />
                 {/* 파일 input */}

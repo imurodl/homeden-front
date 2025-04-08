@@ -127,21 +127,29 @@ export const CreateHospitalDlg = (props) => {
   const togglePostDlg = () => {
     setvisiblePostDlg(!visiblePostDlg);
   }
-  const completePost = ( data ) => {
+  const completePost = ( data,  formRenderProps ) => {
     togglePostDlg();
-    setHospitalInfo({...hospitalInfo, zip_code:data?.zonecode,address1: data?.address});
+    //setHospitalInfo({...hospitalInfo, zip_code:data?.zonecode,address1: data?.address});
+    formRenderProps.onChange('zip_code', {value: data?.zonecode});
+    formRenderProps.onChange('address1', {value:  data?.address});
+
   }
 
   /* 등록 처리 */
 	const onClickSubmit = async (data) => {
-
+    //console.log(data);
     if(data.isValid) {
       setShowLoading(true);
 
-      const newData = Object.assign({}, data?.vaules);
-      newData.registration_file_id = await updateImage(newData?.registration_file_url, "signature", "signature_file", setError); //변경
+      const newData = Object.assign({}, data?.values);
+      console.log("newData",newData);
+
+
+      newData.registration_file_id = await updateImage(newData?.registration_file_url, "registration", "registration_file", setError); //변경
       if(!newData.registration_file_id) {
-        setError("사업자등록증 파일 업로드 실패"); return;
+        setError("사업자등록증 파일 업로드 실패"); 
+        setShowLoading(false);
+        return;
       }
 
       /* 최종 회원 등록 등록 */
@@ -159,11 +167,10 @@ export const CreateHospitalDlg = (props) => {
         queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
         queryClient.invalidateQueries({ queryKey: [`my-request-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
         queryClient.invalidateQueries({ queryKey: [`dentist-all-hospital-list`,`${loginInfo?.member_id}`] }); //무효화하고 다시 조회
-
-        setShowLoading(false);
         setMsg({visible: true,success:true, title:"의료기관 등록 성공",msg:"등록 신청 완료!"}	);
         
       } else {
+        setShowLoading(false);
         setError(result?.message);
         return;
       }
@@ -171,6 +178,7 @@ export const CreateHospitalDlg = (props) => {
       setShowLoading(false);
     } else {
       setMsg({visible: true,title:"의료기관 등록",msg:`빈항목이 존재합니다.`}	);
+      setShowLoading(false);
     }
 	};
 
@@ -183,9 +191,7 @@ export const CreateHospitalDlg = (props) => {
 
    return loginInfo?.member_type ? (
     <Dialog  title={title} onClose={toggleDialog} height={800} >
-
       <MessageDialog msg={msg} setMsg={setMsg} onOk={successSubmit}/>
-      {visiblePostDlg && <PostSearchDialog onCompletePost={completePost} onToggleDlg={togglePostDlg} />}   
 
       <div className="mx-5 my-2 d-flex justify-content-center">
         <Form  
@@ -199,6 +205,7 @@ export const CreateHospitalDlg = (props) => {
             horizontal={true}
             style={{width: 500}}
           >
+            {visiblePostDlg && <PostSearchDialog onCompletePost={(data)=>{completePost(data,formRenderProps)}} onToggleDlg={togglePostDlg} />}   
             <fieldset  className={'k-form-fieldset my-2'}>         
               {
                 formRenderProps.visited &&

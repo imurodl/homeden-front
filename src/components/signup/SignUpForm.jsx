@@ -400,7 +400,7 @@ export const SignUpForm = (props) => {
 																	/>
 																</div>	
 																<div className={'my-2'} style={{width: '400px'}}>
-																	<Field id={"license_number"} name={"license_number"} component={FormMaskedTextBox}  readonly={false} mask="000000" label={"면허번호"} 
+																	<Field id={"license_number"} name={"license_number"} component={FormMaskedTextBox}  readonly={false} mask="00000" label={"면허번호"} 
 																		validator={(value) => eachValidator(value,maskTextValidator)}
 																	/>
 																</div>
