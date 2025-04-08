@@ -30,7 +30,6 @@ import {
 
 
 import { DetailGrid } from 'components/Grid/DetailGrid'
-import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
 import { emptyImage, statusDef, memberTypeDef, roleTypeDef, defaultAvatar} from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
 

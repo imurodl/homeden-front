@@ -20,26 +20,11 @@ import { ColumnMenuTotal } from './ColumnMenu';
 //import { ColorPickerCell,DropDownCellStrAry,DropDownCellOb } from "components/Grid/InlineEditGridCommon"
 import { Checkbox, Input } from "@progress/kendo-react-inputs";
 import { orderBy, process, State, filterBy } from '@progress/kendo-data-query';
-
-
 import { HeaderTdElement } from "@progress/kendo-react-data-tools";
-
 import { statusDef,memberTypeDef, emptyExtInfo  } from 'data/defineDatas'
+import { MessageDialog } from 'components/common/MessageDialog';
 
 
-const EDIT_FIELD = "inEdit"
-
-const initialDataState = {
-	sort: [{ field: "id", dir: "desc"}],
-	take: 5,
-	skip: 0,
-	filter: {
-			logic: 'and',
-			filters: [
-				//{field:"updated",operator: "eq",value:'Thu Mar 20 2025 16:41:57 GMT+0900 (한국 표준시)'}
-			]
-	}
-};
 
 const customRowRender = (trElement,props) => {
 	const trProps = {
@@ -52,15 +37,17 @@ const customRowRender = (trElement,props) => {
 	return React.cloneElement(trElement, trProps, trElement.props.children);
 };
 
+const EDIT_FIELD = "inEdit"
 
 
 export const InlineEditGrid = (props) => {
-	const { columns, onAction, onChange, gridData, width, isShowToolBar, detailComponent, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange, customClassName} = props;
+	const { columns, emptyItem, onInsert, onUpdate, onDelete, onAction, gridData, width, height, isShowToolBar, detailComponent, initialDataState, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange, customClassName, addButtonName} = props;
 	const localizationService = useLocalization();
+	const [msg, setMsg] = React.useState({visible:false});
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
-
-
 	const [data, setData] = React.useState([]);
+
+
 
 	//초기 설정
 	/*function initDataGrid(items)  {	
@@ -76,12 +63,35 @@ export const InlineEditGrid = (props) => {
   }, [gridData]);
 
 
+	/* 디테일 확장 */
+	const expandChange = (event) => {
+		//console.log("expandChange",event);
+    let newData = data.map((item) => {
+      if (item.id === event.dataItem.id) {
+        item.expanded = !event.dataItem.expanded;
+      }
+      return item;
+    });
+    setData(newData);
+  };
+
+	const onDataStateChange = (event) => {
+		setDataState(event.dataState);
+	};
+
 	//항목 선택
 	const selectionChange = (event) => {
+		//console.log("selectionChange",event);
 		const newData = data.map((item) => item[dataItemKey]  === event?.startDataItem[dataItemKey] ? 
 		{...item, selected: true} : {...item, selected: false});
+		//console.log("selectionChange",newData);
 		setData(newData);
+		if(onSelectionChange) {
+			onSelectionChange(event?.startDataItem);
+		}
 	};
+
+	// 에디트 관련 함수 ------------------------------------------
 
 	//항목 수정 모드
 	const enterEdit = (dataItem) => {
@@ -108,22 +118,50 @@ export const InlineEditGrid = (props) => {
 	//항목 삭제
 	const removeRecord = (dataItem) => {
 		console.log(dataItem);
-		let index = data.findIndex((record) => record.id === dataItem.id);
-		data.splice(index, 1);	
-		setData([...data]);
+		//let index = data.findIndex((record) => record.id === dataItem.id);
+		//data.splice(index, 1);	
+		//setData([...data]);
+		onDelete(dataItem);
 	};
 
 	//항목 변경 (업데이트)
 	const update = (dataItem) => {
 		const targetlItem = data.find((p) => p.id === dataItem.id);
-		console.log("update",targetlItem);
-		onChange(targetlItem);
+		onUpdate(targetlItem);
   };
 
+  //새 항목 추가
+  const addNew = () => {
+		let index = data.findIndex((record) => record.id === null);
+		if(index > -1) {
+			setMsg({visible: true,title:"추가",msg:"이미 추가 작업 항목이 있습니다."});
+			return;
+		}
+    const newDataItem = {
+			...emptyItem,
+			inEdit: true,
+			id: null,
+    };
+    setData([newDataItem, ...data]);
+  };
+
+	//새 항목 버림
+	const discard = () => {
+		let index = data.findIndex((record) => record.id === null);
+		data.splice(index, 1);	
+		setData([...data]);
+  };
+
+	//항목 추가
+	const add = (dataItem) => {
+		onInsert(dataItem);
+	}
 
 	const commandCellProps = {
 		edit: enterEdit,
 		remove: removeRecord,
+		add: add,
+		discard, discard,
 		update: update,
     cancel: cancel,
 	};
@@ -137,50 +175,59 @@ export const InlineEditGrid = (props) => {
 	const customCellRender = (tdElement,props) => {
 		return React.cloneElement(tdElement, tdElement.props, tdElement.props.children);
 	};
-
-
-	/*const handleFilterChange = (event) => {
-		setFilter(event.filter);
-	};*/
-
-
-	const onDataStateChange = (event) => {
-		console.log("변화", event);
-		setDataState(event.dataState);
+	const customRowRender = (trElement,props) => {
+		const trProps = {
+			...trElement.props,
+			className: `${trElement.props.className || ''} ${
+				props.dataItem?.selected ? 'k-selected' : ''
+			}`.trim()
+		};
+	
+		return React.cloneElement(trElement, trProps, trElement.props.children);
 	};
 
 
 	return (
-	<div style={{margin: 0, width:`${width}`, overflow:`auto`}}>			
+	<div className='p-0 pt-2 m-0' style={{width:`${width}`, overflow:`auto`}}>			
+		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
 		{isShowToolBar ? 
-			<GridToolbar>			
-				
+			<GridToolbar>		
+				  <Button title="Add new" themeColor={'primary'} onClick={addNew} type="button"> {addButtonName??'항목추가'} </Button>
 			</GridToolbar>
 			: null
 			}
 
-
 		<Grid 
 			className={customClassName}
-			editField={EDIT_FIELD}	
 			resizable={true}	
 			dataItemKey={dataItemKey}
-			cellRender={customCellRender}
-			rowRender={customRowRender}
-			editable={true}
-			onItemChange={itemChange}
 			data={ process(data, dataState) }
 			{...dataState}
 			onDataStateChange={onDataStateChange}			
-			sortable={true}
+			detail={detailComponent} 
+			expandField="expanded"
+			onExpandChange={expandChange}
+
 			filterable={totalFilterable??false}
+			sortable={true}
 			pageable={(totalPageable)? {
 				buttonCount: 4,
+				//pageSizes: [initialDataState?.take, initialDataState?.take*2, initialDataState?.take*3],
 				pageSizes: [5, 10, 15],
-			}: false }	
+			}: false }		
+			//scrollable={'virtual'}
+			//rowHeight={50}	
 			selectable={selectable??false}
 			onSelectionChange={selectionChange}
-			selectedField="selected"
+			selectedField="selected"	
+
+			cellRender={customCellRender}
+			rowRender={customRowRender}
+
+			editable={true}
+			editField={EDIT_FIELD}	
+			onItemChange={itemChange}
+			style={{height: height}}
 		>
 			{/* 일반컬럼*/}
 			{ 
@@ -190,31 +237,38 @@ export const InlineEditGrid = (props) => {
 						if(item1?.child) {
 							return (
 								<Column 
-									field={item1.field} title={item1.title}  key={index1} width={item1.width??"100px"} filterable={item1?.filterable??false} sortable={item1?.sortable??false} columnMenu={(item1?.filterable)?ColumnMenuTotal:null}
+									field={item1.field} title={item1.title}  key={index1} width={item1.width??"100px"} 
+									filterable={item1?.filterable??false} sortable={item1?.sortable??false} columnMenu={(item1?.columnMenu && item1?.filterable)?ColumnMenuTotal:null}
 								>
 								{
 									item1.child.map(
 										(item, index) => {
-												return GetColumn(item, 100 + index, commandCellProps, onAction);
+												return GetColumn(item, 100 + index, (item1.type === "command") ? {...commandCellProps} : {}, onAction);
 										})
 								 }
 								</Column>
 							)
 						} else {
-							return GetColumn(item1, index1, commandCellProps, onAction);
+							return GetColumn(item1, index1, (item1.type === "command") ? {...commandCellProps} : {}, onAction);
 						}
 					})
 
 
 			}
-			{/* 커멘드 컬럼
+			{/* 커멘드 컬럼 
 			{ isVisiableCommandCell ? (
-				<Column sortable={false} filterable={false} cell={(props) => <CommandCell {...props} {...commandCellProps} />} width="200px"/>
+				<Column key="command" sortable={false} filterable={false} 
+					cell={(props) => <CommandCell {...props} {...commandCellProps} />} 
+					width="200px"
+				/>
 				) : null
 			}*/}
 		</Grid>		 	
 		<style>
 			{`
+				.k-detail-row {
+					background-color: lightgray !important;
+				}
 				.reduce-text-cell-grid.k-grid td, .reduce-text-cell-grid.k-grid .k-table-td {
 					white-space: nowrap !important;
 					text-overflow: clip !important;

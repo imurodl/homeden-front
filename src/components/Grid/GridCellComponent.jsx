@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useLocalization } from '@progress/kendo-react-intl';
-import { Checkbox, Input } from "@progress/kendo-react-inputs";
+import { Checkbox, Switch } from "@progress/kendo-react-inputs";
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { Button } from '@progress/kendo-react-buttons';
 import { fileImageIcon, filterClearIcon } from '@progress/kendo-svg-icons';
@@ -9,9 +9,11 @@ import { DatePicker } from "@progress/kendo-react-dateinputs";
 import { GridColumn as Column} from "@progress/kendo-react-grid";
 import { parseDate, formatDate} from '@progress/kendo-intl';
 import { HeaderTdElement } from "@progress/kendo-react-data-tools";
+
+
 import { isEmptyObject, setImageReSize,getFormatDate} from 'libs'
 import { sampleSignature } from 'data/testData'
-import { CommandCell, ApproveCommandCell } from './CommandCell';
+import { CommandCell,ApproveCommandCell } from './CommandCell';
 import { ColumnMenuTotal } from './ColumnMenu';
 
 /**
@@ -74,11 +76,19 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 				cell={(props) => <ActionButtonCell2 {...props} btname={item?.btname} bgcolor={item?.bgcolor} showCondition={item?.showCondition} data={item?.data} onAction={onAction} />} 
 				/>
 		);
+	} else if(item.type === "action-switch") {
+		return (
+			<Column 
+				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
+				editable={item?.editable??false}
+				cell={(props) => <ActionSwitchCell {...props} targetField={item?.targetField} onAction={onAction} />} 
+				/>
+		);
 	} else if(item.type === "command") {
 		return (
 			<Column 
 				key={index} sortable={false} filterable={false} width={item.width??"200px"} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
-				cell={(props) => <CommandCell {...props} {...commandCellProps} />} 
+				cell={(props) => <CommandCell {...props} {...commandCellProps} onlyEdit={item?.onlyEdit} />} 
 				/>
 		);
 	} else if(item.type === "approveCommand") {
@@ -91,6 +101,7 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 	} else {
 		return (
 			<Column
+				editor={item?.editor??null}
 				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
 				editable={item?.editable??false}
 				cells={item?.cells}
@@ -339,7 +350,32 @@ export const ImageCell = (props) => {
 };
 
 
+/**
+ * ActionSwitchCell
+ * -------------------------------------------------------------------------------------------
+ * 액션버튼 존재시 아이콘 존재하며 클릭하면 해당 이미지 보이기
+ * -------------------------------------------------------------------------------------------
+ * */
+export const ActionSwitchCell = (props) => {
+	const { dataItem, targetField, onAction } = props;
+	const value = dataItem[targetField];
 
+	const handleAction = (e) => {
+		onAction(dataItem,e?.value);
+	}
+	
+	if ( dataItem?.id < 0 ) {
+		return (
+			<td></td>
+		);
+	}
+
+	return (
+		<td>
+			<Switch checked={value} onChange={handleAction} />
+		</td>
+	);
+};
 
 
 /**

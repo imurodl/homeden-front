@@ -27,7 +27,7 @@ export const Main = () => {
   const {selectHospitalId, setSelectHospitalId} = useSelectHospitalIdStore(state => state);	      //선택 작업 의료기관
   
   React.useEffect(() => {
-    setSelectHospitalId(getLocalStorageItem('HOMEDEN_SELECT_HOSPITAL_ID'));
+    setSelectHospitalId(Number(getLocalStorageItem('HOMEDEN_SELECT_HOSPITAL_ID')));
   },[]);
 
 

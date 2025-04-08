@@ -34,7 +34,7 @@ import {
  import { defaultAvatar} from 'data/defineDatas'
  import { MessageDialog } from 'components/common/MessageDialog';
  import { CheckupDrawBoard } from 'components/draw/CheckupDrawBoard';
- import { EditorCustom } from 'components/report2/EditorCustom';
+ import { EditorCustom } from 'components/common/EditorCustom';
  
 
 const panes = [

@@ -7,130 +7,89 @@
  *-------------------------------------------------------------------------------------------
  */
  import React from 'react';
- import { useLocalization } from '@progress/kendo-react-intl';
- import { useNavigate } from 'react-router-dom';
- import { AppBar, AppBarSection, AppBarSpacer } from '@progress/kendo-react-layout';
- import { Card, CardHeader, CardTitle, CardBody, CardActions, CardImage, CardSubtitle } from '@progress/kendo-react-layout';
- import { Button, ButtonGroup  } from '@progress/kendo-react-buttons';
- import { Slide,Push  } from '@progress/kendo-react-animation';
-
- import { useInView } from "react-intersection-observer";
- 
+ import {
+  ListBox,
+  ListBoxToolbar,
+  processListBoxData,
+} from "@progress/kendo-react-listbox";
+const SELECTED_FIELD = "selected";
+const data = [
+  {
+    name: "Steven White",
+    selected: true,
+  },
+  {
+    name: "Nancy King",
+    selected: false,
+  },
+  {
+    name: "Nancy Davolio",
+    selected: false,
+  },
+  {
+    name: "Robert Davolio",
+    selected: false,
+  },
+  {
+    name: "Michael Leverling",
+    selected: false,
+  },
+  {
+    name: "Andrew Callahan",
+    selected: false,
+  },
+  {
+    name: "Michael Suyama",
+    selected: false,
+  },
+];
 
  
  export const Test = () => {
-  const navigate = useNavigate();
 
-  const { ref: ref1, inView: inView1, entry: entry1 } = useInView({threshold: 0.1});
-  const { ref: ref2, inView: inView2, entry: entry2 } = useInView({threshold: 0.1});
-  const { ref: ref3, inView: inView3, entry: entry3 } = useInView({threshold: 0.1});
-
-
-   React.useEffect(() => {
-    console.log(inView1,entry1?.target?.innerText    );
-    console.log(inView2,entry2?.target?.innerText    );
-    console.log(inView3,entry3?.target?.innerText    );
-   },[inView1,inView2,inView3]);
  
- 
-   return (
-   <div>
-    {/* top bar */}
-      <AppBar 
-        //themeColor={`inherit`} 
-        positionMode={`sticky`}
-        style={{backgroundColor: `#ffffff`}}
-      >
-        {/*<img src={`${logoUrl}`} alt={'kendoka'} width={250}/>*/}
-        <AppBarSpacer style={{ width: 100 }} />
-        <AppBarSection>
-          인트로 페이지로 로그인하지 않아도 보이며 서비스 설명등...
-        </AppBarSection>
-        <AppBarSpacer />
-        <AppBarSection>
-          <Button className="mx-2" type="button" fillMode={'outline'}themeColor={'primary'} onClick={()=>navigate("/signin")}>로그인</Button>
-          <Button className="mx-2" type="button" themeColor={'primary'} onClick={()=>navigate("/signup")}>신규가입 </Button>         
-        </AppBarSection>
-      </AppBar> 
+  const [employees, setEmployees] = React.useState(data);
 
-      {/* intro body */}
-      <div className='d-flex flex-column align-items-center justify-content-center'>
-          
-            <div ref={ref1} className="my-5" >
-            <Slide>
-            { inView1 ? 
-              (
-                <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                  <div className="d-flex m-3" style={{width:`400px`}}>
-                    <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro1.jpeg`} style={{maxWidth:`400px`}}/>
-                  </div>
-                  <div className="m-3 k-vbox" style={{width:`500px`}}>
-                    <CardHeader>
-                    <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>서비스 1</CardTitle>
-                    <CardSubtitle></CardSubtitle>
-                    </CardHeader>
-                    <CardBody>
-                    서비스1 에 대한 상세 설명
-                    </CardBody>
-                  </div>
-                </Card>               
-              ) : null
-            }
-            </Slide>
-            </div>
-        
-            <div ref={ref2} className="my-5" >
-            <Slide>
-            { inView2 ? 
-              (
-                <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                  <div className="m-3 k-vbox" style={{width:`500px`}}>
-                    <CardHeader>
-                    <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>서비스 2</CardTitle>
-                    <CardSubtitle></CardSubtitle>
-                    </CardHeader>
-                    <CardBody>
-                    서비스2 에 대한 상세 설명
-                    </CardBody>
-                  </div>
-                  <div className="d-flex m-3" style={{width:`400px`}}>
-                    <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro1.jpeg`} style={{maxWidth:`400px`}}/>
-                  </div>
-                </Card>               
-              ) : null
-            }
-            </Slide>
-            </div>
+  const handleItemClick = (event) => {
+    setEmployees(
+      employees.map((item) => {
+        if (item.name === event.dataItem.name) {
+          item[SELECTED_FIELD] = !item[SELECTED_FIELD];
+        } else if (!event.nativeEvent.ctrlKey) {
+          item[SELECTED_FIELD] = false;
+        }
+        return item;
+      })
+    );
+  };
+  const handleToolBarClick = (e) => {
+    let toolName = e.toolName || "";
+    let result = processListBoxData(employees, [], toolName, SELECTED_FIELD);
+    setEmployees(result.listBoxOneData);
+  };
 
-            <div ref={ref3} className="my-5" >
-            <Push>
-            { inView3 ? 
-              (
-                <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                  <div className="d-flex m-3" style={{width:`400px`}}>
-                    <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro1.jpeg`} style={{maxWidth:`400px`}}/>
-                  </div>                  
-                  <div className="m-3 k-vbox" style={{width:`500px`}}>
-                    <CardHeader>
-                    <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>서비스 3</CardTitle>
-                    <CardSubtitle></CardSubtitle>
-                    </CardHeader>
-                    <CardBody>
-                    서비스3에 대한 상세 설명
-                    </CardBody>
-                  </div>
 
-                </Card>               
-              ) : null
-            }
-            </Push>
-            
-            </div>
-      
-      </div>    
+  return (
+    <div className="container d-flex justify-content-center align-items-center">
+      <div className="col-6 text-center">
+        <h6>Employees</h6>
 
-    
-   </div>
-   );
- 
+        <ListBox
+          style={{ height: 400, width: "100%" }}
+          data={employees}
+          textField="name"
+          selectedField={SELECTED_FIELD}
+          onItemClick={(e) => handleItemClick(e)}
+          toolbar={() => (
+            <ListBoxToolbar
+              tools={["remove"]}
+              data={employees}
+              dataConnected={[]}
+              onToolClick={handleToolBarClick}
+            />
+          )}
+        />
+      </div>
+    </div>
+  )
  }

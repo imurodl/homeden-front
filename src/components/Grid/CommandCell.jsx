@@ -2,14 +2,13 @@ import * as React from 'react';
 import { Dialog, DialogActionsBar } from '@progress/kendo-react-dialogs';
 import { Button } from '@progress/kendo-react-buttons';
 
-
+/* 모든 편집 (삭제 포함) */
 export const CommandCell = props => {
-  const { dataItem } = props;
+  const { dataItem, onlyEdit } = props;
+
   const inEdit = dataItem?.inEdit??false;
   const isNewItem = dataItem.id === null;
   const [visible, setVisible] = React.useState(false);
-
-
 
   const onDeleteData = () => {
     props.remove(dataItem);
@@ -20,17 +19,34 @@ export const CommandCell = props => {
   };
 
   return <td className="k-command-cell">
-      <Button themeColor={'primary'} onClick={() => inEdit ? isNewItem ? props.add(dataItem) : props.update(dataItem) : props.edit(dataItem)}>
-          {inEdit ? isNewItem ? '추가' : '적용' : '편집모드'}
-      </Button>
-      <Button themeColor={inEdit ? isNewItem ? 'warning' : 'secondary' : 'error'} onClick={() => inEdit ? isNewItem ? props.discard(dataItem) : props.cancel(dataItem) : toggleDialog()}>
+    { !onlyEdit ? (
+      <>
+        <Button themeColor={'primary'} onClick={() => inEdit ? isNewItem ? props.add(dataItem) : props.update(dataItem) : props.edit(dataItem)}>
+            {inEdit ? isNewItem ? '추가' : '적용' : '편집모드'}
+        </Button>
+        <Button themeColor={inEdit ? isNewItem ? 'warning' : 'secondary' : 'error'} onClick={() => inEdit ? isNewItem ? props.discard(dataItem) : props.cancel(dataItem) : toggleDialog()}>
           {inEdit ? isNewItem ? '버림' : '취소' : '삭제'}
-      </Button>
+        </Button>
+      </>
+      ) : (
+      <>
+        <Button themeColor={'primary' } onClick={() => inEdit ? props.update(dataItem) : props.edit(dataItem)}>
+            {inEdit ? '적용' : '편집모드'}
+        </Button>
+          {inEdit ? (
+            <Button themeColor={'secondary'} onClick={() =>  props.cancel(dataItem)}>취소</Button>
+          ) : null
+          }
+
+      </>
+      )
+    }
+
       {visible && 
-        <Dialog title={'Delete Data'} onClose={toggleDialog} width={350}>
-            <div>Are you sure you want to delete item with ID {dataItem.name}?</div>
+        <Dialog title={'삭제'} onClose={toggleDialog} width={350}>
+            <div>{dataItem.name} 항목을 삭제하시겠습니까? </div>
             <DialogActionsBar>
-                <Button onClick={onDeleteData}>삭제</Button>
+                <Button themeColor={'error'} onClick={onDeleteData}>삭제</Button>
                 <Button onClick={toggleDialog}>취소</Button>
             </DialogActionsBar>
           </Dialog>
@@ -43,8 +59,6 @@ export const ApproveCommandCell = props => {
   const { dataItem, targetField, data, onAction } = props;
   const [visible, setVisible] = React.useState(false);
 
-
-
   const onReject = () => {
     onAction('거절', dataItem[`member_id`]);
     setVisible(!visible);
@@ -52,25 +66,7 @@ export const ApproveCommandCell = props => {
   const toggleDialog = () => {
     setVisible(!visible);
   };
-  /*const getButton1 = () => {
-    if(dataItem[targetField] === "가입대기") {
-      return (<Button themeColor={'primary'} onClick={() => onAction('승인', dataItem[`id`])}>승인</Button>)
-    } else if(dataItem[targetField] === "활성") {
-      return null;
-    } else if(dataItem[targetField] === "비활성") {
-      return (<Button themeColor={'primary'} onClick={() => onAction('활성', dataItem[`id`])}>활성</Button>)
-    }
-  }
-  const getButton2 = () => {
-    if(dataItem[targetField] === "가입대기") {
-      return (<Button themeColor={'error'} onClick={() => toggleDialog()}>거절</Button>)
-    } else if(dataItem[targetField] === "활성") {
-      return (<Button themeColor={'error'} onClick={() => onAction('비활성', dataItem[`id`])}>비활성</Button>)
-    } else if(dataItem[targetField] === "비활성") {
-      return null;
-    }
-  }*/
-
+  
   const getButton1 = () => {
     if(dataItem[targetField] === 0) {
       return (<Button themeColor={'primary'} onClick={() => onAction('승인', dataItem[`member_id`])}>승인</Button>)
@@ -89,10 +85,10 @@ export const ApproveCommandCell = props => {
           {getButton1()}
           {getButton2()}
       {visible && 
-        <Dialog title={'reject item'} onClose={toggleDialog} width={350}>
-            <div>선택 항목의 가입을 거절(비활성) 하시겠습니까? ({dataItem.name})</div>
+        <Dialog title={'거절'} onClose={toggleDialog} width={350}>
+            <div>{dataItem.name}의 가입을 거절 하시겠습니까?</div>
             <DialogActionsBar>
-                <Button onClick={onReject}>거절</Button>
+                <Button themeColor={'error'} onClick={onReject}>거절</Button>
                 <Button onClick={toggleDialog}>취소</Button>
             </DialogActionsBar>
           </Dialog>

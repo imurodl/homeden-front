@@ -38,7 +38,7 @@ export const TopBar = (props) => {
 	
 	const setSelectHospital = (e) => {
 		console.log(e.value);
-		setSelectHospitalId(e.value?.id);
+		setSelectHospitalId(Number(e.value?.id));
 		setSelHp(e.value);
 		localStorage.setItem('HOMEDEN_SELECT_HOSPITAL_ID', e.value?.id);
 	}

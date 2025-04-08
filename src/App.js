@@ -54,8 +54,11 @@ import { ChangePW } from './pages/ChangePW.jsx'
 import { Profile } from './pages/Profile.jsx'
 import { Dashboard } from './pages/Dashboard.jsx'
 import { Management } from './pages/Management.jsx'
+import { HospitalManagement } from './pages/HospitalManagement.jsx'
+
 import { Members } from './pages/Admin/Members.jsx'
 import { Patients } from './pages/Admin/Patients.jsx'
+import { TreatmentItemManage } from './pages/Admin/TreatmentItemManage.jsx'
 import { HospitalManage } from './pages/Admin/HospitalManage.jsx'
 import { Hospital } from './pages/Hospital.jsx'
 import { MdViewPage } from './pages/MdViewPage.jsx'
@@ -111,11 +114,13 @@ const App = () => {
                                 <Route path="/main/onlinecheckup" element={<OnlineCheckup/>}/>
                                 <Route path="/main/inhospitalcheckup" element={<InHospitalCheckup/>}/>
                                 <Route path="/main/nationalcheckup" element={<NationalCheckup/>}/>
+                                <Route path="/main/hpmanagement" element={<HospitalManagement/>}/>
 
 
                                 <Route path="/main/patients" element={<Patients/>}/>
                                 <Route path="/main/members" element={<Members/>}/>
                                 <Route path="/main/hospitalmanage" element={<HospitalManage/>}/>
+                                <Route path="/main/treatmentitemmanage" element={<TreatmentItemManage/>}/>
 
                                
 

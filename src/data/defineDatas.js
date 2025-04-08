@@ -26,14 +26,16 @@ export const userSideItems = [
 
 export const leftSideItems = [
 	{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
-	{ name: 'a', text: '비대면 정기 검진', type: 'image', image: 'calll_healthcare_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
+	//{ name: 'a', text: '비대면 정기 검진', type: 'image', image: 'calll_healthcare_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
 	{ name: 'b', text: '원내검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D"] },
 	{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
-	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/management',  selected: false, auth:["A","O","D","S"] },
+	//{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/management',  selected: false, auth:["A","O","D","S"] },
+	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/hpmanagement',  selected: false, auth:["A","O","D","S"] },
 	{ separator: true},
 	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'patients list_icon.svg', route: '/main/patients',  selected: false, auth:["A","O"] },
 	{ name: 'members', text: '멤버목록(A)', type: 'image', image: 'members list_icon.svg', route: '/main/members',  selected: false, auth:["A","O"] },
 	{ name: 'hospitalmanage', text: '의료기관(A)', type: 'image', image: 'hospital2_icon.svg', route: '/main/hospitalmanage',  selected: false, auth:["A","O"] },	
+	{ name: 'treatmentitemmanage', text: '치료항목관리(A)', type: 'image', image: 'treatment_items_icon.svg', route: '/main/treatmentitemmanage',  selected: false, auth:["A","O"] },	
 	{ separator: true},
 ];
 
@@ -97,7 +99,7 @@ export const memberTypeDef = {
 	O:'운영자',
 	D:'의사',
 	S:'스텝/실장',
-	P:'촬영기사'
+	E:'촬영기사'
 }
 export const statusDef = {
 	0:'가입대기',
@@ -105,6 +107,16 @@ export const statusDef = {
 	2:'비활성',
 	3:'탈퇴',
 }
+export const treatmentUnitDef = {
+	0:'치아단위',
+	1:'악단위',
+	2:'전악',
+}
+export const treatmentUnitArray = [
+	{key:0, value:'치아단위'}	,
+	{key:1, value:'악단위'},
+	{key:2, value:'전악'},
+]
 export const hospitalTypeDef = {
   0:'일반',
   1:'네트워크'
@@ -122,6 +134,11 @@ export const linkTypeDef = {
 export const report2StatusDef = {
 	0:'질문',
 	1:'답변',
+}
+
+export const defaultTypeDef = {
+  0:'',
+	1:'기본',
 }
 
 /* 멤버 유형 */

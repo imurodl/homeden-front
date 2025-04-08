@@ -819,7 +819,7 @@ export const ShowImageButtom = (props) => {
 * -------------------------------------------------------------------------------------------
 * */
 export const ShowImageImg = (props) => {
-	const { value, defaultImage, height, width, isPopup } = props;
+	const { value, defaultImage, height, width, isPopup, title} = props;
 	const [visible, setVisible] = React.useState(false);
 	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth-100, height:window.innerHeight-100});
 
@@ -840,7 +840,7 @@ export const ShowImageImg = (props) => {
 	},[visible]);
 
 	React.useEffect(() => {
-		console.log(windowSize)
+		//console.log(windowSize)
 	},[windowSize]);
 
 	return (
@@ -859,7 +859,7 @@ export const ShowImageImg = (props) => {
 					className='image-window'
 					resizable={true}
 					draggable={true}
-					title={``} 
+					title={title??``} 
 					initialWidth={windowSize?.width??350} initialHeight={windowSize?.height??350}
 					onClose={toggleWindow} 
 				>

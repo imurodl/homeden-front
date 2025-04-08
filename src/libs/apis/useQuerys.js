@@ -1,32 +1,31 @@
-import React from 'react';
+
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useQueryClient } from '@tanstack/react-query';
+//import { useQueryClient } from '@tanstack/react-query';
 import { loginGet, loginPost, apiGet, apiPost, apiPut, apiPatch, apiDelete,  s3AapiPut } from './api.js';
 
 
-//stale상태 -> inactive -> fetching -> fresh -> stale
-//Polling  -> refetchInterval
 /**
  * Api Get
  *-------------------------------------------------------------------------------------------
  * Parameter
  * - sUrl: api(get) 호출 url(string)
- * - aUueryKey: queryKey(array)
- * - iStaleTime: backend 변경 체크 주기 (number)
+ * - aQueryKey: queryKey(array)
+ * - iPollingTime: backend 재쿼리 주기 (number), 0이면 자동쿼리 안함
  * - bEnable: 쿼리자동/수동 (bool)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * gcTime: 0분 (fresh -> stale 변경에 걸리는 시간)
  * staleTime: 5분 (캐싱된 상태로 남는 시간)
  * enabled: false이면 invalidateQueries 와 refetchQueries 무시
  *-------------------------------------------------------------------------------------------
  */
-export const useGet = (sUrl, aUueryKey, iPollingTime, bEnable, iRetry) => {
+export const useGet = (sUrl, aQueryKey, iPollingTime, bEnable, iRetry) => {
 	const query = useQuery({
 		queryFn: () => apiGet(sUrl),
-		queryKey: aUueryKey,
-		refetchInterval: iPollingTime,																//주기적으로 back에서  재쿼리 (ms)
+		queryKey: aQueryKey,
+		refetchInterval: iPollingTime,																
     refetchIntervalInBackground: (iPollingTime > 0) ? true: false,
-		enabled: bEnable,																							//자동쿼리 여부
-		retry: iRetry,																								//재시도 횟수
+		enabled: bEnable,																							
+		retry: iRetry,																								
 		select: (data) => data,
 	});
 	return query;
@@ -36,17 +35,19 @@ export const useGet = (sUrl, aUueryKey, iPollingTime, bEnable, iRetry) => {
  *-------------------------------------------------------------------------------------------
  * Parameter
  * - aMutationKey: 쿼리키 (array)
+ * - aExtKey: 쿼리키 추가 키 (array)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * - onSuccess: 성공처리 콜백함수 (fn)
  * - onError: 에러처리 콜백함수 (fn)
  * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
  *-------------------------------------------------------------------------------------------
  */
-export const usePost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
+export const usePost = (aMutationKey, aExtKey, iRetry, onSuccess, onError) => {
 
 	const query =  useMutation({
 		mutationFn: (input) => apiPost(input),
 		mutationKey: aMutationKey.concat(aExtKey),
-		retry: iretry??0,				//실패시 재시도 횟수
+		retry: iRetry??0,				
 		onSuccess,
 		onError,
 	});
@@ -57,17 +58,19 @@ export const usePost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
  *-------------------------------------------------------------------------------------------
  * Parameter
  * - aMutationKey: 쿼리키 (array)
+ * - aExtKey: 쿼리키 추가 키 (array)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * - onSuccess: 성공처리 콜백함수 (fn)
  * - onError: 에러처리 콜백함수 (fn)
  * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
  *-------------------------------------------------------------------------------------------
  */
- export const usePut = (aMutationKey,aExtKey, iretry,onSuccess, onError) => {
+ export const usePut = (aMutationKey,aExtKey, iRetry, onSuccess, onError) => {
 
 	const query =  useMutation({
 		mutationFn: (input) => apiPut(input),
 		mutationKey: aMutationKey.concat(aExtKey),
-		retry: iretry??0,				//실패시 재시도 횟수
+		retry: iRetry??0,				
 		onSuccess,
 		onError,
 	});
@@ -78,17 +81,19 @@ export const usePost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
  *-------------------------------------------------------------------------------------------
  * Parameter
  * - aMutationKey: 쿼리키 (array)
+ * - aExtKey: 쿼리키 추가 키 (array)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * - onSuccess: 성공처리 콜백함수 (fn)
  * - onError: 에러처리 콜백함수 (fn)
  * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
  *-------------------------------------------------------------------------------------------
  */
- export const useDelete = (aMutationKey,aExtKey, iretry,onSuccess, onError) => {
+ export const useDelete = (aMutationKey, aExtKey, iRetry, onSuccess, onError) => {
 
 	const query =  useMutation({
 		mutationFn: (sUrl) => apiDelete(sUrl),
 		mutationKey: aMutationKey.concat(aExtKey),
-		retry: iretry??0,				//실패시 재시도 횟수
+		retry: iRetry??0,
 		onSuccess,
 		onError,
 	});
@@ -99,21 +104,23 @@ export const usePost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
 
 
 /**
- * S3Api Put
+ * S3 Api Put
  *-------------------------------------------------------------------------------------------
  * Parameter
  * - aMutationKey: 쿼리키 (array)
+ * - aExtKey: 쿼리키 추가 키 (array)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * - onSuccess: 성공처리 콜백함수 (fn)
  * - onError: 에러처리 콜백함수 (fn)
  * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
  *-------------------------------------------------------------------------------------------
  */
- export const useS3Put = (aMutationKey,aExtKey, iretry,onSuccess, onError) => {
+ export const useS3Put = (aMutationKey, aExtKey, iRetry, onSuccess, onError) => {
 
 	const query =  useMutation({
 		mutationFn: (input) => s3AapiPut(input),
 		mutationKey: aMutationKey.concat(aExtKey),
-		retry: iretry??0,				//실패시 재시도 횟수
+		retry: iRetry??0,
 		onSuccess,
 		onError,
 	});
@@ -124,34 +131,51 @@ export const usePost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
 
 
 /**
+ * Login Api Get
  * useLoginCheck (로그인 체크만 별도 처리)
  * response의 결과로 UNAUTHORIZED인 경우 로그인 페이지 자동 이동 
  *-------------------------------------------------------------------------------------------
  * Parameter
- * - aMutationKey: 쿼리키 (array)
+ * - aQueryKey: queryKey(array)
+ * - iPollingTime: backend 재쿼리 주기 (number), 0이면 자동쿼리 안함
+ * - bEnable: 쿼리자동/수동 (bool)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
  * - onSuccess: 성공처리 콜백함수 (fn)
  * - onError: 에러처리 콜백함수 (fn)
  * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
  *-------------------------------------------------------------------------------------------
  */
-export const useLoginGet = (sUrl, aUueryKey, iPollingTime, bEnable, iRetry) => {
+export const useLoginGet = (sUrl, aQueryKey, iPollingTime, bEnable, iRetry) => {
 	const query = useQuery({
 		queryFn: () => loginGet(sUrl),
-		queryKey: aUueryKey,
-		refetchInterval: iPollingTime,																	//주기적으로 back에서  재쿼리 (ms)
+		queryKey: aQueryKey,
+		refetchInterval: iPollingTime,																	
     refetchIntervalInBackground: (iPollingTime > 0) ? true: false,
-		enabled: bEnable,																								//자동쿼리 여부
-		retry: iRetry,																									//재시도 횟수
+		enabled: bEnable,																								
+		retry: iRetry??0,																									
 		select: (data) => data,
 	});
 	return query;
 };
-export const useLoginPost = (aMutationKey, aExtKey, iretry, onSuccess, onError) => {
 
+
+/**
+ * Login Api Post
+ *-------------------------------------------------------------------------------------------
+ * Parameter
+ * - aMutationKey: 쿼리키 (array)
+ * - aExtKey: 쿼리키 추가 키 (array)
+ * - iRetry: 재시도 횟수 (number), false or 0이면 재시도 안함
+ * - onSuccess: 성공처리 콜백함수 (fn)
+ * - onError: 에러처리 콜백함수 (fn)
+ * - input: api(post) 호출 url/body  - {url:string,body:object} (object)
+ *-------------------------------------------------------------------------------------------
+ */
+export const useLoginPost = (aMutationKey, aExtKey, iRetry, onSuccess, onError) => {
 	const query =  useMutation({
 		mutationFn: (input) => loginPost(input),
 		mutationKey: aMutationKey.concat(aExtKey),
-		retry: iretry??0,				//실패시 재시도 횟수
+		retry: iRetry??0,
 		onSuccess,
 		onError,
 	});

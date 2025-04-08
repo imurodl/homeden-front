@@ -93,10 +93,10 @@ export const OnlineCheckup = () => {
 
       <CardHeader >
         <CardTitle>
-        <h1>
-          <span className="span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
-          {selectHospital?.name}
-          </span>
+          <h1>
+            <span className="span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
+            {selectHospital?.name}
+            </span>
           </h1>
         </CardTitle>
         <CardSubtitle>

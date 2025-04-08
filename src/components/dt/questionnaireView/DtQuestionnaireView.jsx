@@ -109,10 +109,10 @@
 			footer={ () => <Footer items={data?.items??[]}/> }
 		/>
 		<style>
-        {`
+    {`
 			.k-listview-content {
-                overflow-y: auto !important;
-            }
+						overflow-y: auto !important;
+				}
 		`}
       </style>
 	  </>

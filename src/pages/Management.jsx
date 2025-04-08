@@ -15,15 +15,16 @@ import {
 import { TabStrip, TabStripTab } from "@progress/kendo-react-layout";
 
 import { 
-  useLoginInfoStore,
+  useLoginInfoStore,useSelectHospitalIdStore,
 } from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { MyManageHospitals } from 'components/management/MyManageHospitals';
+import { TreatmentItemManage } from 'components/management/TreatmentItemManage';
 
 
 const INI_TAB_ITEMS = [
   { id: 0, title: `의료기관 및 소속 멤버 관리`, content:<MyManageHospitals />, auth:["A","O","D","S"]},
-	//{ id: 1, title: `소속 멤버 관리`, content: null},
+	{ id: 1, title: `치료 항목 및 옵션 관리`, content: <TreatmentItemManage />, auth:["A","O","D","S"]},
 ];
 
 export const Management = () => {
@@ -31,6 +32,10 @@ export const Management = () => {
   const [msg, setMsg] = React.useState({visible:false});
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [tabItems, setTabItems] = React.useState(INI_TAB_ITEMS);
+  const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
+
+
+  console.log("selectHospitalId",selectHospitalId);
 
 	const handleSelectTab = (e) => {
     setSelectedTab(e.selected);

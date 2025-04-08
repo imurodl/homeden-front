@@ -109,7 +109,7 @@ const DetailComponent = (props) => {
         <CardHeader className="trans-card-header">
         <CardTitle>의료기관 추가정보</CardTitle>
         </CardHeader>
-        <CardBody className='d-flex flex-wrap justify-content-start flex-wrap'> 
+        <CardBody className='d-flex flex-wrap justify-content-start'> 
         <section className='d-flex flex-column' style={{width: '100%'}}>
             <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.registration_number`)}:`}</strong> {hospitalInfo?.registration_number} </span>
             <span className='m-1'><strong>{`${localizationService.toLanguageString(`dbcolumms.facility_number`)}:`}</strong> {hospitalInfo?.facility_number} </span>

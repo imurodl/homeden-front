@@ -1,7 +1,7 @@
 /**
- * InlineEditGrid
+ * DetailGrid
  * -------------------------------------------------------------------------------------------
- * inline 상태에서 cell 편집이 가능하도록 하는 그리드 컴포넌트
+ * DetailGrid
  * 
  * -------------------------------------------------------------------------------------------
  * */
@@ -57,8 +57,6 @@ export const DetailGrid = (props) => {
 	/* 디테일 확장 */
 	const expandChange = (event) => {
 		console.log("expandChange",event);
-
-		
     let newData = data.map((item) => {
       if (item.id === event.dataItem.id) {
         item.expanded = !event.dataItem.expanded;
@@ -109,10 +107,13 @@ export const DetailGrid = (props) => {
 				buttonCount: 4,
 				pageSizes: [5, 10, 15],
 			}: false }	
-			rowRender={customRowRender}
 			selectable={selectable??false}
-			onSelectionChange={selectionChange}
-			selectedField="selected"
+			selectedField="selected"	
+			onSelectionChange={selectionChange}		
+
+			rowRender={customRowRender}
+		
+
 		>
 			{/* 일반컬럼*/}
 			{ 

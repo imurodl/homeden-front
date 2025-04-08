@@ -191,9 +191,9 @@ export const apiPut = async (input) => {
  */
  export const apiDelete = async (url) => {
 	try {
-		Log('delete param  =======>', url);
+		console.log('delete param  =======>', url);
 		const result = await api.delete(url); 
-		Log('delete result =======>',result );
+		console.log('delete result =======>',result );
 		return result;
 
 	} catch (e) {
