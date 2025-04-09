@@ -303,6 +303,7 @@ export const CreateHospitalDlg = (props) => {
                 <Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />
                 <Field id={"registration_number"} name={"registration_number"} component={FormMaskedTextBox}  readonly={false} mask="000-00-00000" label={"사업자 등록번호"} validator={(value) => eachValidator(value,maskTextValidator)}/>
                 <Field id={'registration_file_url'} name={'registration_file_url'} imageUrl={hospitalInfo?.registration_file_url} component={FormImageInput} label={'사업자등록증 파일'} hint={''} 
+                isResize={true} resizeWidth={100} resizeHeight={100} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
                 validator={(value) => eachValidator(value,emptyValidator)}
                 />
               </div>

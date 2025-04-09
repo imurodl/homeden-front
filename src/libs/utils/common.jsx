@@ -5,6 +5,7 @@
  *-------------------------------------------------------------------------------------------
  */
 import * as React from 'react';
+import Resizer from "react-image-file-resizer";
 import { useLocalization } from '@progress/kendo-react-intl';
 import { Loader  } from "@progress/kendo-react-indicators";
 import ReactDOM from "react-dom";
@@ -1003,3 +1004,20 @@ export const ReviewRankCell = (props) => {
     </td>
   )
 };
+
+
+
+
+export const resizeFile = (file, width, height, imageType, imageQuality, rotation,outputType) =>
+	new Promise((resolve) => {                    
+		Resizer.imageFileResizer(                    
+			file,
+			width??200,
+			height??200,
+			imageType??'PNG',
+			imageQuality??100,
+			rotation??0,
+			(uri) => {resolve(uri)},
+			outputType??'base64'
+		);
+	});

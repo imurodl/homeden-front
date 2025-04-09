@@ -412,11 +412,13 @@ export const SignUpForm = (props) => {
 																</div>
 																<div className={'my-2'} style={{width: '400px'}}>
 																	<Field id={'photo_file_url'} name={"photo_file_url"} imageUrl={accountInfo?.photo_file_url} component={FormImageInput} label={"프로필사진"} 
+																	isResize={true} resizeWidth={1000} resizeHeight={1000} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
 																	validator={(value) => eachValidator(value,emptyValidator)}
 																	/>
 																</div>
 																<div className={'my-2'} style={{width: '400px'}}>
 																	<Field id={'license_file_url'} name={"license_file_url"} imageUrl={accountInfo?.license_file_url} component={FormImageInput} label={"면허증"} 
+																	isResize={true} resizeWidth={1000} resizeHeight={1000} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
 																	validator={(value) => eachValidator(value,emptyValidator)}
 																	/>
 																</div>												

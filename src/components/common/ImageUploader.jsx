@@ -8,11 +8,24 @@
 
 import * as React from 'react';
 import Tesseract from 'tesseract.js';
-import { getImageType,updateImage } from 'libs';
+import { getImageType,updateImage,resizeFile } from 'libs';
 
 
 export const ImageUploader = (props) => {
-	const {data, width, height, prefix, onChangeFileId} = props;
+	const {
+		data, 
+		width, 
+		height, 
+		prefix, 
+		onChangeFileId,
+		isResize,
+    resizeWidth,
+    resizeHeight,
+    resizeRotation,
+    resizeImageType,
+    resizeImageQuality,
+    resizeOutputType
+	} = props;
 	const inputRef = React.useRef(null);
 	const [image, setImage] = React.useState(data);
 
@@ -45,7 +58,7 @@ export const ImageUploader = (props) => {
 
 	/* 로컬 파일 */
 	const changeImage = React.useCallback(
-		(e) => {
+		async (e) => {
 		e.preventDefault();
 		const file = e.target.files?.[0];
 		if (!file) {
@@ -53,17 +66,31 @@ export const ImageUploader = (props) => {
 			return;
 		}
 
-		/* 로컬 이미지 파일 */
-		const fileReader = new FileReader();
-		fileReader.readAsDataURL(file);
-		fileReader.onload = () => {        
+		//이미지 리사이즈
+		if(isResize??false) {
+			const resizedFile = await resizeFile(file, resizeWidth, resizeHeight, resizeImageType, resizeImageQuality, resizeRotation, resizeOutputType);
 			setImage({
 				file: file,
 				filename: file.name,
-				file_url: fileReader.result,
+				file_url: resizedFile,
 				size: file.size
 			});
-		};
+
+		} else {
+			/* 로컬 이미지 파일 */
+			const fileReader = new FileReader();
+			fileReader.readAsDataURL(file);
+			fileReader.onload = () => {        
+				setImage({
+					file: file,
+					filename: file.name,
+					file_url: fileReader.result,
+					size: file.size
+				});
+			};
+		}
+
+		
 
 	},[setImage]);
 

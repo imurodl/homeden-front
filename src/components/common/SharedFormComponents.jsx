@@ -1,6 +1,7 @@
 
 //import * as React from 'react';
 import Tesseract from 'tesseract.js';
+import Resizer from "react-image-file-resizer";
 import React, { forwardRef } from "react";
 import { FieldWrapper } from '@progress/kendo-react-form';
 import { Input, MaskedTextBox, NumericTextBox, TextBox, Checkbox, ColorPicker, Switch, RadioGroup, Slider, SliderLabel, RangeSlider, TextArea, Rating, Signature } from '@progress/kendo-react-inputs';
@@ -12,7 +13,7 @@ import { eyeIcon,searchIcon } from '@progress/kendo-svg-icons';
 import { SvgIcon } from '@progress/kendo-react-common';
 import { Button } from '@progress/kendo-react-buttons';
 import { filterBy } from '@progress/kendo-data-query';
-import { s3ImageUrlToBase64 } from 'libs';
+import { resizeFile } from 'libs';
 import { emptyImage } from 'data/defineDatas';
 //import { processTreeData, expandedState } from './shared-fm-tree-data-operations.ts';
 import { sampleSignature } from 'data/testData';
@@ -30,6 +31,13 @@ export const FormImageInput = (fieldRenderProps) => {
     type,
     optional,
     imageUrl,
+    isResize,
+    resizeWidth,
+    resizeHeight,
+    resizeRotation,
+    resizeImageType,
+    resizeImageQuality,
+    resizeOutputType,
     ...others
   } = fieldRenderProps;
   
@@ -54,7 +62,7 @@ export const FormImageInput = (fieldRenderProps) => {
 
   /* 로컬 파일 */
   const changeImage = React.useCallback(
-    (e) => {
+    async (e) => {
       e.preventDefault();
       const file = e.target.files?.[0];
       setFilename(e.target?.value);
@@ -63,14 +71,20 @@ export const FormImageInput = (fieldRenderProps) => {
         alert("파일이 없습니다.");
         return;
       }
+      //이미지 리사이즈
+      if(isResize??false) {
+        const resizedFile = await resizeFile(file, resizeWidth, resizeHeight, resizeImageType, resizeImageQuality, resizeRotation, resizeOutputType);
+        setImage(resizedFile);
 
-      /* 로컬 이미지 파일 -> base64 */
-      const fileReader = new FileReader();
-      fileReader.readAsDataURL(file);       //base64
-      fileReader.onload = () => {   
-        setImage(fileReader.result);
-      };
-
+      } else {
+        /* 로컬 이미지 파일 -> base64 */
+        const fileReader = new FileReader();
+        fileReader.readAsDataURL(file);       //base64
+        fileReader.onload = () => {   
+          setImage(fileReader.result);
+        }; 
+      }
+      
   },[setImage]);
 
 	const handleClick = () => {

@@ -94,7 +94,10 @@
 										(image?.file_id) > 0 ? (
 											<>
 												<ShowImageImg isPopup={true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
-												<Badge align={{vertical: 'top',horizontal: 'start'}} position={'inside'} style={{ top: 1,left: 10,}} >{image?.filename}</Badge>
+												<Badge 
+													align={{vertical: 'top',horizontal: 'start'}} position={'inside'} 
+													style={{ top: 1, left: 10, maxWidth: `150px`, textOverflow: `ellipsis`, overflow: `hidden`, whiteSpace: `nowrap`,display: `block`}} 
+													>{image?.filename}</Badge>
 												{	editMode && 
 														<Button svgIcon={xCircleIcon} size={'small'} type="button" themeColor='error' rounded={'full'}
 															onClick={() => deleteImage(index)}
@@ -104,7 +107,9 @@
 											</>
 										) : (
 											<>
-											<ImageUploader data={image} width={imageWidth} height={imageHeight} prefix={imagePath} onChangeFileId={(fileid) => addImage(index,fileid)} />
+											<ImageUploader data={image} width={imageWidth} height={imageHeight} prefix={imagePath} onChangeFileId={(fileid) => addImage(index,fileid)} 
+												isResize={true} resizeWidth={1500} resizeHeight={1500} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
+											/>
 											</>
 										)
 									}
