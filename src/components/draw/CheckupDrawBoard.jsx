@@ -48,7 +48,6 @@ export const CheckupDrawBoard = (props) => {
 	},[selectData]);
 
 	const changeData = (newData) => {
-		console.log("newData",newData);
 		setSelectData(newData);
 	  onChangeCheckkupData({...data, [selectImage?.name]:newData });
 	}

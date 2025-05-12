@@ -11,7 +11,14 @@ import { cancelIcon, editToolsIcon, plusIcon, userIcon } from '@progress/kendo-s
 import { Line, Image, Circle, Rect, Transformer, Group } from 'react-konva';
 import Enumerable from "linq";
 import useImage from 'use-image';
-import { DR_CHECKUP_COLORS } from 'data/defineDatas';
+//import { DR_CHECKUP_COLORS } from 'data/defineDatas';
+
+const DR_CHECKUP_COLORS = {
+	resin: '#93E59A',
+	inlay: '#FFDD66',
+	crown: '#FE8E7F',
+	implant: '#B5B6B8'
+  };
 
 
 //원점을 기준으로 x,y 좌표 변환

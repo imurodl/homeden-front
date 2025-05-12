@@ -6,7 +6,6 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useLocalization } from '@progress/kendo-react-intl';
 import {
   Card,
@@ -17,23 +16,22 @@ import {
 } from "@progress/kendo-react-layout";
 
 
-import { Button } from '@progress/kendo-react-buttons';
-import { useGet, usePut, getFormatDate,ShowImageButtom, ShowImageImg, maskingRrn, isEmptyObject, Loading} from 'libs';
-import { DetailGrid } from 'components/Grid/DetailGrid'
-import { statusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
-import { MessageDialog } from 'components/common/MessageDialog';
 
+import { useGet, usePut, getFormatDate,ShowImageButtom, ShowImageImg, maskingRrn, Loading, BadgeSpan, FullLoading} from 'libs';
+import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
+import { statusDef, memberTypeDef, emptyExtInfo, defaultAvatar  } from 'data/defineDatas'
+import { MessageDialog } from 'components/common/MessageDialog';
+import { HighlightCell } from 'components/Grid/CommandCell';
 
 
 /* 멤버 상세 정보 */
 const DetailComponent = (props) => {
   const {dataItem} = props;
   const localizationService = useLocalization();
-  const queryClient = useQueryClient();
   const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
 
   /* 의료기관 소속 멤버 상세 조회 */
-  const { data } = useGet(`/v1/admin/member/${dataItem?.member_id}`,[`memberInfo`,`${dataItem.member_id}`],0,true,false);
+  const { data, isLoading } = useGet(`/v1/admin/member/${dataItem?.member_id}`,[`memberInfo`,`${dataItem.member_id}`],0,true,false);
   const memberInfo = React.useMemo( 
     () => {
       if(data?.success && data?.data) {          
@@ -42,8 +40,6 @@ const DetailComponent = (props) => {
           const newData = Object.assign(
             {
               ...rest, 
-              //status: statusDef[rest?.status], 
-              //member_type: memberTypeDef[rest?.member_type],
               updated: getFormatDate(rest?.updated,"yyyy/MM/dd hh:mm:ss"),
               created:getFormatDate(rest?.created,"yyyy/MM/dd hh:mm:ss"),
             }, 
@@ -57,22 +53,9 @@ const DetailComponent = (props) => {
       return {};
   }, [data]);
   
-  /* 의료기관 활성 수정 */
-  const { mutate: activeHospital } = usePut([`activeHospital`], [], 0, (data) => activeSuccess(data), (error) => setMsg({visible: true, title:"의료기관 등록 승인",msg:"승인 실패했습니다."}) );
-  const activeSuccess = (data) => {
-    if(data?.success) {
-      queryClient.invalidateQueries({ queryKey: ["allMemberList"] }); //무효화하고 다시 조회
-      setMsg({visible: true,success:true, title:"멤버 활성",msg:`성공`});
-    } else {
-      setMsg({visible: true,title:"멤버 활성",msg:data?.message});
-    }
-  }
-  const handleActive = () => {
-    //if(detailInfo?.id) {
-    //  activeHospital({url:`/v1/admin/hospital/active/${detailInfo?.id}`,body:{}});
-    //}
-  }
-  if(isEmptyObject(memberInfo)) {
+
+
+  if(isLoading) {
     return (
       <Loading />
     );
@@ -83,7 +66,7 @@ const DetailComponent = (props) => {
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <Card className='mx-2' style={{width: '80%'}} type="warning">
 		  <CardHeader className="trans-card-header">
-		  <CardTitle>멤버 상세 정보</CardTitle>
+		  <CardTitle><strong>멤버 상세 정보</strong></CardTitle>
 		  </CardHeader>
 		  <CardBody className='d-flex flex-row'> 
         <div className="pr-3" style={{width:'120px'}}>
@@ -100,13 +83,6 @@ const DetailComponent = (props) => {
           </span>
         </section>
       </CardBody>
-      {
-        /*(memberInfo?.status === 1) ? (
-          <CardActions>
-            <Button type="button" themeColor={'primary'} fillMode="solid" onClick={handleActive}>등록승인</Button>
-          </CardActions>          
-        ) : null*/
-      }
       </Card>
     
     </div>
@@ -114,6 +90,28 @@ const DetailComponent = (props) => {
   );
 };
 
+
+/* 상태 표시 Cell */
+const StatusCustomCell = props => {
+  const {dataItem} = props;
+  const getBadgeStyle = (status) => {
+    switch(status) {
+      case '가입대기':
+      case '활성':
+        return { backgroundColor: '#e8f5e9', color: '#388e3c' };
+      case '비활성':
+      case '탈퇴':
+        return { backgroundColor: '#ffd3cc', color: '#c72600' };
+      default:
+        return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+    }
+  };
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
+     <BadgeSpan colorStyle={getBadgeStyle(dataItem?.status_name)} text={dataItem?.status_name} />
+    </td>
+  );
+};
 
 
 const DATA_ITEM_KEY = "id";
@@ -125,7 +123,7 @@ export const Members = () => {
   const [msg, setMsg] = React.useState({visible:false});
 
   /* 멤버리스트 조회 */
-  const { data } = useGet(`/v1/admin/member/list`,[`allMemberList`],0,true,false);
+  const { data, isLoading } = useGet(`/v1/admin/member/list`,[`allMemberList`],0,true,false);
   const gridData = React.useMemo( 
     () => {
       if(data?.success && data?.data) {   
@@ -135,7 +133,7 @@ export const Members = () => {
           const newData = Object.assign(
             {
               ...rest, 
-              status: statusDef[rest?.status], 
+              status_name: statusDef[rest?.status], 
               member_type: memberTypeDef[rest?.member_type],
               updated: getFormatDate(rest?.updated,"yyyy/MM/dd"),
               created:getFormatDate(rest?.created,"yyyy/MM/dd"),
@@ -147,46 +145,13 @@ export const Members = () => {
       return [];
   }, [data]);
 
+  
 
-  /* 멤버 수정 */
-  const { mutate: memberUpdate} = usePut(
-      [`memberUpdate`], [], 0, (data) => updateSuccess(data), (error) => updateFailed(error)
-    );
-  const updateSuccess = (data) => {
-    if(data?.success) {
-      console.log("성공",data);
-       setMsg({visible: true, success:true, title:"멤버정보 수정",msg:"수정 완료!"}	);
-    } else {
-      setMsg({visible: true,title:"멤버수정",msg:data?.message});
-    }
-  }
-  const updateFailed = (error) => {
-    setMsg({visible: true,title:"멤버수정",msg:"변경 실패했습니다."}
-    );
-  }
-
-  const changeData = (datas) => {
-    console.log("changeData",datas);
-    const finalData = {
-      email: datas?.email,
-      member_type: datas?.member_type,
-      name:datas?.name,
-      phone_number:datas?.phone_number,
-      ext_info: JSON.stringify(
-      {
-        rrn:datas?.rrn,
-        license_number:datas?.license_number,
-        license_file_id: datas?.license_file_id,	
-        signature_file_id: datas?.signature_file_id,
-        photo_file_id: datas?.photo_file_id,
-    })}
-    console.log(finalData);
-    //memberUpdate({url:`/v1/member/info`,body:formDatas.values});
-  }
-
-
-
-
+ if(isLoading) {
+  return (
+    <FullLoading />
+  );
+ }
 
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
@@ -196,40 +161,28 @@ export const Members = () => {
       </CardHeader>
       <CardBody className='d-flex flex-wrap justify-content-start'>    
         
-          <DetailGrid 
+          <InlineEditGrid 
             dataItemKey={DATA_ITEM_KEY}
             initialSort={INITIAL_SORT}
             width={"auto"}
             isShowToolBar={false}
-            totalFilterable={true}
+            totalFilterable={false}
             totalPageable={true}
             detailComponent={DetailComponent }
             columns={[
-              { 
-                field: "1", title: `기본정보`, editable:false, filterable: false, sortable:false,
-                child: [
-                  { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true },		
-                  { type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"200px", editable:false, filterable: true, sortable:true},		
-                  { type: "select", field: "member_type", title: `${localizationService.toLanguageString(`dbcolumms.member_type`)}`, width:"200px", editable:false, filterable: true, sortable:true, data: Object.values(memberTypeDef), editable:true  },
-                  { type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"150px", editable:false, filterable: true, sortable:true, data: Object.values(statusDef), editable:true},
-                  //{ type: "text", field: "phone_number", title: `${localizationService.toLanguageString(`dbcolumms.phone_number`)}`,  width:"150px", editable:false, filterable: true, sortable:true },
-                ]
+              { type: "text", field: "name", title: `이름`, width:"150px", editable:false, filterable: false, sortable:true,
+                cells:{data:(props) => <HighlightCell {...props} fontcolor={'blue'} targetValue={''}/>}
+              },	
+              { type: "text", field: "email", title: `이메일`, width:"200px", editable:false, filterable: false, sortable:true},		
+              { type: "text", field: "member_type", title: `멤버타입`, width:"100px", editable:false, filterable: false, sortable:true,
+                cells:{data:(props) => <HighlightCell {...props} fontcolor={'red'} targetValue={'관리자'}/>}
               },
-              /*{ 
-                field: "2", title: `추가정보`, editable:false, filterable: false, sortable:false,
-                child: [
-                  {  type: "text", field: "rrn", title: `${localizationService.toLanguageString(`dbcolumms.rrn`)}`, width:"150px", editable:false, filterable: true, sortable:true },
-                  {  type: "text", field: "license_number", title: `${localizationService.toLanguageString(`dbcolumms.license_number`)}`, width:"100px", editable:true, filterable: true, sortable:true },
-                  {  type: "image", field: "license_file_url", title: `${localizationService.toLanguageString(`dbcolumms.license_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-                  {  type: "image", field: "signature_file_url", title: `${localizationService.toLanguageString(`dbcolumms.signature_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-                  {  type: "image", field: "photo_file_url", title: `${localizationService.toLanguageString(`dbcolumms.photo_file_url`)}`, width:"80px", editable:false, filterable: false, sortable:false },
-                ]
-              },*/
-              { type: "date", field: "updated", title: `${localizationService.toLanguageString(`dbcolumms.updated`)}`, width:"200px", editable:false, filterable: true, sortable:true },
-              { type: "date", field: "created", title: `${localizationService.toLanguageString(`dbcolumms.created`)}`, width:"200px", editable:false, filterable: true, sortable:true },
-              //{ type:"command",  field: "3", title: ``, editable:false, filterable: false, sortable:false}
-            ]} 
-            onChange={changeData}
+              { type: "text", field: "status_name", title: `상태`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:true,
+                cells:{data:(props) => <StatusCustomCell {...props} />}
+              },                               
+              { type: "date", field: "updated", title: `수정일`, width:"150px", editable:false, filterable: true, sortable:true },
+              { type: "date", field: "created", title: `등록일`, width:"150px", editable:false, filterable: true, sortable:true },
+             ]} 
             gridData={gridData}
             />
       </CardBody>

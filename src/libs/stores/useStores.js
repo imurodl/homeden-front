@@ -42,7 +42,7 @@ export const useManageHospitalStore = create(set => ({
 	}
 }));
 
-/* 선택 작업 의료기관 */
+/* 선택 작업 의료기관 ID */
 export const useSelectHospitalIdStore = create(set => ({
 	selectHospitalId: null,
 	setSelectHospitalId: (id) => {
@@ -51,10 +51,29 @@ export const useSelectHospitalIdStore = create(set => ({
 }));
 
 
+/* 선택 작업 의료기관 */
+export const useSelectHospitalStore = create(set => ({
+	selectHospital: null,
+	setSelectHospital: (data) => {
+		set(state => ({ selectHospital: data }))
+	}
+}));
 
+/* 선택 작업 의료기관의 관리 권한 여부 */
+export const useSelectHospitalIsAdminStore = create(set => ({
+	selectHospitalIsAdmin: false,
+	setSelectHospitalIsAdmin: (value) => {
+		set(state => ({ selectHospitalIsAdmin: value }))
+	}
+}));
 
-
-
+/* 선택 작업 의료기관의 소속 여부 */
+export const useSelectHospitalIsLinkedStore = create(set => ({
+	selectHospitalIsLinked: false,
+	setSelectHospitalIsLinked: (value) => {
+		set(state => ({ selectHospitalIsLinked: value }))
+	}
+}));
 
 export const useDrStore = create(set => ({
 	dr: null,

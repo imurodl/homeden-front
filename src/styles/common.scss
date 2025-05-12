@@ -61,6 +61,14 @@
   border: 1px solid var(--kendo-color-border)
 }
 
+.loader-wrapper {
+  display: flex;
+  align-content: space-around;
+  flex-wrap: wrap;
+  height: 100vh;
+  justify-content: space-around;
+}
+
 .sign-in-page {
   position: relative;
   height: 100vh;
@@ -807,7 +815,7 @@ text-align: center;
 }
 
 .k-disabled {
-  display: none;
+  //display: none;
 }
 
 .card-buttons-parent {
@@ -846,4 +854,15 @@ text-align: center;
 
 .switch {
   margin-left: 20px;
+}
+
+
+.treatment-card {
+  display: flex; 
+  flex: 1;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+}
+.treatment-card:hover {
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
 }

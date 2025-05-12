@@ -13,25 +13,80 @@ import {
 	CardBody,
   CardFooter
 } from "@progress/kendo-react-layout";
+import { Button } from "@progress/kendo-react-buttons";
 import {
   useDelete,
   useLoginInfoStore, useLinkedHospitalStore,
   setMsg,
-  setHospitalData 
+  setHospitalData2,
+  BadgeSpan
 } from 'libs';
-import { DetailGrid } from 'components/Grid/DetailGrid'
-import { statusDef, hospitalTypeDef} from 'data/defineDatas'
+import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
 import { MessageDialog } from 'components/common/MessageDialog';
+import { HighlightCell } from 'components/Grid/CommandCell';
 
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "name", dir: "acs"}];
-const AUTH = ['A','O','D'];
 
 
+/* 상태 표시 Cell */
+const StatusCustomCell = props => {
+  const {dataItem} = props;
+  const getBadgeStyle = (status) => {
+    switch(status) {
+      case '가입대기':
+      case '활성':
+        return { backgroundColor: '#e8f5e9', color: '#388e3c' };
+      case '비활성':
+      case '탈퇴':
+        return { backgroundColor: '#ffd3cc', color: '#c72600' };
+      default:
+        return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+    }
+  };
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
+     <BadgeSpan colorStyle={getBadgeStyle(dataItem?.status_name)} text={dataItem?.status_name} />
+    </td>
+  );
+};
+
+
+/* 작업수행 Cell */
+const CommandCell = props => {
+  const { dataItem } = props;
+  const queryClient = useQueryClient();
+  const {loginInfo} = useLoginInfoStore();                                //로그인정보
+  const [msg, setMsg] = React.useState({visible:false});
+
+
+  /* 의료기관 탈퇴 요청 */
+  const { mutate: withdrawHospital} = useDelete([`withdrawHospital`], [`${loginInfo?.member_id}`], 0, 
+    (data) => {
+      if(data?.success) {
+        queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`] }); //무효화하고 다시 조회
+        setMsg({visible: true,title:"탈퇴 요청",msg:`성공`, isSuccess:true});
+      } else {
+        setMsg({visible: true,title:"의료기관 소속 탈퇴",msg:data?.message});
+      }
+    }, 
+    (error) => setMsg({visible: true, title:`의료기관 소속 탈퇴`,msg:`요청 실패했습니다`})
+  );
+
+  const requestWithdraw = () => {
+    withdrawHospital(`/v1/dentist/hospital/join/withdraw/${dataItem?.id}`);
+  }
+
+  return (
+    <td className="k-command-cell">
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+      <Button fillMode={'solid'} themeColor={'error'} onClick={requestWithdraw}>소속탈퇴</Button>
+    </td>
+
+  );
+};
 
 export const MyLinkedHospitals = (props) => {
-  const localizationService = useLocalization();
-  const queryClient = useQueryClient();
   const {loginInfo} = useLoginInfoStore();                      //로그인정보
   const {linkedHospitals} = useLinkedHospitalStore();           //연결 의료기관리스트
   const [msg, setMsg] = React.useState({visible:false});        //에러 메시지 다이얼로그 상태
@@ -39,70 +94,45 @@ export const MyLinkedHospitals = (props) => {
   const gridData = React.useMemo( 
     () => {
       if(linkedHospitals) {   
-        return setHospitalData(linkedHospitals);
+        return setHospitalData2(linkedHospitals);
       }
       return [];
   }, [linkedHospitals]);
 
-
-  /* 의료기관 탈퇴 요청 */
-  const { mutate: withdrawHospital} = useDelete([`withdrawHospital`], [`${loginInfo?.member_id}`], 0, 
-    (data) => withdrawSuccess(data), 
-    (error) => setMsg({visible: true, title:`의료기관 소속 탈퇴`,msg:`요청 실패했습니다`})
-  );
-  const withdrawSuccess = (data) => {
-    if(data?.success) {
-      queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`] }); //무효화하고 다시 조회
-      setMsg({visible: true,success:true, title:"탈퇴 요청",msg:`성공`});
-    } else {
-      setMsg({visible: true,title:"의료기관 소속 탈퇴",msg:data?.message});
-    }
-  }
-  
-
-
-  const actionProcess = (name,id) => {
-    console.log(name,id);
-    if(name === "소속 탈퇴") {
-      //withdrawHospital(`/v1/dentist/hospital/join/withdraw/${id}`);
-    }
-  }
 
   return  (
     <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", padding: '20px', display: 'flex', flex: 1}}>
     <CardBody className='p-0 d-flex flex-wrap justify-content-start'> 
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
         {/* 소속 의료기관 리스트 */}
-        <DetailGrid 
+        <InlineEditGrid 
+          customClassName="reduce-text-cell-grid"
           dataItemKey={DATA_ITEM_KEY}
           width={"auto"}
           isShowToolBar={false}
           initialSort={INITIAL_SORT}
           isVisiableCommandCell={false}
           detailComponent={null}
-          totalFilterable={true}
+          totalFilterable={false}
+          totalPageable={true}
           columns={[
-            { type: "select", field: "type", title: `${localizationService.toLanguageString(`dbcolumms.type`)}`, width:"160px", editable:false, filterable: true, sortable:true, columnMenu:false, data: Object.values(hospitalTypeDef) },
-            { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"150px", editable:false, filterable: true, sortable:true },
-            { type: "text", field: "address1", title: `${localizationService.toLanguageString(`dbcolumms.address1`)}`, width:"250px", editable:false, filterable: true, sortable:true },
-            //{ type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"200px", editable:false, filterable: true, sortable:true},		
-            { type: "text", field: "phone_number", title: `전화번호`,  width:"150px", editable:false, filterable: true, sortable:true },
-            { type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:false, data: Object.values(statusDef)},
-            { type: "date", field: "created", title: `등록일`,  width:"200px", editable:false, filterable: true, sortable:true },   
-            
-            { type: "action-button", field: "", name: `소속 탈퇴`, bgcolor:`error`, width:"150px", editable:false, filterable: false, sortable:true }, 
+            { type: "text", field: "name", title: `치과명`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:true,
+              cells:{data:(props) => <HighlightCell {...props} fontcolor={'lightcoral'} targetValue={''}/>}
+             },
+            { type: "text", field: "type", title: `유형`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true},
+            { type: "text", field: "address1", title: `주소`, width:"250px", editable:false, filterable: true, sortable:true,columnMenu:true },
+             { type: "text", field: "phone_number", title: `전화번호`,  width:"150px", editable:false, filterable: true, sortable:true },
+             { type: "text", field: "status_name", title: `상태`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:true,
+              cells:{data:(props) => <StatusCustomCell {...props} />}
+            },            
+            { type: "date", field: "created", title: `등록일`,  width:"200px", editable:false, filterable: true, sortable:true , columnMenu:true},   
+            { type: "text", field: "isLinked", title: ` `, width:"150px", editable:false, filterable: false, sortable:true, columnMenu:true, 
+              cells:{data:(props) =><CommandCell {...props}/>}
+            },
           ]} 
-          onAction={actionProcess}
           gridData={gridData}
         />
       </CardBody>
-      <CardFooter>    
-        <section>
-          <p className='m-1'>* 기능 </p>
-          <p className='m-1'>* 소속된 의료기관 리스트</p>
-          <p className='m-1'>* 탈퇴기능 (탈퇴 정책에 따른 세부 기능 필요) </p>
-        </section>
-      </CardFooter>
     </Card>
   );
 }

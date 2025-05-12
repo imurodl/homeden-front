@@ -218,7 +218,11 @@ export const LoadingPanelTr = (props) => {
   * 객체 array 내에 key 체크
   * -------------------------------------------------------------------------------------------
  * */
- 
+ export const getKeyByValue = (object, value) => {
+  return Object.keys(object).find(key => object[key] === value);
+}
+
+
 export const isEmptyObject = (param) => {
 	 if(param === undefined || param === null) {
 		 return true;
@@ -708,7 +712,7 @@ export	const CustomDrawItem = (props) => {
 
 
 
-/* S3 upload URL 및 file id 조회 - S3 파일 업로드 */
+/* S3 upload URL 및 file id 조회 - S3 이미지 파일 업로드 */
 export const updateImage = async (data, file_name, prefix, errorCallback) => {
 	let message = "";
 	if(data) {
@@ -734,6 +738,34 @@ export const updateImage = async (data, file_name, prefix, errorCallback) => {
 	if(errorCallback) errorCallback(message);
 	return undefined; //실패
 }
+
+
+/* S3 upload URL 및 file id 조회 - S3 문서 파일 업로드 */
+export const updateDocument = async (file, file_name, prefix, errorCallback) => {
+	let message = "";
+	if(file) {
+		//S3 URL 조회 및 File ID 조회
+		let result = await apiPost({url:`/v1/file/signed-upload-url`,body:{file_name:file_name, prefix:prefix}});
+		if(result?.success) {
+					
+			//S3 파일 업로드
+			let result2 = await s3AapiPut({url:result.data?.signedUrl,body:file});
+			if(result2) {
+				console.log(`${prefix} 파일 등록`);
+				return result.data?.id; //성공
+			} else {
+				message = `${message} 파일업로드 실패.`;
+			}			
+			
+		} else {
+			message = `${message} ${result?.message}.`;
+		}
+	}
+	message = `${message} 데이터 없음.`;
+	if(errorCallback) errorCallback(message);
+	return undefined; //실패
+}
+
 
 /* iamport 인증결과 조회 */
 export const getCertificationInfo = async (imp_uid) => {
@@ -771,11 +803,11 @@ export const ShowImageButtom = (props) => {
 
 
 	if ( !value || value === "") {
-		return <div  className="mx-2"><Button svgIcon={infoSolidIcon} type="button"/></div>
+		return <div  className="mx-2"><Button svgIcon={infoSolidIcon} fillMode={'solid'} themeColor={'warning'} type="button"/></div>
 	}
 	return (
 		<div  className="mx-2">
-			<Button svgIcon={fileImageIcon} type="button" onClick={()=> value && toggleWindow()	} />
+			<Button svgIcon={fileImageIcon} type="button" fillMode={'solid'} themeColor={'success'} onClick={()=> value && toggleWindow()	} />
 			{visible && 
 				<>
 				<Window 
@@ -798,6 +830,8 @@ export const ShowImageButtom = (props) => {
 						margin: 20px;
 						width: 100%;
 						height: 100%;
+						min-width: 300px;
+						min-height: 360px;
 						background: #ffffff;
 						box-shadow: 4px 3px 10px 3px #00000016 !important;
 						border-radius: 10px;
@@ -840,12 +874,8 @@ export const ShowImageImg = (props) => {
 
 	},[visible]);
 
-	React.useEffect(() => {
-		//console.log(windowSize)
-	},[windowSize]);
-
 	return (
-		<div className="mx-2">
+		<div className="mx-1">
 			<img
 					height={height??'auto'}
 					width={width??'auto'}
@@ -950,7 +980,24 @@ export const maskingName = (name) => {
 
 }
 
-
+/* 의료기관 데이터 가공 */
+export const setHospitalData2 = (datas) => {
+	return datas?.map((data) => {
+		const {config,...rest } = data;
+		 const obExtinfo = (config === "" || !config) ? {} : JSON.parse(config);
+		const newData = Object.assign(
+			{
+				...rest, 
+				status: rest?.status, 
+				status_name: statusDef[rest?.status], 
+				type: hospitalTypeDef[rest?.type],
+				updated: getFormatToDate(rest?.updated,"yyyy/MM/dd"),
+				created: getFormatToDate(rest?.created,"yyyy/MM/dd"),
+			}, 
+			obExtinfo);
+		return {...newData};
+ });	  
+}
 
 /* 의료기관 데이터 가공 */
 export const setHospitalData= (datas) => {
@@ -961,6 +1008,7 @@ export const setHospitalData= (datas) => {
 			{
 				...rest, 
 				status: statusDef[rest?.status], 
+				status_name: statusDef[rest?.status], 
 				type: hospitalTypeDef[rest?.type],
 				updated: getFormatToDate(rest?.updated,"yyyy/MM/dd"),
 				created: getFormatToDate(rest?.created,"yyyy/MM/dd"),
@@ -1021,3 +1069,48 @@ export const resizeFile = (file, width, height, imageType, imageQuality, rotatio
 			outputType??'base64'
 		);
 	});
+
+
+export const BadgeSpan = (props) => {
+	const {colorStyle,text} = props;
+	return (
+      <span
+        className={props?.className}
+        style={{
+          ...colorStyle,
+          padding: '4px 12px',
+          borderRadius: '16px',
+          fontSize: '14px',
+          display: 'inline-block',
+          fontWeight: '500' 
+        }}
+      >
+				{props?.children}
+        {text && text}
+      </span>
+  );
+}
+
+
+/**
+ * 한화 표현
+ */
+export const convertKoreanPrice = (price) => {
+	if (!price) return '0원';
+	
+	const units = ['', '만', '억', '조'];
+	let result = '';
+	let num = price;
+	let unitIndex = 0;
+	
+	while (num > 0) {
+		const current = num % 10000;
+		if (current > 0) {
+			result = `${current}${units[unitIndex]} ${result}`;
+		}
+		num = Math.floor(num / 10000);
+		unitIndex++;
+	}
+	
+	return result.trim() + '원';
+}

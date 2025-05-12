@@ -79,11 +79,8 @@ export const TreatmentItemManage = () => {
       return [];
   }, [data2]);
 
-  console.log("totalOptionList",totalOptionList);
-
-
+ 
   React.useEffect(() => {
-    console.log("totalItemList",totalItemList,selectedItem);
     //갱신 후 기존 선택 아이템 조회
     if(selectedItem){
       const item = totalItemList.find((item) => item.code === selectedItem.code);
@@ -94,9 +91,7 @@ export const TreatmentItemManage = () => {
     }
   }, [totalItemList]); 
 
-   React.useEffect(() => {
-    console.log("selectedItem",selectedItem);
-  }, [selectedItem]);
+
 
   /* 선택 아이템의 옵션만 필터링 */
   const optionDatas = React.useMemo(() => {
@@ -116,10 +111,11 @@ export const TreatmentItemManage = () => {
   );
   const onSuccess = (data) => {
     if(data?.success) {
+      setMsg({visible: true, title:"정보 수정",msg:"정상적으로 수정되었습니다", isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`treatmentitemlist`,selectHospitalId] }); //요청 리스트 무효화하고 다시 조회
       queryClient.invalidateQueries({ queryKey: [`treatmentoptionlist`,selectHospitalId] }); //요청 리스트 무효화하고 다시 조회
     } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
+      setMsg({visible: true,title:"정보 수정",msg:data?.message});
     }
   }
 
@@ -133,7 +129,7 @@ export const TreatmentItemManage = () => {
       queryClient.invalidateQueries({ queryKey: [`treatmentoptionlist`,selectHospitalId] }); //요청 리스트 무효화하고 다시 조회
       queryClient.invalidateQueries({ queryKey: [`treatmentoptionlist`,selectHospitalId] }); //요청 리스트 무효화하고 다시 조회
     } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
+      setMsg({visible: true,title:"정보 수정",msg:data?.message});
     }
   }
 

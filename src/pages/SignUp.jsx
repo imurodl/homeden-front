@@ -10,12 +10,13 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar, AppBarSection, AppBarSpacer } from '@progress/kendo-react-layout';
 import { Button  } from '@progress/kendo-react-buttons';
-import { SignUpForm } from 'components/signup/SignUpForm';
+import { SignUpForm } from 'components/common/SignUpForm';
 
 
 
 export const SignUp = () => {
   const navigate = useNavigate();
+
 
   return (
 		<div>

@@ -288,7 +288,7 @@ export const loginPost = async (input) => {
 				},
 			}
 		); 
-		Log('s3AapiPut result =======>',status );
+		console.log('s3AapiPut result =======>',status );
 		if (status !== 200) {
 			throw new Error('failed' + status);
 		}

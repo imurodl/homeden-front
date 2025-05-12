@@ -285,41 +285,280 @@ export const sampleSignature = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABd
 export const testImages = {
 	maxilla: `${process.env.PUBLIC_URL}/front_resource/test2.png`, 
 	mandible: `${process.env.PUBLIC_URL}/front_resource/test2.png`, 
+	frontal: '', 
 	left: '', 
-	right: '', 
-	center: '',
-	left: '',
-	1:'',
-	2:'',
-	3:'',
-	4:'',
-	5:'',
-	6:'',
+	right: '',
 }
+
+
+const testShape4 = {
+	type: 'shape',            //shape, boolean, string, number ..  value의 형식을 지정
+	value: {                   //type에 따른 value
+		shape_type: 'rectangle', //rectangle(디폴트), circle, line등... 확장성 고려
+		shape_value: {           //shape_type 별 draw 값 (shape별 모두 다름) 
+			x: 100,
+			y: 100,
+			width: 200,
+			height: 200,
+		},
+		tooth_number: "15"
+	}, 
+	score:  0.8462132811546326    //스코어 (ai추론에만 사용)
+}
+
+export	const upAi2 ={
+	resin: [testShape4],
+	inlay: [],
+	crown: [],
+	implant: []
+}
+
+export	const upAi ={
+  resin: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 328.363037109375,
+          y: 814.2058715820312,
+          width: 404.971435546875,
+          height: 337.67706298828125
+        },
+        tooth_number: "15"
+      },
+      score: 0.8212344646453857
+    },
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 2154.43994140625,
+          y: 905.1846313476562,
+          width: 395.396484375,
+          height: 338.48785400390625
+        },
+        tooth_number: "25"
+      },
+      score: 0.7940126061439514
+    },
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 301.4233093261719,
+          y: 1107.6251220703125,
+          width: 362.6546325683594,
+          height: 304.3497314453125
+        },
+        tooth_number: "16"
+      },
+      score: 0.7891471982002258
+    }
+  ],
+  inlay: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 128.39907836914062,
+          y: 1636.976806640625,
+          width: 457.4991760253906,
+          height: 363.023193359375
+        },
+        tooth_number: "18"
+      },
+      score: 0.8235394358634949
+    }
+  ],
+  crown: [],
+  implant: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 2073.05419921875,
+          y: 647.8895874023438,
+          width: 453.2216796875,
+          height: 352.77020263671875
+        },
+        tooth_number: "24"
+      },
+      score: 0.7329927682876587
+    },
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 417.30157470703125,
+          y: 658.43505859375,
+          width: 383.65545654296875,
+          height: 286.96942138671875
+        },
+        tooth_number: "14"
+      },
+      score: 0.40404626727104187
+    }
+  ],
+  suspected_cavity: []
+}
+export const downAi= {
+  resin: [],
+  inlay: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 559.5767822265625,
+          y: 0,
+          width: 469.955810546875,
+          height: 444.80828857421875
+        },
+        tooth_number: "48"
+      },
+      score: 0.5246603488922119
+    }
+  ],
+  crown: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 2761.91748046875,
+          y: 1008.918212890625,
+          width: 609.172119140625,
+          height: 574.4571533203125
+        },
+        tooth_number: "36"
+      },
+      score: 0.8921565413475037
+    },
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 2963.949951171875,
+          y: 131.6234588623047,
+          width: 647.804931640625,
+          height: 672.1930694580078
+        },
+        tooth_number: "38"
+      },
+      score: 0.8446059823036194
+    }
+  ],
+  implant: [
+    {
+      type: "shape",
+      value: {
+        shape_type: "rectangle",
+        shape_value: {
+          x: 2874.235107421875,
+          y: 653.7310180664062,
+          width: 608.085693359375,
+          height: 522.8762817382812
+        },
+        tooth_number: "37"
+      },
+      score: 0.7918781042098999
+    }
+  ],
+  suspected_cavity: []
+}
+export const AiReport3 = {
+		maxilla: upAi2,
+		mandible: downAi
+}
+
+export const testImage2 = {
+	maxilla: 	{file_id:1, file_url:`${process.env.PUBLIC_URL}/front_resource/test/up.jpg`,filename:"",size:""},
+	mandible: {file_id:2, file_url:`${process.env.PUBLIC_URL}/front_resource/test/down.jpg`,filename:"",size:""},
+	frontal: {},
+	left: {},
+	right: {}
+}
+
+
+
+export const checkup3_report = {
+	
+		id: 3,
+		additional_image: [
+			{file_id:1, file_url:`${process.env.PUBLIC_URL}/front_resource/test/up.jpg`,filename:"aa",size:""},
+			{file_id:2, file_url:`${process.env.PUBLIC_URL}/front_resource/test/down.jpg`,filename:"bb",size:""},
+		],
+    agree_contract: 0,
+    ai_report: AiReport3,
+    checkup_image: testImage2,
+    checkup_result: {},
+    checkup_status: 0,
+    consultant_id: "",
+    consultant_memo: "",
+    consultant_messages: [],
+    consultant_name: "",
+    consultant_status: 0,
+    contractual_precautions: "계약상 주의사상",
+    dentist_id: "",
+    dentist_name: "의사",
+    documents: [],
+    hospital_id: "",
+    patient_id: "",
+    patient_name: "환자 이름",
+    payment_status: 0,
+    treatment_plan: {},
+    treatment_plan_final: {},
+    treatment_status: 0,
+		checkup_date: '2025-02-28 13:47:15',
+		created: '2025-02-28 13:47:15',
+		updated: '2025-02-28 13:47:15',		
+	};
+
+
+export const checkup3_report_summary = [
+	{
+		agree_contract: 0,
+		checkup_status: 0,//"검진 상태 (0:검진신청 / 1:검진중 / 2: 치료계획 작성중 / 3:검진완료)",
+		consultant_id: "",
+		consultant_memo: "상담사의 상담 메모",
+		consultant_name: "상담사1",
+		consultant_status: 0, //"상담 상태 (0: 상담대기 / 상담중/ 상담완료 )",
+	
+		dentist_id: "",
+		dentist_name: "의사1",
+		id: 9007199254740991,
+		patient_id: "",
+		patient_name: "환자1",
+		treatment_status: 0, //치료 진행 상태 (0: 대기/ 치료중 / 치료종결 / 치료중단/ 환불)
+		treatment_plan: {},
+		treatment_plan_final: {},
+		treatment_plan_final_price: 100000,
+		treatment_plan_price: 150000,
+		checkup_date: '2025-02-28 13:47:15',
+		updated: '2025-02-28 13:47:15',
+		created: '2025-02-28 13:47:15',
+	}
+]
 
 
 export const report2datas = [
 	{
 		id: 1,
-		name: "홍길동",
+		patient_name: "홍길동",
 		patient_id: "",
-		checkup_image: testImages,
+		checkup_image: testImage2,
 		question: "안녕하세요. 오늘 방문한 누구누구 입니다. 항상 어지럽고 속이 않좋아서 오늘도 무엇무엇 했는데 통증이 사라지지 않습니다.",
-		ai_report: 
-		{
-			maxilla: {
-				caries_resin: [],          			
-				caries_inlay: [testShape1],     
-				caries_crown_rct: [],       		
-				caries_ext_implant: [],    			
-				suspected_cavity: [],       
-				restoration: [],           
-				missing:[],
-				//etc:[]
-			}
-		},
+		ai_report: AiReport3,
 		hospital_id: 1,
-		status: '답변', 
+		status:0, 
+		status_text: '답변완료', 
 		member_id: "",
 		answer: "",
 		satisfaction: 4,
@@ -329,13 +568,14 @@ export const report2datas = [
 	},
 	{
 		id: 3,
-		name: "황수정",
+		patient_name: "황수정",
 		patient_id: "",
-		checkup_image: testImages,
+		checkup_image: testImage2,
 		question: "질문222",
 		ai_report: {},
 		hospital_id: 1,
-		status: '질문', 
+		status: 1, 
+		status_text: '답변대기', 
 		member_id: "",
 		answer: "",
 		satisfaction: 0,

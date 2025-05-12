@@ -1,0 +1,86 @@
+/**
+ * ImageDrawPanel
+ *-------------------------------------------------------------------------------------------
+ * 이미지 드로우 판넬
+ *-------------------------------------------------------------------------------------------
+ */
+ import React, { forwardRef } from 'react';
+import useImage from 'use-image';
+import { Image } from 'react-konva';
+ import { ImageDraw } from './ImageDraw';
+ import { usePanelSizeChageStore, useCheckup3SelectDataStore } from 'components/report3/useCheckup3Stores'
+
+
+
+/* 드로우 뷰어 */
+ export const ImageBasicPanel = React.memo(
+	(props) => {
+	const {
+		selectImage, 
+		editMode, imageSizeHeightBase, drawDataMode,
+	} = props;
+	const [drawSize, setDrawSize] = React.useState({width:0,height:0});
+	const drawRef = React.useRef(null);
+	const [backImage] = useImage(selectImage?.file_url);
+	const {bChangeSizeToggle} = usePanelSizeChageStore();  //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
+
+
+
+	//드로우 영역 크기 변경
+	React.useEffect(() => {
+		if(backImage) {
+			setDrawSize({width:drawRef?.current?.offsetWidth??0, height:drawRef?.current?.offsetHeight??0});
+		}
+	},[bChangeSizeToggle, backImage]);
+
+	//이미지 영역 크기 계산
+	const { origin, backImageScale } = React.useMemo(() => {
+		if (backImage) {		
+			let h = 0;
+			let s = 1;
+			let w = 0;
+
+			//console.log("drawSize",drawSize);
+
+			if(drawSize.height < drawSize.width) {
+			//if(imageSizeHeightBase) {
+				//console.log("높이 기준");
+				/* 높이 기준 */
+				h = Math.min(drawSize?.height, backImage?.height);
+				s = Math.round((drawSize?.height / backImage?.height)*1000 )/1000;
+				w = Math.round(h * (backImage?.width / backImage?.height));
+			} else {
+				/* 넓이 기준 */
+				//console.log("넓이 기준");
+				w = Math.min(drawSize?.width, backImage?.width);
+				s = Math.round((drawSize?.width / backImage?.width)*1000 )/1000;
+				h = Math.round(w * (backImage?.height / backImage?.width));
+			}
+
+
+			const x = Math.round((drawSize?.width-w)/2);
+			const y = Math.round((drawSize?.height-h)/2);
+
+			return { origin:{x:x,y:y}, backImageScale: {width: w, height: h, scale: s }};
+		} else {
+			return { origin:{x:0,y:0}, backImageScale: {width: 0, height: 0, scale: 1 }};
+		}
+	}, [backImage, drawSize]);
+
+
+	return (
+		<div style={{width: "100%",height: "100%",}}>
+			{/*이미지 영역 (stage)*/}
+			<div ref={drawRef} style={{width: "100%",height: "100%", background: "#d0d0d0" }}  >
+			{ backImage && (
+				<ImageDraw 
+					drawDataMode={drawDataMode}
+					selectImage={selectImage} 
+					drawSize={drawSize} backImage={backImage} editMode={editMode} origin={origin} backImageScale={backImageScale} 
+				/>
+				)	
+			}
+			</div>
+		</div>
+	)
+});

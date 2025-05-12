@@ -146,7 +146,7 @@ export const DetailGrid = (props) => {
 				}
 				.reduce-text-cell-grid.k-grid td, .reduce-text-cell-grid.k-grid .k-table-td {
 					white-space: nowrap !important;
-					text-overflow: ellipsis !important;
+					//text-overflow: ellipsis !important;
 				}
 			`} 
 		</style>

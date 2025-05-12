@@ -142,7 +142,7 @@ export const CreateHospitalDlg = (props) => {
       setShowLoading(true);
 
       const newData = Object.assign({}, data?.values);
-      console.log("newData",newData);
+      
 
 
       newData.registration_file_id = await updateImage(newData?.registration_file_url, "registration", "registration_file", setError); //변경
@@ -199,7 +199,7 @@ export const CreateHospitalDlg = (props) => {
 
 
    return loginInfo?.member_type ? (
-    <Dialog  title={title} onClose={toggleDialog} height={800} >
+    <Dialog title={title} onClose={toggleDialog} height={1100} >
       <MessageDialog msg={msg} setMsg={setMsg} onOk={successSubmit}/>
 
       <div className="mx-5 my-2 d-flex justify-content-center">
@@ -215,7 +215,7 @@ export const CreateHospitalDlg = (props) => {
             style={{width: 500}}
           >
             {visiblePostDlg && <PostSearchDialog onCompletePost={(data)=>{completePost(data,formRenderProps)}} onToggleDlg={togglePostDlg} />}   
-            <fieldset  className={'k-form-fieldset my-2'}>         
+            <fieldset className={'k-form-fieldset'}>         
               {
                 formRenderProps.visited &&
                 formRenderProps.errors &&
@@ -272,7 +272,7 @@ export const CreateHospitalDlg = (props) => {
                   </>
                 ) : (
                   <div className={'my-2 d-flex justify-content-center'} style={{width: '500px'}}>
-                    <span className={'medium-span mr-3'}>조회가 되지 않나요? 아래 직접 입력바랍니다.</span>
+                    <span className={'medium-span mr-3'} style={{color:'var(--kendo-color-primary)'}}>조회가 되지 않나요? 아래 직접 입력바랍니다.</span>
                   </div>
                 )
               }
@@ -311,7 +311,7 @@ export const CreateHospitalDlg = (props) => {
             </fieldset>
 
             <span className={'k-form-separator'} />
-            <div className="create-hospital-form mb-5 k-form-buttons d-flex justify-content-center">
+            <div className="create-hospital-form k-form-buttons d-flex justify-content-center">
               <Button type={showLoading ? 'button' : 'submit'} className="sign-button" style={{width: '300px'}}>
               {showLoading ? <Loader type={'converging-spinner'} /> : "등록"}
               </Button> 

@@ -34,13 +34,15 @@ import {
  import { defaultAvatar} from 'data/defineDatas'
  import { MessageDialog } from 'components/common/MessageDialog';
  import { CheckupDrawBoard } from 'components/draw/CheckupDrawBoard';
- import { EditorCustom } from 'components/common/EditorCustom';
- 
+ import { EditorCustom2 } from 'components/common/EditorCustom2';
+ import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
 
-const panes = [
+const IMAGE_PANE = [
+  {},
 	{ size: '130px', collapsible: false, resizable: false},
-	{}
+
 ];
+const IMAGE_PANEL_HEIGHT = "600px";
 
 
  export const Report2Panel = (props) => {
@@ -51,8 +53,28 @@ const panes = [
   const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
   const [selectImage, setSelectImage] = React.useState({name:"maxilla",url:dataItem?.checkup_image?.maxilla});
   const [reportData, setReportData] = React.useState(dataItem);
+  const [imageList, setImageList] = React.useState([]);
+
   const editorRef = React.createRef();
 
+  /* 체크업 이미지 리스트 만들기 */
+  const convertCheckupImageList = (images) => {
+    const newImageList = Object.entries(images??{})
+      .filter(([_, value]) => value && Object.keys(value).length > 0)
+      .map(([key, value]) => ({
+        file_id: value?.file_id ?? 0,
+        filename: key,
+        size: value?.size ?? "",
+        file_url: value?.file_url ?? "",
+        image_type: "notEmpty"
+      }));
+    return newImageList;
+  }
+
+  /* 체크업 이미지 리스트 만들기 */
+  React.useEffect(()=>{
+    setImageList(convertCheckupImageList(reportData?.checkup_image));
+  },[reportData?.checkup_image]);
 
 	const changeSelectImage = React.useCallback(
 		(key,value) => {
@@ -75,6 +97,7 @@ const panes = [
     }
 
   }
+  console.log("imageList",imageList);
 
   return (
     <>
@@ -87,7 +110,7 @@ const panes = [
             <CardTitle><h4>문의 내용</h4></CardTitle>
           </CardHeader>
           <CardBody className='d-flex flex-wrap justify-content-start'> 
-            {/* 문의 첨부 이미지 */}
+            {/* 문의 첨부 이미지 
             <CheckupDrawBoard 
               panes={panes} 
               panelOrientation={"vertical"} 
@@ -96,6 +119,20 @@ const panes = [
               editMode={false} 
               onChangeCheckkupData={changeAiData} 
               boardWidth={"100%"} boardHeight={"630px"}
+            />*/}
+
+            <Checkup3DrawBoard 
+              panes={IMAGE_PANE} 
+              panelOrientation={"vertical"} 
+              drawEditMode={true} 
+              imageListEditMode={false} 
+              showZoomEnable={false}
+              images={imageList}
+              boardWidth={"100%"} 
+              boardHeight={IMAGE_PANEL_HEIGHT}
+              imagePath={""}
+              imageSizeHeightBase={true} //넓이기준
+              drawDataMode={true}
             />
 
             {/* 질문 내용 */}
@@ -123,9 +160,12 @@ const panes = [
             </CardHeader>
             <CardBody className='d-flex flex-wrap justify-content-start'> 
               {/* 답변 이미지 & 답변 내용 */}
-              <EditorCustom 
+              <EditorCustom2 
                 ref={editorRef}
                 data={reportData?.answer} 
+                editable={true}
+                showSaveButton={false}
+                onSave={saveAnswer} 
               /> 
             </CardBody>
             <CardActions layout="end" style={{ padding: '10px' }}>

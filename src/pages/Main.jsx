@@ -7,25 +7,28 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-//import Enumerable from "linq";
-//import { Outlet } from 'react-router-dom';
 import { DrawerRouterContainer } from 'components/common/DrawerRouterContainer'
 import { 
-  useLoginInfoStore, useLinkedHospitalStore, useRequestHospitalStore, useManageHospitalStore, useMyProfileStore,useSelectHospitalIdStore,
-  useGet,getLocalStorageItem,Log
+  useLoginInfoStore, useLinkedHospitalStore, 
+  useRequestHospitalStore, useManageHospitalStore, 
+  useMyProfileStore,
+  useSelectHospitalIdStore,useSelectHospitalStore,useSelectHospitalIsAdminStore,useSelectHospitalIsLinkedStore,
+  useGet,getLocalStorageItem
 } from 'libs';
 import { linkMemberTypes } from 'data/defineDatas';
 
 
 export const Main = () => {
-  //const navigate = useNavigate();
-  const {loginInfo, setLoginInfo} = useLoginInfoStore();                                          //로그인정보
-  const {linkedHospitals,setlinkedHospitals} = useLinkedHospitalStore();                          //연결 의료기관리스트
-  const {requestHospitals, setRequestHospitals} = useRequestHospitalStore();                      //등록요청중인 의료기관리스트
-  const {manageHospitals, setManageHospitals} = useManageHospitalStore();                         //관리중인 의료기관리스트
-  const {setMyProfileInfo} = useMyProfileStore();                                                 //내프로필
-  const {selectHospitalId, setSelectHospitalId} = useSelectHospitalIdStore(state => state);	      //선택 작업 의료기관
-  
+  const {loginInfo, setLoginInfo} = useLoginInfoStore();                          //로그인정보
+  const {linkedHospitals,setlinkedHospitals} = useLinkedHospitalStore();          //연결 의료기관리스트
+  const {setRequestHospitals} = useRequestHospitalStore();                        //등록요청중인 의료기관리스트
+  const {manageHospitals, setManageHospitals} = useManageHospitalStore();         //관리중인 의료기관리스트
+  const {setMyProfileInfo} = useMyProfileStore();                                 //내프로필
+  const {selectHospitalId, setSelectHospitalId} = useSelectHospitalIdStore();	    //선택 작업 의료기관 ID
+  const {setSelectHospital} = useSelectHospitalStore();	                          //선택 작업 의료기관
+  const {setSelectHospitalIsAdmin} = useSelectHospitalIsAdminStore();	            //선택 작업 의료기관의 관리 권한 여부
+  const {setSelectHospitalIsLinked} = useSelectHospitalIsLinkedStore();	          //선택 작업 의료기관의 소속 여부
+
   React.useEffect(() => {
     setSelectHospitalId(Number(getLocalStorageItem('HOMEDEN_SELECT_HOSPITAL_ID')));
   },[]);
@@ -42,7 +45,7 @@ export const Main = () => {
   /* 소속 의료기관 조회 */
   const { data: data2, refetch: getData2 } = useGet(`/v1/dentist/hospital/list`,[`my-linked-hospital-list`],1000*60,linkMemberTypes.includes(loginInfo?.member_type),false); 
   React.useEffect(() => {
-    if(data2?.success && data2?.data) {   
+    if(data2?.success && data2?.data) {  
       setlinkedHospitals(data2?.data);
     } 
   },[data2]);	
@@ -72,8 +75,33 @@ export const Main = () => {
       setMyProfileInfo(newProfile);
     } 
   },[data5]);	
-  
-  Log("main",linkedHospitals, requestHospitals, manageHospitals);
+
+
+
+  /* 선택 의료기관 관리 권한 여부 확인 */
+  React.useEffect(() => {
+    if(manageHospitals?.length > 0 && selectHospitalId) {  
+      const manageHospital = manageHospitals.find(x => (x.id === selectHospitalId));
+      setSelectHospitalIsAdmin(manageHospital ? true : false);
+    } else {
+      setSelectHospitalIsAdmin(false);
+    }
+  }, [manageHospitals, selectHospitalId ]);
+
+  /* 선택 의료기관 소속 여부 확인 */
+  React.useEffect(() => {
+    if(linkedHospitals?.length > 0 && selectHospitalId) {  
+      const linkedHospital = linkedHospitals.find(x => (x.id === selectHospitalId));
+      setSelectHospital(linkedHospital??null);   
+      setSelectHospitalIsLinked(linkedHospital ? true : false);
+    } else {
+      setSelectHospital(null);
+      setSelectHospitalIsLinked(false);
+    }
+  }, [linkedHospitals, selectHospitalId]);
+
+
+
 
   //로그인되면 표시
   return loginInfo?.member_type ? (

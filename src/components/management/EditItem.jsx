@@ -6,9 +6,6 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import Enumerable from "linq";
-import { useQueryClient } from '@tanstack/react-query';
-import { useLocalization } from '@progress/kendo-react-intl';
 import {
   Card,
   CardHeader,
@@ -17,65 +14,18 @@ import {
   CardActions,
   CardFooter,
 } from "@progress/kendo-react-layout";
-import { Button } from '@progress/kendo-react-buttons';
-import { EditorUtils } from '@progress/kendo-react-editor';
-import { EditorCustom } from 'components/common/EditorCustom';
 import { MessageDialog } from 'components/common/MessageDialog';
-import { isEmptyObject,useSelectHospitalIdStore } from 'libs';
-import { ImageListPanel } from 'components/common/ImageListPanel';
+import { EditorCustom2 } from 'components/common/EditorCustom2';
 
-const constraints = {
-  maxHeight: 1000,
-  maxWidth: 1000,
-  minWidth: 555,
-  minHeight: 600
-};
 
 /* 치료 항목 리스트 정보 */
 export const EditItem = (props) => {
   const {title, data, onUpdate} = props;
   const [msg, setMsg] = React.useState({visible:false});
-  const editorRef = React.createRef();
-
-  /* 선택 치료아이템의  설명 내용 설정 */
-  React.useEffect(() => {
-    console.log("data",data);
-    setHtml(data?.content??" ");
-  }, [data]);
-
-  /* 편집기 내용 가져오기 */
-  const getHtml = () => {
-    if (editorRef.current) {
-      const view = editorRef.current.view;
-      if (view) {
-        return EditorUtils.getHtml(view.state);
-      }
-    }
-  };
-
-  /* 편집기 내용 설정 */
-  const setHtml = (content) => {
-    if (editorRef.current) {
-      const view = editorRef.current.view;
-      if (view && content) {
-        EditorUtils.setHtml(view, content);
-      }
-    }
-  };
 
   /* 설명 저장 */
-  const saveInfo = () => {
-    const htmlContent = getHtml();
-    console.log("saveInfo selectedItem",data);
-    if (htmlContent !== "") {
-      onUpdate(
-        {
-          ...data,
-          content: htmlContent
-        }
-      );
-    }
-
+  const saveData = (content) => {
+      onUpdate({...data,content: content});
   }
 
 
@@ -86,9 +36,9 @@ export const EditItem = (props) => {
         <CardTitle> {title} </CardTitle>
       </CardHeader>
       <CardBody className='d-flex flex-column'>
-        <EditorCustom 
+        <EditorCustom2 
           className='mt-5 mb-2'
-          ref={editorRef}
+          data={data?.content??" "}
           resizable={true}
           height={"550px"}
           resize={'vertical'}
@@ -100,11 +50,11 @@ export const EditItem = (props) => {
               minHeight: 250
             }
           }
+          onSave={saveData}  
+          editable={true}
+          showSaveButton={true}
         /> 
       </CardBody>
-      <CardActions layout="end" style={{ padding: '10px' }}>
-        <Button type="button" fillMode="solid" themeColor="primary" onClick={saveInfo}>저장</Button>
-      </CardActions>
     </Card>
   );
 }

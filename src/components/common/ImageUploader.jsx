@@ -38,7 +38,6 @@ export const ImageUploader = (props) => {
 
 
 	React.useEffect(() => {
-		console.log("image",image);
 		//이미지 변경되면 API를 통해 S3에 id/key 요청하고 s3에 저장
 		const fn = async () => {
 			await onUploadImage(image);
@@ -51,7 +50,7 @@ export const ImageUploader = (props) => {
 		//로컬에서 파일 변경한 경우만 업로드
 		if(getImageType(image?.file_url) === "base64url") {
 			const fileId = await updateImage(image?.file_url, image?.filename, prefix??"common", setError);//변경
-			console.log("fileId",fileId);
+			//console.log("fileId",fileId);
 			onChangeFileId(fileId);
 		} 
 	}
@@ -90,8 +89,6 @@ export const ImageUploader = (props) => {
 			};
 		}
 
-		
-
 	},[setImage]);
 
 
@@ -102,7 +99,7 @@ export const ImageUploader = (props) => {
 	};
 
 	return (
-		<div className={'k-form-field-wrap m-1'} style={{ width: `${width}`}}>
+		<div className={'k-form-field-wrap'} style={{ width: `${width}`}}>
 			{props.children}
 			{/* 이미지 미리보기 input */}
 			<img

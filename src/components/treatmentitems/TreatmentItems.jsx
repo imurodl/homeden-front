@@ -47,6 +47,7 @@ const INITIAL_DATA_STATE = {
 };
 
 const COLUMNS = [
+  { type: "text", field: "ai_key", title: `키`, width:"150px", editable:true, filterable: false, sortable:true, columnMenu:false},
   { type: "text", field: "name", title: `항목명`, width:"250px", editable:true, filterable: false, sortable:true, columnMenu:false},
   { type: "select", field: "type", title: `치료단위`, width:"130px", editable:true, filterable: true, sortable:true, columnMenu:false,
     data: treatmentUnitArray, dataDef: {dataItemKey: "key", textField: "value"}},
@@ -112,7 +113,10 @@ export const TreatmentItems = (props) => {
   const onInsert = (data) => {
     console.log("onInsert",data);
     if(!addEnable) return;
-
+    
+    //공백제거
+    data.name = data.name.trim();
+    data.ai_key = data.ai_key.trim();
 
     if(data?.name === "" ) {
       setMsg({visible: true,title:"항목 추가",msg:"항목 이름을 입력해주세요."});
@@ -131,14 +135,16 @@ export const TreatmentItems = (props) => {
   
   // 항목 수정 (api 호출) 
   const onUpdate = (data) => {
-    if(data?.name === "" ) {
-      setMsg({visible: true,title:"항목 추가",msg:"항목 이름을 입력해주세요."});
+    console.log("onUpdate",data);
+    if(data?.ai_key === "" && data?.name === "") {
+      setMsg({visible: true,title:"항목 추가",msg:"빈 항목이 존재합니다."});
       return;
     }
   
     if(adminMode) {
       const body = {
         default_option_code: data?.default_option_code, //변경 대상
+        ai_key: data?.ai_key,
         name: data?.name,
         type: data?.type,
         info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),

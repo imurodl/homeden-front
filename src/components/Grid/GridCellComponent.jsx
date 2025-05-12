@@ -30,7 +30,13 @@ export const CategoryFilterCell = (props) => {
 		</HeaderTdElement>
 	);
 }
-
+export const CategoryFilterCell2 = (props) => {
+	return (
+		<HeaderTdElement columnId={props.thProps?.columnId || ''} {...props.thProps}>
+				<DropdownFilterCell2 {...props} source={props?.source} dataDef={props?.dataDef}  />
+		</HeaderTdElement>
+	);
+}
 
 export const GetColumn = (item, index, commandCellProps, onAction) => {
 	
@@ -38,10 +44,25 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 		return (
 			<Column 
 				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
-				cell={ (props) => <DropDownCell {...props} source={item.data??[]} dataDef={item?.dataDef} editable={item?.editable??false}/> }
-				cells={{filterCell: (props) =>  <CategoryFilterCell {...props} data={item?.data} /> }}
+				//cell={ (props) => <DropDownCell {...props} source={item.data??[]} dataDef={item?.dataDef} editable={item?.editable??false}/> }
+				cells={{
+					      filterCell: (props) =>  <CategoryFilterCell {...props} data={item?.data}  />,
+			          data:(props) => <DropDownCell {...props} source={item.data??[]} dataDef={item?.dataDef} editable={item?.editable??false}/>
+							}}
 			/>	
 		);
+	} else if(item.type === "select2") {
+			return (
+				<Column 
+					field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
+					//cell={ (props) => <DropDownCell {...props} source={item.data??[]} dataDef={item?.dataDef} editable={item?.editable??false}/> }
+					cells={{
+									filterCell: (props) =>  <CategoryFilterCell2 {...props} source={item.data??[]} dataDef={item?.dataDef}  />,
+									data:(props) => <DropDownCell {...props} source={item.data??[]} dataDef={item?.dataDef} editable={item?.editable??false}/>
+							}}
+
+				/>	
+			);
 	} else if(item.type === "image") {
 		return (
 			<Column 
@@ -87,7 +108,7 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 	} else if(item.type === "command") {
 		return (
 			<Column 
-				key={index} sortable={false} filterable={false} width={item.width??"200px"} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
+				key={index} sortable={false} filterable={false} width={item.width??"180px"} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
 				cell={(props) => <CommandCell {...props} {...commandCellProps} onlyEdit={item?.onlyEdit} />} 
 				/>
 		);
@@ -142,6 +163,30 @@ export const DropdownFilterCell = props => {
 			</div>;
 };
 
+export const DropdownFilterCell2 = props => {
+	let hasValue = value => Boolean(value && value !== props.defaultItem);
+	const onChange = event => {
+		console.log(event);
+		hasValue = hasValue(event.target.value);
+		props.onChange({
+			value: hasValue ? event.target.value : '',
+			operator: hasValue ? 'eq' : '',
+			syntheticEvent: event.syntheticEvent
+		});
+	};
+	const onClearButtonClick = event => {
+		event.preventDefault();
+		props.onChange({
+			value: '',
+			operator: '',
+			syntheticEvent: event
+		});
+	};
+	return <div className="k-filtercell">
+				<DropDownList data={props.data} onChange={onChange} value={props.value || props.defaultItem} defaultItem={props.defaultItem} />
+				<Button className='ml-1' title="Clear" disabled={!hasValue(props.value)} onClick={onClearButtonClick} svgIcon={filterClearIcon} />
+			</div>;
+};
 
 /**
  * DatePickerCell

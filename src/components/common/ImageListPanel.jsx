@@ -34,7 +34,12 @@
 
  export const ImageListPanel = React.memo(
 	(props) => {
-	const {images, data, imagePath, editMode,orientation, layoutWidth, layoutHeight, imageWidth, imageHeight, overflow, hAlign, vAlign, onChangeImages} = props;
+	const {
+		images, data, 
+		imagePath, editMode,orientation, layoutWidth, layoutHeight, imageWidth, imageHeight, overflow, hAlign, vAlign, 
+		onChangeImages, onChangeSelectImage,
+		showZoom
+	} = props;
 	const [imageList, setImageList] = React.useState([]);
 	const [formKey, setFormKey] = React.useState(1);
 
@@ -66,13 +71,12 @@
 		console.log("deleteImage",index,images);
 		const newImageList = Enumerable.from(images).where((item,i) => i !== index).select((item) => ({file_id: item.file_id})).toArray();
 		onChangeImages(newImageList);
-		
 	}
 
 
 
 	return (
-		<div sclassName='px-2' style={{overflow:`${overflow}`, backgroundColor: "black"}} >
+		<div className='px-2' style={{overflow:`${overflow}`, backgroundColor: "black"}} >
 			<StackLayout
 				key={formKey}
 				className='p-0'
@@ -88,17 +92,25 @@
 				{	
 					imageList.map((image, index) => {
 						return (							
-							<div className="image-with-text" key={index} style={{ alignSelf: "center" }} onClick={() => {console.log("image",image)}}>
+							<div className="image-with-text" key={index} style={{ alignSelf: "center" }} 
+							onClick={() => {
+								if(onChangeSelectImage) {
+									onChangeSelectImage(image);
+								}
+							}}>
 								<BadgeContainer className='m-0'>
 									{
 										(image?.file_id) > 0 ? (
 											<>
-												<ShowImageImg isPopup={true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
+												<ShowImageImg isPopup={showZoom??true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
 												<Badge 
 													align={{vertical: 'top',horizontal: 'start'}} position={'inside'} 
 													style={{ top: 1, left: 10, maxWidth: `150px`, textOverflow: `ellipsis`, overflow: `hidden`, whiteSpace: `nowrap`,display: `block`}} 
-													>{image?.filename}</Badge>
-												{	editMode && 
+													>
+													{image?.filename}
+												</Badge>
+												{	/*삭제 버튼 */
+														editMode && 
 														<Button svgIcon={xCircleIcon} size={'small'} type="button" themeColor='error' rounded={'full'}
 															onClick={() => deleteImage(index)}
 															style={{ width: `auto`, position:"absolute", zIndex: 1,top: 1,right: 10,}}

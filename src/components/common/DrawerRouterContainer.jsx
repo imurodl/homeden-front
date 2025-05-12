@@ -76,7 +76,6 @@ const CustomDrawItem2 = (props) => {
  export const DrawerRouterContainer = (props) => {
 	const navigate = useNavigate();
 	const {loginInfo, setLoginInfo} = useLoginInfoStore(state => state);			//로그인상태 정보
-	const {linkedHospitals} = useLinkedHospitalStore(); 											//연결의료기관리스트
 	const {myProfileInfo} = useMyProfileStore();                             	//내프로필
 
 	const [isSmallerScreen, setIsSmallerScreen] = React.useState(window.innerWidth < 768);
@@ -93,7 +92,7 @@ const CustomDrawItem2 = (props) => {
 				/* 로그아웃 성공 -> 상태변경 -> 토큰 삭제 -> 페이지 이동 */
 				setLoginInfo(null); 
 				localStorage.removeItem('HOMEDEN_ACCESS_TOKEN');
-				navigate("/signin");				
+				navigate("/");				
 			}, (error) => console.log(error)
 	);
 	
@@ -125,31 +124,30 @@ const CustomDrawItem2 = (props) => {
 	const toggleRight = (e) => {
 		setRightExpanded(prevState => !prevState);
 	}
-	/* 메뉴 선택 */
+	/* 왼쪽 메뉴 선택 */
 	const handleLeftSelect = ev => {
-		console.log(ev.itemTarget.props.route);
 		const selectMenuProps = ev?.itemTarget?.props;
 
 		if(selectMenuProps?.route !== "" ) {
+			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE",selectMenuProps?.route);
+			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX",selectMenuProps?.index);
 			navigate(selectMenuProps?.route);
 		}
-		//navigate(ev.itemTarget.props.route);
 	};
 
+	/* 오른쪽 메뉴 선택 */
 	const handleRightSelect = ev => {
-		console.log(ev.itemTarget.props);
 		const selectMenuProps = ev?.itemTarget?.props;
-
 		/* 로그 아웃 */
 		if(selectMenuProps?.name === "signOut" ) {
 			logout({url:`/v1/member/auth/logout`,body:{}});
 		} 
 		if(selectMenuProps?.route !== "" ) {
+			//window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE",selectMenuProps?.route);
+			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX","100"); // 오른쪽 메뉴 선택시 현재 페이지 인덱스 100으로 설정(선택 표시 제거)
 			navigate(selectMenuProps?.route);
 		}
-
 		toggleRight();
-
 	};
 
 	const getMainContentClass = () => {
@@ -178,7 +176,7 @@ const CustomDrawItem2 = (props) => {
 							(item, index) => (
 								{
 								...item,
-								//selected: index  === Number(window.localStorage.getItem("selectPage"))
+								selected: index === Number(getLocalStorageItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX"))
 								}
 							)
 						)

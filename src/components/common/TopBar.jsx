@@ -62,7 +62,7 @@ export const TopBar = (props) => {
 
 			{/* 의료기관 선택 (의사 로그인 경우) */}
 			{	
-				(loginInfo?.member_type === "D") ?
+				(loginInfo?.member_type === "A" || loginInfo?.member_type === "D" || loginInfo?.member_type === "S") ?
 				<AppBarSection>
 					<span style={{marginRight:`var(--kendo-spacing-2)`}}>소속 의료 기관</span>
 					<DropDownList

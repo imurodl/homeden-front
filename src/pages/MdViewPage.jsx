@@ -15,6 +15,7 @@ import {
   CardSubtitle,
 } from "@progress/kendo-react-layout";
 import { Editor} from '@progress/kendo-react-editor';
+import { EditorCustom2 } from 'components/common/EditorCustom2';
 import { tosMD } from 'data/termsOfService';
 import { psMD } from 'data/privacyStatement';
 
@@ -52,10 +53,14 @@ export const MdViewPage = () => {
       {subTitle ? <CardSubtitle style={{width:'800px'}}>{subTitle}</CardSubtitle> : null}
 		</CardHeader>
 		<CardBody className='d-flex flex-wrap justify-content-start'>    
-      <Editor style={{ width: `800px`}} 
-        contentStyle={{height: 800}} defaultContent={content} 
-        readOnly={true}
-        />
+        <EditorCustom2 
+          data={content}
+          resizable={false}
+          constraints={{width: 1000, height: 1000}}
+          editable={false}
+          hideToolBar={true}
+          showSaveButton={false}
+        /> 
 
 		</CardBody>
 	  </Card>

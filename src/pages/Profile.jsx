@@ -13,7 +13,7 @@ import {
   CardBody,
 } from "@progress/kendo-react-layout";
 import { useMyProfileStore } from 'libs';
-import { SignUpForm } from 'components/signup/SignUpForm';
+import { SignUpForm } from 'components/common/SignUpForm';
 
 
 export const Profile = () => {
@@ -24,7 +24,7 @@ export const Profile = () => {
 		<CardHeader>
 		  <CardTitle><h4>프로필 정보</h4></CardTitle>
 		</CardHeader>
-		<CardBody className='d-flex flex-wrap justify-content-center'>    
+		<CardBody className='pt-0 d-flex flex-wrap justify-content-center'>    
       <SignUpForm isCreate={false} profileData={myProfileInfo}/>   
 		</CardBody>
 	  </Card>

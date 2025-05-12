@@ -20,19 +20,17 @@ import { Button } from '@progress/kendo-react-buttons';
 import { Rating  } from '@progress/kendo-react-inputs';
 
 import { 
-  isEmptyObject,
-  useGet, usePut, 
-  getFormatDate,ShowImageButtom, ShowImageImg, maskingRrn, 
-  getLocalStorageItem, 
-  useSelectHospitalIdStore,useLinkedHospitalStore,
-  Loading,
-  ReviewRankCell
+  useGet,
+  getFormatDate,
+  useSelectHospitalIdStore,useLinkedHospitalStore,useSelectHospitalStore,useSelectHospitalIsAdminStore,
+  ReviewRankCell, FullLoading
 } from 'libs';
 import { DetailGrid } from 'components/Grid/DetailGrid'
 import { report2StatusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
 import { report2datas} from 'data/testData'
 import { Report2Panel } from 'components/report2/Report2Panel'
+
 
 
 const DATA_ITEM_KEY = "id";
@@ -42,9 +40,11 @@ const INITIAL_SORT = [ { field: "modified", dir: "desc"}];
 export const OnlineCheckup = () => {
   const localizationService = useLocalization();
   const [msg, setMsg] = React.useState({visible:false});
-  const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
-	const {linkedHospitals} = useLinkedHospitalStore(state => state);			//연결의료기관리스트
-  const [selectHospital, setSelectHospital] = React.useState(null);
+  const {selectHospitalId} = useSelectHospitalIdStore();	            //선택 작업 의료기관
+  const {selectHospital} = useSelectHospitalStore();	                //선택 작업 의료기관
+  const {selectHospitalIsAdmin} = useSelectHospitalIsAdminStore();	  //선택 작업 의료기관의 관리 권한 여부
+
+
  
   /* 문의 리스트 조회 */
   const { data, refetch: getData } = useGet(`/v1/member/checkup-report2/list/${selectHospitalId}`,[`allOnlineCheckupList`],0,false,false);
@@ -73,37 +73,23 @@ export const OnlineCheckup = () => {
     getData();
   }, [selectHospitalId]);
 
-  /* 의료기관 선택 변경시 의료기관 정보 조회 */
-  React.useEffect(() => {
-    setSelectHospital(Enumerable.from(linkedHospitals).firstOrDefault(x => x.id === Number(selectHospitalId)));
-  }, [selectHospitalId,linkedHospitals]);
 
-
-
-
-  if(!data) {
-    return (
-      <Loading />
-    );
-  }
-  //로그인되면 표시
+  if (!selectHospital || !data) {return (<FullLoading />)} 
   return  (
 	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}} >
 		  <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
-
-      <CardHeader >
+      <CardHeader>
         <CardTitle>
-          <h1>
-            <span className="span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
+          <h4>
+            <span className="mr-3 span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
             {selectHospital?.name}
             </span>
-          </h1>
+            비대면 정기 검진 문의 (TEST)
+          </h4>
         </CardTitle>
-        <CardSubtitle>
-          <h4>비대면 정기 검진 테스트 ...</h4>
-        </CardSubtitle>
-      </CardHeader>
-      <CardBody className='d-flex flex-wrap justify-content-start'>     
+      </CardHeader>		
+      <CardBody className='d-flex flex-wrap justify-content-start'>    
+        {selectHospitalIsAdmin ? (
           <DetailGrid 
             customClassName="reduce-text-cell-grid"
             dataItemKey={DATA_ITEM_KEY}
@@ -126,7 +112,12 @@ export const OnlineCheckup = () => {
 
             ]} 
             gridData={report2datas}
-            />
+          />
+        ) : (
+            <div>
+              <h4>관리자 권한이 없습니다.</h4>
+            </div>
+        )}
       </CardBody>
 	  </Card>
   );

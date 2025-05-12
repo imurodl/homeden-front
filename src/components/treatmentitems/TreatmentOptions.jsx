@@ -82,6 +82,10 @@ console.log("optionDatas",optionDatas);
 
   // 항목 추가 (api 호출)
   const onInsert = (data) => {
+    //공백제거
+    data.name = data.name.trim();
+
+
     if(data?.name === "" ) {
       setMsg({visible: true,title:"항목 추가",msg:"항목 이름을 입력해주세요."});
       return;
@@ -168,7 +172,7 @@ console.log("optionDatas",optionDatas);
   const COLUMNS = [
     { type: "action-switch", field: "default", title: `기본`, width:"80px", editable:false, filterable: false, sortable:false, targetField:`default`},              
     { type: "text", field: "name", title: `옵션명`, width:"250px", editable:adminMode, filterable: false, sortable:true, columnMenu:false},
-    { type: "text", field: "price", title: `비용`, width:"130px", editable:true, filterable: false, sortable:false, columnMenu:false, editor:"numeric"},
+    { type: "text", field: "price", title: `비용`, width:"200px", editable:true, filterable: false, sortable:false, columnMenu:false, editor:"numeric"},
   ]
 
 
@@ -197,7 +201,7 @@ console.log("optionDatas",optionDatas);
                 totalPageable={false}
                 columns={(editEnable) ? [
                   ...COLUMNS,
-                  { type: "command", field: "", title: ``, editable:false, filterable: false, sortable:false, onlyEdit:onlyEditCommand??false}
+                  { type: "command", field: "", title: ``, width:"150px", editable:false, filterable: false, sortable:false, onlyEdit:onlyEditCommand??false}
                 ] : COLUMNS} 
                 onAction={changeDefault}
                 gridData={optionDatas}

@@ -26,6 +26,9 @@ import { drawItems } from 'data/defineDatas';
 import { isEmptyObject } from 'libs';
 
 
+
+
+
 const defaultColor = "rgba(255, 255, 255, 1)";
 const Penitems = [
 	{svgIcon: pencilIcon,text: 'Draw'}, 

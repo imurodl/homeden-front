@@ -16,8 +16,6 @@ import {
 	CardHeader,
 	CardTitle,
 	CardBody,
-	CardSubtitle,
-	CardImage,
 	CardActions
 } from "@progress/kendo-react-layout";
 import { 
@@ -25,19 +23,19 @@ import {
   useLoginInfoStore, useSelectHospitalIdStore,
   getFormatDate,
   ShowImageImg,ShowImageButtom,
-  isEmptyObject,
-  Loading
+  Loading,
+  BadgeSpan
   } from 'libs';
 
 
 import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
-import { DetailGrid } from 'components/Grid/DetailGrid'
-import { emptyImage, statusDef, memberTypeDef, roleTypeDef, defaultAvatar} from 'data/defineDatas'
+import { statusDef, memberTypeDef, roleTypeDef, defaultAvatar} from 'data/defineDatas'
 import { MessageDialog } from 'components/common/MessageDialog';
+import { HighlightCell } from 'components/Grid/CommandCell';
 
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "name", dir: "acs"}];
-const AUTH = ['A','O','D'];
+
 
 
 
@@ -47,19 +45,17 @@ const DetailComponent = (props) => {
   const {dataItem} = props;
   const localizationService = useLocalization();
   const queryClient = useQueryClient();
-  const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
+  const [msg, setMsg] = React.useState({visible:false});                      //에러 메시지 다이얼로그 상태
   const {selectHospitalId} = useSelectHospitalIdStore(state => state);	      //선택 작업 의료기관
 
-  console.log("selectHospitalId",selectHospitalId);
-
-  console.log("사용자 정보", dataItem,  selectHospitalId, dataItem.member_id);
+  
 
   /* 의료기관 소속 멤버 상세 조회 */
-  const { data: data2 } = useGet(`/v1/dentist/hospital/joiner/${selectHospitalId}/${dataItem.member_id}`,[`joinerInfo`,`${selectHospitalId}`,`${dataItem.member_id}`], 0,true,false);
+  const { data, isLoading } = useGet(`/v1/dentist/hospital/joiner/${selectHospitalId}/${dataItem.member_id}`,[`joinerInfo`,`${selectHospitalId}`,`${dataItem.member_id}`], 0,true,false);
   const memberInfo = React.useMemo( 
     () => {
-      if(data2?.success && data2?.data) {                
-          const {ext_info,...rest } =  data2?.data;
+      if(data?.success && data?.data) {                
+          const {ext_info,...rest } =  data?.data;
           const obExtinfo = (ext_info === "" || !ext_info) ? {} : JSON.parse(ext_info);
           const newData = Object.assign(
           {
@@ -71,8 +67,8 @@ const DetailComponent = (props) => {
           return {...newData};
       }   
       return {};
-  }, [data2]);
-  console.log(" 소속 멤버 상세 조회", memberInfo);
+  }, [data]);
+
 
 
   /* 멤버 role 변경 */
@@ -81,9 +77,9 @@ const DetailComponent = (props) => {
   );
   const changeRoleSuccess = (data) => {
     if(data?.success) {
+      setMsg({visible: true,title:"멤버 권한 변경",msg:`권한 변경 성공`, isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`joinerInfo`,`${selectHospitalId}`,`${dataItem.member_id}`] }); //무효화하고 다시 조회
       queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`, `${selectHospitalId}`] }); //무효화하고 다시 조회
-      setMsg({visible: true,success:true, title:"멤버 권한 변경",msg:`성공`});
     } else {
       setMsg({visible: true,title:"멤버 권한 변경",msg:data?.message});
     }
@@ -93,10 +89,8 @@ const DetailComponent = (props) => {
     changeRole({url:`/v1/dentist/hospital/joiner/role/${selectHospitalId}/${dataItem.member_id}`,body:{role:role}});
   }
 
-  if(isEmptyObject(memberInfo)) {
-    return (
-      <Loading />
-    );
+  if(isLoading) {
+    return <Loading />
   }
 
   return ( 
@@ -138,7 +132,7 @@ const DetailComponent = (props) => {
         {dataItem?.join_status === 1 && (
           <CardActions layout="end" style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`, borderWidth: '1px'}}>
               {memberInfo?.role === 0 ? (
-                <Button type="button" fillMode="solid" themeColor="secondary" onClick={()=>handleChangeRole(1)}>
+                <Button type="button" fillMode="solid" themeColor="primary" onClick={()=>handleChangeRole(1)}>
                   관리자 권한 부여
                 </Button>
               ) : (
@@ -157,9 +151,85 @@ const DetailComponent = (props) => {
   );
 };
 
+/* 소속 여부 표시 Cell */
+const StatusCustomCell = props => {
+  const {dataItem} = props;
+  const getBadgeStyle = (status) => {
+    switch(status) {
+      case '소속':
+        return { backgroundColor: '#e8f5e9', color: '#388e3c' };
+      case '가입대기':
+        return { backgroundColor: '#ffd3cc', color: '#c72600' };
+      default:
+        return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+    }
+  };
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
+     <BadgeSpan colorStyle={getBadgeStyle(dataItem?.join_status_text)} text={dataItem?.join_status_text} />
+    </td>
+  );
+};
 
+/* 작업수행 Cell */
+const CommandCell = props => {
+  const { dataItem } = props;
+  const queryClient = useQueryClient();
+  const {selectHospitalId} = useSelectHospitalIdStore(state => state);	      //선택 작업 의료기관
+  const {loginInfo} = useLoginInfoStore();                                    //로그인정보
+  const [msg, setMsg] = React.useState({visible:false});
 
+  /* 의료기관 소속 승인 */
+  const { mutate: joinApprove} = usePut([`joinApprove`], [`${loginInfo?.member_id}`], 0, 
+    (data) => joinApproveSuccess(data), 
+    (error) => setMsg({visible: true, title:`요청 승인`,msg:`승인 실패했습니다`})
+  );
+  const joinApproveSuccess = (data) => {
+    if(data?.success) {
+      setMsg({visible: true, title:"요청 승인",msg:`승인 성공`,isSuccess:true});
+      queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`] }); //요청 리스트 무효화하고 다시 조회
+    } else {
+      setMsg({visible: true,title:"요청 승인",msg:data?.message});
+    }
+  }
+  /* 의료기관 소속 거절 */
+  const { mutate: joinReject} = useDelete([`joinReject`], [`${loginInfo?.member_id}`], 0, 
+    (data) =>joinRejectSuccess(data), 
+    (error) => setMsg({visible: true, title:`요청 거절`,msg:`거절 실패했습니다`})
+  );
+  const joinRejectSuccess = (data) => {
+    if(data?.success) {
+      setMsg({visible: true,success:true, title:"요청 거절",msg:`요청 거절 성공`,isSuccess:true});
+      queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`] }); //무효화하고 다시 조회
+    } else {
+      setMsg({visible: true,title:"요청 거절",msg:data?.message});
+    }
+  }
 
+  return (
+    <td className="k-command-cell">
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+      { /* 검진 신청,  검진중 상태 */
+        dataItem?.join_status === 0 && (
+          <> 
+            <Button themeColor={'primary'} 
+              onClick={() => {
+                joinApprove({url:`/v1/dentist/hospital/join/approve/${selectHospitalId}`,body:{dentist_id:`${dataItem?.member_id}`}});
+              }}
+              >승인</Button>
+            <Button themeColor={'error'} 
+                onClick={() => {
+                  //joinReject({url:`/v1/dentist/hospital/join/reject/${selectHospitalId}`,body:{dentist_id:`${dataItem?.member_id}`}});
+              }}
+            >거절</Button>
+          </>
+        )
+      } 
+    </td>
+  );
+};
+
+/* 멤버 상세 카드 표시 */
 export const MemberManage = (props) => {
   const queryClient = useQueryClient();
   const localizationService = useLocalization();
@@ -168,9 +238,8 @@ export const MemberManage = (props) => {
   const [msg, setMsg] = React.useState({visible:false});                      //에러 메시지 다이얼로그 상태
 
 
-
   /* 의료기관 소속 멤버 상세 조회 */
-  const { data } = useGet(`/v1/dentist/hospital/joiner-with-pending/list/${selectHospitalId}`,[`allStatusJoinMembers`,`${selectHospitalId}`],0,true,false);
+  const { data, isLoading } = useGet(`/v1/dentist/hospital/joiner-with-pending/list/${selectHospitalId}`,[`allStatusJoinMembers`,`${selectHospitalId}`],0,true,false);
   const gridData = React.useMemo( 
     () => {
       if(data?.success && data?.data) {   
@@ -196,46 +265,12 @@ export const MemberManage = (props) => {
       return [];
   }, [data]);
 
-  console.log("gridData",gridData);
 
 
-  /* 의료기관 소속 승인 */
-  const { mutate: joinApprove} = usePut([`joinApprove`], [`${loginInfo?.member_id}`], 0, 
-    (data) => joinApproveSuccess(data), 
-    (error) => setMsg({visible: true, title:`요청 승인`,msg:`승인 실패했습니다`})
-  );
-  const joinApproveSuccess = (data) => {
-    if(data?.success) {
-      queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`] }); //요청 리스트 무효화하고 다시 조회
-      setMsg({visible: true,success:true, title:"요청 승인",msg:`성공`});
-    } else {
-      setMsg({visible: true,title:"요청 승인",msg:data?.message});
-    }
+
+  if(isLoading) {
+    return <Loading />
   }
-  /* 의료기관 소속 거절 */
-  const { mutate: joinReject} = useDelete([`joinReject`], [`${loginInfo?.member_id}`], 0, 
-    (data) =>joinRejectSuccess(data), 
-    (error) => setMsg({visible: true, title:`요청 거절`,msg:`거절 실패했습니다`})
-  );
-  const joinRejectSuccess = (data) => {
-    if(data?.success) {
-      queryClient.invalidateQueries({ queryKey: [`allStatusJoinMembers`] }); //무효화하고 다시 조회
-      setMsg({visible: true,success:true, title:"요청 거절",msg:`성공`});
-    } else {
-      setMsg({visible: true,title:"요청 거절",msg:data?.message});
-    }
-  }
-
-  /* 승인 처리 */
-  const actionProcess = (name, memberId) => {
-    console.log(name,memberId)
-    if(name === "승인") {
-      joinApprove({url:`/v1/dentist/hospital/join/approve/${selectHospitalId}`,body:{dentist_id:`${memberId}`}});
-    } else if(name === "거절") {
-      //joinReject({url:`/v1/dentist/hospital/join/reject/${selectHospitalId}`,body:{dentist_id:`${memberId}`}});
-    }
-  }
-
 
   return  (
     <>
@@ -251,19 +286,26 @@ export const MemberManage = (props) => {
         totalFilterable={false}
         totalPageable={true}
         columns={[
-                { type: "text", field: "name", title: `${localizationService.toLanguageString(`dbcolumms.name`)}`, width:"100px", editable:false, filterable: false, sortable:true },		
-                { type: "text", field: "email", title: `${localizationService.toLanguageString(`dbcolumms.email`)}`, width:"150px", editable:false, filterable: false, sortable:true},		
-                { type: "text", field: "member_type", title: `${localizationService.toLanguageString(`dbcolumms.member_type`)}`, width:"100px", editable:false, filterable: false, sortable:true, data: Object.values(memberTypeDef), editable:true  },
-                //{ type: "select", field: "status", title: `${localizationService.toLanguageString(`dbcolumms.status`)}`, width:"100px", editable:false, filterable: false, sortable:true, data: Object.values(statusDef), editable:true},
-                { type: "text", field: "phone_number", title: `${localizationService.toLanguageString(`dbcolumms.phone_number`)}`,  width:"150px", editable:false, filterable: false, sortable:true },
-                { type: "text", field: "role", title: `${localizationService.toLanguageString(`dbcolumms.role`)}`,  width:"100px", editable:false, filterable: false, sortable:true },
+                { type: "text", field: "name", title: `이름`, width:"100px", editable:false, filterable: false, sortable:true,
+                  cells:{data:(props) => <HighlightCell {...props} fontcolor={'blue'} targetValue={''}/>}
+                },		
+                { type: "text", field: "email", title: `이메일`, width:"200px", editable:false, filterable: false, sortable:true},		
+                { type: "text", field: "member_type", title: `멤버타입`, width:"100px", editable:false, filterable: false, sortable:true, data: Object.values(memberTypeDef), editable:true  },
+                { type: "text", field: "phone_number", title: `폰번호`,  width:"150px", editable:false, filterable: false, sortable:true },
+                { type: "text", field: "role", title: `권한`,  width:"100px", editable:false, filterable: false, sortable:true,
+                  cells:{data:(props) => <HighlightCell {...props} fontcolor={'red'} targetValue={'관리'}/>}
+                },
                  
-                { type: "date", field: "created", title: `${localizationService.toLanguageString(`dbcolumms.created`)}`, width:"150px", editable:false, filterable: true, sortable:true },
-                { type: "text", field: "join_status_text", title: `소속여부`, width:"100px", editable:false, filterable: false, sortable:true },		
-                { type:"approveCommand",  targetField:"join_status"},
+                { type: "date", field: "created", title: `등록일`, width:"150px", editable:false, filterable: true, sortable:true },
+                { type: "text", field: "join_status_text", title: `소속여부`, width:"100px", editable:false, filterable: false, sortable:true, 
+                  cells:{data:(props) => <StatusCustomCell {...props} />}
+                },	
+                { type: "text", field: "", title: ``, width:"200px", editable:false, filterable: false, sortable:false, 
+                  cells:{data:(props) =><CommandCell {...props} />}
+                },
+                //{ type:"approveCommand",  targetField:"join_status"},
     
         ]} 
-        onAction={actionProcess}
         gridData={gridData}
       />
             

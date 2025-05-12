@@ -221,8 +221,8 @@ export const InlineEditGrid = (props) => {
 			onSelectionChange={selectionChange}
 			selectedField="selected"	
 
-			cellRender={customCellRender}
-			rowRender={customRowRender}
+			//cellRender={customCellRender}
+			//rowRender={customRowRender}
 
 			editable={true}
 			editField={EDIT_FIELD}	
@@ -271,7 +271,7 @@ export const InlineEditGrid = (props) => {
 				}
 				.reduce-text-cell-grid.k-grid td, .reduce-text-cell-grid.k-grid .k-table-td {
 					white-space: nowrap !important;
-					text-overflow: clip !important;
+					//text-overflow: clip !important;
 				}
 			`} 
 		</style>

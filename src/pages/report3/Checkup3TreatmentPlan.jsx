@@ -1,0 +1,278 @@
+/**
+ * Checkup3Report
+ *-------------------------------------------------------------------------------------------
+ * Checkup3Report 페이지 (원내검진 치료 계획 )
+ * 주 변경 데이터 : treatment_plan
+* 원내검진 서비스는 의료기관에 소속이면 사용 가능 (관리자 권한 없음)
+ *-------------------------------------------------------------------------------------------
+ */
+import React from 'react';
+import { useParams } from "react-router-dom";
+import {
+  Card,
+  CardHeader,
+  CardBody,
+} from "@progress/kendo-react-layout";
+import { Splitter } from "@progress/kendo-react-layout";
+import { useQueryClient } from '@tanstack/react-query';
+
+import { MessageDialog } from 'components/common/MessageDialog';
+import { 
+  useGet,usePut,
+  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore, 
+  FullLoading, 
+  getFormatDate,
+  isEmptyObject
+} from 'libs';
+
+import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
+import { TreatmentPlanEditPanel } from 'components/report3/TreatmentPlanEditPanel'
+import { Checkup3TopBar } from 'components/report3/Checkup3TopBar'
+import { 
+  useCheckup3DataStore,
+  usePanelSizeChageStore, 
+  useTreatmentItemListStore
+ } from 'components/report3/useCheckup3Stores'
+
+
+/* 프레임 판넬  (좌:우) - 4:6 비율 */
+const FRAME_PANE = [
+  { size: "40%", collapsible: true,resizable: false},
+  {}
+];
+
+/* 이미지 판넬  (상:하) - 하:리스트 고정사이즈 높이 */
+const IMAGE_PANE = [
+  {},
+	{ size: '150px', collapsible: false, resizable: false}
+];
+
+const IMAGE_PANEL_HEIGHT = "600px";
+
+
+/**
+ * 원내 검진 데이터 확인
+ * 1. additional_image 추가 (체크업 이미지 추가)
+ * 2. checkup_image, ai_report 확인
+ * 3. checkup_status - 1: 검진중
+ */
+
+export const Checkup3TreatmentPlan = () => {
+  const {reportId} = useParams();
+  const queryClient = useQueryClient();
+  const {loginInfo} = useLoginInfoStore();            		                    //로그인정보
+  const {selectHospital} = useSelectHospitalStore();	                        //선택 작업 의료기관
+  const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();	        //선택 작업 의료기관의 소속 여부
+  const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();             //작업 원내검진 데이터
+  const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();  //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
+  const {setTreatmentItemList} = useTreatmentItemListStore();                 //치료 항목 리스트
+
+  const [isOpenPermission, setIsOpenPermission] = React.useState(true);
+  const [msg, setMsg] = React.useState({visible:false});
+  const [splitterPanes, setSplitterPanes] =  React.useState(FRAME_PANE);      //프레임 판넬
+  const [imageList, setImageList] = React.useState([]);
+
+	const onSplitterChange = (event) => {
+    setSplitterPanes(event.newState);
+    setChangeSizeToggle(!bChangeSizeToggle);
+	};
+
+  /* 윈도우 크기 변경 이벤트 처리 */
+  React.useLayoutEffect(() => {
+    let timeoutId;
+    const handleResize = () => {
+      // 이전 타이머가 있다면 취소
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      // 500ms 후에 실행되도록 타이머 설정
+      timeoutId = setTimeout(() => {
+        setChangeSizeToggle(!bChangeSizeToggle);
+      }, 500);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      // 컴포넌트 언마운트 시 타이머 정리
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [bChangeSizeToggle, setChangeSizeToggle]);
+
+
+
+  /* 검진데이터 조회 */
+  const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report/${reportId}`,[`getcheckup3Report`,reportId],0,true,false);
+  const reportData = React.useMemo( 
+    () => {
+      if(data?.success && data?.data) {          
+          const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
+          const newData = {
+              ...rest, 
+              additional_image: (additional_image === "" || !additional_image) ? [] : JSON.parse(additional_image),
+              ai_report: (ai_report === "" || !ai_report) ? {} : JSON.parse(ai_report),
+              checkup_image: (checkup_image === "" || !checkup_image) ? {} : JSON.parse(checkup_image),
+              checkup_result: (checkup_result === "" || !checkup_result) ? {} : JSON.parse(checkup_result),
+              consultant_messages: 
+                (consultant_messages === "" || !consultant_messages) ? {consultant_check_items:[],consultant_boilerplate_texts:[]} 
+                : JSON.parse(consultant_messages),
+              contractual_precautions: (contractual_precautions === "" || !contractual_precautions) ? {} : JSON.parse(contractual_precautions),
+              documents: (documents === "" || !documents) ? [] : JSON.parse(documents),
+              treatment_plan: (treatment_plan === "" || !treatment_plan) ? [] : JSON.parse(treatment_plan),
+              treatment_plan_final: (treatment_plan_final === "" || !treatment_plan_final) ? [] : JSON.parse(treatment_plan_final),
+              updated: getFormatDate(rest?.updated,"yyyy/MM/dd"),
+              created:getFormatDate(rest?.created,"yyyy/MM/dd"),
+          }
+          return {...newData};
+      }   
+      return {};
+    }, [data]);
+
+  /* 아이템 항목 수정  */
+  const { mutate: updateCheckup3Report} = usePut([`updateCheckup3Report`], [], 0, 
+    (data) => onSuccess(data), 
+    (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
+  );
+  const onSuccess = (data) => {
+    if(data?.success) {
+      setMsg({visible: true,title:"치료계획 수정",msg:"치료계획 수정에 성공했습니다", isSuccess:true});
+      queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
+    } else {
+      setMsg({visible: true,title:"치료계획 수정",msg:data?.message});
+    }
+  }
+
+  /* 치료 항목 조회 */
+  const { data: data1, isLoading: isLoading1 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
+  const totalItemList = React.useMemo( 
+    () => {
+      if(data1?.success && data1?.data) {   
+        return data1?.data.map((data,index) => {
+          return {
+            ...data, 
+            id: index,
+            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+            image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
+            info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
+            updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
+            created:getFormatDate(data?.created,"yyyy/MM/dd"),
+            //options: getOptions(data?.code)
+          }
+        });
+      }     
+      return [];
+  }, [data1]);
+
+  React.useEffect(() => {
+    setTreatmentItemList(totalItemList);
+  }, [totalItemList]);
+
+
+
+
+  /* 작업 원내검진 데이터 */
+  React.useEffect(()=>{ 
+    if(!isEmptyObject(reportData)) {
+     
+      /* 권한 체크 (검진중인 의사만 수정 가능) */
+      if(reportData?.checkup_status > 0 &&  reportData?.dentist_id && reportData?.dentist_id !== loginInfo?.member_id) {
+        setIsOpenPermission(false);
+      } else {
+        setIsOpenPermission(true);
+      }
+      setCheckup3Data(reportData);
+    }
+  },[reportData,loginInfo]);
+
+  /* 체크업 이미지 리스트 만들기 */
+  React.useEffect(()=>{
+    setImageList(convertCheckupImageList(checkup3Data));
+  },[checkup3Data?.checkup_image, checkup3Data?.additional_image]);
+
+
+  /* 저장 이벤트 처리 */
+  const onSave = React.useCallback(() => {
+    if(checkup3Data) {
+      const body = {
+        additional_image:isEmptyObject(checkup3Data?.additional_image) ? null : JSON.stringify(checkup3Data?.additional_image),
+        checkup_result: isEmptyObject(checkup3Data?.checkup_result) ? null : JSON.stringify(checkup3Data?.checkup_result),
+        consultant_messages: isEmptyObject(checkup3Data?.consultant_messages) ? null : JSON.stringify(checkup3Data?.consultant_messages),
+        treatment_plan: isEmptyObject(checkup3Data?.treatment_plan) ? null : JSON.stringify(checkup3Data?.treatment_plan),
+        checkup_status: checkup3Data?.checkup_status === 0 ? 1 : checkup3Data?.checkup_status
+      }
+      updateCheckup3Report({url:`/v1/dentist/checkup3-report/report/checkup/${checkup3Data?.id}`,body:body});
+    }
+  },[checkup3Data]);
+
+  /* 체크업 이미지 리스트 만들기 */
+  const convertCheckupImageList = (data) => {
+    const checupImageList = Object.entries(data?.checkup_image??{})
+      .filter(([_, value]) => value && Object.keys(value).length > 0)
+      .map(([key, value]) => ({
+        file_id: value?.file_id ?? 0,
+        filename: key,
+        size: value?.size ?? "",
+        file_url: value?.file_url ?? "",
+        image_type: "notEmpty"
+      }));
+    //체크업 이미지 리스트에 추가 이미지 리스트 추가
+    if(data?.additional_image && data?.additional_image?.length > 0) {
+      return checupImageList.concat(data?.additional_image);
+    } else {
+      return checupImageList;
+    }
+  }
+
+
+  if (isLoading || isLoading1) {return (<FullLoading />)} 
+  return  (
+    <>
+     <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+      <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
+      <CardHeader className='p-0'>
+      { (selectHospitalIsLinked && isOpenPermission) &&
+        <Checkup3TopBar reportData={reportData} step={"treatmentplan"} onSave={onSave}/> 
+      }
+      </CardHeader>		
+
+      <CardBody className='p-0 d-flex flex-wrap justify-content-start flex-wrap'>    
+      { (selectHospitalIsLinked && isOpenPermission) ? 
+      (
+        <>
+          <Splitter
+            style={{ width: "100%", height: "auto"}}
+            panes={splitterPanes}
+            onChange={onSplitterChange}
+          >
+            {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
+            <Checkup3DrawBoard 
+              panes={IMAGE_PANE} 
+              panelOrientation={"vertical"} 
+              drawEditMode={false} 
+              imageListEditMode={false} 
+              showZoomEnable={false}
+              images={imageList}
+              data={checkup3Data?.checkup_result??{}} 
+              boardWidth={"100%"} 
+              boardHeight={IMAGE_PANEL_HEIGHT}
+              imageSizeHeightBase={true} //높이기준
+              drawDataMode={true}
+            />
+            {/* 오른쪽 치료계획 판넬 */}
+            <TreatmentPlanEditPanel width={"100%"} height={"100%"} />
+          </Splitter> 
+        </>
+      ) : (
+          <div>
+            <h4>권한이 없습니다. 진단한 의사회원만 이용 가능합니다.</h4>
+          </div>
+      )}
+      </CardBody>
+      
+      </Card>
+     
+    </>
+  );
+}

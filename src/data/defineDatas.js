@@ -25,11 +25,10 @@ export const userSideItems = [
 
 
 export const leftSideItems = [
-	{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
+	//{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
 	//{ name: 'a', text: '비대면 정기 검진', type: 'image', image: 'calll_healthcare_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
-	{ name: 'b', text: '원내검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D"] },
-	{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
-	//{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/management',  selected: false, auth:["A","O","D","S"] },
+	{ name: 'b', text: '원내검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
+	//{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
 	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/hpmanagement',  selected: false, auth:["A","O","D","S"] },
 	{ separator: true},
 	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'patients list_icon.svg', route: '/main/patients',  selected: false, auth:["A","O"] },
@@ -49,7 +48,7 @@ export const adLeftSideItems = [
 	{ separator: true }
 ];
 
-export const DR_CHECKUP_COLORS = {
+/*export const DR_CHECKUP_COLORS = {
 	caries_resin: '#93E59A',
 	caries_inlay: '#FFDD66',
 	caries_crown_rct: '#FE8E7F',
@@ -57,17 +56,27 @@ export const DR_CHECKUP_COLORS = {
 	suspected_cavity: '#4F5052',
 	restoration: '#B175FF',
 	missing: '#338FFF',
-  };
+  };*/
+
+	export const DR_CHECKUP_COLORS = {
+		resin: '#93E59A',
+		inlay: '#FFDD66',
+		crown: '#FE8E7F',
+		implant: '#B5B6B8'
+		};
+	export const DRAW_INFO_ITEMS =["resin","inlay","crown","implant"];
 
 
  //검진항목 종류
- export const drawItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing","etc"];
- export const drawInfoItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing"];
+ export const drawItems =["resin","inlay","crown","implant", "etc"];
+ //export const drawItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing","etc"];
+ export const drawInfoItems =["resin","inlay","crown","implant"];
+ //export const drawInfoItems =["caries_resin","caries_inlay","caries_crown_rct","caries_ext_implant","suspected_cavity", "restoration", "missing"];
  export const stringItems =["hygiene_status","malocclusion","gingivitis","calculus"];
  export const boolItems =["bruxism","wisdom_tooth","ulcer","attrition","supernumerary_tooth", "primary_retention"];
 
 
-export const defItemNameKor = {
+/*export const defItemNameKor = {
 	caries_resin: "우식 | 레진",
 	caries_inlay: "우식 | 인레이",
 	caries_crown_rct: "우식 | 크라운&신경치료",
@@ -87,9 +96,16 @@ export const defItemNameKor = {
 	attrition:"치아마모증",
 	supernumerary_tooth: "과잉치",
 	primary_retention: "유치잔존"		
+}*/
+export const defItemNameKor = {
+	resin: "충치 | 레진",
+	inlay: "충치 | 인레이",
+	crown: "충치 | 크라운",
+	implant: "충치 | 임플란트",
 }
-
 export const linkMemberTypes = [
+	//"A",
+	//"O",
 	"D",
 	"S"
 ]
@@ -107,13 +123,78 @@ export const statusDef = {
 	2:'비활성',
 	3:'탈퇴',
 }
+export const statusArray = [
+	{key:0, value:'가입대기'},
+	{key:1, value:'활성'},
+	{key:2, value:'비활성'},
+	{key:3, value:'탈퇴'},
+]
+export const checkupStatusDef = {
+	0:'검진신청',
+	1:'검진중',
+	2:'검진완료',
+}
+export const checkupStatusArray = [
+	{key:0, value:'검진신청'},
+	{key:1, value:'검진중'},
+	{key:2, value:'검진완료'}
+]
+export const consultantStatusDef = {
+	0:'상담대기',
+	1:'상담중',
+	2:'상담완료',
+}
+export const consultantStatusArray = [
+	{key:0, value:'상담대기'},
+	{key:1, value:'상담중'},
+	{key:2, value:'상담완료'},
+]
+
+
+export const treatmentStatusDef = {
+	0:'치료대기',
+	1:'치료중',
+	2:'치료종료',
+	3:'치료중단',
+	4:'환불',
+}
+export const treatmentStatusArray = [
+	{key:0, value:'치료대기'},
+	{key:1, value:'치료중'},
+	{key:2, value:'치료종료'},
+	{key:3, value:'치료중단'},
+	{key:4, value:'환불'},
+]
+
+export const paymentStatusDef = {
+	0:'미납',
+	1:'일부납부',
+	2:'완납',
+}
+export const paymentStatusArray = [
+	{key:0, value:'미납'},
+	{key:1, value:'일부납부'},
+	{key:2, value:'완납'},
+]
+
+export const agreeContractStatusDef = {
+	0:'미동의',
+	1:'부분동의',
+	2:'전체동의',
+}
+export const agreeContractStatusArray = [
+	{key:0, value:'미동의'},
+	{key:1, value:'부분동의'},
+	{key:2, value:'전체동의'},
+]
+
 export const treatmentUnitDef = {
 	0:'치아단위',
 	1:'악단위',
 	2:'전악',
 }
 export const treatmentUnitArray = [
-	{key:0, value:'치아단위'}	,
+	{key:0, value:'치아단위'},
 	{key:1, value:'악단위'},
 	{key:2, value:'전악'},
 ]
@@ -132,8 +213,8 @@ export const linkTypeDef = {
 	2:'소속'
 }
 export const report2StatusDef = {
-	0:'질문',
-	1:'답변',
+	0:'답변대기',
+	1:'답변완료',
 }
 
 export const defaultTypeDef = {
@@ -166,8 +247,8 @@ export const memberTypeDefs = [
 		}
 	}, 
 	{
-		text: `${memberTypeDef?.P}`,
-		value: `P`,
+		text: `${memberTypeDef?.E}`,
+		value: `E`,
 		avatar: {
 			image: `${process.env.PUBLIC_URL}/front_resource/svg-icons/photographer_avatar.svg`,
 			imageAlt: `${memberTypeDef?.P}`,
@@ -224,3 +305,75 @@ export const iamportCertificationResultDef = {
 	pg_type: "",
 	success: true
 }
+
+
+
+export const tooth_item = [
+	//top-left
+	{number:11, name:'1'},
+	{number:12, name:'2'},
+	{number:13, name:'3'},
+	{number:14, name:'4'},
+	{number:15, name:'5'},
+	{number:16, name:'6'},
+	{number:17, name:'7'},
+	{number:18, name:'8'},
+
+	//top-right
+	{number:21, name:'1'},
+	{number:22, name:'2'},
+	{number:23, name:'3'},
+	{number:24, name:'4'},
+	{number:25, name:'5'},
+	{number:26, name:'6'},
+	{number:27, name:'7'},
+	{number:28, name:'8'},
+
+	//bottom-right
+	{number:31, name:'1'},
+	{number:32, name:'2'},
+	{number:33, name:'3'},
+	{number:34, name:'4'},
+	{number:35, name:'5'},
+	{number:36, name:'6'},
+	{number:37, name:'7'},
+	{number:38, name:'8'},
+
+	//bottom-left
+	{number:41, name:'1'},
+	{number:42, name:'2'},
+	{number:43, name:'3'},
+	{number:44, name:'4'},
+	{number:45, name:'5'},
+	{number:46, name:'6'},
+	{number:47, name:'7'},
+	{number:48, name:'8'},
+
+	//유치 top-left
+	{number:51, name:'a'},
+	{number:52, name:'b'},
+	{number:53, name:'c'},
+	{number:54, name:'d'},
+	{number:55, name:'e'},
+
+	//유치 top-right
+	{number:61, name:'a'},
+	{number:62, name:'b'},
+	{number:63, name:'c'},
+	{number:64, name:'d'},
+	{number:65, name:'e'},
+
+	//유치 bottom-right
+	{number:71, name:'a'},
+	{number:72, name:'b'},
+	{number:73, name:'c'},
+	{number:74, name:'d'},
+	{number:75, name:'e'},
+
+	//유치 bottom-left
+	{number:81, name:'a'},
+	{number:82, name:'b'},
+	{number:83, name:'c'},
+	{number:84, name:'d'},
+	{number:85, name:'e'},
+]

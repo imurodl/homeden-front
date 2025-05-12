@@ -27,7 +27,8 @@
 	const [horizontalPanes, setHorizontalPanes] = React.useState(panes);
 	const [drawSize, setDrawSize] = React.useState({width:0,height:0});
 	const drawRef = React.useRef(null);
-	const [backImage] = useImage(selectImage?.url? selectImage.url: `${process.env.PUBLIC_URL}/front_resource/${emptyIcon}`);
+	//const [backImage] = useImage(selectImage?.url? selectImage.url: `${process.env.PUBLIC_URL}/front_resource/${emptyIcon}`);
+	const [backImage] = useImage(selectImage?.url? selectImage.url: ``);
 	const [selectData, setSelectData] = React.useState(null);
 
 	

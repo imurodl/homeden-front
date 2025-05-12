@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Dialog, DialogActionsBar } from '@progress/kendo-react-dialogs';
 import { Button } from '@progress/kendo-react-buttons';
+import { BadgeSpan } from 'libs';
 
 /* 모든 편집 (삭제 포함) */
 export const CommandCell = props => {
@@ -96,4 +97,53 @@ export const ApproveCommandCell = props => {
   </td>;
 };
 
+
+
+/* 이름 표시 Cell */
+export const HighlightCell = props => {
+  const {dataItem, field, fontcolor, targetValue} = props;
+  const value = dataItem[field];
+
+  return (
+
+    <td {...props.tdProps} >
+      {(!targetValue || targetValue === "" || value === targetValue) ? 
+      <span style={{fontWeight: 'bold', color: fontcolor??'black'}}>{value}</span>
+       : value
+       }
+    </td>
+  );
+};
+
+
+/**
+ * colorDefs 정의 
+ * {
+ *  "소속": {backgroundColor: '#e8f5e9', color: '#388e3c'}
+ *  "가입대기": {backgroundColor: '#ffd3cc', color: '#c72600'}
+ * }
+ *  
+ * */ 
+
+  
+/* bage형태의 컬러 적용 표시 Cell */
+export const StatusBadgeCustomCell = props => {
+  const {dataItem, field, colordefs} = props;
+  const value = dataItem[field];
+  console.log(value);
+  console.log(colordefs);
+  const getColorStyle = () => {
+    if(colordefs && colordefs[`${value}`]) {
+      return colordefs[`${value}`];
+    } else {
+      return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+    }
+  }
+
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
+     <BadgeSpan colorStyle={getColorStyle()} text={value} />
+    </td>
+  );
+};
 

@@ -119,9 +119,10 @@ export const TreatmentItemManage = () => {
   );
   const onSuccess = (data) => {
     if(data?.success) {
+      setMsg({visible: true,title:"정보 수정",msg:"정보 수정에 성공했습니다.", isSuccess: true});
       queryClient.invalidateQueries({ queryKey: [`treatmentitemlist`] }); //요청 리스트 무효화하고 다시 조회
     } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
+      setMsg({visible: true,title:"정보 수정",msg:data?.message});
     }
   }
 
@@ -132,9 +133,10 @@ export const TreatmentItemManage = () => {
   );
   const updateSuccess = (data) => {
     if(data?.success) {
+      setMsg({visible: true,title:"정보 수정",msg:"정보 수정에 성공했습니다.", isSuccess: true});
       queryClient.invalidateQueries({ queryKey: [`treatmentoptionlist`] }); //요청 리스트 무효화하고 다시 조회
     } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
+      setMsg({visible: true,title:"정보 수정",msg:data?.message});
     }
   }
 

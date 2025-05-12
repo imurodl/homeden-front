@@ -17,47 +17,25 @@ import {
   CardActions,
   CardFooter,
 } from "@progress/kendo-react-layout";
-import { InputSeparator, InputSuffix, TextBox,InputClearValue } from '@progress/kendo-react-inputs';
-import { SvgIcon } from '@progress/kendo-react-common';
-import { cancelIcon,plusIcon,trashIcon } from "@progress/kendo-svg-icons";
-import { Button } from '@progress/kendo-react-buttons';
-import { ListBox, ListBoxToolbar, processListBoxData } from '@progress/kendo-react-listbox';
 
 import { 
   usePut,
-  useManageHospitalStore,useSelectHospitalIdStore,
-  isExistItemArray,isEmptyObject
+  useSelectHospitalStore,useSelectHospitalIsAdminStore,
 } from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { ListBoxItem } from './ListBoxItem';
 import { EditItem } from './EditItem';
 
 
-/* 치료 항목 리스트 정보 */
+/* 의료기관 설정 관리 */
 export const HospitalConfigManage = () => {
-  const localizationService = useLocalization();
   const queryClient = useQueryClient();
   const [msg, setMsg] = React.useState({visible:false});
-  const {selectHospitalId} = useSelectHospitalIdStore(state => state);	      //선택 작업 의료기관
-  const {manageHospitals} = useManageHospitalStore();                         //관리중인 의료기관리스트
-  const [selectHospital, setSelectHospital] = React.useState(null);
   const [config, setConfig] = React.useState({});
-  const [messagesList, setMessagesList] = React.useState([]);
+  const {selectHospital} = useSelectHospitalStore();	                        //선택 작업 의료기관
+  const {selectHospitalIsAdmin} = useSelectHospitalIsAdminStore();	          //선택 작업 의료기관의 관리 권한 여부
 
 
-  /* 권한이 있는 선택 의료기관  */
-  React.useEffect(() => {
-    if(manageHospitals?.length > 0 && selectHospitalId) {
-      const manageHospital = manageHospitals.find(x => x.id === selectHospitalId);
-      if(manageHospital) {
-        setSelectHospital(manageHospital);
-      } else {
-        setSelectHospital(null);
-      }
-    } else {
-      setSelectHospital(null);
-    }
-  }, [selectHospitalId, manageHospitals ]);
 
   /* config 초기화 */
   React.useEffect(() => {
@@ -69,9 +47,9 @@ export const HospitalConfigManage = () => {
   }, [selectHospital]);
 
   /* 1. 상담 전달 체크 항목 */
-  const messagesConfigs = React.useMemo(() => {
-    if(config && config?.consultant_messages) {
-      return config?.consultant_messages
+  const checkMessageConfigs = React.useMemo(() => {
+    if(config && config?.consultant_check_items) {
+      return config?.consultant_check_items
     } else {
       return [];
     }
@@ -88,24 +66,24 @@ export const HospitalConfigManage = () => {
 
   /* 3. 계약상 주의사항 관리 */
   const contractualPrecautionsConfig = React.useMemo(() => {
-    console.log("config",config);
-    if(config && config?.contractual_precaution ) {
-      return config?.contractual_precaution
+    if(config && config?.contractual_precautions ) {
+      return config?.contractual_precautions
     } else {
       return {};
     }
   }, [config]);
 
-  console.log("contractualPrecautionsConfig",contractualPrecautionsConfig);
 
   /* 병원 config 수정 수정 */
-  const { mutate: updateHospitalConfig} = usePut([`updateHospitalConfig`,selectHospitalId], [], 0, 
+  const { mutate: updateHospitalConfig} = usePut([`updateHospitalConfig`,selectHospital?.id], [], 0, 
     (data) => onSuccess(data), 
     (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
   );
   const onSuccess = (data) => {
     if(data?.success) {
+      setMsg({visible: true,title:"항목 수정",msg:"항목 수정에 성공했습니다",isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`my-manage-hospital-list`] }); //요청 리스트 무효화하고 다시 조회
+      queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`] }); //요청 리스트 무효화하고 다시 조회 (선택 의료기관 결정 요소)
      } else {
       setMsg({visible: true,title:"항목 수정",msg:data?.message});
     }
@@ -119,11 +97,11 @@ export const HospitalConfigManage = () => {
       JSON.stringify(
         {
           ...config,
-          consultant_messages: [...data]
+          consultant_check_items: [...data]
         }
       ),
     }
-    updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospitalId}`,body:body});
+    updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospital?.id}`,body:body});
   }
 
  /* 상담 전달 상용구 항목 수정 */
@@ -138,24 +116,22 @@ export const HospitalConfigManage = () => {
       }
     ),
   }
-  updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospitalId}`,body:body});
+  updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospital?.id}`,body:body});
 }
 
 /* 계약상 주의사항 관리 */
 const updateContractualPrecautions = (data) => {
-  console.log("updateContractualPrecautions",data);
   const body = {
     ...selectHospital,
     config: 
     JSON.stringify(
       {
         ...config,
-        contractual_precaution: data
+        contractual_precautions: data
       }
     ),
   }
-  console.log("ddd",body);
-  updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospitalId}`,body:body});
+  updateHospitalConfig({url:`/v1/dentist/hospital/update/${selectHospital?.id}`,body:body});
 }
 
   return  (
@@ -165,7 +141,7 @@ const updateContractualPrecautions = (data) => {
         
         <div className='d-flex flex-column m-1'> 
           {/* 상당 전달 체크 사항 관리 */}
-          <ListBoxItem title={"상담 전달사항 체크박스 관리"} datas={messagesConfigs} onUpdate={updateMessage}/>
+          <ListBoxItem title={"상담 전달사항 체크박스 관리"} datas={checkMessageConfigs} onUpdate={updateMessage}/>
           {/* 상담 전달 사항 상용구 관리 */}
           <ListBoxItem title={"상담 전달사항 상용구 관리"} datas={boilerplateConfigs} onUpdate={updateBoilerPlateMssage}/>         
         </div>

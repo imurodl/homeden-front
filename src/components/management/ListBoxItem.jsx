@@ -30,7 +30,7 @@ export const ListBoxItem = (props) => {
   const {title, datas, onUpdate} = props;
   const [msg, setMsg] = React.useState({visible:false});
   const [itemList, setItemList] = React.useState([]);
-  const [addItem, setaddItem] = React.useState("");
+  const [addItem, setAddItem] = React.useState("");
 
 
   /* listbox 형태의 데이터 생성 */
@@ -45,7 +45,7 @@ export const ListBoxItem = (props) => {
 	/* 추가 텍스트 변경 */
 	const addItemChange = (event) => {
     console.log("addItemChange",event.target.value);
-		setaddItem(event.target.value);
+		setAddItem(event.target.value);
 	}
 
   /* 아이템 추가 */
@@ -103,7 +103,7 @@ export const ListBoxItem = (props) => {
               suffix={() => (					
                 <>
                   {addItem !== EMPTY_VALUE && (
-                    <InputClearValue onClick={()=>{setaddItem(EMPTY_VALUE);}} >
+                    <InputClearValue onClick={()=>{setAddItem(EMPTY_VALUE);}} >
                     <SvgIcon icon={cancelIcon} />
                     </InputClearValue>
                   )}
