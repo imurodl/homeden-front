@@ -63,7 +63,7 @@ export const SignInForm = (props) => {
       <Form  
           initialValues={{
             account: getLocalStorageItem("HOMEDEN_ACCOUNT")??"",
-            password: 'Admin1234!', //TEST
+            password: '', //TEST
           }}
           onSubmitClick={onClickLogin}
           render={ formRenderProps => 
