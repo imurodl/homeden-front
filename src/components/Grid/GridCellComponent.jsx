@@ -13,7 +13,7 @@ import { HeaderTdElement } from "@progress/kendo-react-data-tools";
 
 import { isEmptyObject, setImageReSize,getFormatDate} from 'libs'
 import { sampleSignature } from 'data/testData'
-import { CommandCell,ApproveCommandCell } from './CommandCell';
+import { CommandCell,ApproveCommandCell , CommandCellStyle2} from './CommandCell';
 import { ColumnMenuTotal } from './ColumnMenu';
 
 /**
@@ -79,6 +79,9 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 				format="{0:yyyy/MM/dd}"
 				field={item.field} title={item.title} key={index} width={item.width??"100px"} filterable={item?.filterable??false} sortable={item?.sortable??false} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
 				editable={item?.editable??false}
+				//cells={{
+				//	data:(props) => <DatePickerCell {...props} />
+				//}}
 				/>
 		);
 	} else if(item.type === "action-button") {
@@ -112,6 +115,15 @@ export const GetColumn = (item, index, commandCellProps, onAction) => {
 				cell={(props) => <CommandCell {...props} {...commandCellProps} onlyEdit={item?.onlyEdit} />} 
 				/>
 		);
+	}	else if(item.type === "commandStyle2") {
+			return (
+				<Column 
+					key={index} sortable={false} filterable={false} width={item.width??"180px"} columnMenu={(item?.columnMenu && item?.filterable) ?ColumnMenuTotal:null}
+					cells={{
+						data:(props) => <CommandCellStyle2 {...props} {...commandCellProps} onlyEdit={item?.onlyEdit} />
+					}}
+					/>
+			);
 	} else if(item.type === "approveCommand") {
 			return (
 				<Column 

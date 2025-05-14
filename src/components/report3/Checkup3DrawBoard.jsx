@@ -21,7 +21,7 @@ import {
  } from 'components/report3/useCheckup3Stores'
  import { isEmptyObject } from 'libs';
 
-export const Checkup3DrawBoard = (props) => {
+export const Checkup3DrawBoard = React.memo((props) => {
 	const { 
 		panes, panelOrientation, boardWidth, boardHeight, 
 		drawEditMode, imageListEditMode, showZoomEnable,imagePath, imageSizeHeightBase,
@@ -151,4 +151,4 @@ export const Checkup3DrawBoard = (props) => {
 		
 		</>
 	)
-}
+});

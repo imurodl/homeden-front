@@ -22,14 +22,12 @@ import { checkCircleIcon, borderColorIcon, envelopIcon } from '@progress/kendo-s
 
 
 /* 치료 항목 리스트 정보 */
-export const ContractualPrecautionsEditor = (props) => {
+export const ContractualPrecautionsEditor = React.memo((props) => {
   const {data, width, height, onUpdate} = props;
   const editorRef = React.createRef();
 
-
   /* 편집기 내용 가져오기 */
   const getHtml = () => {
-    console.log("getHtml editorRef.current",editorRef.current);
     if (editorRef.current) {
       const view = editorRef.current.view;
       if (view) {
@@ -55,28 +53,19 @@ export const ContractualPrecautionsEditor = (props) => {
           </CardTitle>
           <div className='d-flex justify-content-end'>
           <Button
-              className='mr-2'
-              size={'small'}
-              //svgIcon={borderColorIcon}
-              type="button"
-              fillMode={'solid'}
-              themeColor={'primary'}
-              onClick={saveInfo}
-            >수정</Button>
-            <Button
-              startIcon={<SvgIcon icon={envelopIcon} />}
-              size={'small'}
-              //svgIcon={borderColorIcon}
-              type="button"
-              fillMode={'solid'}
-              themeColor={'error'}
-              onClick={()=>{}}
-            >계약서 전송</Button>
-           
+            className='mr-2'
+            size={'small'}
+            //svgIcon={borderColorIcon}
+            type="button"
+            fillMode={'solid'}
+            themeColor={'primary'}
+            onClick={saveInfo}
+            >
+              수정
+            </Button>  
         </div>
       </CardHeader>
 			<CardBody className='pt-0 -flex flex-column w-100'>
-					
           <EditorCustom2
             ref={editorRef}
             data={data}
@@ -93,4 +82,4 @@ export const ContractualPrecautionsEditor = (props) => {
 	    </CardBody>
     </Card>
   );
-}
+});

@@ -10,7 +10,7 @@ import { Card, CardTitle, CardBody, CardHeader, CardSubtitle, CardFooter} from "
 import { Button } from '@progress/kendo-react-buttons';
 import { playSmIcon,videoExternalIcon } from '@progress/kendo-svg-icons';
 import { Popup } from '@progress/kendo-react-popup'
-import { TextArea } from '@progress/kendo-react-inputs';
+import { TextArea, NumericTextBox } from '@progress/kendo-react-inputs';
 import { Grid, GridColumn } from '@progress/kendo-react-grid';
 import { MultiColumnComboBox } from '@progress/kendo-react-dropdowns';
 
@@ -46,6 +46,8 @@ import { DocumentListEditor } from './DocumentListEditor';
 import { TreatmentSchedulePanel } from './TreatmentSchedulePanel';
 import { PaymentSchedulePanel } from './PaymentSchedulePanel';
 import { TreatmentItemInfo } from './TreatmentItemInfo';
+import { DRAW_INFO_ITEMS } from 'data/defineDatas';
+
 
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "part", dir: "asc"}];
@@ -59,7 +61,7 @@ const INITIAL_DATA_STATE = {
 
 
 /* 작업수행 Cell */
-export const CommandCell = props => {
+const CommandCell = props => {
 	const { dataItem, dataList, optionList, onChangeData } = props;
 	const [selectedOption, setSelectedOption] = React.useState(null);
 
@@ -105,6 +107,42 @@ export const CommandCell = props => {
 	);
 };
 
+const FinalPriceEditor = (props) => {
+	const {togglePriceEdit, isEditPrice, data, changePrice} = props;
+
+	return (
+		<>
+		<div className='d-flex align-items-center'>
+			<span className='text-right text-primary' style={{fontWeight: 'bold'}}> 최종가격 </span>
+			<Button
+					className='ml-2'
+					size={'small'}
+					themeColor={'primary'}
+					fillMode={'outline'}
+					onClick={togglePriceEdit}
+				>
+					{isEditPrice ? '결정' : '수정'}
+				</Button>
+		</div>
+		<div className='d-flex align-items-center'>
+			{isEditPrice ? (
+				<NumericTextBox 
+					min={0} 
+					value={data?.treatment_plan_final_price ?? 0} 
+					width={200} 
+					onChange={changePrice}
+				/>
+			) : (
+				<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}>
+					{convertKoreanPrice(data?.treatment_plan_final_price ?? 0)}
+				</span>
+			)}
+		</div>
+	</>
+	)
+}
+
+
 export const TreatmentPlanItems = (props) => {
 	const {selItem, data, onSave, onClose} = props;
 	const [msg, setMsg] = React.useState({visible:false});
@@ -112,6 +150,11 @@ export const TreatmentPlanItems = (props) => {
 	const [optionList, setOptionList] = React.useState([]);
 	const [dataList, setDataList] = React.useState(initDataGrid(data));
 	
+
+	React.useEffect(() => {
+		console.log(">>>> dataList", data, dataList);
+
+	}, [dataList]);
 
 	//초기 설정 (id 추가)
 	function initDataGrid(items)  {	
@@ -131,13 +174,18 @@ export const TreatmentPlanItems = (props) => {
 	}, [treatmentOptionList, selItem]);
 
 	/* 옵션 변경 처리 */
-	const handleChangeData = (changeData) => {
+	const handleChangeData = (changeData) => {		
 		setDataList(changeData);
 	}
 
 	/* 저장 버튼 클릭 */
 	const handleSave = () => {
-		onSave?.(dataList);
+		//dataList의 select 항목을 boolean에서 0,1로 변경
+		const newDataList = dataList.map(item => ({
+			...item,
+			select: item.select === true ? 1 : 0
+		}));
+		onSave?.(newDataList);
 		onClose?.();
 	}
 
@@ -152,7 +200,7 @@ export const TreatmentPlanItems = (props) => {
 					isShowToolBar={false}
 					height={'300px'}
 					columns={[
-						{ type: "text", field: "id", title: `no`, width:"50px", editable:false, filterable: false, sortable:true, columnMenu:false},
+						{ type: "text", field: "select", editor:"boolean", title: `선택`, width:"50px", editable:true, filterable: false, sortable:false, columnMenu:false},
 						{ type: "text", field: "part", title: `부위`, width:"80px", editable:false, filterable: false, sortable:true, columnMenu:false},
 						{ type: "text", field: "", title: `옵션`, width:"300px", editable:false, filterable: false, sortable:false, 
 							cells:{data:(props) => <CommandCell {...props} dataList={dataList} optionList={optionList} onChangeData={handleChangeData}/>}
@@ -182,7 +230,6 @@ export const TreatmentPlanItems = (props) => {
 //치료아이템 수정 판넬
 export const ConsultantEditPanel = React.memo(
 	(props) => {
-	const {width,height} = props;
 	const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
 	const {selectHospital} = useSelectHospitalStore();	                        				//선택 작업 의료기관
 
@@ -192,7 +239,7 @@ export const ConsultantEditPanel = React.memo(
 	const [consultantMessages, setConsultantMessages] = React.useState([]);
 	const itemRefs = useRef([]);
 	const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null});
-
+	const [isEditPrice, setIsEditPrice] = React.useState(false);  // 가격 수정 모드 상태 추가
 
 
 
@@ -248,33 +295,65 @@ export const ConsultantEditPanel = React.memo(
 		//치료계획 타입 추가 (name 중복 제거)
 		if(checkup3Data?.treatment_plan_final) {
 
+			//치료계획 타입 추가 (name 중복 제거)
 			let uniqueItems = Enumerable.from(checkup3Data?.treatment_plan_final).distinct(item => item.name)
 			.select(x => ({name: x?.name, code: x?.code, ai_key: x?.ai_key, type: x?.type, count: 0}))
 			.toArray();
 
+			//치료계획 항목별 갯수 조회
 			uniqueItems = uniqueItems.map(item => {
 				const count = Enumerable.from(checkup3Data?.treatment_plan_final).where(x => x.name === item.name).count();
 				return {...item, count: count};
 			});
 
-			/* 치료항목 정렬 */
+			/* 치료항목 정렬 로직 변경  */
+			//1.DRAW_INFO_ITEMS.includes(item?.ai_key) 인 아이템은 맨처음에 순서대로 위치
+			//2. 나머지 아이템은 치료항목 타입 리스트에 존재하는 아이템은 치료항목 code 리스트 순서대로 위치
+			
+			// DRAW_INFO_ITEMS와 일반 아이템 분리
+			const drawInfoItems = uniqueItems.filter(item => DRAW_INFO_ITEMS.includes(item?.ai_key));
+			const normalItems = uniqueItems.filter(item => !DRAW_INFO_ITEMS.includes(item?.ai_key));
+
+			// 일반 아이템을 code 순서대로 정렬 (I를 제외한 숫자로 정렬)
+			normalItems.sort((a, b) => {
+				return a.code.replace('I', '').localeCompare(b.code.replace('I', ''));
+			});
+
+			// DRAW_INFO_ITEMS 순서대로 정렬
+			drawInfoItems.sort((a, b) => {
+				const indexA = DRAW_INFO_ITEMS.indexOf(a.ai_key);
+				const indexB = DRAW_INFO_ITEMS.indexOf(b.ai_key);
+				return indexA - indexB;
+			});
+
+			// 최종 정렬된 배열 생성
+			uniqueItems = [...drawInfoItems, ...normalItems];
+
+				//기존 treatmentItemType에서 name이 같은 아이템 제거
+				const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
+				//treatment_plan 기준 아이템 추가
+				const bTreatmentItemType = [...aTreatmentItemType, ...uniqueItems];
+	
+				setTreatmentItemType(bTreatmentItemType);
+
+			/* 치료항목 정렬 
 			uniqueItems.sort((a, b) => {
 				return a.code.localeCompare(b.code);
 			});
-			setTreatmentItemType(uniqueItems);
+			setTreatmentItemType(uniqueItems);*/
 		}
 	}, [checkup3Data?.treatment_plan_final]);
 
 
 
 	/* 치료항목별 데이터 조회 */
-	const getTypeItems = (selItem) => {
-		if(selItem) {
+	const getTypeItems = React.useCallback((selItem) => {
+		if(selItem && checkup3Data?.treatment_plan_final) {
 			return checkup3Data?.treatment_plan_final.filter(item => item?.code === selItem?.code);
 		} else {
 			return [];
 		}
-	}
+	}, [checkup3Data?.treatment_plan_final]);
 
 	const getTypePrice = (items) => {
 		if(items) {
@@ -283,7 +362,14 @@ export const ConsultantEditPanel = React.memo(
 			return 0;
 		}
 	}
-
+	const getTypeSelectPrice = (items) => {
+		//select가 1인 아이템만 조회
+		if(items) {
+			return items.reduce((acc, item) => acc + (item?.price * item?.select), 0)??0;
+		} else {
+			return 0;
+		}
+	}
 
 
 	/* 상담 메모 변경 */
@@ -305,6 +391,9 @@ export const ConsultantEditPanel = React.memo(
 
 	/* 치료 항목 및 옵션 변경 저장 */
 	const treatmentPlanChange = React.useCallback((selItem,changeData) => {
+		console.log(">>>> treatmentPlanChange", selItem, changeData);
+
+
 		//1. 기존 treatment_plan_final code가 같은 아이템은 모두 삭제
 		let newTreatmentPlan = checkup3Data?.treatment_plan_final.filter(item => item?.code !== selItem?.code);
 		//2. 새로운 아이템 추가
@@ -313,7 +402,53 @@ export const ConsultantEditPanel = React.memo(
 		
 	}, [checkup3Data]);
 
+	/* 검진데이터로 갱신 */
+	const updateTreatmentPlanFromCheckupData = () => {
+		console.log("checkup3Data", checkup3Data);
 
+		//treatment_plan 기준으로 treatment_plan_final 데이터 갱신
+		//조건 1. treatment_plan에 존재하는  treatment_plan_final항목 유지
+		//조건 2. treatment_plan에 존재하지 않는  treatment_plan_final항목은 삭제
+
+		if (!checkup3Data?.treatment_plan) {
+			return;
+		}
+
+		// 현재 treatment_plan_final 데이터 가져오기
+		const currentFinalPlan = checkup3Data?.treatment_plan_final || [];
+
+		// treatment_plan의 code와 part를 기준으로 새로운 treatment_plan_final 생성
+		const newFinalPlan = checkup3Data.treatment_plan.map(planItem => {
+			// 기존 treatment_plan_final에서 동일한 code와 part를 가진 항목 찾기
+			const existingItem = currentFinalPlan.find(
+				finalItem => finalItem.code === planItem.code && finalItem.part === planItem.part
+			);
+
+			// 기존 항목이 있으면 그 값을 유지하고, 없으면 기본값으로 설정
+			return {
+				...planItem,
+				option_code: existingItem?.option_code || null,
+				option_name: existingItem?.option_name || '',
+				price: existingItem?.price || 0,
+				select: existingItem?.select || 1
+			};
+		});
+		console.log("newFinalPlan", newFinalPlan);
+
+		// 새로운 treatment_plan_final 설정
+		setCheckup3Data({...checkup3Data,treatment_plan_final: newFinalPlan});
+		
+	}
+
+	/* 최종가격 변경 */
+	const changePrice = (e) => {
+		setCheckup3Data({...checkup3Data, treatment_plan_final_price: e.target.value});
+	}
+
+	/* 가격 수정 모드 토글 */
+	const togglePriceEdit = () => {
+		setIsEditPrice(!isEditPrice);
+	}
 
 	return (
 		<div className='d-flex flex-row'>
@@ -324,6 +459,9 @@ export const ConsultantEditPanel = React.memo(
 				<Card className="m-2" style={{width: `420px`}}>
 					<CardHeader className="p-2 d-flex justify-content-between" style={{borderBottom: 'solid 1px var(--kendo-color-border)'}}>	
 						<CardTitle><h4><span>최종치료계획</span></h4></CardTitle>
+						<div className='d-flex flex-row justify-content-end'>
+          		<Button type="button" themeColor='primary' fillMode={'outline'} size={'small'} onClick={updateTreatmentPlanFromCheckupData}> 검진데이터로 갱신 </Button>
+         		</div>
 					</CardHeader>							
 					<CardBody className='d-flex flex-column' style={{overflowY: 'auto'}}>
 		
@@ -399,9 +537,48 @@ export const ConsultantEditPanel = React.memo(
 							})
 						}
 					</CardBody>
-					<CardFooter className="p-2 d-flex justify-content-between" style={{borderTop: 'solid 1px var(--kendo-color-border)'}}>
-						<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}> 최종합계 </span>
-						<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}>{convertKoreanPrice(getTypePrice(checkup3Data?.treatment_plan_final))}</span>
+					<CardFooter className="p-2 d-flex flex-column" style={{borderTop: 'solid 1px var(--kendo-color-border)'}}>
+						{/* 가격 항목 */}
+						<div className='my-2 d-flex justify-content-between'>
+							<span className='pr-4 text-right' style={{fontWeight: 'bold'}}> 전체합계 </span>
+							<span className='pr-4 text-right' style={{fontWeight: 'bold'}}>{convertKoreanPrice(getTypePrice(checkup3Data?.treatment_plan_final))}</span>
+						</div>
+						<div className='my-2 d-flex justify-content-between'>
+							<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}> 선택합계 </span>
+							<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}>{convertKoreanPrice(getTypeSelectPrice(checkup3Data?.treatment_plan_final))}</span>
+						</div>
+
+						<div className='my-2 d-flex justify-content-between'>
+							
+							<div className='d-flex align-items-center'>
+								<span className='text-right text-primary' style={{fontWeight: 'bold'}}> 최종가격 </span>
+								<Button
+										className='ml-2'
+										size={'small'}
+										themeColor={'primary'}
+										fillMode={'outline'}
+										onClick={togglePriceEdit}
+									>
+										{isEditPrice ? '확인' : '수정'}
+									</Button>
+							</div>
+							<div className='d-flex align-items-center'>
+								{isEditPrice ? (
+									<NumericTextBox 
+										min={0} 
+										value={checkup3Data?.treatment_plan_final_price ?? 0} 
+										width={200} 
+										onChange={changePrice}
+									/>
+								) : (
+									<span className='pr-4 text-right text-primary' style={{fontWeight: 'bold'}}>
+										{convertKoreanPrice(checkup3Data?.treatment_plan_final_price ?? 0)}
+									</span>
+								)}
+							</div>
+							
+						</div>
+
 					</CardFooter>
 				</Card>
 

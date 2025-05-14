@@ -50,8 +50,22 @@ export const TreatmentOptions = (props) => {
   const queryClient = useQueryClient();
   const [msg, setMsg] = React.useState({visible:false});
   const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
- 
-console.log("optionDatas",optionDatas);
+  const [currentOptionDatas, setCurrentOptionDatas] = React.useState([]);
+
+
+  /* 선택 아이템의 옵션만 필터링 */
+  React.useEffect(() => {
+   if(selectedItem && optionDatas) {
+    const newDatas = optionDatas.map((data) => {
+      return {
+        ...data, 
+        default: (selectedItem?.default_option_code === data?.code) ? true : false
+      }
+    });
+    setCurrentOptionDatas(newDatas);
+   }
+   
+  }, [selectedItem, optionDatas])
 
   /* 옵션 추가 */
   const { mutate: insertOption} = usePost([`insertOption`], [], 0, 
@@ -124,6 +138,7 @@ console.log("optionDatas",optionDatas);
         image_info: JSON.stringify(data?.image_info),
         //video_info: JSON.stringify(data?.video_info),
       }
+
       updateOption({url:`/v1/dentist/checkup-report3/hospital-treatment-option/${data?.code}`,body:body});
     } 
   }
@@ -131,40 +146,36 @@ console.log("optionDatas",optionDatas);
 
   // 아이템의 기본 옵션 변경
   const changeDefault = (option, value) => {
-    console.log("changeDefault",option, value);
 
-    let index = optionDatas.findIndex((record) => record?.default === true);
-    if(option?.id === null) {
-      return;
-    }
+    /* 기본이 아닌 항목을 클릭하면 기본 항목 변경 */
+    if(!option?.default && value ) {
 
-    if(value && index > -1) {
-      setMsg({visible: true,title:"기본 옵션",msg:"기본 옵션은 하나만 선택 가능합니다."});
-      return;      
-    }
-
-    if(adminMode) {
-      const body = {
-        default_option_code: (value) ? option?.code : null,
-        name: selectedItem?.name,
-        type: selectedItem?.type,
-        info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
-        image_info: JSON.stringify(selectedItem?.image_info),
-        //video_info: JSON.stringify(selectedItem?.video_info),
+      if(adminMode) {
+        /* 관리자 모드 */
+        const body = {
+          default_option_code: (value) ? option?.code : null,
+          name: selectedItem?.name,
+          type: selectedItem?.type,
+          info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
+          image_info: JSON.stringify(selectedItem?.image_info),
+          //video_info: JSON.stringify(selectedItem?.video_info),
+        }
+        updateItem({url:`/v1/admin/checkup-report3/treatment-item/${option?.item_code}`,body:body});
+        
+      } else {     
+        /* 일반 모드 */
+        const body = {
+          default_option_code: (value) ? option?.code : null,
+          hospital_id: selectHospitalId, //
+          item_code: selectedItem?.code,
+          info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
+          image_info: JSON.stringify(selectedItem?.image_info),
+          //video_info: JSON.stringify(selectedItem?.video_info),
+        }
+        console.log("body",body);
+        updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${option?.item_code}`,body:body});
+  
       }
-      updateItem({url:`/v1/admin/checkup-report3/treatment-item/${option?.item_code}`,body:body});
-      
-    } else {     
-      const body = {
-        default_option_code: (value) ? option?.code : null,
-        hospital_id: selectHospitalId, //
-        item_code: selectedItem?.code,
-        info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
-        image_info: JSON.stringify(selectedItem?.image_info),
-        //video_info: JSON.stringify(selectedItem?.video_info),
-      }
-      updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${option?.item_code}`,body:body});
-
     }
 
   }
@@ -204,7 +215,7 @@ console.log("optionDatas",optionDatas);
                   { type: "command", field: "", title: ``, width:"150px", editable:false, filterable: false, sortable:false, onlyEdit:onlyEditCommand??false}
                 ] : COLUMNS} 
                 onAction={changeDefault}
-                gridData={optionDatas}
+                gridData={currentOptionDatas}
                 emptyItem={
                   {
                     item_code:selectedItem?.code,

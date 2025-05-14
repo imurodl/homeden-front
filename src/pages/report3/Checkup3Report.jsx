@@ -2,8 +2,8 @@
  * Checkup3Report
  *-------------------------------------------------------------------------------------------
  * Checkup3Report 페이지 (원내검진 데이터 체크)
- * 주 변경 데이터 : checkup_result
- * 원내검진 서비스는 의료기관에 소속이면 사용 가능 (관리자 권한 없음)
+ * 주 변경 데이터 : checku_result, additional_image (checkup_result 테이블)
+ * 
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
@@ -12,10 +12,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   Card,
   CardHeader,
-  CardTitle,
   CardBody,
-  CardSubtitle,
-  CardFooter,
 } from "@progress/kendo-react-layout";
 import { Splitter } from "@progress/kendo-react-layout";
 import { useQueryClient } from '@tanstack/react-query';
@@ -74,7 +71,7 @@ export const Checkup3Report = () => {
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
   const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();          //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
   const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore();        //선택된 리포트 타입
-  const [drawEditMode, setDrawEditMode] = React.useState(false); //드로우 모드
+  const [drawEditMode, setDrawEditMode] = React.useState(false);                      //드로우 모드
   const [splitterPanes, setSplitterPanes] = React.useState(FRAME_PANE);
   const [msg, setMsg] = React.useState({visible:false});
   const [imageList, setImageList] = React.useState([]);
@@ -113,20 +110,24 @@ export const Checkup3Report = () => {
   const { data: data2, isLoading: isLoading2} = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
   const totalItemList = React.useMemo( 
     () => {
-      if(data2?.success && data2?.data) {   
-        return data2?.data.map((data,index) => {
-          return {
-            ...data, 
-            id: index,
-            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
-            image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
-            info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
-            updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
-            created:getFormatDate(data?.created,"yyyy/MM/dd"),
-            //options: getOptions(data?.code)
-          }
-        });
-      }     
+      if(data2?.success ) {
+        if(data2?.code === "0000" && data2?.data) {
+          return data2?.data.map((data,index) => {
+              return {
+                ...data, 
+                id: index,
+                video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+                image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
+                info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
+                updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
+                created:getFormatDate(data?.created,"yyyy/MM/dd"),
+                //options: getOptions(data?.code)
+              }
+            });
+        } else {
+          setMsg({visible: true,title:"치료 항목 조회",msg:data2?.message});
+        }
+      }
       return [];
   }, [data2]);
 
@@ -135,30 +136,39 @@ export const Checkup3Report = () => {
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report/${reportId}`,[`getcheckup3Report`,reportId],0,true,false);
   const reportData = React.useMemo( 
     () => {
-      if(data?.success && data?.data) {          
-          const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
-          const newData = {
-              ...rest, 
-              additional_image: (additional_image === "" || !additional_image) ? [] : JSON.parse(additional_image),
-              ai_report: (ai_report === "" || !ai_report) ? {} : JSON.parse(ai_report),
-              checkup_image: (checkup_image === "" || !checkup_image) ? {} : JSON.parse(checkup_image),
-              checkup_result: (checkup_result === "" || !checkup_result) ? {} : JSON.parse(checkup_result),
-              consultant_messages: 
-                (consultant_messages === "" || !consultant_messages) ? {consultant_check_items:[],consultant_boilerplate_texts:[]} 
-                : JSON.parse(consultant_messages),
-              contractual_precautions: (contractual_precautions === "" || !contractual_precautions) ? {} : JSON.parse(contractual_precautions),
-              documents: (documents === "" || !documents) ? [] : JSON.parse(documents),
-              treatment_plan: (treatment_plan === "" || !treatment_plan) ? [] : JSON.parse(treatment_plan),
-              treatment_plan_final: (treatment_plan_final === "" || !treatment_plan_final) ? [] : JSON.parse(treatment_plan_final),
-              updated: getFormatDate(rest?.updated,"yyyy/MM/dd"),
-              created:getFormatDate(rest?.created,"yyyy/MM/dd"),
-          }
-          return {...newData};
-      }   
-      return {};
+      if(!data) {
+        return [];
+      }
+      if(data?.success) {
+        if(data?.code === "0000" && data?.data) {      
+            const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
+            const newData = {
+                ...rest, 
+                additional_image: (additional_image === "" || !additional_image) ? [] : JSON.parse(additional_image),
+                ai_report: (ai_report === "" || !ai_report) ? {} : JSON.parse(ai_report),
+                checkup_image: (checkup_image === "" || !checkup_image) ? {} : JSON.parse(checkup_image),
+                checkup_result: (checkup_result === "" || !checkup_result) ? {} : JSON.parse(checkup_result),
+                consultant_messages: 
+                  (consultant_messages === "" || !consultant_messages) ? {consultant_check_items:[],consultant_boilerplate_texts:[]} 
+                  : JSON.parse(consultant_messages),
+                contractual_precautions: (contractual_precautions === "" || !contractual_precautions) ? {} : JSON.parse(contractual_precautions),
+                documents: (documents === "" || !documents) ? [] : JSON.parse(documents),
+                treatment_plan: (treatment_plan === "" || !treatment_plan) ? [] : JSON.parse(treatment_plan),
+                treatment_plan_final: (treatment_plan_final === "" || !treatment_plan_final) ? [] : JSON.parse(treatment_plan_final),
+                updated: getFormatDate(rest?.updated,"yyyy/MM/dd"),
+                created:getFormatDate(rest?.created,"yyyy/MM/dd"),
+            }
+            return {...newData};
+        }
+      } else {
+        setMsg({visible: true,title:"검진 데이터 조회",msg:data?.message});
+      }
+ 
+      return {};       
+      
   }, [data]);
 
-  /* 아이템 항목 수정  */
+  /* 검진 데이터 항목 수정 (checkup_result 테이블)  */
   const { mutate: updateCheckup3Report} = usePut([`updateCheckup3Report`], [], 0, 
     (data) => onSuccess(data), 
     (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
@@ -172,15 +182,13 @@ export const Checkup3Report = () => {
     }
   }
 
+  /**
+   * 초기 데이터 가공 및 권한 체크
+   * ai_report -> checkup_result로 복사 (초기 데이터가 없는 경우)
+   * 권한 체크 (검진중인 의사만 수정 가능)
+   */
 
-  /* 선택 리포트 데이터가 ai가 아니면 수정 모드 활성화 */
   React.useEffect(()=>{
-      setDrawEditMode((currentSelectReportType === "ai_report")? false:true);
-  },[currentSelectReportType]);
-
-  /* 작업 원내검진 데이터 가공 및 권한 체크 */
-  React.useEffect(()=>{
-    
     if(!isEmptyObject(reportData)) {
 
       /* 권한 체크 (검진중인 의사만 수정 가능) */
@@ -197,7 +205,32 @@ export const Checkup3Report = () => {
       }
       setCheckup3Data(newReportData);
     }
+
   },[reportData,loginInfo]);
+
+
+
+
+
+  /* 선택 리포트 데이터가 ai가 아니면 수정 모드 활성화 */
+  React.useEffect(()=>{
+      setDrawEditMode((currentSelectReportType === "ai_report")? false:true);
+  },[currentSelectReportType]);
+
+  /* 체크업 이미지 리스트 만들기 */
+  const convertCheckupImageList = (images) => {
+    const newImageList = Object.entries(images??{})
+      .filter(([_, value]) => value && Object.keys(value).length > 0)
+      .map(([key, value]) => ({
+        file_id: value?.file_id ?? 0,
+        filename: key,
+        size: value?.size ?? "",
+        file_url: value?.file_url ?? "",
+        image_type: "notEmpty"
+      }));
+    return newImageList;
+  }
+
 
   /* 체크업 이미지 리스트 만들기 */
   React.useEffect(()=>{
@@ -205,15 +238,18 @@ export const Checkup3Report = () => {
   },[checkup3Data?.checkup_image]);
 
 
-  /* 저장 이벤트 처리 (checkup_result -> treatment_plan으로 설정) */
+  /**
+   * 검진 저장 로직
+   * 1. checkup_result 변경 사항으로 treatment_plan에 반영
+   * treatment_plan의 요소에는 select 항목 없음
+   * 
+   */
   const onSave = React.useCallback(() => {  
-    // checkup_result 변경 사항으로 treatment_plan에 반영
     //1. 기존 treatment_plan에서 checkup_result의 아이템은 모두 삭제
     let newTreatmentPlan = [];
     if(checkup3Data?.treatment_plan && checkup3Data?.treatment_plan?.length > 0) {
       newTreatmentPlan = checkup3Data?.treatment_plan.filter((data) => !DRAW_INFO_ITEMS.includes(data?.ai_key));
     }
-
     //2. checkup_result의 아이템을 treatment_plan으로 설정
     const items = Object.values(checkup3Data?.checkup_result);
     if(items.length > 0) {
@@ -244,6 +280,7 @@ export const Checkup3Report = () => {
       return a.code.localeCompare(b.code);
     });
 
+    //4. 검진 저장 (DataBase 저장)
     if(checkup3Data) {
       const body = {
         additional_image:isEmptyObject(checkup3Data?.additional_image) ? null : JSON.stringify(checkup3Data?.additional_image),
@@ -257,19 +294,7 @@ export const Checkup3Report = () => {
 	
   },[checkup3Data,totalItemList]);
 
-  /* 체크업 이미지 리스트 만들기 */
-  const convertCheckupImageList = (images) => {
-    const newImageList = Object.entries(images??{})
-      .filter(([_, value]) => value && Object.keys(value).length > 0)
-      .map(([key, value]) => ({
-        file_id: value?.file_id ?? 0,
-        filename: key,
-        size: value?.size ?? "",
-        file_url: value?.file_url ?? "",
-        image_type: "notEmpty"
-      }));
-    return newImageList;
-  }
+
   
 
   if (isLoading || isLoading2) {return (<FullLoading />)} 

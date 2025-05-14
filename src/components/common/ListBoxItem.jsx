@@ -23,7 +23,7 @@ const SELECTED_FIELD = 'selected';
 
 /* 치료 항목 리스트 정보 */
 export const ListBoxItem = (props) => {
-  const {title, defaultDatas, datas, onUpdate} = props;
+  const {dropDownLabel, textField, defaultDatas, datas, onUpdate} = props;
   const [msg, setMsg] = React.useState({visible:false});
   const [itemList, setItemList] = React.useState([]);
   const [addItem, setaddItem] = React.useState("");
@@ -98,7 +98,7 @@ export const ListBoxItem = (props) => {
         {defaultDatas && defaultDatas.length > 0 && (
           <DropDownList 
             className='ml-2'
-            label="상담 사용구 선택"
+            label={dropDownLabel??"선택"}
             style={{width: '95%', height: '35px'}} 
             data={defaultDatas} 
             value={null}
@@ -129,7 +129,7 @@ export const ListBoxItem = (props) => {
         <ListBox
           style={{ height: 165, width: `95%`, marginLeft: 10 }}
           data={itemList}
-          textField="name"
+          textField={textField??"name"}
           selectedField={SELECTED_FIELD}  
           onItemClick={(e) => {handleItemClick(e, "messages")}}		
           toolbar={() => (

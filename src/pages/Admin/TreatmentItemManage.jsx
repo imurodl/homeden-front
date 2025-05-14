@@ -99,17 +99,18 @@ export const TreatmentItemManage = () => {
 
   /* 선택 아이템의 옵션만 필터링 */
   const optionDatas = React.useMemo(() => {
+    console.log("totalOptionList",totalOptionList);
     const newDatas = (selectedItem) ? Enumerable.from(totalOptionList).where((item) => item.item_code === selectedItem.code).toArray() : [];
     return newDatas.map((data) => {
       return {
         ...data, 
-        default: (selectedItem?.default_option_code === data?.code) ? true : false
+        //default: (selectedItem?.default_option_code === data?.code) ? true : false
       }
     });
   }, [selectedItem, totalOptionList]);
 
   React.useEffect(() => {
-    console.log("optionDatas",optionDatas);
+    console.log("optionDatasxx",optionDatas);
   }, [optionDatas]);
 
   /* 아이템 항목 수정  */

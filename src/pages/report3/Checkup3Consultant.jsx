@@ -2,7 +2,7 @@
  * Checkup3Consultant
  *-------------------------------------------------------------------------------------------
  * Checkup3Consultant 페이지 (원내검진 상담)
- *  주 변경 데이터 : checkup_result_final
+ *  주 변경 데이터 : checkup3_consultant 테이블
  *  원내검진 서비스는 의료기관에 소속이면 사용 가능 (관리자 권한 없음)
  *-------------------------------------------------------------------------------------------
  */
@@ -109,7 +109,11 @@ export const Checkup3Consultant = () => {
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report/${reportId}`,[`getcheckup3Report`,reportId],0,true,false);
   const reportData = React.useMemo( 
   () => {
-    if(data?.success && data?.data) {          
+    if(!data) {
+      return {};
+    } 
+    if(data?.success) {
+      if(data?.code === "0000" && data?.data) {          
         const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
         const newData = {
             ...rest, 
@@ -128,8 +132,12 @@ export const Checkup3Consultant = () => {
             created:getFormatDate(rest?.created,"yyyy/MM/dd"),
         }
         return {...newData};
-    }   
+      } else {
+        setMsg({visible: true,title:"검진 데이터 조회",msg:data?.message});
+      }
+    }
     return {};
+     
   }, [data]);
 
   /* 아이템 항목 수정  */
@@ -150,9 +158,13 @@ export const Checkup3Consultant = () => {
   const { data: data1, isLoading: isLoading1 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
   const totalItemList = React.useMemo( 
     () => {
-      if(data1?.success && data1?.data) {   
-        return data1?.data.map((data,index) => {
-          return {
+      if(!data1) {
+        return [];
+      }
+      if(data1?.success) {
+        if(data1?.code === "0000" && data1?.data) {   
+          return data1?.data.map((data,index) => {
+            return {
             ...data, 
             id: index,
             video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
@@ -163,8 +175,11 @@ export const Checkup3Consultant = () => {
             //options: getOptions(data?.code)
           }
         });
-      }     
-      return [];
+      } else {
+        setMsg({visible: true,title:"치료 항목 조회",msg:data1?.message});
+      }
+    }
+    return [];
   }, [data1]);
 
   
@@ -172,9 +187,13 @@ export const Checkup3Consultant = () => {
   const { data: data2, isLoading: isLoading2 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-option/list/${selectHospital?.id}`,[`treatmentoptionlist`,selectHospital?.id],0,true,false);
   const totalOptionList = React.useMemo( 
     () => {
-      if(data2?.success && data2?.data) {   
-        return data2?.data.map((data,index) => {
-          return {
+      if(!data2) {
+        return [];
+      }
+      if(data2?.success) {
+        if(data2?.code === "0000" && data2?.data) {   
+          return data2?.data.map((data,index) => {
+            return {
             ...data, 
             id: index,
             video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
@@ -184,8 +203,11 @@ export const Checkup3Consultant = () => {
             created:getFormatDate(data?.created,"yyyy/MM/dd"),
           }
         });
-      }     
-      return [];
+      } else {
+        setMsg({visible: true,title:"치료 옵션 조회",msg:data2?.message});
+      }
+    }
+    return [];
   }, [data2]);
 
   React.useEffect(() => {
@@ -197,56 +219,40 @@ export const Checkup3Consultant = () => {
   }, [totalOptionList]);
 
 
-
+  /**
+   * 초기 데이터 가공 및 권한 체크
+   * treatment_plan_final이 빈경우  treatment_plan 적용
+   * select 항목 체크 없으면 기본값 1 적용
+   * 권한 체크 (검진중인 의사만 수정 가능)
+   */
   /* 작업 원내검진 데이터 */
   React.useEffect(()=>{
-   
+
     if(!isEmptyObject(reportData)) {
-      let newReportData = {...reportData};     
+      let newReportData = {...reportData};    
+
       // treatment_plan_final가 빈경우 treatment_plan으로 설정
       if(!newReportData?.treatment_plan_final || isEmptyObject(newReportData?.treatment_plan_final) || newReportData?.treatment_plan_final?.length === 0 ) {
         newReportData.treatment_plan_final = newReportData?.treatment_plan.map(item => ({
           ...item,
-          option_code: item.option_code || '',
-          option_name: item.option_name || '',
-          price: item.price || 0
+          option_code: item?.option_code || '',
+          option_name: item?.option_name || '',
+          price: item?.price || 0,
+          select: 1,
         }));
       }
-
-      // treatment_plan과 treatment_plan_final 비교
-      //const isDifferent = JSON.stringify(newReportData?.treatment_plan) !== JSON.stringify(newReportData?.treatment_plan_final);
-      //if(newReportData?.treatment_plan_final?.length > 0 && isDifferent) {
-      //  newReportData.treatment_plan_final = newReportData?.treatment_plan.slice();
-      //}
+      
+      // select항목체크해서 없으면 기본값 1 저장
+      if(newReportData?.treatment_plan_final && !isEmptyObject(newReportData?.treatment_plan_final) && newReportData?.treatment_plan_final?.length > 0) {
+        newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => ({
+          ...item,
+          select: (item?.select === undefined || item?.select === null) ? 1 : item?.select,
+        }));
+      }
 
       setCheckup3Data(newReportData);
     }
   },[reportData,loginInfo]);
-
-  /* 체크업 이미지 리스트 만들기 */
-  React.useEffect(()=>{
-    setImageList(convertCheckupImageList(checkup3Data));
-  },[checkup3Data?.checkup_image, checkup3Data?.additional_image]);
-
-
-  /* 저장 이벤트 처리 */
-  const onSave = React.useCallback(() => {
-    if(checkup3Data) {
-      const body = {
-        agree_contract: checkup3Data?.agree_contract??0,
-
-        consultant_memo: checkup3Data?.consultant_memo??'',
-        contractual_precautions: isEmptyObject(checkup3Data?.contractual_precautions)? null : JSON.stringify(checkup3Data?.contractual_precautions),
-        documents: isEmptyObject(checkup3Data?.documents) ? null : JSON.stringify(checkup3Data?.documents),
-        consultant_status: checkup3Data?.consultant_status === 0 ? 1 : checkup3Data?.consultant_status,
-        payment_status: checkup3Data?.payment_status??0,
-        treatment_status: checkup3Data?.treatment_status??0,
-        treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final),
-      }
-      updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${checkup3Data?.id}`,body:body});
-    }
-	
-  },[checkup3Data]);
 
   /* 체크업 이미지 리스트 만들기 */
   const convertCheckupImageList = (data) => {
@@ -267,6 +273,40 @@ export const Checkup3Consultant = () => {
     }
   }
 
+  /* 체크업 이미지 리스트 만들기 */
+  React.useEffect(()=>{
+    setImageList(convertCheckupImageList(checkup3Data));
+  },[checkup3Data?.checkup_image, checkup3Data?.additional_image]);
+
+
+  /**
+   * 검진 저장 로직
+   * treatment_plan_final, consultant_memo수정
+   * contractual_precautions, documents 수정
+   * consultant_status, payment_status, treatment_status 수정
+   * treatment_plan_final_price 수정
+   * 
+   */
+  const onSave = React.useCallback(() => {
+    if(checkup3Data) {
+      const body = {
+        agree_contract: checkup3Data?.agree_contract??0,
+        consultant_memo: checkup3Data?.consultant_memo??'',
+        contractual_precautions: isEmptyObject(checkup3Data?.contractual_precautions)? null : JSON.stringify(checkup3Data?.contractual_precautions),
+        documents: isEmptyObject(checkup3Data?.documents) ? null : JSON.stringify(checkup3Data?.documents),
+        consultant_status: checkup3Data?.consultant_status === 0 ? 1 : checkup3Data?.consultant_status,
+        payment_status: checkup3Data?.payment_status??0,
+        treatment_status: checkup3Data?.treatment_status??0,
+        treatment_plan_final_price: checkup3Data?.treatment_plan_final_price?? 0,
+        treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final),
+      }
+      updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${checkup3Data?.id}`,body:body});
+    }
+	
+  },[checkup3Data]);
+
+
+
   if (isLoading || isLoading1 || isLoading2) {return (<FullLoading />)} 
   return  (
     <>
@@ -274,7 +314,7 @@ export const Checkup3Consultant = () => {
       <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked) &&
-        <Checkup3TopBar reportData={reportData} step={"consultant"} onSave={onSave}/> 
+        <Checkup3TopBar reportData={checkup3Data} step={"consultant"} onSave={onSave}/> 
       }
       </CardHeader>		
 

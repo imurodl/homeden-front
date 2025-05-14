@@ -247,11 +247,11 @@ const imageExport = () => {
 
 /* canvas 이미지를 클립보드에 복사 */
 const getImageUrltoClipboard = async () => {
-	console.log("xxx",backImage);
+	
 	try {
     const jpegURL = stageRef.current.toDataURL({
       mimeType: 'image/png',
-      quality: 0.8
+    	  quality: 0.8
     });
 
     // 이미지를 blob으로 변환
@@ -261,7 +261,7 @@ const getImageUrltoClipboard = async () => {
     // 클립보드에 복사
 		await clipboard.write([new ClipboardItem({ 'image/png': blob })]);
   } catch (error) {
-    console.error('클립보드 복사 실패:', error);
+    //console.error('클립보드 복사 실패:', error);
   }
 };
 
@@ -279,20 +279,44 @@ const eraseDrawingData = () => {
 }
 
 
+let toolbarStyle = {
+	width: `auto`,
+	position:"absolute", 
+	zIndex: 1,
+	right: `16px`,
+	top: `16px`,
+	backgroundColor: "transparent",
+}
+
+const getToolbarStyle = () => {
+	if(selectImage?.filename === "mandible") {
+		/* 하악 이미지 툴바 위치 변경 (하단) */
+		return {
+			width: `auto`,
+			position:"absolute", 
+			zIndex: 1,
+			right: `16px`,
+			bottom: `0px`,
+			backgroundColor: "transparent",
+		};
+	} else {
+		return {
+			width: `auto`,
+			position:"absolute", 
+			zIndex: 1,
+			right: `16px`,
+			top: `0px`,
+			backgroundColor: "transparent",
+		};
+	}
+}
 
 return (
 	<div className='imageDraw'>
 		{/* 드로잉 툴바 */}
 		<Toolbar 
 			size="small" 
-			style={{ 
-				width: `auto`, 
-				position:"absolute", 
-				zIndex: 1,
-				right: `16px`,
-				top: `16px`,
-				backgroundColor: "transparent",
-			}}
+			style={{...getToolbarStyle()}}
 			>
 				<Button
 					size="medium"
@@ -333,7 +357,7 @@ return (
 					title="드로잉 삭제"
 					onClick={eraseDrawingData}
 				/>
-				{/*<Button
+				<Button
 					size="medium"
 					className="k-toolbar-button"
 					svgIcon={paperclipAltIcon}
@@ -342,7 +366,7 @@ return (
 						getImageUrltoClipboard();
 					}}
 				/>
-				<Button
+				{/*<Button
 					size="medium"
 					className="k-toolbar-button"
 					svgIcon={downloadIcon}

@@ -41,8 +41,14 @@ const EDIT_FIELD = "inEdit"
 
 
 export const InlineEditGrid = (props) => {
-	const { columns, emptyItem, onInsert, onUpdate, onDelete, onAction, gridData, width, height, isShowToolBar, detailComponent, initialDataState, initialSort, dataItemKey, totalFilterable, totalPageable, selectable, onSelectionChange, customClassName, addButtonName} = props;
-	const localizationService = useLocalization();
+	const { columns, emptyItem, 
+		gridData, width, height, isShowToolBar, detailComponent, 
+		initialDataState, initialSort, dataItemKey, 
+		totalFilterable, totalPageable, selectable, 
+		onInsert, onUpdate, onDelete, onAction, 
+		onSelectionChange, customClassName, addButtonName,
+		buttonSize,
+	} = props;
 	const [msg, setMsg] = React.useState({visible:false});
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [data, setData] = React.useState([]);
@@ -117,10 +123,6 @@ export const InlineEditGrid = (props) => {
 
 	//항목 삭제
 	const removeRecord = (dataItem) => {
-		console.log(dataItem);
-		//let index = data.findIndex((record) => record.id === dataItem.id);
-		//data.splice(index, 1);	
-		//setData([...data]);
 		onDelete(dataItem);
 	};
 
@@ -142,6 +144,7 @@ export const InlineEditGrid = (props) => {
 			inEdit: true,
 			id: null,
     };
+		console.log("addNew",newDataItem);
     setData([newDataItem, ...data]);
   };
 
@@ -166,33 +169,14 @@ export const InlineEditGrid = (props) => {
     cancel: cancel,
 	};
 
-	const approveCommandCellProps = {
-		remove: removeRecord,
-		update: update,
-    cancel: cancel,
-	};
-	
-	const customCellRender = (tdElement,props) => {
-		return React.cloneElement(tdElement, tdElement.props, tdElement.props.children);
-	};
-	const customRowRender = (trElement,props) => {
-		const trProps = {
-			...trElement.props,
-			className: `${trElement.props.className || ''} ${
-				props.dataItem?.selected ? 'k-selected' : ''
-			}`.trim()
-		};
-	
-		return React.cloneElement(trElement, trProps, trElement.props.children);
-	};
 
 
 	return (
-	<div className='p-0 pt-2 m-0' style={{width:`${width}`, overflow:`auto`}}>			
+	<div className='p-0 m-0' style={{width:`${width}`, overflow:`auto`}}>			
 		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
 		{isShowToolBar ? 
-			<GridToolbar>		
-				  <Button title="Add new" themeColor={'primary'} onClick={addNew} type="button"> {addButtonName??'항목추가'} </Button>
+			<GridToolbar className='p-0 m-0'>		
+				  <Button title="Add new" themeColor={'primary'} onClick={addNew} type="button" size={buttonSize??'medium'}> {addButtonName??'항목추가'} </Button>
 			</GridToolbar>
 			: null
 			}
@@ -212,7 +196,6 @@ export const InlineEditGrid = (props) => {
 			sortable={true}
 			pageable={(totalPageable)? {
 				buttonCount: 4,
-				//pageSizes: [initialDataState?.take, initialDataState?.take*2, initialDataState?.take*3],
 				pageSizes: [5, 10, 15],
 			}: false }		
 			//scrollable={'virtual'}
@@ -221,9 +204,6 @@ export const InlineEditGrid = (props) => {
 			onSelectionChange={selectionChange}
 			selectedField="selected"	
 
-			//cellRender={customCellRender}
-			//rowRender={customRowRender}
-
 			editable={true}
 			editField={EDIT_FIELD}	
 			onItemChange={itemChange}
@@ -231,7 +211,6 @@ export const InlineEditGrid = (props) => {
 		>
 			{/* 일반컬럼*/}
 			{ 
-				
 				columns.map(
 					(item1, index1) => {
 						if(item1?.child) {
@@ -243,26 +222,16 @@ export const InlineEditGrid = (props) => {
 								{
 									item1.child.map(
 										(item, index) => {
-												return GetColumn(item, 100 + index, (item1.type === "command") ? {...commandCellProps} : {}, onAction);
+												return GetColumn(item, 100 + index, (item1.type === "command" || item1.type === "commandStyle2") ? {...commandCellProps} : {}, onAction);
 										})
 								 }
 								</Column>
 							)
 						} else {
-							return GetColumn(item1, index1, (item1.type === "command") ? {...commandCellProps} : {}, onAction);
+							return GetColumn(item1, index1, (item1.type === "command" || item1.type === "commandStyle2") ? {...commandCellProps} : {}, onAction);
 						}
 					})
-
-
 			}
-			{/* 커멘드 컬럼 
-			{ isVisiableCommandCell ? (
-				<Column key="command" sortable={false} filterable={false} 
-					cell={(props) => <CommandCell {...props} {...commandCellProps} />} 
-					width="200px"
-				/>
-				) : null
-			}*/}
 		</Grid>		 	
 		<style>
 			{`

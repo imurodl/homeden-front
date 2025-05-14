@@ -15,7 +15,8 @@
  import { 
    useGet,
    getFormatDate,
-   FullLoading
+   FullLoading,
+   convertKoreanPrice
  } from 'libs';
 
  import { HighlightCell } from 'components/Grid/CommandCell';
@@ -46,7 +47,9 @@
          return {
            ...data,
            actionText: (data?.action === 0)? "추가" : (data?.action === 1)? "수정" : "삭제",
+           //payment_price: convertKoreanPrice(data?.payment_price),
            payment_completed: (data?.payment_completed === 1)? true : false,
+           payment_date: getFormatDate( data?.payment_date,"yyyy/MM/dd HH:mm"),
            updated:getFormatDate( data?.updated,"yyyy/MM/dd HH:mm"),
            created:getFormatDate( data?.created,"yyyy/MM/dd HH:mm"),
          }

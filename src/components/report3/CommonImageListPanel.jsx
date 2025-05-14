@@ -37,7 +37,7 @@
  export const CommonImageListPanel = React.memo(
 	(props) => {
 	const {
-		images, imagePath, editMode,
+		images, imagePath, editMode, isShowFileName,
 		orientation, layoutWidth, layoutHeight, imageWidth, imageHeight, overflow, hAlign, vAlign, 
 		onChangeImages, onChangeSelectImage,
 		showZoom
@@ -128,12 +128,14 @@
 										) : (
 											<>
 												<ShowImageImg isPopup={showZoom??true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
-												<Badge 
-													align={{vertical: 'top',horizontal: 'start'}} position={'inside'} 
-													style={{ top: 5, left: 10, maxWidth: `150px`, textOverflow: `ellipsis`, overflow: `hidden`, whiteSpace: `nowrap`,display: `block`}} 
-												>
+												{isShowFileName && (
+													<Badge 
+														align={{vertical: 'top',horizontal: 'start'}} position={'inside'} 
+														style={{ top: 5, left: 10, maxWidth: `150px`, textOverflow: `ellipsis`, overflow: `hidden`, whiteSpace: `nowrap`,display: `block`}} 
+													>
 													{image?.filename}
 												</Badge>
+												)}
 												{	/*삭제 버튼 */
 													(editMode && image?.image_type !== "empty") && 
 														<Button svgIcon={xCircleIcon} size={'small'} type="button" themeColor='error' rounded={'full'} 

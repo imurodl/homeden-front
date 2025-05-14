@@ -124,20 +124,50 @@ export const TreatmentPlanEditPanel = React.memo(
 		//치료계획 타입 추가 (name 중복 제거)
 		if(checkup3Data?.treatment_plan) {
 
-			let uniqueItems = Enumerable.from(checkup3Data?.treatment_plan).distinct(item => item.name)
+			//type 존재하는 항목만 (초기 개발단계에서 데이터 구조 변경에 따른 조치)
+			const typeCheckDatas = Enumerable.from(checkup3Data?.treatment_plan).where(item => (item.type !== null && item.type !== undefined)).toArray();
+
+			//치료계획 타입 추가 (name 중복 제거)
+			let uniqueItems = Enumerable.from(typeCheckDatas).distinct(item => item.name)
 			.select(x => ({name: x?.name, code: x?.code, ai_key: x?.ai_key, type: x?.type, count: 0}))
 			.toArray();
 
+			//치료계획 항목별 갯수 조회
 			uniqueItems = uniqueItems.map(item => {
 				const count = Enumerable.from(checkup3Data?.treatment_plan).where(x => x.name === item.name).count();
 				return {...item, count: count};
 			});
 
-			/* 치료항목 정렬 */
-			uniqueItems.sort((a, b) => {
-				return a.code.localeCompare(b.code);
+			/* 치료항목 정렬 로직 변경  */
+			//1.DRAW_INFO_ITEMS.includes(item?.ai_key) 인 아이템은 맨처음에 순서대로 위치
+			//2. 나머지 아이템은 치료항목 타입 리스트에 존재하는 아이템은 치료항목 code 리스트 순서대로 위치
+			
+			// DRAW_INFO_ITEMS와 일반 아이템 분리
+			const drawInfoItems = uniqueItems.filter(item => DRAW_INFO_ITEMS.includes(item?.ai_key));
+			const normalItems = uniqueItems.filter(item => !DRAW_INFO_ITEMS.includes(item?.ai_key));
+
+			// 일반 아이템을 code 순서대로 정렬 (I를 제외한 숫자로 정렬)
+			normalItems.sort((a, b) => {
+				return a.code.replace('I', '').localeCompare(b.code.replace('I', ''));
 			});
-			setTreatmentItemType(uniqueItems);
+
+			// DRAW_INFO_ITEMS 순서대로 정렬
+			drawInfoItems.sort((a, b) => {
+				const indexA = DRAW_INFO_ITEMS.indexOf(a.ai_key);
+				const indexB = DRAW_INFO_ITEMS.indexOf(b.ai_key);
+				return indexA - indexB;
+			});
+
+			// 최종 정렬된 배열 생성
+			uniqueItems = [...drawInfoItems, ...normalItems];
+
+			//기존 treatmentItemType에서 name이 같은 아이템 제거
+			const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
+			//treatment_plan 기준 아이템 추가
+			const bTreatmentItemType = [...aTreatmentItemType, ...uniqueItems];
+
+
+			setTreatmentItemType(bTreatmentItemType);
 		}
 	}, [checkup3Data?.treatment_plan]);
 
@@ -163,29 +193,43 @@ export const TreatmentPlanEditPanel = React.memo(
 
 	/* 치아위치 변경 및 항목수 변경 저장 */
 	const changeToothPosition = React.useCallback((selItem,changeData) => {
-		 //1. 기존 treatment_plan에서 ai_key가 같은 아이템은 모두 삭제
+
+		//type 존재하는 항목만
+		const targetData = Enumerable.from(changeData).where(item => (item.type !== null && item.type !== undefined)).toArray();
+
+		 //1. 기존 treatment_plan에서 code가 같은 아이템은 모두 삭제
 		let newTreatmentPlan = checkup3Data?.treatment_plan.filter(item => item?.code !== selItem?.code);
+		
 		//2. 새로운 아이템 추가
-		newTreatmentPlan = newTreatmentPlan.concat(changeData);
+		if(targetData.length > 0) {
+			newTreatmentPlan = newTreatmentPlan.concat(targetData);
+		} else {
+			// treatmentItemType에서 해당 아이템 제거
+			const aTreatmentItemType = treatmentItemType.filter(item => item?.code !== selItem?.code);
+			setTreatmentItemType(aTreatmentItemType);
+		}
+
 		setCheckup3Data({...checkup3Data, treatment_plan: newTreatmentPlan});
 	}, [checkup3Data]);
 
 	/* 치료항목 추가 (1개의 아이템 기본 추가)*/
 	const addTreatmenPlan = React.useCallback((value) => {
-		//빈아이템 추가
-		const newItem = { ai_key: value?.ai_key, code: value?.code, name: value?.name, type: value?.type, part: null};
-		setCheckup3Data({...checkup3Data, treatment_plan: [...checkup3Data?.treatment_plan, newItem]});
-		//치료계획 타입만 추가
-		//const newType = { ai_key: value?.ai_key, code: value?.code, name: value?.name, type: value?.type, count: 0};
-		//setTreatmentItemType([...treatmentItemType, newType]);	
-	}, [checkup3Data]);
+		const newType = { ai_key: value?.ai_key, code: value?.code, name: value?.name, type: value?.type, count: 0};
+		setTreatmentItemType([...treatmentItemType, newType]);
+	
+	}, [checkup3Data, treatmentItemType]);
 
 	/* 치료항목 삭제 */
 	const deleteTreatmenPlan = React.useCallback((data) => {
 		//1. checkup3Data?.treatment_plan에서 모든 아이템 삭제
-		let newTreatmentPlan = checkup3Data?.treatment_plan.filter(item => item?.name !== data?.name);
+		let newTreatmentPlan = checkup3Data?.treatment_plan.filter(item => item?.code !== data?.code);
 		setCheckup3Data({...checkup3Data, treatment_plan: newTreatmentPlan});
-	}, [checkup3Data]);
+
+		// treatmentItemType에서 해당 아이템 제거
+		const aTreatmentItemType = treatmentItemType.filter(item => item?.code !== data?.code);
+		setTreatmentItemType(aTreatmentItemType);
+
+	}, [checkup3Data, treatmentItemType]);
 
 
 	/* 검진데이터의 상담 전달 체크 항목 변경 */
@@ -348,7 +392,7 @@ export const TreatmentPlanEditPanel = React.memo(
 					{/* 상담 전달 상용구 항목 */}
 					<div className='d-flex flex-column'> 
 						<ListBoxItem 
-							title={"상담 전달사항 상용구 관리"} 
+							dropDownLabel={"상담 상용구 선택"} 
 							defaultDatas={boilerplateConfigs} 
 							datas={reportBoilerplateConfigs} 
 							onUpdate={changeBoilerPlateConfig}

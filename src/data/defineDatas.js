@@ -377,3 +377,16 @@ export const tooth_item = [
 	{number:84, name:'d'},
 	{number:85, name:'e'},
 ]
+
+
+export const DENTAL_DOCUMENT_NAMES = [
+  "진료비 영수증",
+  "세부 진료비 영수증",
+  "진단서",
+  "통원확인서",
+  "진료확인서",
+  "소견서",
+  "치료계획서",
+  "처방전",
+  "진료의뢰서"
+];

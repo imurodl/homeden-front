@@ -19,6 +19,9 @@ import { ListView, ListViewHeader, ListViewFooter } from '@progress/kendo-react-
 import { xCircleIcon,trashIcon } from '@progress/kendo-svg-icons';
 
 import { updateDocument } from 'libs';
+import { ListBoxItem } from 'components/common/ListBoxItem';
+import { DENTAL_DOCUMENT_NAMES } from 'data/defineDatas';
+
 
 /* 발급 서류 리스트 아이템 렌더링 */
 const ItemRender = (props, deleteFile) => {
@@ -75,7 +78,7 @@ const ItemRender = (props, deleteFile) => {
 
 
 /* 발급 서류 리스트 판넬 */
-export const DocumentListEditor = (props) => {
+export const DocumentListEditor = React.memo((props) => {
   const {data, width, height, onUpdate} = props;
   const inputRef = React.useRef(null);
 
@@ -145,4 +148,4 @@ export const DocumentListEditor = (props) => {
 	    </CardBody>
     </Card>
   );
-}
+});

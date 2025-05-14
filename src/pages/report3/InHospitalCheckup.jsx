@@ -3,6 +3,11 @@
  *-------------------------------------------------------------------------------------------
  * InHospitalCheckup 페이지 (원내검진)
  * 원내검진 서비스는 의료기관에 소속이면 사용 가능 (관리자 권한 없음)
+ * 검진 -> 의사 & 검진중인 의사
+ * 상담 -> 의사 & 상담사
+ * 
+ * 페이지 이동 -> 검진/상담
+ * 
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
@@ -12,17 +17,14 @@ import {
   CardHeader,
   CardTitle,
   CardBody,
-  CardSubtitle,
 } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
 
-
+import { HighlightCell } from 'components/Grid/CommandCell';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
   useGet, usePut,
-  useLoginInfoStore,
   useSelectHospitalStore,
-  useSelectHospitalIsAdminStore,
   useSelectHospitalIsLinkedStore,
   FullLoading,
   getFormatDate,
@@ -60,7 +62,7 @@ const STATUS_DEF = {
 
 
 /* 상태 표시 Cell */
-export const StatusCustomCell = props => {
+const StatusCustomCell = props => {
   const {dataItem} = props;
   const getBadgeStyle = (status) => {
     switch(status) {
@@ -92,17 +94,10 @@ export const StatusCustomCell = props => {
     </td>
   );
 };
-/* 이름 표시 Cell */
-export const NameCustomCell = props => {
-  const {dataItem, field, fontcolor} = props;
-  return (
-    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center', fontWeight: 'bold', color: fontcolor}}>
-      {dataItem[field]}
-    </td>
-  );
-};
+
+
 /* 작업수행 Cell */
-export const CommandCell = props => {
+const CommandCell = props => {
   const { dataItem } = props;
   const navigate = useNavigate();
   const [msg, setMsg] = React.useState({visible:false});
@@ -118,6 +113,7 @@ export const CommandCell = props => {
     }, 
     (error) => setMsg({visible: true, title:`상태 변경`,msg:`상태 변경에 실패했습니다`})
   );
+
   /* 상담 상태 수정  */
   const { mutate: updateCheckup3ConsultantStatus} = usePut([`updateCheckup3ConsultantStatus`], [], 0, 
     (data) => {
@@ -141,7 +137,10 @@ export const CommandCell = props => {
     (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
   );
   
-  /* 검진 페이지 이동 (검진상태 변경) */
+  /**
+   * 검진 페이지 이동 (검진상태 변경
+   * 최초 검진페이지 이동시 상태 변경 (검진신청 -> 검진중)
+   */
   const goCheckup3Report = () => {
     if(!dataItem?.checkup_status || dataItem?.checkup_status === 0) {
       updateCheckup3CheckupStatus({url:`/v1/dentist/checkup3-report/report/checkup-status/${dataItem?.id}`,body:{ checkup_status: 1}}); //검진신청 -> 검진중
@@ -150,23 +149,25 @@ export const CommandCell = props => {
     }
   }
 
-  /* 상담 페이지 이동 (상담상태 변경) */
-  const goCheckup3Consultant = () => {
-    //검진 완료 상태에서 
-    if(dataItem?.checkup_status === 2 && !dataItem?.consultant_status || dataItem?.consultant_status === 0) {
+  /**
+   * 상담 페이지 이동 (상담상태 변경)
+   * 검진 완료 상태에서 상담 데이터가 없으면 상담 데이터 추가
+   */
+  const goCheckup3Consultant = () => {  
+    if(dataItem?.checkup_status === 2 && (!dataItem?.consultant_status || dataItem?.consultant_status === 0)) {
       /* 상담 데이터 추가(빈항목) */
       const body = {
         agree_contract: 0,
         consultant_memo: '',
         contractual_precautions: '',
         documents: null,
-        consultant_status: 1,
+        consultant_status: 1, //상담중
         payment_status: 0,
         treatment_status: 0,
+        treatment_plan_final_price: 0,
         treatment_plan_final: null,
       }
       updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${dataItem?.id}`,body:body});
-      //updateCheckup3ConsultantStatus({url:`/v1/dentist/checkup3-report/report/consultant-status/${dataItem?.id}`,body:{ consultant_status: 1}}); //상담대기 -> 상담중
     } else {
      navigate(`/main/Checkup3Consultant/${dataItem?.id}`)
     }
@@ -214,26 +215,36 @@ export const InHospitalCheckup = () => {         		                    //로그�
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report-list-summary1/${selectHospital?.id}`,[`getcheckup3ReportSummary`,selectHospital?.id],0,true,false);
   const gridDatas = React.useMemo( 
   () => {
-    if(data?.success && data?.data) {      
-      return data?.data.map((data) => {
-        return {
-          ...data,
-          treatment_plan_price: convertKoreanPrice(data?.treatment_plan_price),
-          treatment_plan_final_price: convertKoreanPrice(data?.treatment_plan_final_price),
-          total_status: data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100,
-          total_status_name: STATUS_DEF[data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100],
-          agree_contract_name: agreeContractStatusDef[data?.agree_contract]??'미동의',
-          checkup_status: data?.checkup_status??0,
-          consultant_status: data?.consultant_status??0,
-          treatment_status: data?.treatment_status??0,  
-          checkup_date: getFormatDate( data?.checkup_date,"yyyy/MM/dd"),
-          updated: getFormatDate( data?.updated,"yyyy/MM/dd"),
-          created:getFormatDate( data?.created,"yyyy/MM/dd"),
-        }
-      });
-    }   
+    if(!data) {
+      return [];
+    }
+    if(data?.success) {   
+      if(data?.code === "0000" && data?.data) {     
+        console.log("gridDatas", data?.data); 
+        return data?.data.map((data) => {
+          return {
+            ...data,
+            treatment_plan_price: convertKoreanPrice(data?.treatment_plan_price),
+            treatment_plan_final_price: convertKoreanPrice(data?.treatment_plan_final_price),
+            total_status: data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100,
+            total_status_name: STATUS_DEF[data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100],
+            agree_contract_name: agreeContractStatusDef[data?.agree_contract]??'미동의',
+            checkup_status: data?.checkup_status??0,
+            consultant_status: data?.consultant_status??0,
+            treatment_status: data?.treatment_status??0,  
+            checkup_date: getFormatDate( data?.checkup_date,"yyyy/MM/dd"),
+            updated: getFormatDate( data?.updated,"yyyy/MM/dd"),
+            created:getFormatDate( data?.created,"yyyy/MM/dd"),
+          }
+        });
+      } else {
+        setMsg({visible: true,title:"검진데이터 조회 실패",msg:data?.message});
+      } 
+    }
     return [];
 }, [data]);
+
+
 
 
   if (isLoading) {return (<FullLoading />)} 
@@ -275,7 +286,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
               { type: "date", field: "created", title: `등록일`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:true},
               { type: "date", field: "checkup_date", title: `검진일`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:true},
               { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true,
-                cells:{data:(props) => <NameCustomCell {...props} fontcolor={'blue'} />}
+                cells:{data:(props) => <HighlightCell {...props} fontcolor={'blue'} />}
               },
               { type: "text", field: "total_status_name", title: `검진상태`, width:"130px", editable:false, filterable: true, sortable:true, columnMenu:true, 
                 cells:{
@@ -288,10 +299,10 @@ export const InHospitalCheckup = () => {         		                    //로그�
               { type: "text", field: "agree_contract_name", title: `동의여부`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true},
 
               { type: "text", field: "dentist_name", title: `진단의사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true,
-                cells:{data:(props) => <NameCustomCell {...props} fontcolor={'green'} />}
+                cells:{data:(props) => <HighlightCell {...props} fontcolor={'green'} />}
               },             
               { type: "text", field: "consultant_name", title: `상담사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true,
-                cells:{data:(props) => <NameCustomCell {...props} fontcolor={'darkmagenta'} />}
+                cells:{data:(props) => <HighlightCell {...props} fontcolor={'darkmagenta'} />}
               },                         
               { type: "text", field: "consultant_memo", title: `메모`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:true},
 
