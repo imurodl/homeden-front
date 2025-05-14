@@ -105,7 +105,7 @@ export const FileListBoxItem = (props) => {
       setSelectItem(event.dataItem);
 			setItemList(
 				itemList.map((item) => {
-					if (item.filename === event.dataItem.filename) {
+					if (item.title === event.dataItem.title) {
 						item[SELECTED_FIELD] = !item[SELECTED_FIELD];
 					} else if (!event.nativeEvent.ctrlKey) {
 						item[SELECTED_FIELD] = false;
