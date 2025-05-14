@@ -173,6 +173,9 @@ export const Checkup3TopBar = (props) => {
     <>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <AppBar className='w-100' themeColor="inherit" positionMode={`static`} style={{height:"auto",boxShadow:"none"}}>
+        <AppBarSection>
+          <h1 className="title"><b> ID:{reportData?.id}</b></h1>
+        </AppBarSection>
         {/* 목록 버튼 */}
         <AppBarSection style={{width: `300px`}}>
           <Button className='mr-2' type="button" themeColor={'primary'} fillMode={'outline'} startIcon={<SvgIcon icon={chevronLeftIcon} />} onClick={()=>navigate("/main/inhospitalcheckup")}>
@@ -198,11 +201,12 @@ export const Checkup3TopBar = (props) => {
         {/* 페이지 제목 표시 */}
         <AppBarSection>
           <h1 className="title">
-            <b>{
-            (step === "checkup") ? `검진 (${checkupStatusDef[reportData?.checkup_status]})`:
-            (step === "treatmentplan") ? `치료계획 (${checkupStatusDef[reportData?.checkup_status]})`:
-            (step === "consultant") ? `상담 (${consultantStatusDef[reportData?.consultant_status]})`:""
-          }
+            <b>
+              {
+              (step === "checkup") ? `검진 (${checkupStatusDef[reportData?.checkup_status]})`:
+              (step === "treatmentplan") ? `치료계획 (${checkupStatusDef[reportData?.checkup_status]})`:
+              (step === "consultant") ? `상담 (${consultantStatusDef[reportData?.consultant_status]})`:""
+              }
           </b>
           </h1>
         </AppBarSection>

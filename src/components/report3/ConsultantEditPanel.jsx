@@ -152,8 +152,6 @@ export const TreatmentPlanItems = (props) => {
 	
 
 	React.useEffect(() => {
-		console.log(">>>> dataList", data, dataList);
-
 	}, [dataList]);
 
 	//초기 설정 (id 추가)
@@ -329,18 +327,13 @@ export const ConsultantEditPanel = React.memo(
 			// 최종 정렬된 배열 생성
 			uniqueItems = [...drawInfoItems, ...normalItems];
 
-				//기존 treatmentItemType에서 name이 같은 아이템 제거
-				const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
-				//treatment_plan 기준 아이템 추가
-				const bTreatmentItemType = [...aTreatmentItemType, ...uniqueItems];
+			//기존 treatmentItemType에서 name이 같은 아이템 제거
+			const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
+			//treatment_plan 기준 아이템 추가
+			const bTreatmentItemType = [...aTreatmentItemType, ...uniqueItems];
 	
-				setTreatmentItemType(bTreatmentItemType);
+			setTreatmentItemType(bTreatmentItemType);
 
-			/* 치료항목 정렬 
-			uniqueItems.sort((a, b) => {
-				return a.code.localeCompare(b.code);
-			});
-			setTreatmentItemType(uniqueItems);*/
 		}
 	}, [checkup3Data?.treatment_plan_final]);
 
@@ -391,9 +384,6 @@ export const ConsultantEditPanel = React.memo(
 
 	/* 치료 항목 및 옵션 변경 저장 */
 	const treatmentPlanChange = React.useCallback((selItem,changeData) => {
-		console.log(">>>> treatmentPlanChange", selItem, changeData);
-
-
 		//1. 기존 treatment_plan_final code가 같은 아이템은 모두 삭제
 		let newTreatmentPlan = checkup3Data?.treatment_plan_final.filter(item => item?.code !== selItem?.code);
 		//2. 새로운 아이템 추가
@@ -404,8 +394,6 @@ export const ConsultantEditPanel = React.memo(
 
 	/* 검진데이터로 갱신 */
 	const updateTreatmentPlanFromCheckupData = () => {
-		console.log("checkup3Data", checkup3Data);
-
 		//treatment_plan 기준으로 treatment_plan_final 데이터 갱신
 		//조건 1. treatment_plan에 존재하는  treatment_plan_final항목 유지
 		//조건 2. treatment_plan에 존재하지 않는  treatment_plan_final항목은 삭제
@@ -433,7 +421,7 @@ export const ConsultantEditPanel = React.memo(
 				select: existingItem?.select || 1
 			};
 		});
-		console.log("newFinalPlan", newFinalPlan);
+
 
 		// 새로운 treatment_plan_final 설정
 		setCheckup3Data({...checkup3Data,treatment_plan_final: newFinalPlan});
@@ -449,6 +437,8 @@ export const ConsultantEditPanel = React.memo(
 	const togglePriceEdit = () => {
 		setIsEditPrice(!isEditPrice);
 	}
+
+
 
 	return (
 		<div className='d-flex flex-row'>

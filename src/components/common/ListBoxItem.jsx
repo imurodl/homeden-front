@@ -33,7 +33,7 @@ export const ListBoxItem = (props) => {
   React.useEffect(() => {
     if(datas) {
       setItemList(Enumerable.from(datas)
-      .select((item) => ({ name: item,selected: false})).toArray());
+      .select((item) => ({ name: item, selected: false})).toArray());
     }
   }, [datas]);
 
@@ -55,6 +55,10 @@ export const ListBoxItem = (props) => {
 
   /* 아이템 추가 */
   const handleaddItemClick = (event) => {
+    console.log("addItem", addItem);
+    if(String(addItem).trim() === EMPTY_VALUE) {
+      return;
+    }
     if(!isExistItemArray(datas, addItem)) {
       onUpdate([...datas,addItem]);
 		} else {

@@ -220,7 +220,6 @@ export const InHospitalCheckup = () => {         		                    //로그�
     }
     if(data?.success) {   
       if(data?.code === "0000" && data?.data) {     
-        console.log("gridDatas", data?.data); 
         return data?.data.map((data) => {
           return {
             ...data,
@@ -283,6 +282,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
               mode: 'single'
             }}
             columns={[
+              { type: "text", field: "id", title: `검진번호`, width:"80px", editable:false, filterable: true, sortable:true, columnMenu:true},
               { type: "date", field: "created", title: `등록일`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:true},
               { type: "date", field: "checkup_date", title: `검진일`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:true},
               { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true,

@@ -113,7 +113,7 @@ export const Checkup3Consultant = () => {
       return {};
     } 
     if(data?.success) {
-      if(data?.code === "0000" && data?.data) {          
+      if(data?.code === "0000" && data?.data) {      
         const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
         const newData = {
             ...rest, 
@@ -242,6 +242,31 @@ export const Checkup3Consultant = () => {
         }));
       }
       
+     
+      // 옵션 빈경우 기본옵션 적용
+      newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => {
+        // option_code와 option_name이 모두 존재하면 기존값 유지
+        if(item?.option_code && item?.option_code !== "" && item?.option_name && item?.option_name !== "") {
+          return item;
+        }
+        // option_code나 option_name이 없는 경우에만 기본값 설정
+        const treatmentItem = totalItemList.find(titem => titem?.code === item?.code);
+        if(treatmentItem?.default_option_code) {
+          const treatmentOption = totalOptionList.find(oitem => oitem?.code === treatmentItem?.default_option_code);
+        
+          if(treatmentOption) {
+            return {
+              ...item,
+              option_code: treatmentOption?.code,
+              option_name: treatmentOption?.name,
+              price: treatmentOption?.price,
+            };
+          }
+        }
+
+        return item;
+      });
+      
       // select항목체크해서 없으면 기본값 1 저장
       if(newReportData?.treatment_plan_final && !isEmptyObject(newReportData?.treatment_plan_final) && newReportData?.treatment_plan_final?.length > 0) {
         newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => ({
@@ -252,7 +277,7 @@ export const Checkup3Consultant = () => {
 
       setCheckup3Data(newReportData);
     }
-  },[reportData,loginInfo]);
+  },[reportData,loginInfo, totalItemList, totalOptionList]);
 
   /* 체크업 이미지 리스트 만들기 */
   const convertCheckupImageList = (data) => {

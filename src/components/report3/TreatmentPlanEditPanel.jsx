@@ -151,6 +151,7 @@ export const TreatmentPlanEditPanel = React.memo(
 				return a.code.replace('I', '').localeCompare(b.code.replace('I', ''));
 			});
 
+
 			// DRAW_INFO_ITEMS 순서대로 정렬
 			drawInfoItems.sort((a, b) => {
 				const indexA = DRAW_INFO_ITEMS.indexOf(a.ai_key);
@@ -165,6 +166,12 @@ export const TreatmentPlanEditPanel = React.memo(
 			const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
 			//treatment_plan 기준 아이템 추가
 			const bTreatmentItemType = [...aTreatmentItemType, ...uniqueItems];
+			//count가 0인 아이템 가장 뒤로
+			bTreatmentItemType.sort((a, b) => {
+				if (a.count === 0 && b.count !== 0) return 1;
+				if (a.count !== 0 && b.count === 0) return -1;
+				return 0;
+			});
 
 
 			setTreatmentItemType(bTreatmentItemType);
@@ -208,7 +215,7 @@ export const TreatmentPlanEditPanel = React.memo(
 			const aTreatmentItemType = treatmentItemType.filter(item => item?.code !== selItem?.code);
 			setTreatmentItemType(aTreatmentItemType);
 		}
-
+console.log("xxx", newTreatmentPlan);
 		setCheckup3Data({...checkup3Data, treatment_plan: newTreatmentPlan});
 	}, [checkup3Data]);
 
@@ -285,6 +292,7 @@ export const TreatmentPlanEditPanel = React.memo(
 							/>
 							
 					{ /* 치료항목 표시 */
+
 						treatmentItemType.map((item, index) => {
 							if (!itemRefs.current[index]) {
 								itemRefs.current[index] = React.createRef();
@@ -360,6 +368,7 @@ export const TreatmentPlanEditPanel = React.memo(
 							)
 						})
 					}
+					<span className='my-2 text-danger'>* 갯수가 0인 치료항목은 저장되지 않습니다.</span>   
 				</CardBody>
 			</Card>
 

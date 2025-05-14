@@ -212,7 +212,7 @@ export const TreatmentOptions = (props) => {
                 totalPageable={false}
                 columns={(editEnable) ? [
                   ...COLUMNS,
-                  { type: "command", field: "", title: ``, width:"150px", editable:false, filterable: false, sortable:false, onlyEdit:onlyEditCommand??false}
+                  { type: "command", field: "", title: ``, width:"200px", editable:false, filterable: false, sortable:false, onlyEdit:onlyEditCommand??false}
                 ] : COLUMNS} 
                 onAction={changeDefault}
                 gridData={currentOptionDatas}
