@@ -112,6 +112,7 @@ export const Checkup3Consultant = () => {
     if(!data) {
       return {};
     } 
+
     if(data?.success) {
       if(data?.code === "0000" && data?.data) {      
         const {additional_image,ai_report,checkup_image,checkup_result,consultant_messages,treatment_plan,treatment_plan_final,contractual_precautions,documents,  ...rest } =  data?.data;
@@ -241,8 +242,7 @@ export const Checkup3Consultant = () => {
           select: 1,
         }));
       }
-      
-     
+
       // 옵션 빈경우 기본옵션 적용
       newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => {
         // option_code와 option_name이 모두 존재하면 기존값 유지
@@ -266,6 +266,7 @@ export const Checkup3Consultant = () => {
 
         return item;
       });
+
       
       // select항목체크해서 없으면 기본값 1 저장
       if(newReportData?.treatment_plan_final && !isEmptyObject(newReportData?.treatment_plan_final) && newReportData?.treatment_plan_final?.length > 0) {
@@ -275,9 +276,10 @@ export const Checkup3Consultant = () => {
         }));
       }
 
+     
       setCheckup3Data(newReportData);
     }
-  },[reportData,loginInfo, totalItemList, totalOptionList]);
+  },[reportData, loginInfo, totalItemList, totalOptionList]);
 
   /* 체크업 이미지 리스트 만들기 */
   const convertCheckupImageList = (data) => {
@@ -325,11 +327,13 @@ export const Checkup3Consultant = () => {
         treatment_plan_final_price: checkup3Data?.treatment_plan_final_price?? 0,
         treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final),
       }
+
+
       updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${checkup3Data?.id}`,body:body});
     }
 	
   },[checkup3Data]);
-
+  
 
 
   if (isLoading || isLoading1 || isLoading2) {return (<FullLoading />)} 

@@ -179,10 +179,14 @@ export const TreatmentPlanItems = (props) => {
 	/* 저장 버튼 클릭 */
 	const handleSave = () => {
 		//dataList의 select 항목을 boolean에서 0,1로 변경
+
+
 		const newDataList = dataList.map(item => ({
 			...item,
-			select: item.select === true ? 1 : 0
+			select: (Number(item.select) === 1) ? 1 : 0
 		}));
+
+
 		onSave?.(newDataList);
 		onClose?.();
 	}
@@ -358,7 +362,7 @@ export const ConsultantEditPanel = React.memo(
 	const getTypeSelectPrice = (items) => {
 		//select가 1인 아이템만 조회
 		if(items) {
-			return items.reduce((acc, item) => acc + (item?.price * item?.select), 0)??0;
+			return items.reduce((acc, item) => acc + (item?.price * Number(item?.select)), 0)??0;
 		} else {
 			return 0;
 		}

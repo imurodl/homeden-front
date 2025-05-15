@@ -342,7 +342,7 @@ export const Checkup3Report = () => {
               images={reportData?.additional_image??[]}
               boardWidth={"100%"} 
               boardHeight={IMAGE_PANEL_HEIGHT}
-              imagePath={"public/checkup3"}
+              imagePath={"checkup3"}
               imageSizeHeightBase={true} //높이기준 (영역의 넓이가 긴 경우)
               drawDataMode={false}
               updateData={updateCheckup3Report}
