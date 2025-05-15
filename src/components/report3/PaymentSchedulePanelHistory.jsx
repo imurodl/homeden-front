@@ -38,10 +38,17 @@
      width: 1300,
      height: 700
    });
+  
  
    /* 수납 일정 리스트 조회 */
-   const { data: data1, isLoading } = useGet(`/v1/dentist/checkup3-report/report/payment-schedule-log/${reportId}`,[`getPaymentScheduleHistory`,reportId],0,true,false);
+   const { data: data1, isLoading, refetch } = useGet(`/v1/dentist/checkup3-report/report/payment-schedule-log/${reportId}`,
+    [`getPaymentScheduleHistory`,reportId],
+    0,
+    !!reportId && data?.visible, // visible일 때만 실행
+    false
+  );
    React.useEffect(() => {
+
      if(data1?.success && data1?.data) {     
        const newData = data1?.data.map((data) => {
          return {
@@ -57,6 +64,17 @@
        setDataList(newData);
      }   
    }, [data1]);
+
+
+  // 컴포넌트 mount 시 refetch
+  React.useEffect(() => {
+
+    if (reportId && data?.visible) {
+      refetch();
+    }
+  }, [data?.visible, reportId, refetch]);
+
+
  
    if(isLoading) {
     return (
@@ -84,8 +102,7 @@
             });
           }}
 				>
-					
-
+            {/* 수납일정 히스토리 리스트 */}
 						<Card className='w-100'>	
 							<CardBody className='d-flex flex-wrap justify-content-start'> 
                 <InlineEditGrid 
@@ -115,6 +132,7 @@
                 />
 							</CardBody>
 						</Card>
+
 	  		</Window>
 		)}
 		<style>

@@ -136,7 +136,6 @@
  
   //항목 저장
   const saveRecord = (dataItem) => {
-    console.log("ㅌㅌㅌㅌ", dataItem);
 
    if(dataItem?.description !== ""  && dataItem?.treatment_date !== "" ) {
       const body = {

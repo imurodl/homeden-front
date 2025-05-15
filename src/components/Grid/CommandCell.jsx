@@ -172,7 +172,7 @@ export const NumbericCell = (props) => {
   return (
     <td {...props.tdProps}>
       { (props?.isInEdit) ? (
-        <NumericTextBox width={"100%"} min={props?.min??0} onChange={handleChange} />
+        <NumericTextBox width={"100%"} value={value} min={props?.min??0} onChange={handleChange} />
 
       ) : (
         <span>{value}</span>
@@ -236,8 +236,7 @@ export const HighlightCell = props => {
 export const StatusBadgeCustomCell = props => {
   const {dataItem, field, colordefs} = props;
   const value = dataItem[field];
-  console.log(value);
-  console.log(colordefs);
+
   const getColorStyle = () => {
     if(colordefs && colordefs[`${value}`]) {
       return colordefs[`${value}`];

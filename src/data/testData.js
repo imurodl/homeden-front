@@ -555,7 +555,6 @@ export const report2datas = [
 		patient_id: "",
 		checkup_image: testImage2,
 		question: "안녕하세요. 오늘 방문한 누구누구 입니다. 항상 어지럽고 속이 않좋아서 오늘도 무엇무엇 했는데 통증이 사라지지 않습니다.",
-		ai_report: AiReport3,
 		hospital_id: 1,
 		status:0, 
 		status_text: '답변완료', 
@@ -563,6 +562,9 @@ export const report2datas = [
 		answer: "",
 		satisfaction: 4,
 		review: "만족",
+		title: "질문1",
+		phone_number: "010-1234-5678",
+		age: 20,
 		created: '2025-02-28 13:47:15',
 		updated: '2025-02-28 13:47:15'
 	},
@@ -572,7 +574,6 @@ export const report2datas = [
 		patient_id: "",
 		checkup_image: testImage2,
 		question: "질문222",
-		ai_report: {},
 		hospital_id: 1,
 		status: 1, 
 		status_text: '답변대기', 
@@ -580,6 +581,9 @@ export const report2datas = [
 		answer: "",
 		satisfaction: 0,
 		review: "만족",
+		title: "질문2",
+		phone_number: "010-1234-5678",
+		age: 39,
 		created: '2025-02-28 13:47:15',
 		updated: '2025-02-28 13:47:15'
 	}

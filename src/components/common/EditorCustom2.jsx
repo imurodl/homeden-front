@@ -1,6 +1,5 @@
 import React, { forwardRef } from 'react';
 import { Editor, EditorTools, EditorUtils, ProseMirror } from '@progress/kendo-react-editor';
-import { EditorSaveTool } from './EditorSaveTool';
 import { Button } from '@progress/kendo-react-buttons';
 const {
   Bold,
@@ -121,7 +120,6 @@ export const EditorCustom2 = forwardRef((props, ref) => {
 			onMount={onMount}
 			tools={(!editable || hideToolBar)?[]
         :[
-        [EditorSaveTool],
 				[Undo, Redo], 
 				[Pdf, Print],
 				[Bold, Italic, Underline, Strikethrough], 

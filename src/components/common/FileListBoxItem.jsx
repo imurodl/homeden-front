@@ -25,12 +25,34 @@ const CustomItem = props => {
     ...others
   } = props;
 
+  const handleFileClick = () => {
+  
+    if (!props?.dataItem?.file?.file_url) return;
+    
+    // 파일 확장자 확인
+    const fileExtension = props?.dataItem?.file?.filename.split('.').pop().toLowerCase();
+    
+    if (fileExtension === 'pdf') {
+      // PDF인 경우 새 탭에서 열기
+      window.open(props?.dataItem?.file?.file_url, '_blank');
+    } else {
+      // 그 외 파일은 다운로드
+      const link = document.createElement('a');
+      link.href = props?.dataItem?.file?.file_url;
+      link.download = props?.dataItem?.file?.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
+
   return <li {...others}>
             <div className='w-100'>
                 <div className='w-100 d-flex flex-row justify-content-start align-items-center'>
                   <span style={{fontWeight: 'bold'}}>{props?.dataItem?.title}</span>
                   {props?.dataItem?.file?.file_id && (
-                    <SvgIcon className='ml-2' icon={clipboardTextIcon} themeColor={'error'} />
+                    <SvgIcon className='ml-2' icon={clipboardTextIcon} themeColor={'error'} onClick={handleFileClick} />
                   )}
                 </div>
             </div>
@@ -75,7 +97,6 @@ export const FileListBoxItem = (props) => {
       return;
     }
     if(!isExistItemObjectArray(datas, "title", value)) {
-      //onUpdate([...datas,{ title:value, file:{ file_id: null, filename: value, size: "", file_url: "" }}]);
       onUpdate([...datas,{ title:value, file:null}]);
 		} else {
 			setMsg({visible: true,title:"항목 추가",msg:"이미 존재하는 항목입니다."});
@@ -89,7 +110,6 @@ export const FileListBoxItem = (props) => {
       return;
     }
     if(!isExistItemObjectArray(datas, "title", addItem)) {
-      //onUpdate([...datas,{ title:addItem, file:{ file_id: null, filename: addItem, size: "", file_url: "" }}]);
       onUpdate([...datas,{ title:addItem, file:null}]);
 		} else {
 			setMsg({visible: true,title:"항목 추가",msg:"이미 존재하는 항목입니다."});
@@ -140,13 +160,13 @@ export const FileListBoxItem = (props) => {
     }
 
     //S3에 업로드
-    const fileId = await updateDocument(file, selectItem?.title, "public/checkup3/documents", setError);
+    const fileId = await updateDocument(file, file.name, "public/checkup3/documents", setError);
     if(onUpdate && fileId){
 
       //기존 데이터에 파일ID 추가
       let newFileist = datas.map(item => {
         if(item.title === selectItem?.title) {
-          return {...item, file:{...item.file, file_id: fileId}};
+          return {...item, file:{...item.file, file_id: fileId, filename: file.name}};
         }
         return item;
       });
@@ -165,7 +185,7 @@ export const FileListBoxItem = (props) => {
 
   React.useEffect(() => {
     if(selectItem) {
-      //console.log("selectItem", selectItem);
+
     }
   }, [selectItem]);
 

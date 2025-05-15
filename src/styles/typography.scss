@@ -1,20 +1,26 @@
 @font-face {
    //font-family: "Roboto";
    //src: url("fonts/Roboto-Regular.ttf") format("truetype");
-    font-family: "Noto_Sans_KR variant0"; 
-    src: url("fonts/NotoSansKR-VariableFont_wght.ttf") format("truetype");
+   //font-family: "Noto_Sans_KR variant0"; 
+   //src: url("fonts/NotoSansKR-VariableFont_wght.ttf") format("truetype");
+   //프리텐다드
+   font-family: 'InterVariable';
+   //src: url('https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3P8t9sJTtcP9W5M9LcfwzMi.ttf') format("truetype");
+   src: url("fonts/PretendardVariable.ttf") format("truetype");
 }
 
 body,
 h1,
 h2,
 h3,
+h4,
 span,
 td,
 label {
    //font-family: "Roboto", sans-serif;
-   font-family: Canva Sans,Noto Sans Variable,Noto Sans,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif !important; 
+   //font-family: Canva Sans,Noto Sans Variable,Noto Sans,-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif !important; 
    //font-family: "Noto_Sans_KR variant0",Tofu !important; 
+   font-family: "InterVariable";  //프리텐다드
    //font-style: normal;
    //font-weight: normal;
     text-size-adjust: none;

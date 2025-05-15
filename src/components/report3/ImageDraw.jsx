@@ -237,6 +237,8 @@ function downloadURI(uri, name) {
   document.body.removeChild(link);
 }
 
+
+
 /* 이미지 다운로드 */
 const imageExport = () => {
 	const uri = stageRef.current.toDataURL();
@@ -248,10 +250,11 @@ const imageExport = () => {
 /* canvas 이미지를 클립보드에 복사 */
 const getImageUrltoClipboard = async () => {
 	
-	try {
+	/*try {
+
     const jpegURL = stageRef.current.toDataURL({
       mimeType: 'image/png',
-    	  quality: 0.8
+    	quality: 0.8
     });
 
     // 이미지를 blob으로 변환
@@ -261,8 +264,9 @@ const getImageUrltoClipboard = async () => {
     // 클립보드에 복사
 		await clipboard.write([new ClipboardItem({ 'image/png': blob })]);
   } catch (error) {
-    //console.error('클립보드 복사 실패:', error);
-  }
+    console.error('클립보드 복사 실패:', error);
+  }*/
+
 };
 
 /* 펜 드로잉 삭제 */
@@ -357,7 +361,7 @@ return (
 					title="드로잉 삭제"
 					onClick={eraseDrawingData}
 				/>
-				<Button
+				{/*<Button
 					size="medium"
 					className="k-toolbar-button"
 					svgIcon={paperclipAltIcon}
@@ -366,7 +370,7 @@ return (
 						getImageUrltoClipboard();
 					}}
 				/>
-				{/*<Button
+				<Button
 					size="medium"
 					className="k-toolbar-button"
 					svgIcon={downloadIcon}

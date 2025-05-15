@@ -80,7 +80,7 @@ export const TreatmentItemManage = () => {
   }, [data2]);
 
   React.useEffect(() => {
-    console.log("totalItemList",totalItemList,selectedItem);
+
     //갱신 후 기존 선택 아이템 조회
     if(selectedItem){
       const item = totalItemList.find((item) => item.code === selectedItem.code);
@@ -93,13 +93,12 @@ export const TreatmentItemManage = () => {
   }, [totalItemList]); 
 
   React.useEffect(() => {
-    console.log("selectedItem",selectedItem);
+
   }, [selectedItem]);
 
 
   /* 선택 아이템의 옵션만 필터링 */
   const optionDatas = React.useMemo(() => {
-    console.log("totalOptionList",totalOptionList);
     const newDatas = (selectedItem) ? Enumerable.from(totalOptionList).where((item) => item.item_code === selectedItem.code).toArray() : [];
     return newDatas.map((data) => {
       return {
@@ -110,7 +109,7 @@ export const TreatmentItemManage = () => {
   }, [selectedItem, totalOptionList]);
 
   React.useEffect(() => {
-    console.log("optionDatasxx",optionDatas);
+
   }, [optionDatas]);
 
   /* 아이템 항목 수정  */

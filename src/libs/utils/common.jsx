@@ -1042,8 +1042,6 @@ export const ReviewRankCell = (props) => {
 		return stars;	
 	}
 	
-
-
   return (
     <td {...props.tdProps} colSpan={1} >
         <span className="reviews">

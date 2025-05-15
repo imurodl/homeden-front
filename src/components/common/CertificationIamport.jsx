@@ -15,7 +15,7 @@ export const CertificationIamport = (name, phone, completeCertification) => {
 		name: name,                                		// 이름 (입력값 변경 불가)
 		phone: phone,                        	// 전화번호 (입력값 변경 불가)
 	};
-	console.log("입력값",data)
+
 
 	function callback(response) {
 		const {success,error_msg} = response;

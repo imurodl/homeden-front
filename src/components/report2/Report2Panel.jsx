@@ -35,14 +35,13 @@ import {
  import { MessageDialog } from 'components/common/MessageDialog';
  import { CheckupDrawBoard } from 'components/draw/CheckupDrawBoard';
  import { EditorCustom2 } from 'components/common/EditorCustom2';
- import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
+ import { Checkup2DrawBoard } from './Checkup2DrawBoard'
 
-const IMAGE_PANE = [
+const IMAGE_PANEL = [
+	{ size: '200px', collapsible: false, resizable: false},
   {},
-	{ size: '130px', collapsible: false, resizable: false},
-
 ];
-const IMAGE_PANEL_HEIGHT = "600px";
+const IMAGE_PANEL_HEIGHT = "500px";
 
 
  export const Report2Panel = (props) => {
@@ -106,38 +105,14 @@ const IMAGE_PANEL_HEIGHT = "600px";
       <div className={'k-card-list'}>
         {/* 문의 내용 */}
         <Card className='my-2' style={{width: '95%'}} type="warning">
-          <CardHeader className="d-flex flex-row trans-card-header" style={{borderColor: `var(--kendo-color-border)`}}>
-            <CardTitle><h4>문의 내용</h4></CardTitle>
+          <CardHeader className="trans-card-header" style={{borderColor: `var(--kendo-color-border)`}}>
+          <CardTitle className='text-break'><b>{reportData?.title}</b></CardTitle>
+            
           </CardHeader>
           <CardBody className='d-flex flex-wrap justify-content-start'> 
-            {/* 문의 첨부 이미지 
-            <CheckupDrawBoard 
-              panes={panes} 
-              panelOrientation={"vertical"} 
-              images={reportData?.checkup_image??{}}
-              data={reportData?.ai_report} 
-              editMode={false} 
-              onChangeCheckkupData={changeAiData} 
-              boardWidth={"100%"} boardHeight={"630px"}
-            />*/}
-
-            <Checkup3DrawBoard 
-              panes={IMAGE_PANE} 
-              panelOrientation={"vertical"} 
-              drawEditMode={true} 
-              imageListEditMode={false} 
-              showZoomEnable={false}
-              images={imageList}
-              boardWidth={"100%"} 
-              boardHeight={IMAGE_PANEL_HEIGHT}
-              imagePath={""}
-              imageSizeHeightBase={true} //넓이기준
-              drawDataMode={true}
-            />
-
             {/* 질문 내용 */}
             <TextArea 
-              className='my-4' 
+              className='' 
               autoFocus={false} 
               //maxLength={500} 
               defaultValue={reportData?.question}
@@ -151,8 +126,27 @@ const IMAGE_PANEL_HEIGHT = "600px";
                   <SvgIcon icon={questionCircleIcon} />
                 </InputPrefix>}
             />
+            {/* 문의 첨부 이미지 */}
+            <Checkup2DrawBoard 
+              panes={IMAGE_PANEL} 
+              panelOrientation={"horizontal"} 
+              drawEditMode={true} 
+              imageListEditMode={false} 
+              showZoomEnable={false}
+              images={imageList}
+              boardWidth={"100%"} 
+              boardHeight={IMAGE_PANEL_HEIGHT}
+              imagePath={""}
+              imageSizeHeightBase={true} //넓이기준
+              drawDataMode={true}
+            />
+
+
           </CardBody>
         </Card>
+
+
+
         {/* 답변하기 */}
         <Card className='my-2' style={{width: '95%'}} type="success">
             <CardHeader className="trans-card-header" style={{borderColor: `var(--kendo-color-border)`}}>
@@ -174,7 +168,16 @@ const IMAGE_PANEL_HEIGHT = "600px";
             </CardActions>
         </Card>
       </div>
-      
+      <style>
+			{`
+				.text-break {
+					word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+        }
+			`} 
+		</style>
     </>
   );
  }

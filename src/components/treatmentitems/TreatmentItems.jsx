@@ -64,7 +64,6 @@ export const TreatmentItems = (props) => {
   const [gridData, setGridData] = React.useState([]);
   const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
 
-  console.log("loginInfo",adminMode, loginInfo, selectHospitalId);
 
 
   /* 치료 항목 리스트 데이터 조회 후 기존 선택 항목 있다면 select 처리 */
@@ -111,7 +110,7 @@ export const TreatmentItems = (props) => {
 
   // 항목 추가 (api 호출)
   const onInsert = (data) => {
-    console.log("onInsert",data);
+
     if(!addEnable) return;
     
     //공백제거
@@ -135,7 +134,7 @@ export const TreatmentItems = (props) => {
   
   // 항목 수정 (api 호출) 
   const onUpdate = (data) => {
-    console.log("onUpdate",data);
+
     if(data?.ai_key === "" && data?.name === "") {
       setMsg({visible: true,title:"항목 추가",msg:"빈 항목이 존재합니다."});
       return;

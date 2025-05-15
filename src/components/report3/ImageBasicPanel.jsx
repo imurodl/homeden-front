@@ -5,8 +5,7 @@
  *-------------------------------------------------------------------------------------------
  */
  import React, { forwardRef } from 'react';
-import useImage from 'use-image';
-import { Image } from 'react-konva';
+ import useImage from 'use-image';
  import { ImageDraw } from './ImageDraw';
  import { usePanelSizeChageStore, useCheckup3SelectDataStore } from 'components/report3/useCheckup3Stores'
 
@@ -19,6 +18,9 @@ import { Image } from 'react-konva';
 		selectImage, 
 		editMode, imageSizeHeightBase, drawDataMode,
 	} = props;
+
+	//const [loading, setLoading] = React.useState(false);
+	//const [backImage, setBackImage] = React.useState(null);
 	const [drawSize, setDrawSize] = React.useState({width:0,height:0});
 	const drawRef = React.useRef(null);
 	const [backImage] = useImage(selectImage?.file_url);
@@ -83,4 +85,10 @@ import { Image } from 'react-konva';
 			</div>
 		</div>
 	)
+},
+// memo 비교 함수: selectImage가 변경될 때만 리렌더링
+(prevProps, nextProps) => {
+	return prevProps.selectImage?.file_url === nextProps.selectImage?.file_url &&
+				 prevProps.editMode === nextProps.editMode &&
+				 prevProps.drawDataMode === nextProps.drawDataMode;
 });

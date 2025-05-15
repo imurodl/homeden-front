@@ -75,9 +75,11 @@ export const Checkup3DrawBoard = React.memo((props) => {
 	//이미지 선택 변경
 	const changeSelectImage = React.useCallback(
 	(image) => {
-		setSelectImage(image);
-		if(checkup3Data && checkup3Data[currentSelectReportType] && drawDataMode) {
-			setSelectData(checkup3Data[currentSelectReportType][image?.filename]);
+		if(image) {
+			setSelectImage(image);
+			if(checkup3Data && checkup3Data[currentSelectReportType] && drawDataMode) {
+				setSelectData(checkup3Data[currentSelectReportType][image?.filename]);
+			}
 		}
 	},[setSelectImage,checkup3Data,currentSelectReportType,drawDataMode]);
 
