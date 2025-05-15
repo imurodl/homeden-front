@@ -14,12 +14,12 @@ import { SvgIcon } from '@progress/kendo-react-common';
 import { questionCircleIcon, starIcon, starOutlineIcon } from '@progress/kendo-svg-icons';
 import { Button } from '@progress/kendo-react-buttons';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePut } from 'libs';
+import { useGet, usePut, getFormatDate, FullLoading } from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { Checkup2DrawBoard } from './Checkup2DrawBoard'
 import { EditorCustom2 } from 'components/common/EditorCustom2';
 
-
+import { report2StatusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
 
 const IMAGE_PANEL = [
 	{ size: '200px', collapsible: false, resizable: false},
@@ -31,17 +31,55 @@ const IMAGE_PANEL_HEIGHT = "500px";
 
 
 export const Checkup2EditPanel = (props) => {
-	const {data, setData} = props;
+	const {reportId, data, setData} = props;
 	const queryClient = useQueryClient();
 	const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
 	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth*0.9, height:window.innerHeight*0.9});
-	const [reportData, setReportData] = React.useState(data?.data);
 	const [imageList, setImageList] = React.useState([]);
 	const editorRef = React.createRef();
 
-	React.useEffect(()=>{
-		setReportData(data?.data);
-	},[data]);
+	/* 문의 데이터 조회 */
+	const { data: data1, isLoading, refetch } = useGet(`/v1/member/checkup-report2/detail/${reportId}`,
+	[`getCheckup2ReportDetail`,reportId],
+	0,
+	!!reportId && data?.visible, // visible일 때만 실행
+	false
+	);
+	const reportData = React.useMemo( 
+    () => {
+      if(!data1) {
+        return {};
+      }
+      if(data1?.success) {
+				console.log("data1",data1);
+        if(data1?.code === "0000" && data1?.data) {   
+             const newData = {
+							...data1?.data,
+							patient_name: (!data1?.data?.patient_name || data1?.data?.patient_name === "") ? "____ " : data1?.data?.patient_name,
+							age: (!data1?.data?.age || data1?.data?.age === "") ? "____ " : data1?.data?.age,
+							phone_number: (!data1?.data?.phone_number || data1?.data?.phone_number === "") ? "____" : data1?.data?.phone_number,
+							satisfaction: data1?.data?.satisfaction ? data1?.data?.satisfaction : 0,
+							status_text: report2StatusDef[data1?.data?.status], 
+							updated: getFormatDate(data1?.data?.updated,"yyyy/MM/dd"),
+							created:getFormatDate(data1?.data?.created,"yyyy/MM/dd"),
+							checkup_image: (data1?.data?.checkup_image === "" || !data1?.data?.checkup_image) ? {} : JSON.parse(data1?.data?.checkup_image),
+							answer: (data1?.data?.answer === "" || !data1?.data?.answer) ? {} : JSON.parse(data1?.data?.answer) 
+							 }
+            return {...newData};
+        }
+      } else {
+        setMsg({visible: true,title:"검진 데이터 조회",msg:data?.message});
+      }
+      return {};         
+  }, [data1]);
+
+	// 컴포넌트 mount 시 refetch
+  React.useEffect(() => {
+    if (reportId && data?.visible) {
+      refetch();
+    }
+  }, [data?.visible, reportId, refetch]);
+
 
 
 	/* 검진 데이터 항목 수정  */
@@ -53,6 +91,7 @@ export const Checkup2EditPanel = (props) => {
 		if(data?.success) {
 			setMsg({visible: true,title:"검진 수정",msg:"검진 수정에 성공했습니다", isSuccess:true});
 			queryClient.invalidateQueries({ queryKey: [`Checkup2ReportList`] }); //요청 리스트 무효화하고 다시 조회
+
 			setData({visible:false, data:null});//모달 닫기
 		} else {
 			setMsg({visible: true,title:"항목 수정",msg:data?.message});
@@ -89,6 +128,7 @@ export const Checkup2EditPanel = (props) => {
 				const body = {
 					answer: JSON.stringify({content:html}),
 				}
+
 				updateCheckup2Report({url:`/v1/member/checkup-report2/answer/${reportData?.id}`,body:body});
       }
     }
@@ -107,9 +147,16 @@ export const Checkup2EditPanel = (props) => {
 	}
 
 
+	if(isLoading) {
+    return (
+      <FullLoading />
+    );
+  }
+
+
 	 return (
 		<>
-		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: true})}/>
+		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
 			{data?.visible && (
 				<Window 
 					className='image-window'
@@ -124,7 +171,7 @@ export const Checkup2EditPanel = (props) => {
 								<CardHeader className="trans-card-header" style={{borderColor: `var(--kendo-color-border)`}}>
 								<CardTitle className='text-break'><b>{reportData?.title}</b></CardTitle>
 								<div className='d-flex flex-wrap justify-content-between'>
-									<span>{`이름: ${reportData?.patient_name}(${reportData?.age}세) 연락처( ${reportData?.phone_number})`}</span>
+									<span>{`이름: ${reportData?.patient_name}(나이: ${reportData?.age}) 연락처( ${reportData?.phone_number})`}</span>
 									<span>{`등록일: ${reportData?.created}`}</span>
 								</div>
 									
@@ -199,7 +246,7 @@ export const Checkup2EditPanel = (props) => {
 										{/* 답변 이미지 & 답변 내용 */}
 										<EditorCustom2 
 											ref={editorRef}
-											data={reportData?.answer} 
+											data={reportData?.answer?.content} 
 											editable={true}
 											showSaveButton={false}
 											onSave={saveAnswer} 

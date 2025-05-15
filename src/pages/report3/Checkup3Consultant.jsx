@@ -168,7 +168,7 @@ export const Checkup3Consultant = () => {
             return {
             ...data, 
             id: index,
-            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
@@ -197,7 +197,7 @@ export const Checkup3Consultant = () => {
             return {
             ...data, 
             id: index,
-            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),

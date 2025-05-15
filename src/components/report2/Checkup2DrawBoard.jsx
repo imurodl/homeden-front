@@ -13,28 +13,15 @@ import React from 'react';
 import { Splitter } from "@progress/kendo-react-layout";
 import { CommonImageListPanel } from 'components/report3/CommonImageListPanel';
 import { ImageBasicPanel } from 'components/report3/ImageBasicPanel';
-import { 
-	useCheckup3DataStore,
-	usePanelSizeChageStore, 
-	useCheckup3SelectDataStore,
-	useCheckup3CurrentSelectReportTypeStore
- } from 'components/report3/useCheckup3Stores'
- import { isEmptyObject } from 'libs';
+
 
 export const Checkup2DrawBoard = React.memo((props) => {
 	const { 
 		panes, panelOrientation, boardWidth, boardHeight, 
 		drawEditMode, imageListEditMode, showZoomEnable,imagePath, imageSizeHeightBase,
 		drawDataMode,
-		images, 
-		updateData
+		images
 	} = props;
-
-
-	const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();  	//이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
-	const {checkup3Data} = useCheckup3DataStore();                     						//작업 원내검진 데이터
-	const {setSelectData} = useCheckup3SelectDataStore();            							//선택된 리포트 데이터
-  const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); 	//선택된 리포트 타입
 
 	const [splitterPanes, setSplitterPanes] = React.useState(panes);
 	const [selectImage, setSelectImage] = React.useState(images[0]??null);
@@ -47,10 +34,9 @@ export const Checkup2DrawBoard = React.memo((props) => {
 	/* 이미지 리스트 높이 계산 */
 	React.useEffect(() => {
     if (splitterRef.current) {
-	
+
 			//splitterRef.current?.props.panes 중에 size 존재 항목
 			const size = splitterRef.current?.props.panes.filter((pane) => pane.size).map((pane) => parseInt(pane.size.replace(/[^0-9]/g, '')));
-
 
 			if(panelOrientation === "vertical") {
 				if(size.length > 0) {
@@ -59,12 +45,6 @@ export const Checkup2DrawBoard = React.memo((props) => {
 			} else {
 				setImageListHeight(size[0]-15);
 			}
-
-				/*let size = splitterRef.current?.props.panes[1].size??0;
-				const number = parseInt(size.replace(/[^0-9]/g, ''));
-				if(number > 0) {
-					setImageListHeight(number-15);
-				}*/
     }
 	}, []);
 
@@ -77,22 +57,14 @@ export const Checkup2DrawBoard = React.memo((props) => {
 		}
 	},[images]);
 
-	/* 선택된 이미지에 따른 선택 데이터 변경 */
-	React.useEffect(() => {
-		if(checkup3Data && checkup3Data[currentSelectReportType] && drawDataMode) {
-			setSelectData(checkup3Data[currentSelectReportType][selectImage?.filename]);
-		}
-	},[checkup3Data,currentSelectReportType,selectImage]);
+
 
 
 	//이미지 선택 변경
 	const changeSelectImage = React.useCallback(
 	(image) => {
 		setSelectImage(image);
-		if(checkup3Data && checkup3Data[currentSelectReportType] && drawDataMode) {
-			setSelectData(checkup3Data[currentSelectReportType][image?.filename]);
-		}
-	},[setSelectImage,checkup3Data,currentSelectReportType,drawDataMode]);
+	},[setSelectImage,]);
 
 
 	/* 이미지 리스트 변경 시 선택 이미지 변경 */
@@ -104,27 +76,6 @@ export const Checkup2DrawBoard = React.memo((props) => {
 	},[imageList]);
 
 
-	const onSplitterChange = (event) => {
-		setSplitterPanes(event.newState);
-		setChangeSizeToggle(!bChangeSizeToggle);
-	};
-
-	
-
-	//이미지 리스트 변경 (DB에 바로 반영됨)
-	const handleChangeImages = (images) => {
-		if(updateData) {
-      const body = {
-        additional_image:isEmptyObject(images) ? null : JSON.stringify(images),
-        checkup_result: isEmptyObject(checkup3Data?.checkup_result) ? null : JSON.stringify(checkup3Data?.checkup_result),
-        consultant_messages: isEmptyObject(checkup3Data?.consultant_messages) ? null : JSON.stringify(checkup3Data?.consultant_messages),
-        treatment_plan: isEmptyObject(checkup3Data?.treatment_plan) ? null : JSON.stringify(checkup3Data?.treatment_plan),
-				checkup_status: checkup3Data?.checkup_status === 0 ? 1 : checkup3Data?.checkup_status
-      }
-      updateData({url:`/v1/dentist/checkup3-report/report/checkup/${checkup3Data?.id}`,body:body});
-		}
-	}
-
 
 	return (
 		<>
@@ -132,7 +83,6 @@ export const Checkup2DrawBoard = React.memo((props) => {
 				ref={splitterRef}
 				style={{ width: boardWidth? boardWidth: "100%", height: boardHeight ? boardHeight : "100%"}}
 				panes={splitterPanes}
-				onChange={onSplitterChange}
 				orientation={panelOrientation}
 			>
 
@@ -149,7 +99,6 @@ export const Checkup2DrawBoard = React.memo((props) => {
 					editMode={imageListEditMode}
 					showZoom={showZoomEnable}
 					onChangeSelectImage={changeSelectImage}
-					onChangeImages={handleChangeImages}
 					imagePath={imagePath}
 				/>				
 

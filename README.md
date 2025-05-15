@@ -32,6 +32,7 @@ node 버전 18.18.2
 |  daum-postcod						| npm i react-daum-postcode																	| 주소검색							|
 |  clipboard-polyfill			| npm i clipboard-polyfill																	| 클립보드							|
 |  image-file-resizer			| npm i react-image-file-resizer														| 이미지 리사이즈				|
+|  react-youtube					| npm i react-youtube																				| 유튜브 동영상					|
 
 
 

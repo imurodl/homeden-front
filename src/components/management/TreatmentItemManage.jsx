@@ -47,7 +47,7 @@ export const TreatmentItemManage = () => {
           return {
             ...data, 
             id: index,
-            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
@@ -67,7 +67,7 @@ export const TreatmentItemManage = () => {
           return {
             ...data, 
             id: index,
-            video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
@@ -84,7 +84,7 @@ export const TreatmentItemManage = () => {
     //갱신 후 기존 선택 아이템 조회
     if(selectedItem){
       const item = totalItemList.find((item) => item.code === selectedItem.code);
-      console.log("item",item);
+
       if(item){
         setSelectedItem(item);
       }

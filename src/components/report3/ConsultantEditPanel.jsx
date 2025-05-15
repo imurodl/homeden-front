@@ -176,6 +176,24 @@ export const TreatmentPlanItems = (props) => {
 		setDataList(changeData);
 	}
 
+	/* 전체 선택 처리 */
+	const handleSelectAll = () => {
+		const updatedData = dataList.map(item => ({
+			...item,
+			select: 1
+		}));
+		setDataList(updatedData);
+	}
+
+	/* 전체 취소 처리 */
+	const handleUnselectAll = () => {
+		const updatedData = dataList.map(item => ({
+			...item,
+			select: 0
+		}));
+		setDataList(updatedData);
+	}
+
 	/* 저장 버튼 클릭 */
 	const handleSave = () => {
 		//dataList의 select 항목을 boolean에서 0,1로 변경
@@ -195,6 +213,11 @@ export const TreatmentPlanItems = (props) => {
 		<div style={{ padding: '10px'}}>
 			<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
 			<div style={{backgroundColor: 'white', padding: '10px'}}>
+				{/* 전체 선택/취소 버튼 추가 */}
+				<div className="d-flex mb-2">
+					<Button className="mr-2" themeColor={'primary'} onClick={handleSelectAll}>전체 선택</Button>
+					<Button onClick={handleUnselectAll}>전체 취소</Button>
+				</div>
 				<SimpleInlineEditGrid
 					dataItemKey={DATA_ITEM_KEY}
 					initialSort={INITIAL_SORT}
@@ -349,6 +372,14 @@ export const ConsultantEditPanel = React.memo(
 			return checkup3Data?.treatment_plan_final.filter(item => item?.code === selItem?.code);
 		} else {
 			return [];
+		}
+	}, [checkup3Data?.treatment_plan_final]);
+
+	const getTypeItemSelectCount = React.useCallback((selItem) => {
+		if(selItem && checkup3Data?.treatment_plan_final) {
+			return checkup3Data?.treatment_plan_final.filter(item => item?.code === selItem?.code && item?.select === 1).length;
+		} else {
+			return 0;
 		}
 	}, [checkup3Data?.treatment_plan_final]);
 
@@ -507,7 +538,7 @@ export const ConsultantEditPanel = React.memo(
 												onClick={() => togglePopup(index)}
 											>
 												<span className='pl-2' style={{width: '40%'}}> {item?.name} </span>
-												<span className='text-right' style={{width: '20%',fontWeight: 'bold'}}> {`${item?.count}개`} </span>
+												<span className='text-right' style={{width: '20%',fontWeight: 'bold'}}> {`${getTypeItemSelectCount(item)}개`} </span>
 												<span className='pr-2 text-right' style={{width: '40%',fontWeight: 'bold'}}> {`${convertKoreanPrice(getTypePrice(getTypeItems(item)))}`} </span>
 											</div>
 										</div>

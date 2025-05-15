@@ -237,7 +237,7 @@ export const TreatmentOptions = (props) => {
               />          
 
             ): (
-              <dev className="mt-3"><h5>선택한 치료 항목이 없습니다.</h5></dev>
+              <div className="mt-3"><h5>선택한 치료 항목이 없습니다.</h5></div>
             )
           }
           

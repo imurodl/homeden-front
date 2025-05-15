@@ -227,11 +227,16 @@ export const ToothSelectPanel = (props) => {
 		<div style={{ padding: '10px'}}>
 			<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
 			{/* 데이터 번호 지정 현황 */}
-			<div className='pb-3 d-flex justify-content-start align-items-center'>
+			<div className='pb-3'>
 				{ (!DRAW_INFO_ITEMS.includes(selItem?.ai_key)) ? (
-					<span className='font-weight-bold'>{`치아 단위 총 ${dataList.length}개 / 위치지정 ${dataList.filter(item => item.part).length}개`}</span>
+					<span className='font-weight-bold'>{`검진갯수 ${dataList.length}개 / 위치지정 ${dataList.filter(item => item.part).length}개`}</span>
 					) : (
-						<span className='font-weight-bold'>{`치아 단위 총 ${dataList.length}개`}</span>
+						<div className='d-flex flex-row justify-content-between'>
+							<span className='font-weight-bold'>{`검진갯수 ${dataList.length}개`}</span>
+							<span className='font-weight-bold text-danger'>
+							{`위치지정 ${dataList.filter(item => item.part>0).length}개`}
+							</span>
+						</div>
 					)
 				}
 			</div>
@@ -617,7 +622,14 @@ export const ToothTotalSelectPanel = (props) => {
 /* 치아 악단위 이미지 */
 export const TopBottomAreaImage = (props) => {
 	const {selItem, datas} = props;
-
+	
+	// 텍스트 색상 결정 함수
+	const getTextColor = (part) => {
+		const item = datas.find(item => item.part === part);
+		if (item && item.select === 0) return 'lightgray';
+		return 'black'; // select가 1이거나 undefined인 경우
+	};
+	
 	return (
 		<div className="tooth-image" style={{
 			width: '100%', 
@@ -642,7 +654,8 @@ export const TopBottomAreaImage = (props) => {
 								display: 'flex',
 								alignItems: 'center',
 								justifyContent: 'center',
-								fontSize: '14px'
+								fontSize: '14px',
+								color: getTextColor(1)
 							}}
 						>
 							상악
@@ -664,7 +677,8 @@ export const TopBottomAreaImage = (props) => {
 								display: 'flex',
 								alignItems: 'center',
 								justifyContent: 'center',
-								fontSize: '14px'
+								fontSize: '14px',
+								color: getTextColor(2)
 							}}
 						>
 							하악
@@ -680,7 +694,14 @@ export const TopBottomAreaImage = (props) => {
 /* 치아 전체 단위 이미지 */
 export const TotalAreaImage = (props) => {
 	const {selItem, datas} = props;
-
+	
+	// 텍스트 색상 결정 함수
+	const getTextColor = (part) => {
+		const item = datas.find(item => item.part === part);
+		if (item && item.select === 0) return 'lightgray';
+		return 'black'; // select가 1이거나 undefined인 경우
+	};
+	
 	return (
 		<div className="tooth-image" style={{
 			width: '100%', 
@@ -699,7 +720,8 @@ export const TotalAreaImage = (props) => {
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							fontSize: '14px'
+							fontSize: '14px',
+							color: getTextColor(0)
 						}}
 					>
 						전악
@@ -715,10 +737,16 @@ export const TotalAreaImage = (props) => {
 export const ToothImage = (props) => {
 	const {selItem, datas} = props;
 
+
 	// 치아 번호 정렬 (1x ~ 4x 순서로)
 	const sortedData = React.useMemo(() => {
 		if(!datas) return [];
 		return datas.sort((a, b) => a.part - b.part);
+	}, [datas]);
+
+	// part가 0인 항목이 있는지 확인
+	const hasTotalArea = React.useMemo(() => {
+		return datas && datas.some(item => item.part === 0);
 	}, [datas]);
 
 	// 치아 번호를 그룹별로 분류하고 이름으로 변환
@@ -730,34 +758,40 @@ export const ToothImage = (props) => {
 			'4': Array(13).fill('')  // 하단 우측 (영구치 8개 + 유치 5개)
 		};
 
+		// 각 위치에 대한 select 값을 저장하는 객체
+		const selectStatus = {};
+
 		sortedData.forEach(item => {
 			const partNum = Number(item.part);
 			const position = Number(String(partNum).charAt(1)) - 1;
+			
+			// select 상태 저장
+			selectStatus[partNum] = item.select;
 			
 			// 유치 번호 변환 (50~80번대)
 			if (partNum >= 51 && partNum <= 55) {
 				// 상단 우측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['1'][12 - position] = toothLetter;
+				groups['1'][12 - position] = { name: toothLetter, select: item.select };
 			} else if (partNum >= 61 && partNum <= 65) {
 				// 상단 좌측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['2'][12 - position] = toothLetter;
+				groups['2'][12 - position] = { name: toothLetter, select: item.select };
 			} else if (partNum >= 71 && partNum <= 75) {
 				// 하단 좌측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['3'][12 - position] = toothLetter;
+				groups['3'][12 - position] = { name: toothLetter, select: item.select };
 			} else if (partNum >= 81 && partNum <= 85) {
 				// 하단 우측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['4'][12 - position] = toothLetter;
+				groups['4'][12 - position] = { name: toothLetter, select: item.select };
 			} else {
 				const group = String(partNum).charAt(0);
 				if (group >= '1' && group <= '4') {
 					const toothInfo = tooth_item.find(t => t.number === partNum);
 					if (toothInfo) {
 						// 성인치도 중앙에서 바깥쪽으로 표시되도록 수정
-						groups[group][12 - position] = toothInfo.name;
+						groups[group][12 - position] = { name: toothInfo.name, select: item.select };
 					}
 				}
 			}
@@ -766,6 +800,12 @@ export const ToothImage = (props) => {
 		return groups;
 	}, [sortedData]);
 
+	// 텍스트 색상 결정 함수
+	const getTextColor = (select) => {
+		if (select === 0) return 'lightgray';
+		return 'black'; // select가 1이거나 undefined인 경우
+	};
+
 	return (
 		<div className="tooth-image" style={{
 			width: '100%', 
@@ -773,7 +813,8 @@ export const ToothImage = (props) => {
 			padding: '2px',
 			position: 'relative',
 			display: 'flex',
-			flexDirection: 'column'
+			flexDirection: 'column',
+			border: hasTotalArea ? '1px solid red' : '1px solid #000'
 		}}>
 			{/* 상단 영역 */}
 			<div style={{
@@ -789,15 +830,16 @@ export const ToothImage = (props) => {
 					display: 'flex',
 					flexDirection: 'row'
 				}}>
-					{groupedTeeth['1'].map((name, index) => (
+					{groupedTeeth['1'].map((tooth, index) => (
 						<div key={index} style={{
 							flex: 1,
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							fontSize: '14px'
+							fontSize: '14px',
+							color: tooth && tooth.name ? getTextColor(tooth.select) : 'black'
 						}}>
-							{name}
+							{tooth ? tooth.name : ''}
 						</div>
 					))}
 				</div>
@@ -808,15 +850,16 @@ export const ToothImage = (props) => {
 					display: 'flex',
 					flexDirection: 'row'
 				}}>
-					{groupedTeeth['2'].map((name, index) => (
+					{groupedTeeth['2'].map((tooth, index) => (
 						<div key={index} style={{
 							flex: 1,
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							fontSize: '14px'
+							fontSize: '14px',
+							color: tooth && tooth.name ? getTextColor(tooth.select) : 'black'
 						}}>
-							{name}
+							{tooth ? tooth.name : ''}
 						</div>
 					)).reverse()}
 				</div>
@@ -835,15 +878,16 @@ export const ToothImage = (props) => {
 					display: 'flex',
 					flexDirection: 'row'
 				}}>
-					{groupedTeeth['4'].map((name, index) => (
+					{groupedTeeth['4'].map((tooth, index) => (
 						<div key={index} style={{
 							flex: 1,
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							fontSize: '14px'
+							fontSize: '14px',
+							color: tooth && tooth.name ? getTextColor(tooth.select) : 'black'
 						}}>
-							{name}
+							{tooth ? tooth.name : ''}
 						</div>
 					))}
 				</div>
@@ -854,15 +898,16 @@ export const ToothImage = (props) => {
 					display: 'flex',
 					flexDirection: 'row'
 				}}>
-					{groupedTeeth['3'].map((name, index) => (
+					{groupedTeeth['3'].map((tooth, index) => (
 						<div key={index} style={{
 							flex: 1,
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							fontSize: '14px'
+							fontSize: '14px',
+							color: tooth && tooth.name ? getTextColor(tooth.select) : 'black'
 						}}>
-							{name}
+							{tooth ? tooth.name : ''}
 						</div>
 					)).reverse()}
 				</div>

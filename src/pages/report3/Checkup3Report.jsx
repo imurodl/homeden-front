@@ -116,7 +116,7 @@ export const Checkup3Report = () => {
               return {
                 ...data, 
                 id: index,
-                video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
+                //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
                 image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
                 info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
                 updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
@@ -190,9 +190,12 @@ export const Checkup3Report = () => {
 
   React.useEffect(()=>{
     if(!isEmptyObject(reportData)) {
+      console.log("loginInfo",loginInfo);
 
       /* 권한 체크 (검진중인 의사만 수정 가능) */
-      if(reportData?.checkup_status > 0 &&  reportData?.dentist_id && reportData?.dentist_id !== loginInfo?.member_id) {
+      //if(reportData?.checkup_status > 0 &&  reportData?.dentist_id && reportData?.dentist_id !== loginInfo?.member_id) {
+      /* 소속 의사만 수정 가능 */
+      if(!selectHospitalIsLinked || loginInfo?.member_type !== "D") {
         setIsOpenPermission(false);
       } else {
         setIsOpenPermission(true);
@@ -355,7 +358,7 @@ export const Checkup3Report = () => {
         </>
       ) : (
           <div>
-            <h4>권한이 없습니다. 진단한 의사회원만 이용 가능합니다.</h4>
+            <h4>권한이 없습니다. 소속 의사회원만 이용 가능합니다.</h4>
           </div>
       )}
       </CardBody>

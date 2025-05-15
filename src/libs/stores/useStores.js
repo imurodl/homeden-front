@@ -69,7 +69,7 @@ export const useSelectHospitalIsAdminStore = create(set => ({
 
 /* 선택 작업 의료기관의 소속 여부 */
 export const useSelectHospitalIsLinkedStore = create(set => ({
-	selectHospitalIsLinked: false,
+	selectHospitalIsLinked: true,
 	setSelectHospitalIsLinked: (value) => {
 		set(state => ({ selectHospitalIsLinked: value }))
 	}
