@@ -19,6 +19,7 @@ import { Dialog } from '@progress/kendo-react-dialogs';
 
 import { 
   usePut,
+  usePost,
   getFormatDate,
   BadgeSpan,
   useLoginInfoStore
@@ -117,6 +118,17 @@ export const Checkup3TopBar = (props) => {
     (error) => setMsg({visible: true, title:`수납 상태 변경`,msg:`수납 상태 변경에 실패했습니다`})
   );
   
+  /* 계약서 전송 */
+  const { mutate: pushContract } = usePost([`pushContract`], [], 0,
+    (data) => {
+      if(data?.success) {
+        setMsg({visible: true, title:"계약서 전송", msg:"계약서 전송이 완료되었습니다.", isSuccess:true});
+      } else {
+        setMsg({visible: true, title:"계약서 전송", msg:data?.message});
+      }
+    },
+    (error) => setMsg({visible: true, title:"계약서 전송", msg:"계약서 전송에 실패했습니다."})
+  );
 
   /* 검진 치료계획 페이지 이동 */
   const goTreatmentPlan = () => {
@@ -952,7 +964,7 @@ export const Checkup3TopBar = (props) => {
                   <Button 
                     className="action-button contract-button" 
                     icon={envelopIcon}
-                    onClick={() => alert("계약서 전송 구현 필요")}
+                    onClick={() => pushContract({url:`/v1/dentist/checkup3-report/report/${reportData?.id}/push`})}
                   >
                     계약서 전송
                   </Button>              
