@@ -1,0 +1,703 @@
+// 버튼 공통 스타일
+.k-button {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  text-transform: none;
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  // 기본 버튼
+  &.k-primary {
+    background: linear-gradient(135deg, #3a55da, #282f89);
+    border: none;
+    box-shadow: 0 2px 4px rgba(58, 85, 218, 0.2);
+  }
+  
+  // 아웃라인 버튼
+  &.k-outline {
+    background: transparent;
+    border: 1px solid #3a55da;
+    color: #3a55da;
+    
+    &:hover {
+      background-color: rgba(58, 85, 218, 0.05);
+    }
+  }
+}
+
+// 카드 컨테이너 스타일
+.card-container {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin: 15px;
+  padding: 20px;
+  display: flex;
+  flex: 1;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+// 입력 필드 공통 스타일
+.k-input, .k-textbox, .k-textarea {
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+  padding: 8px 12px;
+  transition: all 0.2s;
+  
+  &:hover {
+    border-color: #adb5bd;
+  }
+  
+  &:focus {
+    border-color: #3a55da;
+    box-shadow: 0 0 0 3px rgba(58, 85, 218, 0.1);
+  }
+}
+
+// 탭 스트립 스타일 (HospitalManagement_reference.jsx에서 가져온 스타일)
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item {
+  border-style: solid;
+  border-color: #e0e0e0;
+  border-width: 1px 1px 0 1px;
+  border-radius: 8px 8px 0 0;
+  margin-right: 4px;
+  background-color: #f9f9f9;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item .k-link {
+  color: #555;
+  font-weight: 500;
+  padding: 10px 18px;
+  font-size: 15px;
+}
+
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item:hover {
+  background-color: #f0f4ff;
+  border-color: #d0d9e8;
+}
+
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item:hover .k-link {
+  color: #333;
+}
+
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item.k-active {
+  background-color: #ffffff;
+  border-color: #d0d9e8 #d0d9e8 #ffffff #d0d9e8;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+}
+
+.custom-tabstrip .k-tabstrip-items-wrapper .k-item.k-active .k-link {
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.custom-tabstrip .k-tabstrip-content {
+  border: 1px solid #d0d9e8;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 20px;
+  background-color: #ffffff;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.custom-tabstrip {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: transparent;
+}
+
+// 기본 탭 스트립에도 custom-tabstrip 스타일 상속
+.k-tabstrip {
+  @extend .custom-tabstrip;
+}
+
+// 드롭다운 공통 스타일
+.k-dropdown {
+  .k-dropdown-wrap {
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    transition: all 0.2s;
+    
+    &:hover {
+      border-color: #adb5bd;
+    }
+    
+    &.k-state-focused {
+      border-color: #3a55da;
+      box-shadow: 0 0 0 3px rgba(58, 85, 218, 0.1);
+    }
+  }
+  
+  .k-list-item.k-selected {
+    background-color: rgba(58, 85, 218, 0.1);
+    color: #3a55da;
+    font-weight: 500;
+  }
+}
+
+// 다이얼로그 공통 스타일
+.k-dialog {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  
+  .k-dialog-titlebar {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    padding: 16px;
+  }
+  
+  .k-dialog-content {
+    padding: 20px;
+  }
+  
+  .k-dialog-actions {
+    border-top: 1px solid #e9ecef;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+// 페이지 헤더 스타일
+.page-header {
+  margin-bottom: 24px;
+
+  .hospital-title-container {
+    display: flex;
+    align-items: center;
+    padding: 10px 0 20px 0;
+    position: relative;
+  }
+  
+  .hospital-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    letter-spacing: -0.2px;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: #e0e7ff;
+      border-radius: 3px;
+    }
+  }
+  
+  .hospital-divider {
+    height: 28px;
+    width: 2px;
+    background-color: #d0d7ff;
+    margin: 0 20px;
+  }
+  
+  .hospital-page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #444;
+    margin: 0;
+  }
+}
+
+// 모던 테이블 스타일 (InHospitalCheckup_reference.jsx에서 가져온 스타일)
+.modern-table {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  border: 1px solid #e0e7ff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  
+  &:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+  
+  // 헤더 스타일링
+  .k-grid-header {
+    background: linear-gradient(to right, #f0f4ff, #e6f0ff);
+    border-bottom: 1px solid #d8e2ff;
+    
+    .k-cell-inner {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 14px 8px;
+      text-align: center;
+      color: #2c2e3e;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+    
+    .k-table-header-cell {
+      vertical-align: middle;
+      background-color: transparent;
+      transition: background-color 0.2s;
+      
+      &:hover {
+        background-color: #e6eeff;
+      }
+    }
+  }
+  
+  // 테이블 내용 스타일링
+  .k-grid-content {
+    td {
+      padding: 14px 10px;
+      vertical-align: middle;
+      border-bottom: 1px solid #eef2ff;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    tr {
+      transition: all 0.25s ease;
+      
+      &:nth-child(even) {
+        background-color: #f8faff;
+      }
+      
+      &:hover {
+        background-color: #f0f7ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        z-index: 1;
+        position: relative;
+      }
+      
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+  
+  // 명령 버튼 셀 스타일링
+  .k-command-cell {
+    background-color: rgba(249, 250, 251, 0.7);
+    
+    .command-buttons-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 100px;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+      
+      .button-icon {
+        font-size: 14px;
+        display: inline-block;
+        margin-right: 2px;
+      }
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+      
+      &:active {
+        transform: translateY(0);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+  
+  // 페이저 스타일링
+  .k-pager-wrap {
+    background-color: #f8faff;
+    border-top: 1px solid #e1e6f5;
+    padding: 10px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    
+    .k-pager-numbers .k-link.k-selected {
+      background-color: #1976d2;
+      color: white;
+      font-weight: bold;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(25, 118, 210, 0.2);
+    }
+  }
+  
+  // 빈 상태 스타일링
+  .k-grid-norecords {
+    background: linear-gradient(to bottom, #f8faff, #f0f4ff);
+    padding: 40px 0;
+  }
+  
+  // 스크롤바 스타일링
+  .k-grid-container {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f3f9;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #b0c4de;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #8aa6c8;
+      }
+    }
+  }
+  
+  // 배지 스타일
+  .BadgeSpan {
+    border-radius: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    min-width: 80px;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+  }
+  
+  // 반응형 스타일
+  @media (max-width: 768px) {
+    .k-grid-content td {
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+    
+    .action-button {
+      min-width: 90px;
+      padding: 6px 8px !important;
+      font-size: 12px;
+    }
+  }
+}
+
+// 내용이 없을 때 표시할 컨테이너
+.no-records-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  height: 400px;
+  background: linear-gradient(to bottom, #f8faff, #f0f4ff);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+
+  .no-records-icon {
+    margin-bottom: 24px;
+    background-color: #f0f7ff;
+    border-radius: 50%;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    animation: pulse 2s infinite;
+  }
+  
+  .no-records-title {
+    color: #2c2e3e;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+    text-align: center;
+    letter-spacing: -0.5px;
+  }
+  
+  .no-records-description {
+    color: #777;
+    font-size: 15px;
+    font-weight: 400;
+    margin: 0;
+    text-align: center;
+    max-width: 300px;
+    line-height: 1.5;
+  }
+}
+
+// 접근 권한 없음 스타일링
+.hospital-access-denied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background-color: #fff6f8;
+  border-radius: 12px;
+  border: 1px solid #ffe4e8;
+  margin: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  text-align: center;
+
+  .access-denied-icon {
+    margin-bottom: 24px;
+    background-color: #ffecef;
+    border-radius: 50%;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(255, 58, 95, 0.12);
+    animation: pulseDanger 2s infinite;
+  }
+  
+  .access-denied-title {
+    color: #ff3a5f;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+    letter-spacing: -0.5px;
+  }
+  
+  .access-denied-description {
+    color: #666;
+    font-size: 15px;
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.6;
+    max-width: 500px;
+  }
+}
+
+// 애니메이션 정의
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(25, 118, 210, 0.2);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(25, 118, 210, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(25, 118, 210, 0);
+  }
+}
+
+@keyframes pulseDanger {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 58, 95, 0.3);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 58, 95, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 58, 95, 0);
+  }
+}
+
+// 안내사항 컨테이너 스타일
+.notice-container {
+  background-color: #f8fafd;
+  border-radius: 8px;
+  padding: 16px 20px;
+  border-left: 4px solid #4dabf7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  
+  .notice-title {
+    color: #2c2e3e;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    
+    &::before {
+      content: "ℹ️";
+      margin-right: 8px;
+      font-size: 18px;
+    }
+  }
+  
+  .notice-list {
+    margin: 0;
+    padding-left: 24px;
+    
+    li {
+      color: #555;
+      margin-bottom: 6px;
+      font-size: 14px;
+      line-height: 1.4;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// 치료 관리 페이지 레이아웃
+.treatment-container {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  
+  .treatment-left-panel {
+    flex: 2;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .treatment-right-panel {
+    flex: 3;
+    min-width: 400px;
+  }
+  
+  .treatment-card {
+    height: 100%;
+    
+    .k-card-header {
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      
+      .k-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #444;
+      }
+    }
+    
+    .k-card-body {
+      padding: 16px;
+      overflow: auto;
+    }
+  }
+  
+  @media (max-width: 992px) {
+    flex-direction: column;
+    
+    .treatment-left-panel,
+    .treatment-right-panel {
+      width: 100%;
+    }
+  }
+}
+
+// 페이지 컨테이너 및 레이아웃 (HospitalIntroManage.jsx 스타일)
+.content-page-container {
+  padding: 10px;
+  max-width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+// 페이지 인트로 헤더 스타일
+.intro-header {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e6effd;
+  padding-bottom: 16px;
+  
+  .intro-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  
+  .intro-description {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 800px;
+  }
+}
+
+// 섹션 컨테이너 스타일
+.section-container {
+  margin-bottom: 30px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  // 섹션 헤더 스타일
+  .section-header {
+    background-color: #f0f7ff;
+    color: #1976d2;
+    padding: 16px 20px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    border-left: 4px solid #1976d2;
+  }
+  
+  // 섹션 내용 컨테이너
+  .section-content {
+    padding: 20px;
+  }
+}
+
+// 두 컴포넌트를 나란히 배치하는 행 스타일
+.flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  
+  .flex-column {
+    flex: 1;
+    min-width: 250px;
+  }
+  
+  @media (max-width: 992px) {
+    flex-direction: column;
+  }
+}
+
+// 반응형 스타일
+@media (max-width: 768px) {
+  .content-page-container {
+    padding: 8px;
+  }
+  
+  .section-header {
+    padding: 12px 16px;
+  }
+  
+  .section-content {
+    padding: 16px;
+  }
+} 

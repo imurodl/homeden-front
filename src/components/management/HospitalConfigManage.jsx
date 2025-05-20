@@ -137,22 +137,157 @@ const updateContractualPrecautions = (data) => {
   return  (
     <>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
-      <CardBody className='d-flex flex-row p-0 m-0'>   
-        
-        <div className='d-flex flex-column m-1'> 
-          {/* 상당 전달 체크 사항 관리 */}
-          <ListBoxItem title={"상담 전달사항 체크박스 관리"} datas={checkMessageConfigs} onUpdate={updateMessage}/>
-          {/* 상담 전달 사항 상용구 관리 */}
-          <ListBoxItem title={"상담 전달사항 상용구 관리"} datas={boilerplateConfigs} onUpdate={updateBoilerPlateMssage}/>         
+      
+      <div className="hospital-config-container">
+        <div className="intro-header">
+          <h3 className="intro-title">의료기관 설정 관리</h3>
+          <p className="intro-description">
+            의료기관 설정에 필요한 다양한 항목을 관리합니다.
+            진료 상담 정보와 계약 관련 내용을 효율적으로 관리하여 원활한 업무 처리를 지원합니다.
+          </p>
         </div>
 
-        <div className='m-1 mx-3'> 
-          {/* 계약상 주의사항 관리 */}
-          <EditItem title={"계약상 주의사항 관리"} data={contractualPrecautionsConfig} onUpdate={updateContractualPrecautions}/>
+        <div className="config-layout">
+          <div className="column-left"> 
+            <div className="section-container">
+              <h3 className="section-header">상담 전달사항 체크박스 관리</h3>
+              <div className="section-content">
+                <ListBoxItem title={""} datas={checkMessageConfigs} onUpdate={updateMessage}/>
+              </div>
         </div> 
 
-      </CardBody>
+            <div className="section-container">
+              <h3 className="section-header">상담 전달사항 상용구 관리</h3>
+              <div className="section-content">
+                <ListBoxItem title={""} datas={boilerplateConfigs} onUpdate={updateBoilerPlateMssage}/>
+              </div>
+            </div>
+          </div>
 
+          <div className="column-right"> 
+            <div className="section-container">
+              <h3 className="section-header">계약상 주의사항 관리</h3>
+              <div className="section-content">
+                <EditItem title={""} data={contractualPrecautionsConfig} onUpdate={updateContractualPrecautions}/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>
+        {`
+          .hospital-config-container {
+            padding: 10px;
+            max-width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          }
+          
+          .intro-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e6effd;
+            padding-bottom: 16px;
+          }
+          
+          .intro-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+          }
+          
+          .intro-description {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+          }
+          
+          .config-layout {
+            display: flex;
+            gap: 20px;
+          }
+          
+          .column-left, .column-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          }
+          
+          .column-left {
+            flex: 1;
+          }
+          
+          .column-right {
+            flex: 2;
+          }
+          
+          .section-container {
+            margin-bottom: 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            transition: all 0.3s ease;
+          }
+          
+          .section-container:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          }
+          
+          .section-header {
+            background-color: #f0f7ff;
+            color: #1976d2;
+            padding: 16px 20px;
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            border-left: 4px solid #1976d2;
+          }
+          
+          .section-content {
+            padding: 20px;
+          }
+          
+          /* ListBoxItem과 EditItem 내부 스타일 조정 */
+          .section-content .k-card {
+            box-shadow: none;
+            border: none;
+          }
+          
+          .section-content .k-card-header {
+            display: none;
+          }
+          
+          .section-content .k-card-body {
+            padding: 0;
+          }
+          
+          /* 반응형 디자인 */
+          @media (max-width: 992px) {
+            .config-layout {
+              flex-direction: column;
+            }
+            
+            .column-left, .column-right {
+              width: 100%;
+            }
+          }
+          
+          @media (max-width: 768px) {
+            .hospital-config-container {
+              padding: 8px;
+            }
+            
+            .section-header {
+              padding: 12px 16px;
+            }
+            
+            .section-content {
+              padding: 16px;
+            }
+          }
+        `}
+      </style>
 	  </>
   );
 }

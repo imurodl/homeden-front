@@ -30,6 +30,7 @@ import { MessageDialog } from 'components/common/MessageDialog';
 import { TreatmentOptions } from './TreatmentOptions';
 
 const emptyItem = {
+  ai_key: "",
   name: "",
   type: 0,
   image_info: null,
@@ -39,7 +40,7 @@ const emptyItem = {
 
 
 const DATA_ITEM_KEY = "id";
-const INITIAL_SORT = [ { field: "name", dir: "desc"}];
+const INITIAL_SORT = [ { field: "ai_key", dir: "desc"}];
 const INITIAL_DATA_STATE = {
 	sort: INITIAL_SORT,
 	take: 50,
@@ -47,9 +48,9 @@ const INITIAL_DATA_STATE = {
 };
 
 const COLUMNS = [
-  { type: "text", field: "ai_key", title: `키`, width:"150px", editable:true, filterable: false, sortable:true, columnMenu:false},
-  { type: "text", field: "name", title: `항목명`, width:"250px", editable:true, filterable: false, sortable:true, columnMenu:false},
-  { type: "select", field: "type", title: `치료단위`, width:"130px", editable:true, filterable: true, sortable:true, columnMenu:false,
+  { type: "text", field: "ai_key", title: `키 (AI항목)`, width:"120px", editable:true, filterable: false, sortable:true, columnMenu:false},
+  { type: "text", field: "name", title: `항목명`, width:"150px", editable:true, filterable: false, sortable:true, columnMenu:false},
+  { type: "select", field: "type", title: `치료단위`, width:"100px", editable:true, filterable: true, sortable:true, columnMenu:false,
     data: treatmentUnitArray, dataDef: {dataItemKey: "key", textField: "value"}},
 ]
 
@@ -110,18 +111,41 @@ export const TreatmentItems = (props) => {
 
   // 항목 추가 (api 호출)
   const onInsert = (data) => {
-
     if(!addEnable) return;
     
-    //공백제거
-    data.name = data.name.trim();
-    data.ai_key = data.ai_key.trim();
-
-    if(data?.name === "" ) {
-      setMsg({visible: true,title:"항목 추가",msg:"항목 이름을 입력해주세요."});
+    // 입력값이 유효한지 확인 - 이름만 필수로 변경
+    if(!data.name) {
+      setMsg({visible: true, title:"항목 추가", msg:"항목 이름을 입력해주세요."});
       return;
     }
-    insertItem({url:`/v1/admin/checkup-report3/treatment-item`,body:data});
+    
+    try {
+      // 공백제거
+      const cleanedName = data.name.trim();
+      // ai_key는 선택 사항이므로 존재할 경우에만 처리
+      const cleanedAiKey = data.ai_key ? data.ai_key.trim() : "";
+      
+      // 정제된 값으로 데이터 업데이트
+      const updatedData = {
+        ...data,
+        name: cleanedName,
+        ai_key: cleanedAiKey
+      };
+
+      if(cleanedName === "") {
+        setMsg({visible: true, title:"항목 추가", msg:"항목 이름을 입력해주세요."});
+        return;
+      }
+      
+      // API 호출
+      insertItem({
+        url:`/v1/admin/checkup-report3/treatment-item`,
+        body: updatedData
+      });
+    } catch (error) {
+      console.error("항목 추가 중 오류:", error);
+      setMsg({visible: true, title:"항목 추가", msg:"항목 추가 중 오류가 발생했습니다."});
+    }
   }
 
   // 항목 삭제 (api 호출)
@@ -134,16 +158,17 @@ export const TreatmentItems = (props) => {
   
   // 항목 수정 (api 호출) 
   const onUpdate = (data) => {
-
-    if(data?.ai_key === "" && data?.name === "") {
-      setMsg({visible: true,title:"항목 추가",msg:"빈 항목이 존재합니다."});
+    // 항목명이 비어있는 경우 검증
+    if(data?.name === "") {
+      setMsg({visible: true, title:"항목 수정", msg:"항목 이름을 입력해주세요."});
       return;
     }
   
     if(adminMode) {
+      // ai_key는 선택사항으로 처리
       const body = {
         default_option_code: data?.default_option_code, //변경 대상
-        ai_key: data?.ai_key,
+        ai_key: data?.ai_key || "", // 비어있으면 빈 문자열로 처리
         name: data?.name,
         type: data?.type,
         info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),
@@ -177,6 +202,7 @@ export const TreatmentItems = (props) => {
 
           <CardBody className='pt-0 d-flex flex-wrap justify-content-start'>
             <InlineEditGrid 
+              className="modern-table"
               dataItemKey={DATA_ITEM_KEY}
               width={"auto"}
               height={"400px"}

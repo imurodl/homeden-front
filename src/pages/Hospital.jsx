@@ -49,6 +49,7 @@ export const Hospital = () => {
 							selected={selectedTab}
 							onSelect={handleSelectTab}
 							keepTabsMounted={true}
+							className="custom-tabstrip"
 					>
 						{
 							tabItems.map((item) => 

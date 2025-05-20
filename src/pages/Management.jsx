@@ -54,6 +54,7 @@ export const Management = () => {
             selected={selectedTab}
             onSelect={handleSelectTab}
             keepTabsMounted={true}
+            className="custom-tabstrip"
           >
           {
             tabItems.map((item,index) => 

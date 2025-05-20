@@ -1,4 +1,22 @@
+:root {
+  // Existing variables...
+  
+  // Custom color variables
+  --homeden-bg-light: #F2F4F7; // Light background for treatment items
+  --homeden-border-color: #e0e0e0; // Border color
+  --homeden-shadow-sm: 0 1px 3px rgba(0,0,0,0.03); // Small shadow
+  --homeden-shadow-md: 0 2px 4px rgba(0,0,0,0.05); // Medium shadow
+  --homeden-shadow-lg: 0 4px 8px rgba(0,0,0,0.1); // Large shadow
+  --homeden-blue-bg: #EBF3FF; // Blue background
+  --homeden-blue-text: #0073FF; // Blue text
+}
+
 @import "./typography.scss";
+@import "./grid-theme.scss";
+@import "./grid-commands.scss";
+@import "./grid-cells.scss";
+@import "./listview-theme.scss";
+@import "./common-components.scss";
 
 
 
@@ -815,7 +833,7 @@ text-align: center;
 }
 
 .k-disabled {
-  //display: none;
+  display: none;
 }
 
 .card-buttons-parent {
@@ -865,4 +883,107 @@ text-align: center;
 }
 .treatment-card:hover {
   box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+// 치료항목 관련 스타일 추가
+.treatment-item-bg {
+  background-color: var(--homeden-bg-light);
+}
+
+// 드롭다운 관련 스타일 추가
+.homeden-dropdown {
+  border-radius: 8px;
+  border: 1px solid var(--homeden-border-color);
+  box-shadow: var(--homeden-shadow-sm);
+  overflow: hidden;
+  transition: all 0.2s ease;
+  background-color: #FFFFFF;
+}
+
+.homeden-dropdown:hover, .homeden-dropdown:focus-within {
+  box-shadow: var(--homeden-shadow-md);
+  border-color: #bbb;
+}
+
+.homeden-dropdown .k-input-inner {
+  padding: 10px 14px;
+  height: 46px;
+  color: #333333;
+  font-size: 15px;
+}
+
+.homeden-dropdown .k-floating-label-container {
+  padding-top: 10px;
+}
+
+.homeden-dropdown .k-input-label {
+  font-weight: 500;
+  font-size: 15px;
+  color: #333333;
+}
+
+// 리스트박스 관련 스타일 추가
+.homeden-listbox {
+  border-radius: 8px;
+  border: 1px solid var(--homeden-border-color);
+  overflow: hidden;
+  box-shadow: var(--homeden-shadow-sm);
+  background-color: #FFFFFF;
+}
+
+.homeden-listbox .k-listbox-item {
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+.homeden-listbox .k-listbox-item.k-selected {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #333333;
+  font-weight: 500;
+}
+
+.homeden-listbox .k-listbox-item:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.homeden-textbox {
+  border-radius: 8px;
+  border: 1px solid var(--homeden-border-color);
+  overflow: hidden;
+  transition: all 0.2s ease;
+  background-color: #FFFFFF;
+}
+
+.homeden-textbox:hover, .homeden-textbox:focus-within {
+  box-shadow: var(--homeden-shadow-md);
+  border-color: #bbb;
+}
+
+.homeden-textbox .k-input-inner {
+  color: #333333;
+  font-size: 15px;
+  padding: 10px 14px;
+  height: 46px;
+}
+
+// 드롭다운 목록 스타일 개선
+.k-popup.k-list-container {
+  border-radius: 8px;
+  box-shadow: var(--homeden-shadow-lg);
+  border: 1px solid #e0e0e0;
+}
+
+.k-list-item {
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+.k-list-item.k-selected, .k-list-item.k-selected.k-hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #333333;
+  font-weight: 500;
+}
+
+.k-list-item:hover {
+  background-color: rgba(0, 0, 0, 0.02);
 }

@@ -18,7 +18,19 @@ export const MessageDialog = (props) => {
 		);
 	};
 
-	 return (
+	// 확인 버튼 클릭 핸들러 - 메시지 닫고 전달된 onOk 함수 호출
+	const handleConfirm = () => {
+		setMsg({visible: false});
+		msg?.onOk && msg.onOk();
+	};
+
+	// 취소 버튼 클릭 핸들러 - 메시지만 닫기
+	const handleCancel = () => {
+		setMsg({visible: false});
+		msg?.onCancel && msg.onCancel();
+	};
+
+	return (
 		<>
 		{msg?.visible && (
 			<Dialog width={350} title={<TitleBar />} onClose={()=>setMsg({visible:false})}>
@@ -29,14 +41,22 @@ export const MessageDialog = (props) => {
 				</div>
 				{/*<div className="k-loading-image" />
 				<div className="k-loading-color" />*/}
-				{(msg?.success || msg?.isSuccess) && 
+				{/* 확인 대화상자 또는 성공 메시지일 때 확인 버튼 표시 */}
+				{(msg?.success || msg?.isSuccess || msg?.isConfirm) && 
 					<DialogActionsBar layout={'stretched'}>
-						<Button type="button" themeColor={'primary'} onClick={onOk}>확인</Button>
+						{msg?.isConfirm ? (
+							<>
+								<Button type="button" themeColor={'base'} onClick={handleCancel}>취소</Button>
+								<Button type="button" themeColor={'primary'} onClick={handleConfirm}>확인</Button>
+							</>
+						) : (
+							<Button type="button" themeColor={'primary'} onClick={onOk}>확인</Button>
+						)}
 					</DialogActionsBar>
 				}
 				</>
 	  	</Dialog>
 		)}
 		</>
-	 )
-  }
+	)
+}

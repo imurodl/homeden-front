@@ -13,7 +13,8 @@ import { HeaderTdElement } from "@progress/kendo-react-data-tools";
 
 import { isEmptyObject, setImageReSize,getFormatDate} from 'libs'
 import { sampleSignature } from 'data/testData'
-import { CommandCell,ApproveCommandCell , CommandCellStyle2} from './CommandCell';
+import { CommandCell, ApproveCommandCell } from './CommandCell';
+import { CommandCellStyle2 } from './CommandCellStyle2';
 import { ColumnMenuTotal } from './ColumnMenu';
 
 /**
@@ -380,7 +381,7 @@ export const ImageCell = (props) => {
 	}
 	return (
 		<td>
-			<Button svgIcon={fileImageIcon} type="button" onClick={toggleWindow} />
+			<Button className="image-cell-button" svgIcon={fileImageIcon} type="button" onClick={toggleWindow} />
 			{visible && 
 				<>
 				<Window 
@@ -394,11 +395,6 @@ export const ImageCell = (props) => {
 							style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`}}
 					/>
 				</Window>
-				<style>
-					{`
-
-					`}
-				</style>
 				</>
 			}
 		</td>
@@ -478,6 +474,26 @@ export const ActionButtonCell2 = (props) => {
 	
 	return (
 		<td>{data[`${value}`]}</td>
+	);
+};
+
+/* bage형태의 컬러 적용 표시 Cell */
+export const StatusBadgeCustomCell = props => {
+  const {dataItem, field, colordefs} = props;
+  const value = dataItem[field];
+
+  const getColorStyle = () => {
+    if(colordefs && colordefs[`${value}`]) {
+      return colordefs[`${value}`];
+    } else {
+      return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+    }
+  }
+
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
+     <span className="badge-span" style={getColorStyle()}>{value}</span>
+    </td>
 	);
 };
 

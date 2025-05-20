@@ -8,14 +8,12 @@
 import React from 'react';
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardSubtitle,
   CardBody,
 } from "@progress/kendo-react-layout";
 import { TabStrip, TabStripTab } from "@progress/kendo-react-layout";
 import { useLoginInfoStore,useSelectHospitalStore,useSelectHospitalIsAdminStore, FullLoading} from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
+import { PageHeader } from 'components/common/PageHeader';
 
 import { MemberManage } from 'components/management/MemberManage';
 import { TreatmentItemManage } from 'components/management/TreatmentItemManage';
@@ -46,22 +44,12 @@ export const HospitalManagement = () => {
   return (
     <>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-      <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
-        <CardHeader>
-          <CardTitle>
-            <h4>
-              <span className="mr-3 span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
-              {selectHospital?.name} 
-              </span>
-              병원 관리
-            </h4>
-          </CardTitle>
-        </CardHeader>
-
+      <Card className="card-container">
+        <PageHeader hospitalName={selectHospital?.name} pageTitle="병원 관리" />
         <CardBody className="d-flex flex-column" >
           {selectHospitalIsAdmin ? (
             <TabStrip 
-            style={{height: '100%'}}
+            className="custom-tabstrip"
             selected={selectedTab}
             onSelect={handleSelectTab}
             keepTabsMounted={true}
@@ -76,10 +64,18 @@ export const HospitalManagement = () => {
             }
             </TabStrip>
           ):(
-            <div>
-              { (selectHospital && !selectHospitalIsAdmin) && 
-                <h4>관리자 권한이 없습니다.</h4>
-              }
+            <div className="hospital-access-denied">
+              <div className="access-denied-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 15H12.01M12 12V9M5.07183 19H18.9282C20.4678 19 21.4301 17.3333 20.6603 16L13.7321 4C12.9623 2.66667 11.0378 2.66667 10.268 4L3.33978 16C2.56998 17.3333 3.53223 19 5.07183 19Z" 
+                    stroke="#ff3a5f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <h3 className="access-denied-title">병원 관리 권한이 없습니다</h3>
+              <p className="access-denied-description">
+                이 기능을 사용하기 위해서는 관리자 권한이 필요합니다.<br/>
+                관리자에게 권한 설정을 요청해주세요.
+              </p>
             </div>
           )}
           

@@ -40,7 +40,7 @@ const customRowRender = (trElement,props) => {
 const EDIT_FIELD = "inEdit"
 
 
-export const InlineEditGrid = (props) => {
+export const InlineEditGrid = React.forwardRef((props, ref) => {
 	const { columns, emptyItem, 
 		gridData, width, height, isShowToolBar, detailComponent, 
 		initialDataState, initialSort, dataItemKey, 
@@ -52,26 +52,25 @@ export const InlineEditGrid = (props) => {
 	const [msg, setMsg] = React.useState({visible:false});
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [data, setData] = React.useState([]);
+	const [isEditing, setIsEditing] = React.useState(false); // 편집 모드 상태 관리
 
-
-
-	//초기 설정
-	/*function initDataGrid(items)  {	
-		const newData = items.map((item,index ) => (
-			{ ...item, inEdit: false}
-		));		
-		return newData;
-	};*/
+	// 외부에서 접근할 수 있도록 ref에 함수 노출
+	React.useImperativeHandle(ref, () => ({
+		addNew
+	}));
 
 	React.useEffect( () => {
-		//setData(initDataGrid(gridData));
 		setData(gridData);
   }, [gridData]);
 
+  // 항목 편집 상태 확인
+  React.useEffect(() => {
+    const editing = data.some(item => item.inEdit === true);
+    setIsEditing(editing);
+  }, [data]);
 
 	/* 디테일 확장 */
 	const expandChange = (event) => {
-		//console.log("expandChange",event);
     let newData = data.map((item) => {
       if (item.id === event.dataItem.id) {
         item.expanded = !event.dataItem.expanded;
@@ -82,7 +81,10 @@ export const InlineEditGrid = (props) => {
   };
 
 	const onDataStateChange = (event) => {
-		setDataState(event.dataState);
+    // 편집 중이 아닐 때만 데이터 상태 변경
+    if (!isEditing) {
+		  setDataState(event.dataState);
+    }
 	};
 
 	//항목 선택
@@ -101,24 +103,58 @@ export const InlineEditGrid = (props) => {
 
 	//항목 수정 모드
 	const enterEdit = (dataItem) => {
-    let index = data.findIndex((record) => record.id === dataItem.id);
-		data[index] = {...data[index], inEdit: true, originalItem:data[index] }; //수정전 데이터 저장
-		setData([...data]);
+    try {
+      let index = data.findIndex((record) => record.id === dataItem.id);
+      if (index >= 0) {
+        // 수정할 데이터의 원본 복사본 저장
+        const newData = [...data];
+        newData[index] = {
+          ...newData[index], 
+          inEdit: true, 
+          originalItem: {...newData[index]}
+        };
+        setData(newData);
+      }
+    } catch (error) {
+      console.error("편집 모드 진입 중 오류:", error);
+    }
   };
 
 	//항목 수정 취소
 	const cancel = (dataItem) => {
-		const targetlItem = data.find((p) => p.id === dataItem.id);
-		const newData = data.map((item) => item.id === targetlItem.id ? targetlItem?.originalItem :  item);
-		setData(newData);
+    try {
+      const targetItem = data.find((item) => item.id === dataItem.id);
+      if (targetItem && targetItem.originalItem) {
+        // 원본 데이터로 복원
+        const newData = data.map((item) => 
+          item.id === targetItem.id ? 
+            {...targetItem.originalItem, inEdit: false} : 
+            item
+        );
+        setData(newData);
+      }
+    } catch (error) {
+      console.error("편집 취소 중 오류:", error);
+    }
   };
 
 	//항목 수정 
 	const itemChange = (event) => {	
-		const newData = data.map((item) => item.id === event.dataItem.id ? { 
-			...item, [event.field || '']: event.value 
-		} : item);
-		setData(newData);
+		// 이벤트가 composition 관련 이벤트인지 확인 (한글 입력 중인지)
+		const isComposition = event.syntheticEvent && 
+			(event.syntheticEvent.nativeEvent.type === 'compositionstart' || 
+			 event.syntheticEvent.nativeEvent.type === 'compositionupdate' || 
+			 event.syntheticEvent.nativeEvent.type === 'compositionend');
+		
+		// 입력 중인 한글이 완성되었거나 다른 입력인 경우만 상태 업데이트
+		if (!isComposition || event.syntheticEvent.nativeEvent.type === 'compositionend') {
+			const newData = data.map((item) => 
+				item.id === event.dataItem.id 
+					? { ...item, [event.field || '']: event.value } 
+					: item
+			);
+			setData(newData);
+		}
 	};
 
 	//항목 삭제
@@ -134,25 +170,35 @@ export const InlineEditGrid = (props) => {
 
   //새 항목 추가
   const addNew = () => {
+		// 이미 편집 중인 항목이 있는지 확인
 		let index = data.findIndex((record) => record.id === null);
 		if(index > -1) {
 			setMsg({visible: true,title:"추가",msg:"이미 추가 작업 항목이 있습니다."});
 			return;
 		}
+		
+		// 새 데이터 아이템 생성
     const newDataItem = {
 			...emptyItem,
 			inEdit: true,
 			id: null,
+      _isNew: true, // 새 항목 표시
     };
-		console.log("addNew",newDataItem);
-    setData([newDataItem, ...data]);
+		
+		// 현재 데이터 복사 후 새 아이템 추가 (정렬 중지 상태로)
+		const newData = [newDataItem, ...data];
+		setData(newData);
   };
 
 	//새 항목 버림
 	const discard = () => {
 		let index = data.findIndex((record) => record.id === null);
-		data.splice(index, 1);	
-		setData([...data]);
+		if(index > -1) {
+      // 삭제 후 데이터 업데이트
+      const newData = [...data];
+      newData.splice(index, 1);
+      setData(newData);
+    }
   };
 
 	//항목 추가
@@ -176,7 +222,16 @@ export const InlineEditGrid = (props) => {
 		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
 		{isShowToolBar ? 
 			<GridToolbar className='p-0 m-0'>		
-				  <Button title="Add new" themeColor={'primary'} onClick={addNew} type="button" size={buttonSize??'medium'}> {addButtonName??'항목추가'} </Button>
+				  <Button 
+            title="Add new" 
+            themeColor={'primary'} 
+            onClick={addNew} 
+            type="button" 
+            size={buttonSize??'medium'}
+            disabled={isEditing} // 편집 중일 때는 버튼 비활성화
+          > 
+            {addButtonName??'항목추가'} 
+          </Button>
 			</GridToolbar>
 			: null
 			}
@@ -185,22 +240,20 @@ export const InlineEditGrid = (props) => {
 			className={customClassName}
 			resizable={true}	
 			dataItemKey={dataItemKey}
-			data={ process(data, dataState) }
+			data={isEditing ? data : process(data, dataState)}
 			{...dataState}
 			onDataStateChange={onDataStateChange}			
 			detail={detailComponent} 
 			expandField="expanded"
 			onExpandChange={expandChange}
 
-			filterable={totalFilterable??false}
-			sortable={true}
-			pageable={(totalPageable)? {
+			filterable={isEditing ? false : totalFilterable??false}
+			sortable={isEditing ? false : true}
+			pageable={(totalPageable && !isEditing)? {
 				buttonCount: 4,
 				pageSizes: [5, 10, 15],
 			}: false }		
-			//scrollable={'virtual'}
-			//rowHeight={50}	
-			selectable={selectable??false}
+			selectable={isEditing ? false : selectable??false}
 			onSelectionChange={selectionChange}
 			selectedField="selected"	
 
@@ -247,5 +300,5 @@ export const InlineEditGrid = (props) => {
 	</div>
 
 	);
-}
+});
 

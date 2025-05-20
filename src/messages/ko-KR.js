@@ -77,7 +77,8 @@ export const koMessages = {
         "filterAfterOperator": "다음과 이후",
         "filterBeforeOperator": "다음과 이전",
         "filterBeforeOrEqualOperator": "다음과 이전 또는 이후",
-        "noRecords": "사용 가능한 레코드가 없습니다."
+        "noRecords": "사용 가능한 기록이 없습니다.",
+        "noSchedule": "등록된 일정이 없습니다."
     },
     "filter": {
         "eqOperator": "같음",
@@ -251,7 +252,8 @@ export const koMessages = {
         "filterAfterOperator": "다음보다 작거나 같음",
         "filterBeforeOperator": "이전",
         "filterBeforeOrEqualOperator": "이전보다 작거나 같음",
-        "noRecords": "사용 가능한 레코드 없음"
+        "noRecords": "사용 가능한 기록이 없음",
+        "noSchedule": "등록된 일정이 없음."
     },
     "scheduler": {
         "editorValidationRequired": "Field is required.",

@@ -883,6 +883,7 @@ export const ShowImageImg = (props) => {
 					src={value? value : defaultImage ? defaultImage: emptyImage}
 					alt="image_file"
 					onClick={()=> value && toggleWindow()	}
+					style={{ borderRadius: '8px', objectFit: 'cover' }}
 			/>
 			{visible && isPopup && 
 				<>
@@ -897,7 +898,7 @@ export const ShowImageImg = (props) => {
  					<img
 						src={value}
 						alt=""
-						style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`}}
+						style={{ width: "100%", height: "auto", border: `1px solid var(--kendo-color-border)`, borderRadius: '8px' }}
 					/>
 				</Window>
 				</>

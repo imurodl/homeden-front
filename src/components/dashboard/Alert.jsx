@@ -1,4 +1,3 @@
-
 import * as React from 'react';
 
 import { Popup } from '@progress/kendo-react-popup';
@@ -31,31 +30,21 @@ let contacts = [
     },
  ];
 
- 
-
  export const Alert = () => {
    const anchor = React.useRef(null);
    const [show, setShow] = React.useState(false);
-   const [notifications ,setNotifications] = React.useState('2')
+  const [notifications, setNotifications] = React.useState('2')
 
    const MyHeader = () => {
     return (
       <ListViewHeader
-        style={{
-          color: 'black',
-          fontSize: 19,
-          borderBottom: '1px solid #dee2e6'
-        }}
         className="pl-3 pb-2 pt-2"
       >
-        Notifications <Notification type={{
-           style: 'warning',
-         }} >
-             <span>{`${notifications} New`}</span>
-           </Notification>
+        알림 <span className="notification-badge">{`${notifications} 개 새 알림`}</span>
       </ListViewHeader>
     );
   };
+  
   const MyFooter = () => {
     let messages = 0;
     contacts.map((i) => {
@@ -63,25 +52,22 @@ let contacts = [
     });
     return (
       <ListViewFooter
-      style={{
-       color: 'black',
-       fontSize: 19,
-     }}
         className="pl-3 pb-2 pt-2"
       >
        <div>
        <Button type={'submit'} className="mark-button" onClick={() => {setNotifications('0')}}>
-          Mark all as read
+          모두 읽음 표시
          </Button>
        </div>
       </ListViewFooter>
     );
   };
+  
   const MyItemRender = (props) => {
     let item = props.dataItem;
     return (
       <div
-        className="row p-2 border-bottom align-middle"
+        className="row p-2 align-middle k-listview-item"
         style={{
           margin: 0,
         }}
@@ -95,22 +81,10 @@ let contacts = [
           </Avatar>
         </div>
         <div className="col-6 message-container">
-          <h1
-            style={{
-              fontSize: 14,
-              color: 'black',
-              marginBottom: 0,
-            }}
-          >
+          <h1>
             {item.message}
           </h1>
-          <h2
-            style={{
-              fontSize: 14,
-              color: 'black',
-              marginBottom: 0,
-            }}
-          >
+          <h2>
             {item.additionalText}
           </h2>
         </div>
@@ -121,6 +95,7 @@ let contacts = [
    const onClick = () => {
      setShow(!show);
    };
+  
    return (
      <div>
        <button
@@ -135,7 +110,7 @@ let contacts = [
            data={contacts}
            item={MyItemRender}
            style={{
-             width: '100%',
+            width: '320px',
            }}
            header={MyHeader}
            footer={MyFooter}

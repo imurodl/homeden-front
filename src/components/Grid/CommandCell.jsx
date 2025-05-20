@@ -4,39 +4,7 @@ import { Button } from '@progress/kendo-react-buttons';
 import { DatePicker } from '@progress/kendo-react-dateinputs';
 import { NumericTextBox } from '@progress/kendo-react-inputs';
 import { BadgeSpan, convertKoreanPrice } from 'libs';
-
-
-export const CommandCellStyle2 = props => {
-  const { dataItem, onlyEdit } = props;
-  const inEdit = dataItem?.inEdit??false;
-  const isNewItem = dataItem.id === null;
-
-  return <td className="k-command-cell">
-    { !onlyEdit ? (
-      <>
-        <Button themeColor={'primary'} size={'small'} onClick={() => inEdit ? isNewItem ? props.add(dataItem) : props.update(dataItem) : props.edit(dataItem)}>
-            {inEdit ? isNewItem ? '추가' : '적용' : '편집'}
-        </Button>
-        <Button themeColor={inEdit ? isNewItem ? 'warning' : 'secondary' : 'error'} size={'small'} onClick={() => inEdit ? isNewItem ? props.discard(dataItem) : props.cancel(dataItem) : props.remove(dataItem)}>
-          {inEdit ? isNewItem ? '버림' : '취소' : '삭제'}
-        </Button>
-      </>
-      ) : (
-      <>
-        <Button themeColor={'primary' } size={'small'} onClick={() => inEdit ? props.update(dataItem) : props.edit(dataItem)}>
-            {inEdit ? '적용' : '편집모드'}
-        </Button>
-          {inEdit ? (
-            <Button themeColor={'secondary'} size={'small'} onClick={() =>  props.cancel(dataItem)}>취소</Button>
-          ) : null
-          }
-
-      </>
-      )
-    }
-  </td>;
-};
-
+import { CommandCellStyle2 } from './CommandCellStyle2';
 
 /* 모든 편집 (삭제 포함) */
 export const CommandCell = props => {
@@ -45,6 +13,32 @@ export const CommandCell = props => {
   const inEdit = dataItem?.inEdit??false;
   const isNewItem = dataItem.id === null;
   const [visible, setVisible] = React.useState(false);
+  
+  // 한글 입력 중인지 여부를 추적하는 ref
+  const isComposing = React.useRef(false);
+  
+  // 컴포지션 이벤트 처리
+  const handleCompositionStart = () => {
+    isComposing.current = true;
+  };
+  
+  const handleCompositionEnd = () => {
+    isComposing.current = false;
+  };
+  
+  // 항목 추가 처리
+  const handleAdd = (item) => {
+    // 한글 입력 중이면 처리하지 않음
+    if (isComposing.current) return;
+    props.add(item);
+  };
+  
+  // 항목 업데이트 처리
+  const handleUpdate = (item) => {
+    // 한글 입력 중이면 처리하지 않음
+    if (isComposing.current) return;
+    props.update(item);
+  };
 
   const onDeleteData = () => {
     props.remove(dataItem);
@@ -55,29 +49,63 @@ export const CommandCell = props => {
   };
 
   return <td className="k-command-cell">
-    { !onlyEdit ? (
-      <>
-        <Button themeColor={'primary'} onClick={() => inEdit ? isNewItem ? props.add(dataItem) : props.update(dataItem) : props.edit(dataItem)}>
-            {inEdit ? isNewItem ? '추가' : '적용' : '편집모드'}
-        </Button>
-        <Button themeColor={inEdit ? isNewItem ? 'warning' : 'secondary' : 'error'} onClick={() => inEdit ? isNewItem ? props.discard(dataItem) : props.cancel(dataItem) : toggleDialog()}>
-          {inEdit ? isNewItem ? '버림' : '취소' : '삭제'}
-        </Button>
-      </>
-      ) : (
-      <>
-        <Button themeColor={'primary' } onClick={() => inEdit ? props.update(dataItem) : props.edit(dataItem)}>
-            {inEdit ? '적용' : '편집모드'}
-        </Button>
+    <div
+      onCompositionStart={handleCompositionStart}
+      onCompositionEnd={handleCompositionEnd}
+    >
+      { !onlyEdit ? (
+        <>
+          <Button 
+            className="mx-1" 
+            themeColor={'primary'} 
+            size={'medium'} 
+            onClick={() => inEdit ? 
+              isNewItem ? 
+                handleAdd(dataItem) : 
+                handleUpdate(dataItem) : 
+                props.edit(dataItem)}
+          >
+            {inEdit ? isNewItem ? '추가' : '적용' : '편집'}
+          </Button>
+          <Button 
+            className="mx-1" 
+            themeColor={inEdit ? isNewItem ? 'warning' : 'secondary' : 'error'} 
+            size={'medium'} 
+            onClick={() => inEdit ? 
+              isNewItem ? 
+                props.discard(dataItem) : 
+                props.cancel(dataItem) : 
+                toggleDialog()}
+          >
+            {inEdit ? isNewItem ? '버림' : '취소' : '삭제'}
+          </Button>
+        </>
+        ) : (
+        <>
+          <Button 
+            className="mx-1" 
+            themeColor={'primary'} 
+            size={'medium'} 
+            onClick={() => inEdit ? 
+              handleUpdate(dataItem) : 
+              props.edit(dataItem)}
+          >
+            {inEdit ? '적용' : '편집'}
+          </Button>
           {inEdit ? (
-            <Button themeColor={'secondary'} onClick={() =>  props.cancel(dataItem)}>취소</Button>
-          ) : null
-          }
-
-      </>
-      )
-    }
-
+            <Button 
+              className="mx-1" 
+              themeColor={'secondary'} 
+              size={'medium'} 
+              onClick={() => props.cancel(dataItem)}
+            >
+              취소
+            </Button>
+          ) : null}
+        </>
+        )
+      }
+    </div>
       {visible && 
         <Dialog title={'삭제'} onClose={toggleDialog} width={350}>
             <div>{dataItem.name} 항목을 삭제하시겠습니까? </div>
@@ -89,7 +117,6 @@ export const CommandCell = props => {
         }
   </td>;
 };
-
 
 export const ApproveCommandCell = props => {
   const { dataItem, targetField, data, onAction } = props;

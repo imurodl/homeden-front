@@ -1,122 +1,361 @@
 /**
  * CheckupDataEditPanel
  *-------------------------------------------------------------------------------------------
-
+ * 검진항목 표시 및 편집 패널
+ * AI 검출 결과와 의사 검진 결과를 구분하여 표시
  *-------------------------------------------------------------------------------------------
  */
- import React from 'react';
- import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
- import { DropDownButton } from '@progress/kendo-react-buttons';
- import { plusIcon, checkOutlineIcon } from '@progress/kendo-svg-icons';
- import { Chip, ChipList } from '@progress/kendo-react-buttons';
+import React from 'react';
+import { Button, DropDownButton } from '@progress/kendo-react-buttons';
+import { plusIcon, checkOutlineIcon } from '@progress/kendo-svg-icons';
 
- import {
-  Card,
-  CardHeader,
-  CardBody,
+import {
+ Card,
+ CardBody,
 } from "@progress/kendo-react-layout";
 
 import { 
 	useCheckup3SelectDataStore, 
 	useAddNewReportItemStore, 
 	useSelectShapeDataStore, 
-	useCheckup3CurrentSelectReportTypeStore 
+	useCheckup3CurrentSelectReportTypeStore,
+	useCheckup3DataStore
 } from 'components/report3/useCheckup3Stores'
 import { DRAW_INFO_ITEMS, DR_CHECKUP_COLORS, defItemNameKor  } from 'data/defineDatas';
 
-
-
 const REPORT_ITEM_TYPES = [
 	{
-		text: 'AI',
+		text: 'AI검출결과',
 		value: 'ai_report',
-		selectedIconSvg: checkOutlineIcon
+		icon: checkOutlineIcon
 	},
 	{
-		text: '원내 검진 수정',
+		text: 'Dentist 검진',
 		value: 'checkup_result',
-		selectedIconSvg: checkOutlineIcon
+		icon: checkOutlineIcon
 	}
 ];
 
-
+// 검출 항목 종류
+const DETECTION_TYPES = ['resin', 'inlay', 'crown', 'implant'];
+const DETECTION_LABELS = {
+	'resin': '레진',
+	'inlay': '인레이',
+	'crown': '크라운',
+	'implant': '임플란트'
+};
 
 //드로우 뷰어
- export const CheckupDataEditPanel = (props) => {
+export const CheckupDataEditPanel = (props) => {
 	const {editMode} = props;
 	const {selectData} = useCheckup3SelectDataStore();            								//선택된 리포트(이미지) 데이터
 	const {setAddNewReportItem} = useAddNewReportItemStore(); 										//추가 리포트 아이템
 	const {setSelectShapeData} = useSelectShapeDataStore();												//선택된 객체 데이터
 	const {currentSelectReportType, setCurrentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); //선택된 리포트 타입
+	const {checkup3Data} = useCheckup3DataStore();                                 // 검진 데이터
 
 	/* 추가 버튼 클릭 */
-	const clickAddButtonItem = (e,key) => {
+	const clickAddButtonItem = (e, key) => {
 		setSelectShapeData(null);
 		setAddNewReportItem({key:key, type: e?.item});
 	}
+  
+  /* 도형 버튼 직접 클릭 */
+  const handleShapeClick = (shapeType, key) => {
+    setSelectShapeData(null);
+    setAddNewReportItem({key:key, type: shapeType});
+  }
 
 	/* AI or 원내 선택 변경 */
-	const changeReportItemType = (e) => {
-		setCurrentSelectReportType(e?.target?.props?.value);
+	const changeReportItemType = (type) => {
+		setCurrentSelectReportType(type);
 	}
 	
-	return (
-		<Card className='mt-3 ' style={{display: 'flex', flex: 1}}>
-			<CardHeader className='pb-0'>
-				<div className='d-flex justify-content-start'>
-					<h4>검진항목</h4>
-					<ChipList 
-							className='mx-3 d-flex justify-content-start'
-							data={REPORT_ITEM_TYPES} 
-							value={currentSelectReportType}
-							selection={'single'}
-							chip={props => 
-								<Chip className='m-1 pr-3'
-									{...props} 
-									onClick={changeReportItemType} 
-									selectedSvgIcon={props.dataItem.selectedIconSvg}
-									themeColor={'info'} 
-								/>
-							} 
-						/>
-				</div>
-			</CardHeader>		
-			<CardBody className='pt-3 px-2 pb-2 d-flex flex-wrap w-100' style={{borderTop: '1px solid var(--kendo-color-border)'}}>
-				{
-					(selectData && Object.keys(selectData).length > 0) &&
-					Object.entries(selectData).map(([key, value], index) => 
-						DRAW_INFO_ITEMS.includes(key) && (
-							<div className='mx-3 my-1 border rounded d-flex justify-content-between' key={index} style={{height: '55px',width: '230px', backgroundColor: 'var(--light)'}}>
-								<BadgeContainer className='d-flex align-items-center' key={index} style={{height: '55px'}}>
-									<span className='pl-4'> {defItemNameKor[key]} </span>
-									<Badge 
-										align={{ vertical: 'top', horizontal: 'start' }} 
-										positions={'inside'}
-										cutoutBorder={false}
-										size={'large'} rounded={'medium'}
-										style={{background:`${DR_CHECKUP_COLORS[key]}`}}
-									>
-										{value?.length}
-									</Badge>
-								</BadgeContainer>
-								{editMode && 
-									<DropDownButton 
-										size={'small'} 
-										fillMode={'solid'} 
-										rounded={'small'} 
-										svgIcon={plusIcon} 
-										style={{width: '55px', color: 'white',background:`${DR_CHECKUP_COLORS[key]}`}}
-										items={['rect','circle']}
-										onItemClick={(e) => clickAddButtonItem(e,key)} 
-									/>
-								}
-						</div>
-						
-					)	
-					)
+	// 검출 항목별 개수 계산 함수
+	const calculateDetectionCounts = () => {
+		if (!checkup3Data) return {};
+		
+		const reportData = checkup3Data[currentSelectReportType] || {};
+		const counts = {};
+		
+		// 초기화
+		DETECTION_TYPES.forEach(type => {
+			counts[type] = 0;
+		});
+		
+		// 모든 이미지에서 각 항목별 개수 합산
+		Object.keys(reportData).forEach(imageKey => {
+			const imageData = reportData[imageKey] || {};
+			
+			DETECTION_TYPES.forEach(type => {
+				if (imageData[type] && Array.isArray(imageData[type])) {
+					counts[type] += imageData[type].length;
 				}
-			</CardBody>
-		</Card>	
+			});
+		});
+		
+		return counts;
+	};
+	
+	const detectionCounts = calculateDetectionCounts();
+	
+	return (
+		<div className="checkup-data-panel">
+			<div className="panel-content">
+				{/* 카드 섹션 */}
+				<div className="checkup-items-container">
+					{(selectData && Object.keys(selectData).length > 0) &&
+						Object.entries(selectData).map(([key, value], index) => 
+							DRAW_INFO_ITEMS.includes(key) && (
+								<div 
+									className="checkup-item-card" 
+									key={index} 
+									style={{ borderLeft: `8px solid ${DR_CHECKUP_COLORS[key]}` }}
+								>
+									<div className="item-content">
+										<div className="item-name">{defItemNameKor[key]}</div>
+										
+										{/* AI 검출 결과일 때는 갯수 표시 */}
+										{currentSelectReportType === 'ai_report' && (
+											<div className="item-count" style={{ backgroundColor: DR_CHECKUP_COLORS[key] }}>
+												{value?.length || 0}
+											</div>
+										)}
+										
+										{/* Dentist 검진일 때는 도형 아이콘과 개수 표시 */}
+										{currentSelectReportType === 'checkup_result' && editMode && (
+											<div className="shape-buttons">
+												<button 
+													className="shape-button rect-button"
+													onClick={() => handleShapeClick('rect', key)}
+													title="사각형 추가"
+													style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }} 
+												>
+													<div 
+														className="rect-icon" 
+														style={{ 
+															backgroundColor: DR_CHECKUP_COLORS[key],
+															borderColor: DR_CHECKUP_COLORS[key]
+														}}
+													>
+														{/* 네모 아이콘 내부에 개수 표시 */}
+														<span className="shape-count">{detectionCounts[key] || 0}</span>
+													</div>
+												</button>
+												<button 
+													className="shape-button circle-button"
+													onClick={() => handleShapeClick('circle', key)}
+													title="원형 추가"
+													style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }}
+												>
+													<div 
+														className="circle-icon"
+														style={{ 
+															backgroundColor: DR_CHECKUP_COLORS[key],
+															borderColor: DR_CHECKUP_COLORS[key]
+														}}
+													>
+														{/* 원형 아이콘 내부에 개수 표시 */}
+														<span className="shape-count">{detectionCounts[key] || 0}</span>
+													</div>
+												</button>
+											</div>
+										)}
+									</div>
+									
+									{/* AI 검출 결과 && 편집 모드일 때만 드롭다운 버튼 표시 */}
+									{currentSelectReportType === 'ai_report' && editMode && (
+										<div className="button-container">
+											<DropDownButton 
+												className="add-button"
+												fillMode="flat"
+												themeColor="primary"
+												icon={plusIcon}
+												items={['rect', 'circle']}
+												onItemClick={(e) => clickAddButtonItem(e, key)}
+												text="추가"
+											/>
+										</div>
+									)}
+								</div>
+							)
+						)
+					}
+					
+					{(!selectData || Object.keys(selectData).length === 0) && (
+						<div className="empty-state">
+							검진 항목이 없습니다. 이미지를 선택하거나 검진 데이터를 추가해주세요.
+						</div>
+					)}
+				</div>
+			</div>
+			
+			<style>{`
+				.checkup-data-panel {
+					background-color: #fff;
+					border-radius: 8px;
+					box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+					margin-top: 16px;
+					overflow: hidden;
+					padding: 16px;
+				}
+				
+				.panel-content {
+					width: 100%;
+				}
+				
+				.checkup-items-container {
+					display: flex;
+					flex-wrap: wrap;
+					gap: 14px;
+					width: 100%;
+				}
+				
+				.checkup-item-card {
+					display: flex;
+					flex-direction: column;
+					justify-content: space-between;
+					position: relative;
+					width: calc(25% - 11px);
+					min-width: 220px;
+					background-color: #fbfbfb;
+					border-radius: 6px;
+					padding: 14px 18px;
+					box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+					transition: all 0.2s ease;
+					overflow: hidden;
+				}
+				
+				.checkup-item-card:hover {
+					background-color: #f9fafb;
+					box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+					transform: translateY(-1px);
+				}
+				
+				.item-content {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					width: 100%;
+				}
+				
+				.item-name {
+					font-size: 15px;
+					font-weight: 600;
+					color: #2d3748;
+				}
+				
+				.item-count {
+					font-size: 16px;
+					font-weight: 700;
+					min-width: 28px;
+					height: 28px;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					color: white;
+					border-radius: 14px;
+					padding: 0 8px;
+				}
+				
+				/* 도형 버튼 스타일 */
+				.shape-buttons {
+					display: flex;
+					align-items: center;
+					gap: 12px;
+				}
+				
+				.shape-button {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					width: 36px;
+					height: 36px;
+					border: none;
+					background-color: transparent;
+					cursor: pointer;
+					border-radius: 50%;
+					padding: 0;
+					transition: all 0.2s ease;
+					box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+				}
+				
+				.shape-button:hover {
+					transform: scale(1.1);
+					box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+				}
+				
+				.shape-button:active {
+					transform: scale(0.95);
+				}
+				
+				.rect-icon, .circle-icon {
+					width: 24px;
+					height: 24px;
+					border: 2px solid;
+					transition: all 0.2s ease;
+					box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					position: relative;
+				}
+				
+				.rect-icon {
+					border-radius: 3px;
+				}
+				
+				.circle-icon {
+					border-radius: 50%;
+				}
+				
+				.shape-count {
+					font-size: 12px;
+					font-weight: 700;
+					color: white;
+					text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+				}
+				
+				.button-container {
+					display: flex;
+					justify-content: center;
+					width: 100%;
+					margin-top: 12px;
+				}
+				
+				.add-button {
+					padding: 6px;
+					border-radius: 4px;
+					font-size: 13px;
+					margin: 0 auto;
+				}
+				
+				.empty-state {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					width: 100%;
+					padding: 32px 16px;
+					color: #718096;
+					font-size: 15px;
+					text-align: center;
+					background-color: #f9fafb;
+					border-radius: 6px;
+					border: 1px dashed #e2e8f0;
+				}
+				
+				@media (max-width: 1100px) {
+					.checkup-item-card {
+						width: calc(50% - 7px);
+					}
+				}
+				
+				@media (max-width: 768px) {
+					.checkup-item-card {
+						width: 100%;
+					}
+				}
+			`}</style>
+		</div>
 	);
-
 };

@@ -43,7 +43,7 @@ export const TreatmentPlanEditPanel = React.memo(
 	const {width,height} = props;
 	const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
 	const {selectHospital} = useSelectHospitalStore();	                        				//선택 작업 의료기관
-	const {treatmentItemList} = useTreatmentItemListStore();														//치료 항목 리스트
+	const {treatmentItemList} = useTreatmentItemListStore();															//치료 항목 리스트
 
 	const [treatmentItemType, setTreatmentItemType] = React.useState([]);
 	const [currentTreatmentItem, setCurrentTreatmentItem] = React.useState([]);
@@ -269,43 +269,75 @@ console.log("xxx", newTreatmentPlan);
 
 
 	return (
-		<div className='d-flex flex-row'>
+		<div className='treatment-plan-container'>
 			{ /* 치료계획 판넬 */}
-			<Card className="m-2" style={{width: `400px`,height: `${height}`, minHeight: '600px'}}>
-				<CardHeader className="p-2" 
-					style={{display: 'flex',justifyContent:'space-between', borderBottom: 'solid 1px var(--kendo-color-border)'}}
+			<Card className="m-2 d-flex flex-column treatment-plan-panel">
+				<CardHeader className="panel-header p-3" 
+					style={{
+						display: 'flex',
+						alignItems: 'center',
+						backgroundColor: '#f8f9fa',
+						boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+						borderRadius: '8px 8px 0 0',
+						height: '64px',
+						flex: '0 0 auto'
+					}}
 					>	
-						<CardTitle><h4><span>치료계획</span></h4></CardTitle>
-				</CardHeader>					
+					<div className="header-title-container">
+						<h4 className="header-title">치료계획</h4>
+						<div className="header-divider"></div>
+						<div className="header-subtitle">치식별 치료내역을 계획하세요</div>
+					</div>
+				</CardHeader>						
 		
-				<CardBody className='d-flex flex-column w-100'>
+				<CardBody className='d-flex flex-column w-100 p-1' style={{flex: 'none', overflowY: 'auto'}}>
 					{ /* 치료항목 추가 */}
-							<DropDownList 
-								className='mb-2'
-								label="치료항목 추가"
-								style={{width: '330px', height: '35px'}} 
-								data={currentTreatmentItem} 
-								value={null}
-								dataItemKey="code" textField="name" 
-								skipDisabledItems={true} 
-								onChange={(e) => {addTreatmenPlan(e.value)}}
-							/>
+					<div className="treatment-dropdown-container">
+						<DropDownList 
+							className='mb-2 homeden-dropdown treatment-dropdown'
+							label="치료항목 추가"
+							style={{width: '100%', maxWidth: '330px'}} 
+							data={currentTreatmentItem} 
+							value={null}
+							dataItemKey="code" textField="name" 
+							skipDisabledItems={true} 
+							onChange={(e) => {addTreatmenPlan(e.value)}}
+						/>
+					</div>
 							
-					{ /* 치료항목 표시 */
-
-						treatmentItemType.map((item, index) => {
+					{ /* 치료항목 표시 */}
+					<div className="treatment-item-list">
+						{treatmentItemType.map((item, index) => {
 							if (!itemRefs.current[index]) {
 								itemRefs.current[index] = React.createRef();
 							}
+							// 추가 항목 여부 확인 (DRAW_INFO_ITEMS에 포함되지 않으면 추가 항목)
+							const isAddedItem = !DRAW_INFO_ITEMS.includes(item?.ai_key);
+							
 							return (
-								<div className='d-flex flex-row' key={index} >
-
-									<div className='my-1 d-flex flex-row align-items-center' 
-										style={{height: '55px',width: '330px', cursor: 'pointer'}}
+								<div className='d-flex flex-row w-100 justify-content-between treatment-row' key={index} >
+									{/* 치식 부분과 치료항목 */}
+									<div className='d-flex flex-row align-items-center' 
+										style={{height: '55px', flex: 1}}
 										ref={itemRefs.current[index]} 
 										>
-										{/* 치료항목 이미지 표시 */}
-										<div className='my-1 border rounded-lg' style={{height: '55px',width: '130px'}} onClick={() => togglePopup(index)}>
+										{/* 치료항목 이미지 표시 - 세련된 디자인 */}
+										<div 
+											className='tooth-image-container'
+											style={{
+												height: '55px', 
+												width: '170px', 
+												minWidth: '170px', 
+												flexShrink: 0,
+												border: '1px solid #e0e0e0',
+												boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+												overflow: 'hidden',
+												backgroundColor: '#ffffff',
+												cursor: 'pointer',
+												borderRadius: '8px'
+											}} 
+											onClick={() => togglePopup(index)}
+										>
 											{
 												item?.type === 0 ? (
 													<ToothImage selItem={item} datas={getTypeItems(item)} />
@@ -322,7 +354,7 @@ console.log("xxx", newTreatmentPlan);
 											anchor={itemRefs.current[index].current} 
 											show={popupShow[index]} 
 											popupClass={'popup-tooth-content'}
-											animate={false}
+											animate={true}
 										>
 										{popupShow[index] && (
 											<>
@@ -339,21 +371,38 @@ console.log("xxx", newTreatmentPlan);
 											)}
 										</Popup>
 
-										{/* 치료항목 표시 */}
-										<div className='my-1 ml-1 border rounded-lg d-flex justify-content-between align-items-center'
-											style={{height: '55px',width: '200px', backgroundColor: '#f0f0f0', cursor: 'pointer'}}
+										{/* 치료항목 표시 - 추가 항목은 흰색, 기존 항목은 회색 */}
+										<div className={`treatment-item ${!isAddedItem ? 'treatment-item-default' : 'treatment-item-custom'}`}
+											style={{
+												height: '55px', 
+												backgroundColor: isAddedItem ? '#ffffff' : 'var(--homeden-bg-light)', 
+												cursor: 'pointer',
+												border: '1px solid #e0e0e0',
+												boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+												borderRadius: '8px',
+												position: 'relative'
+											}}
 											onClick={() => togglePopup(index)}
 										>
-											<span className='pl-4'> {item?.name} </span>
-											<span className='pr-4' style={{fontWeight: 'bold'}}> {`${item?.count}개`} </span>
+											<span className={`treatment-item-name ${!isAddedItem ? 'default-item-name' : ''}`}> 
+												{item?.name} 
+											</span>
+											<div className="item-count-container">
+												{!isAddedItem && (
+													<div className="default-item-badge" title="자동 검진 항목 (수정 제한)">자동</div>
+												)}
+												<span className={`treatment-item-count ${!isAddedItem ? 'default-item-count' : ''}`}> 
+													{`${item?.count}개`} 
+												</span>
+											</div>
 										</div>
 									</div>
 
-									{ /* 삭제 버튼 */
-										(!DRAW_INFO_ITEMS.includes(item?.ai_key)) && (
-											<div className='ml-1 my-1 d-flex align-items-start'>
+									{ /* 삭제 버튼 - 고정 위치 */
+										(!DRAW_INFO_ITEMS.includes(item?.ai_key)) ? (
+											<div className='delete-button-container' style={{width: '40px', flexShrink: 0}}>
 												<Button
-													className='p-0 align-items-center'
+													className='delete-button'
 													size={'large'}
 													svgIcon={minusOutlineIcon}
 													type="button"
@@ -362,31 +411,45 @@ console.log("xxx", newTreatmentPlan);
 													onClick={() => deleteTreatmenPlan(item)}
 												/>
 											</div>
+										) : (
+											<div className='delete-button-container' style={{width: '40px', flexShrink: 0}}></div>
 										)
 									}
 								</div>
 							)
-						})
-					}
-					<span className='my-2 text-danger'>* 갯수가 0인 치료항목은 저장되지 않습니다.</span>   
+						})}
+					</div>
 				</CardBody>
 			</Card>
 
 			{ /* 상담 전달 사항 판넬 */}
-			<Card className="m-2" style={{width: `400px`,height: `${height}`, minHeight: '600px'}} >
-				<CardHeader className="p-2" 
-					style={{display: 'flex',justifyContent:'space-between', borderBottom: 'solid 1px var(--kendo-color-border)'}}
+			<Card className="m-2 d-flex flex-column consultation-panel" >
+				<CardHeader className="panel-header p-3" 
+					style={{
+						display: 'flex',
+						alignItems: 'center',
+						backgroundColor: '#f8f9fa',
+						boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+						borderRadius: '8px 8px 0 0',
+						height: '64px',
+						flex: '0 0 auto'
+					}}
 					>	
-						<CardTitle><h4><span>상담 전달 사항</span></h4></CardTitle>
+					<div className="header-title-container">
+						<h4 className="header-title">상담 전달 사항</h4>
+						<div className="header-divider"></div>
+						<div className="header-subtitle">환자 상담시 필요한 내용</div>
+					</div>
 				</CardHeader>
-				<CardBody className='d-flex flex-column w-100'>
+				<CardBody className='d-flex flex-column w-100 p-1' style={{flex: 'none', overflowY: 'auto'}}>
 					{/* 상담 전달 체크 항목 */}
-					<div className="d-flex flex-wrap">
+					<div className="d-flex flex-wrap consultation-check-items">
 						{ configCheckItems.length > 0 && 
 							configCheckItems.map((item, index) => {
 								return (
-									<div key={index} className="m-2 d-flex flex-row align-items-center">
+									<div key={index} className="consultation-check-item">
 										<Checkbox
+											className="modern-checkbox"
 											checked={isChecked(item)}
 											label={item}
 											onChange={(e) => {
@@ -399,28 +462,270 @@ console.log("xxx", newTreatmentPlan);
 						}
 					</div>
 					{/* 상담 전달 상용구 항목 */}
-					<div className='d-flex flex-column'> 
+					<div className='d-flex flex-column w-100 consultation-boilerplate'> 
 						<ListBoxItem 
 							dropDownLabel={"상담 상용구 선택"} 
 							defaultDatas={boilerplateConfigs} 
 							datas={reportBoilerplateConfigs} 
 							onUpdate={changeBoilerPlateConfig}
 						/>   
-						<span className='mx-3 my-2 text-danger'>* 실제 치료방식은 예상과 다를 수 있습니다.</span>   
+						<div className="message-notices">
+							<div className="treatment-info">* <span className="badge-example">자동</span> 표시된 항목은 이전 검진단계의 결과로 자동 설정된 항목입니다.</div>
+							<div className="treatment-warning">* 검진단계에서 검출된 항목은 치아번호가 입력되어 있으나 구강내 특이성으로 인해 수정이 필요할 수 있습니다.</div>
+							<div className="treatment-warning">* 검출된 갯수에 맞게 치아번호를 입력되어야 저장이 가능합니다.</div>
+							<div className="treatment-warning">* 추가 치료항목들은 부위 선택에 따라 갯수가 반영되며, 갯수가 0인 치료항목은 저장되지 않습니다.</div>
+						</div>
 					</div>
 				</CardBody>
 			</Card>
 			
 			<style>
 					{`
+						.treatment-plan-container {
+							display: flex;
+							flex-direction: row;
+							width: 100%;
+							flex-wrap: wrap;
+						}
+						
+						.treatment-plan-panel {
+							flex: 1;
+							min-width: 400px;
+							height: auto;
+						}
+						
+						.consultation-panel {
+							flex: 1;
+							min-width: 400px;
+							height: auto;
+						}
+						
+						/* 태블릿 크기 */
+						@media (max-width: 992px) {
+							.treatment-plan-container {
+								flex-direction: column;
+							}
+							
+							.treatment-plan-panel {
+								width: 100%;
+								min-width: 100%;
+							}
+							
+							.consultation-panel {
+								width: 100%;
+								min-width: 100%;
+							}
+						}
+						
+						/* 모바일 크기 */
+						@media (max-width: 576px) {
+							.treatment-plan-panel, .consultation-panel {
+								margin: 10px 5px !important;
+							}
+							
+							.header-title {
+								font-size: 16px;
+							}
+							
+							.header-subtitle {
+								font-size: 12px;
+							}
+						}
+						
 						.popup-tooth-content {
 							padding: 10px;
 							border: 1px solid #ccc;
-							border-radius: 4px;
-							background-color: #f0f0f0;
+							border-radius: 8px;
+							background-color: #ffffff;
+							box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 						}
 						.k-list-item.k-disabled {
 							display: none !important;
+						}
+						.tooth-image-container {
+							transition: all 0.2s ease;
+							border-radius: 8px;
+						}
+						.tooth-image-container:hover {
+							box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+						}
+						.header-title-container {
+							display: flex;
+							align-items: center;
+							height: 100%;
+						}
+						.header-title {
+							font-weight: 600;
+							color: #333;
+							margin: 0;
+							font-size: 18px;
+							letter-spacing: -0.01em;
+						}
+						.header-divider {
+							width: 1px;
+							height: 24px;
+							background-color: #ddd;
+							margin: 0 12px;
+						}
+						.header-subtitle {
+							color: #666;
+							font-size: 14px;
+							font-weight: 400;
+						}
+						.panel-header {
+							border-bottom: none;
+						}
+						.consultation-check-items {
+							padding: 8px 5px;
+							margin-bottom: 10px;
+							background-color: #f9f9fb;
+							border-radius: 8px;
+						}
+						.consultation-check-item {
+							margin: 5px 10px;
+							display: flex;
+							align-items: center;
+							background-color: white;
+							padding: 6px 10px;
+							border-radius: 6px;
+							box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+							border: 1px solid #eaeaea;
+						}
+						.consultation-boilerplate {
+							padding: 5px;
+						}
+						.modern-checkbox {
+							font-size: 15px;
+						}
+						.consultation-warning {
+							margin: 10px 3px 2px;
+							color: #ff5252;
+							font-size: 13px;
+							font-style: italic;
+							padding-left: 10px;
+							border-left: 2px solid #ff5252;
+						}
+						.treatment-warning {
+							margin: 8px 3px 2px;
+							color: #ff5252;
+							font-size: 13px;
+							font-style: italic;
+							padding-left: 10px;
+							border-left: 2px solid #ff5252;
+						}
+						.treatment-info {
+							margin: 8px 3px 5px;
+							color: #666;
+							font-size: 13px;
+							padding-left: 10px;
+							border-left: 2px solid #0073FF;
+						}
+						.badge-example {
+							display: inline-block;
+							font-size: 10px;
+							padding: 1px 6px;
+							background-color: #777;
+							color: white;
+							border-radius: 10px;
+							margin: 0 2px;
+						}
+						.message-notices {
+							margin-top: 10px;
+							background-color: #f9f9fb;
+							padding: 10px;
+							border-radius: 8px;
+						}
+						.treatment-dropdown-container {
+							padding: 10px 5px 8px;
+							background-color: #f8f9fa;
+							border-radius: 8px;
+							margin-bottom: 10px;
+							box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+						}
+						.treatment-dropdown {
+							height: 40px;
+							font-size: 14px;
+						}
+						.treatment-item-list {
+							display: flex;
+							flex-direction: column;
+							gap: 5px;
+							padding: 0;
+							margin: 0;
+						}
+						.treatment-row {
+							transition: all 0.2s ease;
+							padding: 1px 0;
+						}
+						.treatment-row:hover {
+							background-color: #f8f9fa;
+							border-radius: 8px;
+						}
+						.treatment-item {
+							margin-left: 12px;
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							flex-grow: 1;
+							transition: all 0.2s ease;
+							padding: 0 16px;
+						}
+						.treatment-item:hover {
+							box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+						}
+						.treatment-item-name {
+							font-size: 15px;
+							flex: 1;
+							min-width: 0;
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							padding-right: 10px;
+						}
+						.item-count-container {
+							display: flex;
+							align-items: center;
+							gap: 6px;
+							flex-shrink: 0;
+						}
+						.treatment-item-count {
+							font-weight: bold;
+							color: #0073FF;
+						}
+						.default-item-count {
+							color: #555;
+							font-weight: 600;
+						}
+						.default-item-name {
+							font-weight: 500;
+							color: #333;
+						}
+						.default-item-badge {
+							font-size: 10px;
+							padding: 1px 6px;
+							background-color: #777;
+							color: white;
+							border-radius: 10px;
+							display: inline-block;
+						}
+						.delete-button-container {
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							margin-left: 4px;
+						}
+						.delete-button {
+							opacity: 0.6;
+							transition: all 0.2s ease;
+						}
+						.delete-button:hover {
+							opacity: 1;
+						}
+						.treatment-item-default {
+							border-left: 3px solid #777 !important;
+						}
+						.treatment-item-custom {
+							border-left: 3px solid #0073FF !important;
 						}
 					`}
 				</style>

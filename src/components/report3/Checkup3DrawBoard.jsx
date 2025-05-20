@@ -27,14 +27,16 @@ export const Checkup3DrawBoard = React.memo((props) => {
 		drawEditMode, imageListEditMode, showZoomEnable,imagePath, imageSizeHeightBase,
 		drawDataMode,
 		images, 
-		updateData
+		updateData,
+		data,
+		pageType
 	} = props;
 
 
 	const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();  	//이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
 	const {checkup3Data} = useCheckup3DataStore();                     						//작업 원내검진 데이터
 	const {setSelectData} = useCheckup3SelectDataStore();            							//선택된 리포트 데이터
-  const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); 	//선택된 리포트 타입
+	const {currentSelectReportType, setCurrentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); 	//선택된 리포트 타입
 
 	const [splitterPanes, setSplitterPanes] = React.useState(panes);
 	const [selectImage, setSelectImage] = React.useState(images[0]??null);
@@ -42,7 +44,13 @@ export const Checkup3DrawBoard = React.memo((props) => {
 	const [imageListHeight, setImageListHeight] = React.useState(0);
 	const splitterRef = React.useRef(null);
 
-
+	// Checkup3TreatmentPlan.jsx에서 전달받은 data가 있는 경우 (checkup_result), 
+	// currentSelectReportType을 'checkup_result'로 설정하여 의사가 수정한 데이터가 보이도록 함
+	React.useEffect(() => {
+		if (data && !isEmptyObject(data)) {
+			setCurrentSelectReportType('checkup_result');
+		}
+	}, [data, setCurrentSelectReportType]);
 
 	/* 이미지 리스트 높이 계산 */
 	React.useEffect(() => {
@@ -50,7 +58,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 				let size = splitterRef.current?.props.panes[1].size??0;
 				const number = parseInt(size.replace(/[^0-9]/g, ''));
 				if(number > 0) {
-					setImageListHeight(number-15);
+					setImageListHeight(number-22);
 				}
     }
 	}, []);
@@ -119,10 +127,16 @@ export const Checkup3DrawBoard = React.memo((props) => {
 		<>
 			<Splitter
 				ref={splitterRef}
-				style={{ width: boardWidth? boardWidth: "100%", height: boardHeight ? boardHeight : "100%"}}
+				style={{ 
+					width: boardWidth? boardWidth: "100%", 
+					height: boardHeight ? boardHeight : "100%",
+					borderRadius: "12px",
+					overflow: "hidden"
+				}}
 				panes={splitterPanes}
 				onChange={onSplitterChange}
 				orientation={panelOrientation}
+				spacing={4}
 			>
 
 				{/* 선택 이미지 */}
@@ -131,6 +145,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 					selectImage={selectImage} 
 					editMode={drawEditMode} 
 					imageSizeHeightBase={imageSizeHeightBase}
+					pageType={pageType}
 					//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
 				/>
 

@@ -1,4 +1,3 @@
-
 /**
  * InlineEditGrid
  * -------------------------------------------------------------------------------------------
@@ -45,11 +44,16 @@ export const RemoveCell = (props) => {
 };
 
 
-export const SimpleInlineEditGrid = (props) => {
+export const SimpleInlineEditGrid = React.forwardRef((props, ref) => {
 	const { dataItemKey, columns, onChange, gridData, width, isShowToolBar, initialDataState, initialSort, height} = props;
 	const [data, setData] = React.useState(initDataGrid(gridData));
 	const [dataState, setDataState] = React.useState({...initialDataState, sort: initialSort});
 	const [editMode, setEditMode] = React.useReducer(reducer1, true);	//토글
+
+	// 외부에서 접근할 수 있도록 ref에 함수 노출
+	React.useImperativeHandle(ref, () => ({
+		addNew: addRecord
+	}));
 
 	const onDataStateChange = (event) => {
 		setDataState(event.dataState);
@@ -166,5 +170,5 @@ export const SimpleInlineEditGrid = (props) => {
 		</div>
 
     );
-}
+});
 

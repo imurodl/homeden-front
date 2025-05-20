@@ -36,9 +36,15 @@ import { HighlightCell } from 'components/Grid/CommandCell';
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "name", dir: "acs"}];
 
-
-
-
+/* 이름 표시 Cell */
+const NameCustomCell = props => {
+  const {dataItem, field} = props;
+  return (
+    <td {...props.tdProps} colSpan={1} style={{textAlign: 'center', fontWeight: 'bold'}}>
+      {dataItem[field]}
+    </td>
+  );
+};
 
 /* 멤버 상세 정보 */
 const DetailComponent = (props) => {
@@ -97,10 +103,7 @@ const DetailComponent = (props) => {
     <div className='d-flex flex-row'>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       {/* 상세 카드 */}
-      <Card className='mx-2' style={{width: '50%'}} >
-        <CardHeader style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`}}>
-        <CardTitle>멤버 추가 정보</CardTitle>
-        </CardHeader>
+      <Card className='card-container' style={{width: '50%', margin: '10px'}} >
         <CardBody className='d-flex flex-row'> 
           {/* 프로필 이미지 */}
           <div className="pr-3" style={{width:'100px'}}>
@@ -130,24 +133,21 @@ const DetailComponent = (props) => {
           </section>
         </CardBody>
         {dataItem?.join_status === 1 && (
-          <CardActions layout="end" style={{background:`var(--kendo-color-surface) !important`, borderColor: `var(--kendo-color-border)`, borderWidth: '1px'}}>
+          <CardActions layout="end">
               {memberInfo?.role === 0 ? (
-                <Button type="button" fillMode="solid" themeColor="primary" onClick={()=>handleChangeRole(1)}>
-                  관리자 권한 부여
+                <Button className="action-button checkup-button" onClick={()=>handleChangeRole(1)}>
+                  <span className="button-icon">📋</span> 관리자 권한 부여
                 </Button>
               ) : (
-              <Button type="button" fillMode="solid" themeColor="error" onClick={()=>handleChangeRole(0)}>
-                  관리자 권한 해제
+              <Button className="action-button consult-button" onClick={()=>handleChangeRole(0)}>
+                <span className="button-icon">🔒</span> 관리자 권한 해제
               </Button>
               )}
-
-
           </CardActions>
         )}
       </Card>
     
     </div>
-
   );
 };
 
@@ -157,11 +157,26 @@ const StatusCustomCell = props => {
   const getBadgeStyle = (status) => {
     switch(status) {
       case '소속':
-        return { backgroundColor: '#e8f5e9', color: '#388e3c' };
+        return { 
+          backgroundColor: '#e8f5e9', 
+          color: '#388e3c',
+          boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
+          border: '1px solid #c8e6c9'
+        };
       case '가입대기':
-        return { backgroundColor: '#ffd3cc', color: '#c72600' };
+        return { 
+          backgroundColor: '#ffeae5', 
+          color: '#c72600',
+          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
+          border: '1px solid #ffccbc'
+        };
       default:
-        return { backgroundColor: '#c5c5c5', color: '#4f4e4f' };
+        return { 
+          backgroundColor: '#e0e0e0', 
+          color: '#4f4e4f',
+          boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
+          border: '1px solid #c5c5c5'
+        };
     }
   };
   return (
@@ -209,22 +224,24 @@ const CommandCell = props => {
   return (
     <td className="k-command-cell">
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+      <div className="command-buttons-container">
       { /* 검진 신청,  검진중 상태 */
         dataItem?.join_status === 0 && (
-          <> 
-            <Button themeColor={'primary'} 
+          <>
+            <Button className="action-button checkup-button" 
               onClick={() => {
                 joinApprove({url:`/v1/dentist/hospital/join/approve/${selectHospitalId}`,body:{dentist_id:`${dataItem?.member_id}`}});
               }}
-              >승인</Button>
-            <Button themeColor={'error'} 
+              ><span className="button-icon">✓</span> 승인</Button>
+            <Button className="action-button consult-button" 
                 onClick={() => {
                   //joinReject({url:`/v1/dentist/hospital/join/reject/${selectHospitalId}`,body:{dentist_id:`${dataItem?.member_id}`}});
               }}
-            >거절</Button>
+            ><span className="button-icon">✕</span> 거절</Button>
           </>
         )
-      } 
+      }
+      </div>
     </td>
   );
 };
@@ -265,9 +282,6 @@ export const MemberManage = (props) => {
       return [];
   }, [data]);
 
-
-
-
   if(isLoading) {
     return <Loading />
   }
@@ -277,8 +291,9 @@ export const MemberManage = (props) => {
     <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
     {/* 소속 의료기관 리스트 */}
       <InlineEditGrid 
+        customClassName="modern-table checkup-grid"
         dataItemKey={DATA_ITEM_KEY}
-        width={"auto"}
+        width={"100%"}
         isShowToolBar={false}
         initialSort={INITIAL_SORT}
         isVisiableCommandCell={false}
@@ -286,25 +301,23 @@ export const MemberManage = (props) => {
         totalFilterable={false}
         totalPageable={true}
         columns={[
-                { type: "text", field: "name", title: `이름`, width:"100px", editable:false, filterable: false, sortable:true,
-                  cells:{data:(props) => <HighlightCell {...props} fontcolor={'blue'} targetValue={''}/>}
+                { type: "text", field: "name", title: `이름`, width:"100px", editable:false, filterable: false, sortable:true, columnMenu:false,
+                  cells:{data:(props) => <NameCustomCell {...props} />}
                 },		
-                { type: "text", field: "email", title: `이메일`, width:"200px", editable:false, filterable: false, sortable:true},		
-                { type: "text", field: "member_type", title: `멤버타입`, width:"100px", editable:false, filterable: false, sortable:true, data: Object.values(memberTypeDef), editable:true  },
-                { type: "text", field: "phone_number", title: `폰번호`,  width:"150px", editable:false, filterable: false, sortable:true },
-                { type: "text", field: "role", title: `권한`,  width:"100px", editable:false, filterable: false, sortable:true,
-                  cells:{data:(props) => <HighlightCell {...props} fontcolor={'red'} targetValue={'관리'}/>}
+                { type: "text", field: "email", title: `이메일`, width:"200px", editable:false, filterable: false, sortable:true, columnMenu:false},		
+                { type: "text", field: "member_type", title: `멤버타입`, width:"100px", editable:false, filterable: false, sortable:true, data: Object.values(memberTypeDef), editable:true, columnMenu:false },
+                { type: "text", field: "phone_number", title: `핸드폰`,  width:"150px", editable:false, filterable: false, sortable:true, columnMenu:false },
+                { type: "text", field: "role", title: `권한`,  width:"100px", editable:false, filterable: false, sortable:true, columnMenu:false,
+                  cells:{data:(props) => <NameCustomCell {...props} />}
                 },
                  
-                { type: "date", field: "created", title: `등록일`, width:"150px", editable:false, filterable: true, sortable:true },
-                { type: "text", field: "join_status_text", title: `소속여부`, width:"100px", editable:false, filterable: false, sortable:true, 
+                { type: "date", field: "created", title: `등록일`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:false },
+                { type: "text", field: "join_status_text", title: `소속여부`, width:"100px", editable:false, filterable: false, sortable:true, columnMenu:false, 
                   cells:{data:(props) => <StatusCustomCell {...props} />}
                 },	
-                { type: "text", field: "", title: ``, width:"200px", editable:false, filterable: false, sortable:false, 
-                  cells:{data:(props) =><CommandCell {...props} />}
+                { type: "text", field: "", title: `작업`, width:"150px", editable:false, filterable: false, sortable:false, columnMenu:false, 
+                  cells:{data:(props) => <CommandCell {...props} />}
                 },
-                //{ type:"approveCommand",  targetField:"join_status"},
-    
         ]} 
         gridData={gridData}
       />

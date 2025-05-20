@@ -80,7 +80,8 @@ export const enMessages = {
         "filterAfterOperator": "Is after",
         "filterBeforeOperator":"Is before",
         "filterBeforeOrEqualOperator":"Is before or equal to",
-        "noRecords":"No records available."
+        "noRecords":"No records available.",
+        "noSchedule":"No schedule available."
     },
     "filter": {
         "eqOperator": "Is equal to",
@@ -254,7 +255,8 @@ export const enMessages = {
         "filterAfterOperator": "Is after",
         "filterBeforeOperator": "Is before",
         "filterBeforeOrEqualOperator": "Is before or equal to",
-        "noRecords": "No records available"
+        "noRecords": "No records available",
+        "noSchedule": "No schedule available"
     },
     "scheduler": {
         "editorValidationRequired": "Field is required.",

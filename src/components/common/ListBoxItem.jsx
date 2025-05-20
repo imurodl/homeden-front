@@ -101,9 +101,9 @@ export const ListBoxItem = (props) => {
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
         {defaultDatas && defaultDatas.length > 0 && (
           <DropDownList 
-            className='ml-2'
+            className='ml-2 homeden-dropdown'
             label={dropDownLabel??"선택"}
-            style={{width: '95%', height: '35px'}} 
+            style={{width: '95%'}} 
             data={defaultDatas} 
             value={null}
             skipDisabledItems={true} 
@@ -112,11 +112,11 @@ export const ListBoxItem = (props) => {
         )}
 
         <TextBox 
-          className='mt-2 mb-2'
+          className='mt-2 mb-2 homeden-textbox'
           style={{width: '95%',marginLeft: 10}} 
           value={addItem} 
           onChange={addItemChange}
-          suffix={() => (					
+          suffix={() => (				
             <>
               {addItem !== EMPTY_VALUE && (
                 <InputClearValue onClick={()=>{setaddItem(EMPTY_VALUE);}} >
@@ -131,6 +131,7 @@ export const ListBoxItem = (props) => {
           )}
         />
         <ListBox
+          className='homeden-listbox'
           style={{ height: 165, width: `95%`, marginLeft: 10 }}
           data={itemList}
           textField={textField??"name"}

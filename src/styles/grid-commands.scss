@@ -1,0 +1,115 @@
+// 커맨드 셀 버튼 스타일 개선
+.k-command-cell {
+  display: flex;
+  gap: 8px;
+  
+  .k-button {
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+    text-transform: none;
+    
+    // 기본 버튼 (편집)
+    &.k-primary {
+      background: linear-gradient(135deg, #3a55da, #282f89);
+      border: none;
+      box-shadow: 0 2px 4px rgba(58, 85, 218, 0.2);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 6px rgba(58, 85, 218, 0.25);
+      }
+    }
+    
+    // 취소 버튼
+    &.k-secondary {
+      background-color: #e9ecef;
+      color: #495057;
+      border: none;
+      
+      &:hover {
+        background-color: #dee2e6;
+      }
+    }
+    
+    // 삭제 버튼
+    &.k-error {
+      background: linear-gradient(135deg, #ff6358, #d63934);
+      border: none;
+      box-shadow: 0 2px 4px rgba(255, 99, 88, 0.2);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 6px rgba(255, 99, 88, 0.25);
+      }
+    }
+    
+    // 경고 버튼
+    &.k-warning {
+      background: linear-gradient(135deg, #ffc107, #f59f00);
+      border: none;
+      box-shadow: 0 2px 4px rgba(255, 193, 7, 0.2);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 6px rgba(255, 193, 7, 0.25);
+      }
+    }
+  }
+}
+
+// 검진 그리드의 커맨드 버튼 컨테이너 스타일
+.command-buttons-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+
+  .action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 100px;
+  }
+  
+  .button-icon {
+    font-size: 14px;
+    display: inline-block;
+    margin-right: 2px;
+  }
+}
+
+// 검진 그리드의 특화 버튼 스타일
+.checkup-button {
+  background-color: #e3f2fd !important;
+  color: #1565c0 !important;
+  border: none !important;
+  box-shadow: 0 2px 5px rgba(21, 101, 192, 0.15) !important;
+  font-weight: 600 !important;
+}
+
+.edit-button {
+  background-color: #e8f5e9 !important;
+  color: #2e7d32 !important;
+  border: none !important;
+  box-shadow: 0 2px 5px rgba(46, 125, 50, 0.15) !important;
+  font-weight: 600 !important;
+}
+
+.consult-button {
+  background-color: #ffebee !important;
+  color: #c62828 !important;
+  border: none !important;
+  box-shadow: 0 2px 5px rgba(198, 40, 40, 0.15) !important;
+  font-weight: 600 !important;
+}
+
+.plan-button {
+  background-color: #f3e5f5 !important;
+  color: #6a1b9a !important;
+  border: none !important;
+  box-shadow: 0 2px 5px rgba(106, 27, 154, 0.15) !important;
+  font-weight: 600 !important;
+} 

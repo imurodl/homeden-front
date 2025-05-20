@@ -156,7 +156,7 @@ const IMAGE_PANEL_HEIGHT = "500px";
               {/* 답변 이미지 & 답변 내용 */}
               <EditorCustom2 
                 ref={editorRef}
-                data={reportData?.answer} 
+                data={typeof reportData?.answer === 'string' ? reportData?.answer : reportData?.answer?.content || ''} 
                 editable={true}
                 showSaveButton={false}
                 onSave={saveAnswer} 

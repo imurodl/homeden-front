@@ -63,8 +63,8 @@
   return (
     <>
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: true})}/>
-      <Card className='mx-2' style={{width: '95%'}} type="warning">
-        <CardHeader className="trans-card-header">
+      <Card className="card-container" style={{width: '95%', margin: '10px'}}>
+        <CardHeader>
         <CardTitle>소속 멤버 리스트</CardTitle>
         </CardHeader>
         <CardBody className='d-flex flex-wrap justify-content-start flex-wrap'> 
@@ -80,6 +80,24 @@
  const DATA_ITEM_KEY = "id";
  const INITIAL_SORT = [ { field: "name", dir: "acs"}];
 
+/* 가입 대기 수 컬러 처리 */
+const CustomCell = props => {
+  return (
+    <td {...props.tdProps} colSpan={1} >
+      {props?.dataItem?.pending_member_count > 0 ? (
+        <span className="badge-span" style={{
+          backgroundColor: '#ffebee', 
+          color: '#c62828',
+          boxShadow: '0 2px 4px rgba(198, 40, 40, 0.15)',
+          border: '1px solid #ef9a9a'
+        }}>
+          {props.children}
+        </span>
+      ) : (props.children)}
+    </td>
+  )
+};
+
 export const MyManageHospitals = (props) => {
   const localizationService = useLocalization();
   const {loginInfo} = useLoginInfoStore();                //로그인정보
@@ -92,30 +110,18 @@ export const MyManageHospitals = (props) => {
       }
       return [];
   }, [manageHospitals]);
-
-  /* 가입 대기 수 컬러 처리 */
-  const CustomCell = props => {
-    return (
-      <td {...props.tdProps} colSpan={1} >
-        {props?.dataItem?.pending_member_count > 0 ? (
-          <span className="px-3" style={{color: 'white', backgroundColor: 'var(--kendo-color-error)'}}>
-            {props.children}
-          </span>
-        ) : (props.children)}
-      </td>
-    )
-  };
     
   console.log("ccc",gridData);
 
 
   return  (
-    <Card className="m-0 p-0" style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}}>
+    <Card className="card-container">
      <CardBody className='d-flex flex-wrap justify-content-start'> 
     {/* 소속 의료기관 리스트 */}
       <DetailGrid 
+        customClassName="modern-table checkup-grid"
         dataItemKey={DATA_ITEM_KEY}
-        width={"auto"}
+        width={"100%"}
         isShowToolBar={false}
         initialSort={INITIAL_SORT}
         isVisiableCommandCell={false}
@@ -138,12 +144,13 @@ export const MyManageHospitals = (props) => {
         />
     </CardBody>
     <CardFooter>
-    <section>
-          <p className='m-1'>* 의사 & 의료기관의 관리자 권한 보유자 조회 가능 (스텝도 포함할지 결정 필요)</p>
-          <p className='m-1'>* 병원의 세부내역 수정 여부 고려 (시스템 운영자가 확인 후 승인하는데 승인 이후 의사가 다르게 변경하는 경우...) </p>
-          <p className='m-1'>* 멤버 관리 - 소속 신청 승인/ 거절 </p>
-          <p className='m-1'>* 멤버의 권한 수정 (일반/관리) </p>
-        </section>  
+    <div className="notice-container">
+      <h4 className="notice-title">안내사항</h4>
+      <ul className="notice-list">
+        <li>의사 & 의료기관의 관리자 권한 보유자가 조회 가능합니다.</li>
+        <li>멤버 관리 탭에서 소속 신청 승인/거절 및 멤버 권한을 관리할 수 있습니다.</li>
+      </ul>
+    </div>
     </CardFooter>
     </Card>
   );

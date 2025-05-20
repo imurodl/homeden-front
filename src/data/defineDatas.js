@@ -1,5 +1,3 @@
-
-
 import { logoutIcon, userIcon, replaceSingleIcon } from "@progress/kendo-svg-icons";
 
 export const backImageUrl =  `${process.env.PUBLIC_URL}/front_resource/background/base.jpeg`; 
@@ -26,8 +24,8 @@ export const userSideItems = [
 
 export const leftSideItems = [
 	//{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
-	{ name: 'a', text: '치아 상담', type: 'image', image: 'calll_healthcare_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
-	{ name: 'b', text: '원내검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
+	{ name: 'a', text: '치아 상담', type: 'image', image: 'dentist_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
+	{ name: 'b', text: '스마트검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
 	//{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
 	{ name: 'management', text: '관리', type: 'image', image: 'setting2_icon.svg', route: '/main/hpmanagement',  selected: false, auth:["D","S"] },
 	{ separator: true},

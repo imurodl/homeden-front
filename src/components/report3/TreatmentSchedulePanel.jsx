@@ -6,7 +6,7 @@
  * 일정의 추가 및 일정 수정 및 삭제 처리
  *-------------------------------------------------------------------------------------------
  */
-import React from 'react';
+import React, { useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Card,
@@ -23,11 +23,65 @@ import {
   useGet, usePut,useDelete,usePost,
   getFormatDate,
 } from 'libs';
+import { Button } from '@progress/kendo-react-buttons';
 
 
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "treatment_date", dir: "asc"}];
 
+// 날짜 입력을 위한 커스텀 셀 (달력 아이콘 없는 버전)
+const SimpleDateCell = (props) => {
+  const value = props?.dataItem[props?.field];
+  
+  const handleChange = (event) => {
+    const makeEvent = {dataItem:props?.dataItem, field:props?.field, value: event.target.value};
+    props?.onChange(makeEvent);
+  }
+  
+  return (
+    <td {...props.tdProps}>
+      {(props?.dataItem?.inEdit) ? (
+        <input 
+          type="date" 
+          className="k-input k-textbox" 
+          value={value ? value.replace(/\//g, '-') : ''} 
+          onChange={handleChange}
+          style={{width: '100%'}}
+        />
+      ) : (
+        <span>{value}</span>
+      )}
+    </td>
+  );
+};
+
+// 설명란을 위한 커스텀 셀 (세로 길이 조절)
+const DescriptionInputCell = (props) => {
+  const value = props?.dataItem[props?.field];
+  
+  const handleChange = (event) => {
+    const makeEvent = {dataItem:props?.dataItem, field:props?.field, value: event.target.value};
+    props?.onChange(makeEvent);
+  }
+  
+  return (
+    <td {...props.tdProps}>
+      {(props?.dataItem?.inEdit) ? (
+        <input 
+          type="text" 
+          className="k-input k-textbox description-input" 
+          value={value || ''} 
+          onChange={handleChange}
+          style={{width: '100%', height: '26px'}}
+        />
+      ) : (
+        <div className="description-cell-content">
+          {value}
+        </div>
+      )}
+    </td>
+  );
+};
 
 /* 예상치료 종료 시기 리스트 판넬 */
 export const TreatmentSchedulePanel = React.memo((props) => {
@@ -35,6 +89,7 @@ export const TreatmentSchedulePanel = React.memo((props) => {
   const [msg, setMsg] = React.useState({visible:false});
   const [dataList, setDataList] = React.useState([]);
   const queryClient = useQueryClient();
+  const gridRef = useRef(null);
 
 
   const handleSuccess = React.useCallback((title, message) => {
@@ -127,35 +182,51 @@ const saveRecord = React.useCallback((dataItem) => {
   }
 }, [insertExpectSchedule, updateExpectSchedule, reportId]);
 
-
 return (
-  <Card className="m-2" style={{width: width}} type="warning">
+  <Card className="m-2" style={{width: width}}>
     <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-    <CardHeader className="trans-card-header">  
-      <CardTitle className="d-flex flex-row justify-content-between align-items-center">
-        <h5>
-        <SvgIcon icon={calendarDateIcon} themeColor={'primary'} />
-        <span className='ml-2'>예상치료 종료 시기</span>
-        </h5>
-        </CardTitle>
+    <CardHeader className="panel-header p-3" 
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: '#f8f9fa',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+            borderRadius: '8px 8px 0 0',
+            height: '64px'
+          }}
+      >  
+      <div className="header-title-container">
+        <h4 className="header-title">예상치료 종료 시기</h4>
+        <div className="header-divider"></div>
+        <div className="header-subtitle">치료 일정 관리</div>
+        <SvgIcon icon={calendarDateIcon} className="header-icon" style={{marginLeft: '8px'}} />
+      </div>
+      <div className='ml-auto'>
+        <Button type="button" themeColor='primary' fillMode={'outline'} size={'small'} onClick={() => gridRef.current && gridRef.current.addNew()}>일정 추가</Button>
+      </div>
     </CardHeader>
-    <CardBody className='pt-0 -flex flex-column w-100'>
+    <CardBody className='pt-0 d-flex flex-column w-100'>
     
       <InlineEditGrid 
+        ref={gridRef}
         dataItemKey={DATA_ITEM_KEY}
         initialSort={INITIAL_SORT}
-        width={"auto"}
-        isShowToolBar={true}
+        width={"100%"}
+        isShowToolBar={false}
         totalFilterable={false}
         totalPageable={false}    
         columns={[
-          { type: "text", field: "treatment_date", title: `일정`, width:"160px", editable:true, filterable: false, sortable:false, 
+          { type: "text", field: "treatment_date", title: `일정`, width:"120px", editable:true, filterable: false, sortable:false, 
             cells:{
-              data:(props) => <DateCell {...props} />
+              data:(props) => <SimpleDateCell {...props} />
             }
           },
-          { type: "text", field: "description", title: `설명`, width:"200px", editable:true, filterable: false, sortable:true, columnMenu:false},
-          { type: "commandStyle2", field: "", title: ``, width:"130px", editable:false, filterable: false, sortable:false, onlyEdit:false}
+          { type: "text", field: "description", title: `설명`, width:"220px", editable:true, filterable: false, sortable:true, columnMenu:false,
+            cells:{
+              data:(props) => <DescriptionInputCell {...props} />
+            }
+          },
+          { type: "commandStyle2", field: "", title: ``, width:"110px", editable:false, filterable: false, sortable:false, onlyEdit:false}
         ]}
         gridData={dataList}
         emptyItem={{ id:null, treatment_date: getFormatDate( new Date(),"yyyy/MM/dd"), description: "" }}
@@ -164,8 +235,200 @@ return (
         onInsert={saveRecord}
         onUpdate={saveRecord}
         onDelete={removeRecord}
+        customClassName={"treatment-schedule-grid"}
+        noRecords={() => (
+          <div className="empty-schedule-container">
+            <div className="empty-icon">
+              <SvgIcon icon={calendarDateIcon} />
+            </div>
+            <div className="empty-text">등록된 일정이 없습니다</div>
+            <Button 
+              themeColor='primary' 
+              fillMode={'outline'} 
+              size='small' 
+              className="empty-add-button"
+              onClick={() => gridRef.current && gridRef.current.addNew()}
+            >
+              일정 추가하기
+            </Button>
+          </div>
+        )}
       />          
     </CardBody>
+
+    <style>
+      {`
+        .header-title-container {
+          display: flex;
+          align-items: center;
+          height: 100%;
+        }
+        .header-title {
+          font-weight: 600;
+          color: #333;
+          margin: 0;
+          font-size: 18px;
+          letter-spacing: -0.01em;
+        }
+        .header-divider {
+          width: 1px;
+          height: 24px;
+          background-color: #ddd;
+          margin: 0 12px;
+        }
+        .header-subtitle {
+          color: #666;
+          font-size: 14px;
+          font-weight: 400;
+        }
+        .header-icon {
+          color: var(--kendo-color-primary);
+        }
+        
+        /* 그리드 표 스타일 개선 */
+        .treatment-schedule-grid.k-grid {
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+          overflow: hidden;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        
+        .treatment-schedule-grid.k-grid .k-table-th {
+          background-color: #f5f7f9;
+          font-weight: 600;
+          color: #333;
+          padding: 8px 6px;
+          border-bottom: 1px solid #e2e8f0;
+          height: 36px;
+          font-size: 13px;
+        }
+        
+        .treatment-schedule-grid.k-grid tbody tr {
+          transition: background-color 0.2s ease;
+        }
+        
+        .treatment-schedule-grid.k-grid tbody tr:hover {
+          background-color: #f8f9fa;
+        }
+        
+        .treatment-schedule-grid.k-grid td {
+          padding: 6px;
+          vertical-align: middle;
+          border-color: #edf2f7;
+          height: 36px;
+          font-size: 13px;
+        }
+        
+        .treatment-schedule-grid.k-grid .k-button {
+          border-radius: 4px;
+          transition: all 0.2s;
+          padding: 3px 6px;
+          font-size: 12px;
+          line-height: 1.2;
+        }
+        
+        .treatment-schedule-grid.k-grid .k-button:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* 편집/삭제 버튼 스타일 개선 */
+        .treatment-schedule-grid.k-grid .k-command-cell .k-button {
+          margin: 0 2px;
+          min-width: 30px;
+        }
+        
+        .treatment-schedule-grid.k-grid .k-command-cell {
+          text-align: center !important;
+          white-space: nowrap;
+          padding: 3px 6px !important;
+        }
+        
+        .treatment-schedule-grid.k-grid .k-command-cell .btn-actions-container {
+          display: flex;
+          justify-content: center;
+        }
+        
+        .treatment-schedule-grid.k-grid .k-command-cell .edit-btn,
+        .treatment-schedule-grid.k-grid .k-command-cell .delete-btn,
+        .treatment-schedule-grid.k-grid .k-command-cell .cancel-btn {
+          padding: 2px 6px;
+          font-size: 12px;
+        }
+        
+        /* 입력 필드 개선 */
+        .treatment-schedule-grid.k-grid input, 
+        .treatment-schedule-grid.k-grid .k-input, 
+        .treatment-schedule-grid.k-grid .k-dropdown {
+          border-radius: 4px;
+          border-color: #e2e8f0;
+          height: 26px;
+          min-height: 26px;
+          padding: 0 6px;
+          font-size: 13px;
+          box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        /* 설명 셀 스타일 - 말줄임표 적용 */
+        .description-cell-content {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+          display: block;
+        }
+        
+        /* 모든 셀의 높이 통일 */
+        .treatment-schedule-grid.k-grid tr {
+          height: 36px;
+        }
+        
+        .treatment-schedule-grid.k-grid tr.k-grid-edit-row {
+          height: 36px;
+        }
+        
+        /* 빈 상태 스타일 추가 */
+        .empty-schedule-container {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 30px 0;
+          background-color: #f8fafc;
+          border-radius: 8px;
+        }
+        
+        .empty-icon {
+          width: 50px;
+          height: 50px;
+          background-color: #fff;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 16px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        
+        .empty-icon svg {
+          color: var(--kendo-color-primary);
+          width: 24px;
+          height: 24px;
+          opacity: 0.8;
+        }
+        
+        .empty-text {
+          font-size: 14px;
+          color: #718096;
+          margin-bottom: 16px;
+        }
+        
+        .empty-add-button {
+          padding: 6px 12px;
+          font-size: 13px;
+        }
+      `}
+    </style>
   </Card>
   );
 });

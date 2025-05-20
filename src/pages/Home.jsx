@@ -14,204 +14,681 @@
  * 멤버타입에 따라 가입 단계 변경
  *-------------------------------------------------------------------------------------------
  */
- import React from 'react';
- import { useNavigate } from 'react-router-dom';
- import { AppBar, AppBarSection, AppBarSpacer } from '@progress/kendo-react-layout';
- import { Card, CardHeader, CardTitle, CardBody, CardImage, CardSubtitle } from '@progress/kendo-react-layout';
- import { Button } from '@progress/kendo-react-buttons';
- import { Slide,Push  } from '@progress/kendo-react-animation';
- import { logoUrl } from 'data/defineDatas';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { logoUrl } from 'data/defineDatas';
+import { useInView } from 'react-intersection-observer';
 
-
-
- const bgGradient = {
-  item1: "#3a55da", //앞-offset 0
-  item2: "#282f89", //앞-offset 1
-  item3: "#5777ea", //뒤-offset 0
-  item4: "#FF6358", //뒤-offset 1
-};
- 
- export const Home = () => {
+export const Home = () => {
   const navigate = useNavigate();
+  
+  // 인터섹션 옵저버 설정으로 스크롤 애니메이션 효과 구현
+  const { ref: heroRef, inView: heroInView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const { ref: featureRef1, inView: feature1InView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const { ref: featureRef2, inView: feature2InView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const { ref: featureRef3, inView: feature3InView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const { ref: ctaRef, inView: ctaInView } = useInView({ threshold: 0.1, triggerOnce: true });
 
-  const ref1 = React.useRef(null);
-  const ref2 = React.useRef(null);
-  const ref3 = React.useRef(null);
+  return (
+    <div className="home-container">
+      {/* 네비게이션 바 */}
+      <nav className="navbar">
+        <div className="navbar-logo">
+          <img src={logoUrl} alt="홈덴 로고" />
+        </div>
+        <div className="navbar-links">
+          <button className="btn-login" onClick={() => navigate('/signin')}>로그인</button>
+          <button className="btn-signup" onClick={() => navigate('/signup')}>신규가입</button>
+        </div>
+      </nav>
 
-  const inView1 = true;
-  const inView2 = true;
-  const inView3 = true;
+      {/* 히어로 섹션 */}
+      <section ref={heroRef} className={`hero-section ${heroInView ? 'fade-in' : ''}`}>
+        <div className="hero-content">
+          <h1>단골치과와 환자를 잇다</h1>
+          <p className="hero-subtitle">미소가 아름다운 건강한 삶을 위한 현명한 선택</p>
+          <div className="hero-cta">
+            <button className="btn-primary" onClick={() => navigate('/signup')}>시작하기</button>
+            <button className="btn-secondary" onClick={() => {
+              document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+            }}>더 알아보기</button>
+          </div>
+        </div>
+        <div className="hero-graphic">
+          <div className="hero-shape"></div>
+        </div>
+      </section>
 
- 
-   return (
-   <div>
-    {/* top bar */}
-    <AppBar 
-      //themeColor={`inherit`} 
-      positionMode={`sticky`}
-      style={{backgroundColor: `#ffffff`}}
-    >
-      <AppBarSection>
-        <img src={`${logoUrl}`} alt={'logo'} width={250} />
-      </AppBarSection>	
-      <AppBarSpacer style={{ width: 100 }} />
-      <AppBarSection>
-        
-      </AppBarSection>
-      <AppBarSpacer />
-      <AppBarSection>
-        <Button className="mx-2" type="button" fillMode={'outline'}themeColor={'primary'} onClick={()=>navigate("/signin")}>로그인</Button>
-        <Button className="mx-2" type="button" themeColor={'primary'} onClick={()=>navigate("/signup")}>신규가입 </Button>         
-      </AppBarSection>
-    </AppBar> 
-
-    {/* top background image */}
-    <div className="top-image-wrapper">
-        <svg shapeRendering="geometricPrecision" textRendering="geometricPrecision" viewBox="0 0 877 455">
-          <defs>
-          <linearGradient id="c" x1="-215.96" x2="-193.81" y1="3.9321" y2="481.35" gradientTransform="translate(0)" gradientUnits="userSpaceOnUse">
-            <stop stopColor={bgGradient.item1} offset="0"/>
-            <stop stopColor={bgGradient.item2} offset="1"/>
-          </linearGradient>
-          <linearGradient id="b" x1="193" x2="189.69" y1="110.04" y2="467.14" gradientTransform="translate(0)" gradientUnits="userSpaceOnUse">
-          <stop stopColor={bgGradient.item3} offset="0"/>
-          <stop stopColor={bgGradient.item4} offset="1"/>
-          </linearGradient>
-          </defs>
-          <g clipPath="url(#a)" transform="scale(-1, -1)" style={{transformOrigin: `50% 50%`}}>
-              <path d="m508 252.23c-19.813 7.858-44.698 9.642-67.066 4.808l-372.33-80.47c-7.925-1.743-16.67-2.659-25.545-2.676h-347.11c-11.369-0.043-22.465-1.524-31.943-4.263l-227.01-63.749v349.12h1440v-349.12l-369 146.35z" fill="url(#c)"/>
-              <path transform="translate(0 -1.2096)" d="m614.43 65.522c-21.739-4.7239-45.629-2.7433-64.836 5.3758l-144.06 60.901c-19.56 8.268-43.951 10.162-65.973 5.121l-266.89-61.085c-7.7988-1.8116-16.334-2.7596-24.984-2.775h-341.68c-18.461 0-36.273 4.4105-50.027 12.387l-218.98 127v242.56h1440v-332.44l-262.57-57.043z" fill="url(#b)" opacity=".237"/>
-              <clipPath id="a">
-                <rect width="1000" height="1000" rx="0" ry="0" fill="#fff"/>
-              </clipPath>
-          </g>
-        </svg>
-    </div>
-
-    {/* intro body */}
-    <div className='info-page d-flex flex-column align-items-center justify-content-center'>
-        <div className='section-1 my-5 text-center'>
-          <h1>단골치과와 환자를 잇다.</h1>
+      {/* 특징 섹션 */}
+      <section id="features" className="features-section">
+        <div className="section-title">
+          <h2>HomeDen의 특별한 기능</h2>
+          <p>디지털 솔루션으로 치과 건강 관리의 새 시대를 열어갑니다</p>
         </div>
         
-        
-          <div ref={ref1} className="my-5 intro-card" >
-          <Slide>
-          { inView1 ? 
-            (
-              <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                <div className="d-flex m-3" style={{width:`400px`}}>
-                  <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro2.jpeg`} style={{maxWidth:`400px`}}/>
-                </div>
-                <div className="m-3 k-vbox" style={{width:`500px`}}>
-                  <CardHeader>
-                  <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>AI로 간편해진 비대면 구강검진</CardTitle>
-                  <CardSubtitle></CardSubtitle>
-                  </CardHeader>
-                  <CardBody>
-                    <span className='intro-ep'><p>한 번의 촬영으로 간편하고 정확하게.</p></span>
-                    홈덴의 AI 구강 검진과 치과 전문의 이중 검진으로 빠르고 신뢰할 수 있는 비대면 진료를 경험하세요.
-                    (서비스: 국가구강검진 & 비대면 정기검진)
-                  </CardBody>
-                </div>
-              </Card>               
-            ) : null
-          }
-          </Slide>
+        {/* 특징 1 */}
+        <div 
+          ref={featureRef1} 
+          className={`feature-card ${feature1InView ? 'slide-in-right' : ''}`}
+        >
+          <div className="feature-image">
+            <img 
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro2.jpeg`} 
+              alt="AI 구강검진" 
+            />
           </div>
+          <div className="feature-content">
+            <h2>AI로 간편해진 비대면 구강검진</h2>
+            <p className="feature-highlight">한 번의 촬영으로 간편하고 정확하게.</p>
+            <p>홈덴의 AI 구강 검진과 치과 전문의 이중 검진으로 빠르고 신뢰할 수 있는 비대면 진료를 경험하세요.</p>
+            <p className="feature-note">(서비스: 국가구강검진 & 비대면 정기검진)</p>
+          </div>
+        </div>
+
+        {/* 특징 2 */}
+        <div 
+          ref={featureRef2} 
+          className={`feature-card reverse ${feature2InView ? 'slide-in-left' : ''}`}
+        >
+          <div className="feature-content">
+            <h2>공정하고 착한 치과 플랫폼</h2>
+            <p>홈덴은 과도한 홍보 경쟁 대신 <span className="feature-highlight">좋은 진료와 체계적인 관리</span>로 인정받는 동네치과를 공정하게 소개합니다.</p>
+            <p>단골 환자와의 신뢰를 쌓고, 지속 가능한 성장을 함께하세요.</p>
+          </div>
+          <div className="feature-image">
+            <img 
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro3.jpeg`} 
+              alt="공정한 치과 플랫폼" 
+            />
+          </div>
+        </div>
+
+        {/* 특징 3 */}
+        <div 
+          ref={featureRef3} 
+          className={`feature-card ${feature3InView ? 'slide-in-right' : ''}`}
+        >
+          <div className="feature-image">
+            <img 
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro4.jpeg`} 
+              alt="디지털 소통" 
+            />
+          </div>
+          <div className="feature-content">
+            <h2>디지털화로 편리한 소통과 관리</h2>
+            <p>검진부터 상담, 치료계획, 문서 발송까지 모든 과정을 디지털로 통합하여 병원 업무를 간소화하고 환자와의 실시간 소통을 지원합니다.</p>
+            <p>환자의 만족도를 높이고, 꾸준한 재방문을 유도할 수 있습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 통계 섹션 */}
+      <section className="stats-section">
+        <div className="stats-container">
+          <div className="stat-item">
+            <h3>98%</h3>
+            <p>환자 만족도</p>
+          </div>
+          <div className="stat-item">
+            <h3>250+</h3>
+            <p>협력 치과</p>
+          </div>
+          <div className="stat-item">
+            <h3>50,000+</h3>
+            <p>검진 건수</p>
+          </div>
+        </div>
+      </section>
       
-          <div ref={ref2} className="my-5 intro-card" >
-          <Slide>
-          { inView2 ? 
-            (
-              <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                <div className="m-3 k-vbox" style={{width:`500px`}}>
-                  <CardHeader>
-                  <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>공정하고 착한 치과 플랫폼</CardTitle>
-                  <CardSubtitle></CardSubtitle>
-                  </CardHeader>
-                  <CardBody>
-                    홈덴은 과도한 홍보 경쟁 대신  <span className='intro-ep'>좋은 진료와 체계적인 관리</span>로 인정받는 동네치과를 공정하게 소개합니다.
-                    단골 환자와의 신뢰를 쌓고, 지속 가능한 성장을 함께하세요
-
-                  </CardBody>
-                </div>
-                <div className="d-flex m-3" style={{width:`400px`}}>
-                  <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro3.jpeg`} style={{maxWidth:`400px`}}/>
-                </div>
-              </Card>               
-            ) : null
-          }
-          </Slide>
+      {/* CTA 섹션 */}
+      <section ref={ctaRef} className={`cta-section ${ctaInView ? 'fade-in' : ''}`}>
+        <div className="cta-content">
+          <h2>지금 HomeDen과 함께 시작하세요</h2>
+          <p>더 나은 치과 경험을 위한 첫 걸음입니다</p>
+          <button className="btn-primary" onClick={() => navigate('/signup')}>
+            무료로 시작하기
+          </button>
+        </div>
+      </section>
+      
+      {/* 푸터 영역 */}
+      <footer className="footer">
+        <div className="footer-content">
+          <div className="footer-logo">
+            <img src={logoUrl} alt="홈덴 로고" />
           </div>
-
-          <div ref={ref3} className="m-5 intro-card" >
-          <Push>
-          { inView3 ? 
-            (
-              <Card className="d-flex flex-wrap justify-content-center" orientation="horizontal">
-                <div className="d-flex m-3" style={{width:`400px`}}>
-                  <CardImage className="k-rounded-xxl" src={`${process.env.PUBLIC_URL}/front_resource/background/intro4.jpeg`} style={{maxWidth:`400px`}}/>
-                </div>                  
-                <div className="m-3 k-vbox" style={{width:`500px`}}>
-                  <CardHeader>
-                  <CardTitle style={{fontSize: `32px`, fontWeight: `bold`, color: `#000000`}}>디지털화로 편리한 소통과 관리</CardTitle>
-                  <CardSubtitle></CardSubtitle>
-                  </CardHeader>
-                  <CardBody>
-                    <p>검진부터 상담, 치료계획, 문서 발송까지 모든 과정을 디지털로 통합하여 병원 업무를 간소화하고 환자와의 실시간 소통을 지원합니다.</p>
-                    <p>환자의 만족도를 높이고, 꾸준한 재방문을 유도할 수 있습니다.</p>
-
-                  </CardBody>
-                </div>
-
-              </Card>               
-            ) : null
-          }
-          </Push>
-
+          <div className="footer-links">
+            <div className="footer-column">
+              <h4>서비스</h4>
+              <ul>
+                <li>치과 검진</li>
+                <li>치과 상담</li>
+                <li>치료 계획</li>
+              </ul>
+            </div>
+            <div className="footer-column">
+              <h4>회사</h4>
+              <ul>
+                <li>소개</li>
+                <li>연락처</li>
+                <li>채용</li>
+              </ul>
+            </div>
+            <div className="footer-column">
+              <h4>법률</h4>
+              <ul>
+                <li>개인정보 보호정책</li>
+                <li>이용약관</li>
+              </ul>
+            </div>
           </div>
+        </div>
+        <div className="footer-bottom">
+          <p>&copy; 2023 홈덴. 모든 권리 보유.</p>
+        </div>
+      </footer>
 
-
-    </div>    
-
-    <style>
-      {` 
-        .info-page .section-1 {
-            z-index: 1;
+      <style jsx="true">{`
+        /* 기본 스타일 및 리셋 */
+        .home-container {
+          font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          color: #333;
+          margin: 0;
+          padding: 0;
+          overflow-x: hidden;
+          width: 100%;
         }
-        .info-page .section-1 h1 {
-          font-size: 71px;
-          color:#45dbe3;
+
+        /* 네비게이션 바 */
+        .navbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 1rem 5%;
+          background-color: #ffffff;
+          position: sticky;
+          top: 0;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+          z-index: 100;
+        }
+
+        .navbar-logo img {
+          height: 2.5rem;
+        }
+
+        .navbar-links {
+          display: flex;
+          gap: 1rem;
+        }
+
+        .btn-login, .btn-signup {
+          border: none;
+          padding: 0.6rem 1.2rem;
+          border-radius: 0.5rem;
           font-weight: 500;
-          z-index: 1;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.2s ease;
         }
-        .info-page .section-1 h2 {
-          font-size: 38px;
-          font-weight: 200;
-          margin-bottom: 53px;
+
+        .btn-login {
+          background-color: transparent;
+          color: #5B6DCD;
+          border: 1px solid #5B6DCD;
         }
-        .intro-ep {
-          font-weight: bold;
-          color: blueviolet;
+
+        .btn-login:hover {
+          background-color: rgba(91, 109, 205, 0.05);
         }
-    
-        @media (max-width: 1000px) {
-          .info-page .section-1 h1 {
-            font-size: 45px;
-            font-weight: 400;
+
+        .btn-signup {
+          background-color: #5B6DCD;
+          color: white;
+        }
+
+        .btn-signup:hover {
+          background-color: #4A5BB8;
+        }
+
+        /* 히어로 섹션 */
+        .hero-section {
+          display: flex;
+          height: calc(100vh - 4.5rem);
+          min-height: 600px;
+          position: relative;
+          overflow: hidden;
+          padding: 0 5%;
+        }
+
+        .hero-content {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          z-index: 2;
+          max-width: 600px;
+          opacity: 0;
+          transform: translateY(20px);
+          transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .hero-section.fade-in .hero-content {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .hero-content h1 {
+          font-size: 3.5rem;
+          font-weight: 700;
+          margin-bottom: 1.5rem;
+          color: #2D3142;
+          line-height: 1.2;
+          background: linear-gradient(135deg, #5B6DCD 0%, #56CCF2 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+          font-size: 1.5rem;
+          color: #666;
+          margin-bottom: 2.5rem;
+          line-height: 1.5;
+        }
+
+        .hero-cta {
+          display: flex;
+          gap: 1rem;
+        }
+
+        .btn-primary, .btn-secondary {
+          padding: 0.8rem 1.8rem;
+          border-radius: 0.5rem;
+          font-weight: 600;
+          font-size: 1rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          border: none;
+        }
+
+        .btn-primary {
+          background-color: #5B6DCD;
+          color: white;
+        }
+
+        .btn-primary:hover {
+          background-color: #4A5BB8;
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(91, 109, 205, 0.2);
+        }
+
+        .btn-secondary {
+          background-color: transparent;
+          color: #5B6DCD;
+          border: 1px solid #5B6DCD;
+        }
+
+        .btn-secondary:hover {
+          background-color: rgba(91, 109, 205, 0.05);
+          transform: translateY(-2px);
+        }
+
+        .hero-graphic {
+          flex: 1;
+          position: relative;
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+        }
+
+        .hero-shape {
+          position: absolute;
+          top: 0;
+          right: -10%;
+          width: 120%;
+          height: 120%;
+          background: linear-gradient(135deg, #5B6DCD 0%, #56CCF2 100%);
+          border-radius: 0 0 0 50%;
+          transform: translateY(-20%);
+        }
+
+        /* 특징 섹션 */
+        .features-section {
+          padding: 5rem 5%;
+          display: flex;
+          flex-direction: column;
+          gap: 7rem;
+        }
+        
+        .section-title {
+          text-align: center;
+          margin-bottom: 3rem;
+        }
+        
+        .section-title h2 {
+          font-size: 2.5rem;
+          font-weight: 700;
+          color: #2D3142;
+          margin-bottom: 1rem;
+        }
+        
+        .section-title p {
+          font-size: 1.2rem;
+          color: #666;
+          max-width: 600px;
+          margin: 0 auto;
+        }
+
+        .feature-card {
+          display: flex;
+          gap: 3rem;
+          opacity: 0;
+          transition: all 1s ease;
+        }
+
+        .feature-card.slide-in-right {
+          opacity: 1;
+          animation: slideInRight 1s ease forwards;
+        }
+
+        .feature-card.slide-in-left {
+          opacity: 1;
+          animation: slideInLeft 1s ease forwards;
+        }
+
+        @keyframes slideInRight {
+          from {
+            opacity: 0;
+            transform: translateX(-50px);
           }
-          .intro-card {
-            width: min-content;
+          to {
+            opacity: 1;
+            transform: translateX(0);
           }
-          .intro-card .k-card-title {
+        }
+
+        @keyframes slideInLeft {
+          from {
+            opacity: 0;
+            transform: translateX(50px);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+
+        .feature-card.reverse {
+          flex-direction: row-reverse;
+        }
+
+        .feature-image {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+        }
+
+        .feature-image::after {
+          content: '';
+          position: absolute;
+          top: 20px;
+          left: 20px;
+          width: 100%;
+          height: 100%;
+          border-radius: 1rem;
+          background-color: rgba(91, 109, 205, 0.1);
+          z-index: -1;
+        }
+
+        .feature-image img {
+          width: 100%;
+          max-width: 500px;
+          height: auto;
+          border-radius: 1rem;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          object-fit: cover;
+        }
+
+        .feature-content {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        .feature-content h2 {
+          font-size: 2.2rem;
+          font-weight: 700;
+          margin-bottom: 1.5rem;
+          color: #2D3142;
+        }
+
+        .feature-highlight {
+          color: #5B6DCD;
+          font-weight: 600;
+          font-size: 1.2rem;
+          margin-bottom: 1rem;
+        }
+
+        .feature-content p {
+          font-size: 1.1rem;
+          line-height: 1.6;
+          color: #4F5D75;
+          margin-bottom: 1rem;
+        }
+
+        .feature-note {
+          font-size: 0.9rem;
+          color: #888;
+        }
+        
+        /* 통계 섹션 */
+        .stats-section {
+          background-color: #F5F7FF;
+          padding: 4rem 5%;
+        }
+        
+        .stats-container {
+          display: flex;
+          justify-content: space-around;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        
+        .stat-item {
+          text-align: center;
+        }
+        
+        .stat-item h3 {
+          font-size: 3rem;
+          font-weight: 700;
+          color: #5B6DCD;
+          margin-bottom: 0.5rem;
+        }
+        
+        .stat-item p {
+          font-size: 1.2rem;
+          color: #4F5D75;
+        }
+        
+        /* CTA 섹션 */
+        .cta-section {
+          padding: 6rem 5%;
+          text-align: center;
+          background: linear-gradient(135deg, rgba(91, 109, 205, 0.1) 0%, rgba(86, 204, 242, 0.1) 100%);
+          opacity: 0;
+          transform: translateY(20px);
+          transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .cta-section.fade-in {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        
+        .cta-content {
+          max-width: 600px;
+          margin: 0 auto;
+        }
+        
+        .cta-content h2 {
+          font-size: 2.5rem;
+          font-weight: 700;
+          color: #2D3142;
+          margin-bottom: 1rem;
+        }
+        
+        .cta-content p {
+          font-size: 1.2rem;
+          color: #4F5D75;
+          margin-bottom: 2rem;
+        }
+
+        /* 푸터 */
+        .footer {
+          background-color: #2D3142;
+          color: white;
+          padding: 4rem 5% 2rem;
+        }
+
+        .footer-content {
+          display: flex;
+          justify-content: space-between;
+          max-width: 1200px;
+          margin: 0 auto 3rem;
+          flex-wrap: wrap;
+        }
+
+        .footer-logo img {
+          height: 2rem;
+          margin-bottom: 1rem;
+        }
+        
+        .footer-links {
+          display: flex;
+          gap: 3rem;
+          flex-wrap: wrap;
+        }
+        
+        .footer-column h4 {
+          font-size: 1.2rem;
+          margin-bottom: 1.5rem;
+          font-weight: 600;
+        }
+        
+        .footer-column ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+        
+        .footer-column li {
+          margin-bottom: 0.8rem;
+          font-size: 0.9rem;
+          color: rgba(255, 255, 255, 0.7);
+          cursor: pointer;
+          transition: color 0.2s ease;
+        }
+        
+        .footer-column li:hover {
+          color: white;
+        }
+        
+        .footer-bottom {
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          padding-top: 2rem;
+          text-align: center;
+        }
+
+        .footer-bottom p {
+          color: rgba(255, 255, 255, 0.5);
+          font-size: 0.9rem;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 1024px) {
+          .hero-content h1 {
+            font-size: 3rem;
+          }
+          
+          .hero-subtitle {
+            font-size: 1.3rem;
+          }
+          
+          .feature-card {
+            gap: 2rem;
+          }
+          
+          .feature-content h2 {
+            font-size: 1.8rem;
+          }
+          
+          .section-title h2 {
+            font-size: 2.2rem;
+          }
+          
+          .cta-content h2 {
+            font-size: 2.2rem;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .hero-section {
+            flex-direction: column;
+            height: auto;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+          }
+          
+          .hero-content {
+            max-width: 100%;
+            text-align: center;
+            margin-bottom: 3rem;
+          }
+          
+          .hero-cta {
+            justify-content: center;
+          }
+          
+          .hero-graphic {
+            display: none;
+          }
+          
+          .feature-card, .feature-card.reverse {
+            flex-direction: column;
+            gap: 2rem;
+          }
+          
+          .feature-content {
             text-align: center;
           }
+          
+          .feature-image img {
+            max-width: 100%;
+          }
+          
+          .features-section {
+            gap: 5rem;
+          }
+          
+          .stats-container {
+            flex-direction: column;
+            gap: 3rem;
+          }
+          
+          .footer-content {
+            flex-direction: column;
+            gap: 3rem;
+          }
+          
+          .footer-links {
+            gap: 2rem;
+          }
         }
-      
-      `}
-		</style>
-   </div>
-   );
- 
- }
+      `}</style>
+    </div>
+  );
+};

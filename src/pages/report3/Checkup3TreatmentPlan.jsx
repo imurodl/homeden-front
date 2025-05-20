@@ -34,12 +34,13 @@ import {
   usePanelSizeChageStore, 
   useTreatmentItemListStore
  } from 'components/report3/useCheckup3Stores'
+import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
 
-/* 프레임 판넬  (좌:우) - 4:6 비율 */
+/* 프레임 판넬  (좌:우) - 3:7 비율 */
 const FRAME_PANE = [
-  { size: "40%", collapsible: true,resizable: false},
-  {}
+  { size: "35%", collapsible: true, resizable: true, min: "300px" },
+  { min: "400px" }
 ];
 
 /* 이미지 판넬  (상:하) - 하:리스트 고정사이즈 높이 */
@@ -72,6 +73,11 @@ export const Checkup3TreatmentPlan = () => {
   const [msg, setMsg] = React.useState({visible:false});
   const [splitterPanes, setSplitterPanes] =  React.useState(FRAME_PANE);      //프레임 판넬
   const [imageList, setImageList] = React.useState([]);
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [isTablet, setIsTablet] = React.useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);    // 저장되지 않은 변경사항 상태
+  const [originalTreatmentPlan, setOriginalTreatmentPlan] = React.useState(null); // 초기 불러온 데이터 저장
+  const [hasMissingToothSelection, setHasMissingToothSelection] = React.useState(false); // 치식 선택 미완료 상태
 
 	const onSplitterChange = (event) => {
     setSplitterPanes(event.newState);
@@ -80,27 +86,55 @@ export const Checkup3TreatmentPlan = () => {
 
   /* 윈도우 크기 변경 이벤트 처리 */
   React.useLayoutEffect(() => {
-    let timeoutId;
     const handleResize = () => {
-      // 이전 타이머가 있다면 취소
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-      // 500ms 후에 실행되도록 타이머 설정
-      timeoutId = setTimeout(() => {
-        setChangeSizeToggle(!bChangeSizeToggle);
-      }, 500);
+      const width = window.innerWidth;
+      setIsMobile(width <= 576);
+      setIsTablet(width > 576 && width <= 992);
+      // setChangeSizeToggle(!bChangeSizeToggle); // 무한 루프 발생 원인 제거
     };
 
-    window.addEventListener('resize', handleResize);
+    let timeoutId;
+    const debouncedHandleResize = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      timeoutId = setTimeout(handleResize, 300);
+    };
+
+    // 초기 실행
+    handleResize();
+    
+    window.addEventListener('resize', debouncedHandleResize);
     return () => {
-      window.removeEventListener('resize', handleResize);
-      // 컴포넌트 언마운트 시 타이머 정리
+      window.removeEventListener('resize', debouncedHandleResize);
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
     };
-  }, [bChangeSizeToggle, setChangeSizeToggle]);
+  }, []); // 의존성 배열 비우기
+
+  // 화면 크기 변경을 위한 별도의 이벤트 처리기
+  React.useEffect(() => {
+    const handleResizeToggle = () => {
+      setChangeSizeToggle(prev => !prev);
+    };
+    
+    let timeoutId;
+    const debouncedResizeToggle = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      timeoutId = setTimeout(handleResizeToggle, 500);
+    };
+    
+    window.addEventListener('resize', debouncedResizeToggle);
+    return () => {
+      window.removeEventListener('resize', debouncedResizeToggle);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [setChangeSizeToggle]);
 
 
 
@@ -139,6 +173,36 @@ export const Checkup3TreatmentPlan = () => {
    
     }, [data]);
 
+  /* 초기 데이터 저장 */
+  React.useEffect(() => {
+    if (reportData && Object.keys(reportData).length > 0) {
+      setOriginalTreatmentPlan(JSON.stringify({
+        treatment_plan: reportData.treatment_plan,
+        consultant_messages: reportData.consultant_messages
+      }));
+      setHasUnsavedChanges(false);
+    }
+  }, [reportData]);
+
+  /* 데이터 변경 감지 */
+  React.useEffect(() => {
+    if (checkup3Data && originalTreatmentPlan && Object.keys(checkup3Data).length > 0) {
+      // 초기 로딩 시 건너뛰기
+      if (reportData?.id !== checkup3Data?.id) {
+        return;
+      }
+      
+      const currentDataStr = JSON.stringify({
+        treatment_plan: checkup3Data.treatment_plan,
+        consultant_messages: checkup3Data.consultant_messages
+      });
+      
+      if (currentDataStr !== originalTreatmentPlan) {
+        setHasUnsavedChanges(true);
+      }
+    }
+  }, [checkup3Data, originalTreatmentPlan, reportData?.id]);
+
   /* 아이템 항목 수정  */
   const { mutate: updateCheckup3Report} = usePut([`updateCheckup3Report`], [], 0, 
     (data) => onSuccess(data), 
@@ -148,6 +212,7 @@ export const Checkup3TreatmentPlan = () => {
     if(data?.success) {
       setMsg({visible: true,title:"치료계획 수정",msg:"치료계획 수정에 성공했습니다", isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
+      setHasUnsavedChanges(false); // 변경사항 저장 완료
     } else {
       setMsg({visible: true,title:"치료계획 수정",msg:data?.message});
     }
@@ -238,6 +303,19 @@ export const Checkup3TreatmentPlan = () => {
     setImageList(convertCheckupImageList(checkup3Data));
   },[checkup3Data?.checkup_image, checkup3Data?.additional_image]);
 
+  // 치식 선택 미완료 여부 체크 (AI 기본 검진항목만 체크)
+  React.useEffect(() => {
+    if (checkup3Data?.treatment_plan && checkup3Data.treatment_plan.length > 0) {
+      // AI 기본 검진항목이면서 part가 0인 항목만 체크
+      const hasTotalAreaSelection = checkup3Data.treatment_plan.some(item => 
+        item.part === 0 && DRAW_INFO_ITEMS.includes(item.ai_key)
+      );
+      setHasMissingToothSelection(hasTotalAreaSelection);
+    } else {
+      setHasMissingToothSelection(false);
+    }
+  }, [checkup3Data?.treatment_plan]);
+
 
   /**
    * 검진 저장 로직
@@ -267,37 +345,84 @@ export const Checkup3TreatmentPlan = () => {
       <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked && isOpenPermission) &&
-        <Checkup3TopBar reportData={reportData} step={"treatmentplan"} onSave={onSave}/> 
+        <Checkup3TopBar 
+          reportData={reportData} 
+          step={"treatmentplan"} 
+          onSave={onSave} 
+          hasUnsavedChanges={hasUnsavedChanges}
+          hasMissingToothSelection={hasMissingToothSelection}
+        /> 
       }
       </CardHeader>		
 
       <CardBody className='p-0 d-flex flex-wrap justify-content-start flex-wrap'>    
       { (selectHospitalIsLinked && isOpenPermission) ? 
       (
-        <>
-          <Splitter
-            style={{ width: "100%", height: "auto"}}
-            panes={splitterPanes}
-            onChange={onSplitterChange}
-          >
-            {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
-            <Checkup3DrawBoard 
-              panes={IMAGE_PANE} 
-              panelOrientation={"vertical"} 
-              drawEditMode={false} 
-              imageListEditMode={false} 
-              showZoomEnable={false}
-              images={imageList}
-              data={checkup3Data?.checkup_result??{}} 
-              boardWidth={"100%"} 
-              boardHeight={IMAGE_PANEL_HEIGHT}
-              imageSizeHeightBase={true} //높이기준
-              drawDataMode={true}
-            />
-            {/* 오른쪽 치료계획 판넬 */}
-            <TreatmentPlanEditPanel width={"100%"} height={"100%"} />
-          </Splitter> 
-        </>
+        <div className="layout-container">
+          {isMobile ? (
+            // 모바일 레이아웃 - 세로로 쌓임
+            <div className="mobile-layout">
+              <div className="mobile-image-panel">
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">구강 이미지</h3>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={false} 
+                      imageListEditMode={false} 
+                      showZoomEnable={false}
+                      images={imageList}
+                      data={checkup3Data?.checkup_result??{}} 
+                      boardWidth={"100%"} 
+                      boardHeight={IMAGE_PANEL_HEIGHT}
+                      imageSizeHeightBase={true} //높이기준
+                      drawDataMode={true}
+                      pageType="treatment"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="mobile-treatment-panel">
+                <TreatmentPlanEditPanel width={"100%"} height={"100%"} />
+              </div>
+            </div>
+          ) : (
+            // 태블릿 & 데스크탑 레이아웃 - 스플리터 사용
+            <Splitter
+              style={{ width: "100%", height: "auto"}}
+              panes={splitterPanes}
+              onChange={onSplitterChange}
+            >
+              {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
+              <div className="panel-container">
+                <div className="panel-header">
+                  <h3 className="panel-title">구강 이미지</h3>
+                </div>
+                <div className="image-container">
+                  <Checkup3DrawBoard 
+                    panes={IMAGE_PANE} 
+                    panelOrientation={"vertical"} 
+                    drawEditMode={false} 
+                    imageListEditMode={false} 
+                    showZoomEnable={false}
+                    images={imageList}
+                    data={checkup3Data?.checkup_result??{}} 
+                    boardWidth={"100%"} 
+                    boardHeight={IMAGE_PANEL_HEIGHT}
+                    imageSizeHeightBase={true} //높이기준
+                    drawDataMode={true}
+                    pageType="treatment"
+                  />
+                </div>
+              </div>
+              {/* 오른쪽 치료계획 판넬 */}
+              <TreatmentPlanEditPanel width={"100%"} height={"100%"} />
+            </Splitter>
+          )}
+        </div> 
       ) : (
           <div>
             <h4>권한이 없습니다. 소속 의사회원만 이용 가능합니다.</h4>
@@ -306,7 +431,65 @@ export const Checkup3TreatmentPlan = () => {
       </CardBody>
       
       </Card>
-     
+      <style>{`
+        .layout-container {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+        }
+        
+        .mobile-layout {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+        
+        .mobile-image-panel {
+          width: 100%;
+        }
+        
+        .mobile-treatment-panel {
+          width: 100%;
+        }
+        
+        @media (max-width: 576px) {
+          .treatment-card {
+            margin: 5px !important;
+            padding: 5px !important;
+          }
+        }
+
+        .panel-container {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          height: 100%;
+        }
+
+        .panel-header {
+          background-color: #f9fafc;
+          padding: 6px 12px;
+          border-bottom: 1px solid #edf2f7;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          height: 40px;
+        }
+
+        .image-container {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .panel-title {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: #4a5568;
+        }
+      `}</style>
     </>
   );
 }

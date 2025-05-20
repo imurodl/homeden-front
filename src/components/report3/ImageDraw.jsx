@@ -6,7 +6,7 @@
  */
 import React, { forwardRef } from 'react';
 import { Stage, Layer, Image, Group, Rect, Text } from 'react-konva';
-import { cancelIcon, paperclipAltIcon, pencilIcon, downloadIcon,saveIcon,eraserOutlineIcon } from '@progress/kendo-svg-icons';
+import { cancelIcon, paperclipAltIcon, pencilIcon, downloadIcon,saveIcon,eraserOutlineIcon, eyeIcon, eyeSlashIcon, arrowRotateCcwIcon } from '@progress/kendo-svg-icons';
 import * as clipboard from "clipboard-polyfill";
 import { 
 	Toolbar, 
@@ -16,6 +16,7 @@ import { ColorPicker } from '@progress/kendo-react-inputs';
 import { DrawShape } from './DrawShape';
 import { drawItems } from 'data/defineDatas';
 import { isEmptyObject } from 'libs';
+import { MessageDialog } from 'components/common/MessageDialog';
 import { 
 	useCheckup3DataStore,
 	useCheckup3SelectDataStore, 
@@ -57,7 +58,8 @@ const {
 	drawDataMode,
 	selectImage, 
 	drawSize, backImage, editMode, origin, backImageScale,
-	} = props;
+	pageType
+} = props;
 
 
 const stageRef = React.useRef(null);
@@ -73,6 +75,8 @@ const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); //�
 
 const [isDrawing, setIsDrawing] = React.useState(false);
 const [currentDrawColor, setCurrentDrawColor] = React.useState(defaultColor);
+const [showShapes, setShowShapes] = React.useState(true);
+const [msg, setMsg] = React.useState({ visible: false });
 
 
 
@@ -282,6 +286,48 @@ const eraseDrawingData = () => {
 	}
 }
 
+/* 의사 수정 도형 모두 초기화 -> AI 검출 결과로 복원 */
+const resetToAIResult = () => {
+	if (drawDataMode && currentSelectReportType === 'checkup_result') {
+		// 확인 메시지 다이얼로그 표시
+		setMsg({
+			visible: true,
+			title: "AI 검출 결과로 복원",
+			msg: "AI 검출 결과로 복원하시겠습니까?\n의사가 수정한 모든 내용이 사라집니다.",
+			isConfirm: true,
+			onOk: () => {
+				// AI 검출 결과 데이터 가져오기
+				const aiReportData = checkup3Data?.ai_report?.[selectImage?.filename];
+				
+				if (aiReportData) {
+					// AI 검출 결과 데이터를 의사 검진 결과에 복사
+					const newCheckup3Data = {
+						...checkup3Data,
+						[currentSelectReportType]: {
+							...checkup3Data[currentSelectReportType],
+							[selectImage?.filename]: { ...aiReportData }
+						}
+					};
+					
+					// 상태 업데이트
+					setCheckup3Data(newCheckup3Data);
+					setDrawData({ ...aiReportData });
+					
+					// 선택된 도형 초기화
+					setSelectShapeData(null);
+				} else {
+					// AI 검출 결과가 없는 경우 메시지 표시
+					setMsg({
+						visible: true,
+						title: "알림",
+						msg: "AI 검출 결과가 없습니다.",
+						isSuccess: false
+					});
+				}
+			}
+		});
+	}
+}
 
 let toolbarStyle = {
 	width: `auto`,
@@ -317,6 +363,9 @@ const getToolbarStyle = () => {
 
 return (
 	<div className='imageDraw'>
+		{/* 메시지 다이얼로그 */}
+		<MessageDialog msg={msg} setMsg={setMsg} onOk={() => setMsg({ visible: false })} />
+		
 		{/* 드로잉 툴바 */}
 		<Toolbar 
 			size="small" 
@@ -361,6 +410,25 @@ return (
 					title="드로잉 삭제"
 					onClick={eraseDrawingData}
 				/>
+				<Button
+					size="medium"
+					className="k-toolbar-button"
+					svgIcon={showShapes ? eyeIcon : eyeSlashIcon}
+					title={showShapes ? "박스 숨기기" : "박스 표시하기"}
+					togglable={true}
+					selected={!showShapes}
+					onClick={() => setShowShapes(!showShapes)}
+				/>
+				{/* 초기화 버튼은 pageType이 'checkup'인 경우에만 표시 */}
+				{pageType === 'checkup' && (
+					<Button
+						size="medium"
+						className="k-toolbar-button"
+						svgIcon={arrowRotateCcwIcon}
+						title="AI 검출 결과로 복원"
+						onClick={resetToAIResult}
+					/>
+				)}
 				{/*<Button
 					size="medium"
 					className="k-toolbar-button"
@@ -407,7 +475,7 @@ return (
 					height={backImageScale?.height}
 				/>
 					{/* 드로우 객체 */}
-					{ drawData &&
+					{ drawData && showShapes &&
 						Object.entries(drawData).map(
 							([key, value], index) => 	
 								drawItems.includes(key) && Array.isArray(value) && value.length > 0 && (

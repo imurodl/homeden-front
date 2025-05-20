@@ -1,0 +1,96 @@
+// 배지 스타일 개선
+.badge-span {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  min-width: 80px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// 향상된 배지 스타일
+.BadgeSpan {
+  border-radius: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  min-width: 80px;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// 이미지 셀 스타일 개선
+.image-cell-button {
+  background: none;
+  border: none;
+  color: #3a55da;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: rgba(58, 85, 218, 0.1);
+    transform: scale(1.1);
+  }
+  
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// 강조 셀 스타일
+.highlight-cell {
+  position: relative;
+  font-weight: 600;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: currentColor;
+    opacity: 0.2;
+    transform: scaleX(0.7);
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  
+  &:hover::after {
+    transform: scaleX(1);
+    opacity: 0.4;
+  }
+}
+
+// 숫자 및 가격 셀 정렬
+.numeric-cell, .price-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+// 상태 인디케이터
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+} 

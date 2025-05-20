@@ -17,6 +17,7 @@
 	const {
 		selectImage, 
 		editMode, imageSizeHeightBase, drawDataMode,
+		pageType
 	} = props;
 
 	//const [loading, setLoading] = React.useState(false);
@@ -73,12 +74,19 @@
 	return (
 		<div style={{width: "100%",height: "100%",}}>
 			{/*이미지 영역 (stage)*/}
-			<div ref={drawRef} style={{width: "100%",height: "100%", background: "#d0d0d0" }}  >
+			<div ref={drawRef} style={{
+				width: "100%",
+				height: "100%", 
+				background: "#d0d0d0",
+				borderRadius: "10px",
+				overflow: "hidden"
+			}}  >
 			{ backImage && (
 				<ImageDraw 
 					drawDataMode={drawDataMode}
 					selectImage={selectImage} 
 					drawSize={drawSize} backImage={backImage} editMode={editMode} origin={origin} backImageScale={backImageScale} 
+					pageType={pageType}
 				/>
 				)	
 			}

@@ -30,9 +30,10 @@ import { report2datas} from 'data/testData'
 import { Report2Panel } from 'components/report2/Report2Panel'
 import { HighlightCell,StatusBadgeCustomCell } from 'components/Grid/CommandCell'
 import { Checkup2EditPanel } from 'components/report2/Checkup2EditPanel'
+import { PageHeader } from 'components/common/PageHeader';
 
 const DATA_ITEM_KEY = "id";
-const INITIAL_SORT = [ { field: "modified", dir: "desc"}];
+const INITIAL_SORT = [ { field: "created", dir: "desc"}];
 const INITIAL_DATA_STATE = {
 	sort: INITIAL_SORT,
 	take: 10,
@@ -109,27 +110,20 @@ console.log("selectHospitalIsLinked",selectHospitalIsLinked);
 
   if (isLoading) {return (<FullLoading />)} 
 
-  return  (
-	  <Card style={{boxShadow: "0 0 4px rgba(0, 0, 0, -1)", margin: '15px', padding: '20px', display: 'flex', flex: 1}} >
+  return (
+    <>
 		  <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
-      <Checkup2EditPanel reportId={openCheckup2EditPanel?.data?.id}  data={openCheckup2EditPanel}  setData={setOpenCheckup2EditPanel} />
+      <Checkup2EditPanel reportId={openCheckup2EditPanel?.data?.id} data={openCheckup2EditPanel} setData={setOpenCheckup2EditPanel} />
 
-      <CardHeader>
-        <CardTitle>
-          <h4>
-            <span className="mr-3 span-label align-middle" style={{width:'auto', height:'40px', backgroundColor: 'var(--green)'}}>
-            {selectHospital?.name}
-            </span>
-            치아 상담 문의
-          </h4>
-        </CardTitle>
-      </CardHeader>		
-      <CardBody className='d-flex flex-wrap justify-content-start'>    
+      <Card className="card-container">
+        <PageHeader hospitalName={selectHospital?.name} pageTitle="치아 상담 문의" subtitle="제목을 클릭하면 질문과 답변을 볼 수 있습니다" />
+        
+        <CardBody className="d-flex flex-wrap justify-content-start">
         {selectHospitalIsLinked ? (
           <InlineEditGrid 
-            customClassName="reduce-text-cell-grid"
+              customClassName="modern-table checkup-grid"
             dataItemKey={DATA_ITEM_KEY}
-            width={"auto"}
+              width={"100%"}
             height={"600px"}
             initialDataState={INITIAL_DATA_STATE}
             initialSort={INITIAL_SORT}
@@ -138,39 +132,103 @@ console.log("selectHospitalIsLinked",selectHospitalIsLinked);
             isShowToolBar={false}
             totalFilterable={false}
             totalPageable={true}
-            detailComponent={Report2Panel}
+            detailComponent={null}
+            expandable={false}
+            noRecords={() => (
+                <div className="no-records-container">
+                  <div className="no-records-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9 17H15M9 13H15M9 9H15M5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21Z" 
+                        stroke="#a0aec0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                  <h4 className="no-records-title">등록된 상담 문의가 없습니다</h4>
+                  <p className="no-records-description">새로운 문의가 등록되면 이곳에 표시됩니다</p>
+                </div>
+              )}
             columns={[
-              { type: "text", field: "patient_name", title: `이름`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true,
-                cells:{data:(props) => <HighlightCell {...props}  fontcolor={'blue'} />}
-              },
-              { type: "text", field: "phone_number", title: `전화번호`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:true},		
-              { type: "text", field: "age", title: `나이`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:true},		
-              { type: "text", field: "title", title: `제목`, width:"250px", editable:false, filterable: true, sortable:true, columnMenu:true},	
-               //{ type: "text", field: "question", title: `문의내용`, width:"450px", editable:false, filterable: true, sortable:true, columnMenu:true},		
-              { type: "text", field: "status_text", title: `상태`, width:"150px", editable:false, filterable: true, sortable:true, columnMenu:true,
+                { type: "date", field: "created", title: `등록일`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
+                { type: "text", field: "patient_name", title: `환자명`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false,
+                  cells:{data:(props) => <HighlightCell {...props} fontcolor={'blue'} />}
+                },
+                { type: "text", field: "phone_number", title: `전화번호`, width:"130px", editable:false, filterable: true, sortable:true, columnMenu:false},		
+                { type: "text", field: "age", title: `나이`, width:"80px", editable:false, filterable: true, sortable:true, columnMenu:false},		
+                { type: "text", field: "title", title: `제목`, width:"200px", editable:false, filterable: true, sortable:true, columnMenu:false},	
+                { type: "text", field: "status_text", title: `상태`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) =>
                    <StatusBadgeCustomCell {...props}
                    colordefs={{
-                      "답변대기":{backgroundColor: '#f5dddd', color: '#c72600'},
-                      "답변완료":{backgroundColor: '#e8f5e9', color: '#388e3c'}
+                        "답변대기":{backgroundColor: '#f5dddd', color: '#c72600', boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)', border: '1px solid #ffccbc'},
+                        "답변완료":{backgroundColor: '#e8f5e9', color: '#388e3c', boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)', border: '1px solid #c8e6c9'}
                     }}
                    />
                 }
               },	
-              { type: "text", field: "review", title: `리뷰`, width:"200px", editable:false, filterable: true, sortable:true, columnMenu:true},		
-              { type: "text", field: "satisfaction", title: `만족도`, width:"200px", editable:false, filterable: true, sortable:true, 
+                { type: "text", field: "review", title: `리뷰`, width:"180px", editable:false, filterable: true, sortable:true, columnMenu:false},		
+                { type: "text", field: "satisfaction", title: `만족도`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) =><ReviewRankCell {...props} totalCount={5}/>}
               },
-             { type: "date", field: "updated", title: `수정일`, width:"200px", editable:false, filterable: true, sortable:true, columnMenu:true },
+                { type: "date", field: "updated", title: `수정일`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false },
+                { type: "text", field: "consultant_memo", title: `메모`, width:"auto", flex: 1, editable:false, filterable: true, sortable:true, columnMenu:false,
+                  style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+                },
             ]} 
             gridData={gridData}
           />
         ) : (
-            <div>
-              <h4>소속 의료기관이 아닙니다.</h4>
+            <div className="hospital-access-denied">
+              <div className="access-denied-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 15H12.01M12 12V9M5.07183 19H18.9282C20.4678 19 21.4301 17.3333 20.6603 16L13.7321 4C12.9623 2.66667 11.0378 2.66667 10.268 4L3.33978 16C2.56998 17.3333 3.53223 19 5.07183 19Z" 
+                    stroke="#ff3a5f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <h3 className="access-denied-title">소속 의료기관 접근 권한이 없습니다</h3>
+              <p className="access-denied-description">
+                HomeDen 치아 상담 문의 서비스는 해당 의료기관의 소속 의사 및 직원만 이용 가능합니다.<br/>
+                소속 등록이 필요하신 경우 관리자에게 문의해주세요.
+              </p>
             </div>
         )}
       </CardBody>
 	  </Card>
+
+      <style>
+        {`
+          /* 메모 열을 확장하여 남은 공간을 모두 차지하도록 설정 */
+          .checkup-grid .k-grid-header th[data-field="consultant_memo"],
+          .checkup-grid .k-grid-content td[data-field="consultant_memo"] {
+            width: auto !important;
+            min-width: 200px !important;
+            flex-grow: 1 !important;
+          }
+          
+          /* 텍스트가 너무 길면 말줄임표로 표시 */
+          .checkup-grid .k-grid-content td[data-field="consultant_memo"] {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 1px; /* 이 값은 flex-grow가 작동하게 함 */
+          }
+          
+          /* 다른 컬럼들은 고정 너비 유지 */
+          .checkup-grid .k-grid-header th:not([data-field="consultant_memo"]),
+          .checkup-grid .k-grid-content td:not([data-field="consultant_memo"]) {
+            flex-grow: 0;
+            flex-shrink: 0;
+          }
+        `}
+      </style>
+
+      <div className="notice-container mt-3">
+        <h3 className="notice-title">서비스 이용 안내</h3>
+        <ul className="notice-list">
+          <li>환자명을 클릭하면 상세 문의 내용과 답변을 확인할 수 있습니다.</li>
+          <li>48시간 이내 답변하지 않은 문의는 자동으로 상위에 표시됩니다.</li>
+          <li>리뷰 및 만족도는 환자가 답변을 받은 후 작성할 수 있습니다.</li>
+          <li>문의 내용에 첨부된 이미지는 환자의 동의 하에 진단 목적으로만 사용해야 합니다.</li>
+        </ul>
+      </div>
+    </>
   );
 }

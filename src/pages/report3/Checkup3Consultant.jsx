@@ -7,7 +7,7 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 import {
   Card,
@@ -37,10 +37,10 @@ import {
 
 
 
-/* 프레임 판넬  (좌:우) - 4:6 비율 */
+/* 프레임 판넬  (좌:우) - 3:7 비율 */
 const FRAME_PANE = [
-	{ size: "40%", collapsible: true,resizable: false},
-  { },
+	{ size: "35%", collapsible: true, resizable: true, min: "300px"},
+  { min: "400px" },
 ];
 
 /* 이미지 판넬  (상:하) - 하:리스트 고정사이즈 높이 */
@@ -68,41 +68,72 @@ export const Checkup3Consultant = () => {
   const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();  //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
   const {setTreatmentItemList} = useTreatmentItemListStore();                 //치료 항목 리스트
   const {setTreatmentOptionList} = useTreatmentOptionListStore();             //치료 옵션 리스트
+  const navigate = useNavigate();
 
   const [msg, setMsg] = React.useState({visible:false});
   const [splitterPanes, setSplitterPanes] =  React.useState(FRAME_PANE);      //프레임 판넬
   const [imageList, setImageList] = React.useState([]);
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [isTablet, setIsTablet] = React.useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);    // 변경사항 감지 상태 추가
+  const [hasMissingTreatmentSelection, setHasMissingTreatmentSelection] = React.useState(false); // 치료항목 선택 여부 확인
 
-
-
-	const onSplitterChange = (event) => {
+  const onSplitterChange = (event) => {
     setSplitterPanes(event.newState);
     setChangeSizeToggle(!bChangeSizeToggle);
-	};
+  };
 
   /* 윈도우 크기 변경 이벤트 처리 */
   React.useLayoutEffect(() => {
-    let timeoutId;
     const handleResize = () => {
-      // 이전 타이머가 있다면 취소
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-      // 500ms 후에 실행되도록 타이머 설정
-      timeoutId = setTimeout(() => {
-        setChangeSizeToggle(!bChangeSizeToggle);
-      }, 500);
+      const width = window.innerWidth;
+      setIsMobile(width <= 576);
+      setIsTablet(width > 576 && width <= 992);
+      // 무한 루프 방지를 위해 제거
     };
 
-    window.addEventListener('resize', handleResize);
+    let timeoutId;
+    const debouncedHandleResize = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      timeoutId = setTimeout(handleResize, 300);
+    };
+
+    // 초기 실행
+    handleResize();
+    
+    window.addEventListener('resize', debouncedHandleResize);
     return () => {
-      window.removeEventListener('resize', handleResize);
-      // 컴포넌트 언마운트 시 타이머 정리
+      window.removeEventListener('resize', debouncedHandleResize);
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
     };
-  }, [bChangeSizeToggle, setChangeSizeToggle]);
+  }, []);
+
+  // 화면 크기 변경을 위한 별도의 이벤트 처리기
+  React.useEffect(() => {
+    const handleResizeToggle = () => {
+      setChangeSizeToggle(prev => !prev);
+    };
+    
+    let timeoutId;
+    const debouncedResizeToggle = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      timeoutId = setTimeout(handleResizeToggle, 500);
+    };
+    
+    window.addEventListener('resize', debouncedResizeToggle);
+    return () => {
+      window.removeEventListener('resize', debouncedResizeToggle);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [setChangeSizeToggle]);
 
 
   /* 검진데이터 조회 */
@@ -143,17 +174,80 @@ export const Checkup3Consultant = () => {
 
   /* 아이템 항목 수정  */
   const { mutate: updateCheckup3Consultant} = usePut([`updateCheckup3Consultant`], [], 0, 
-    (data) => onSuccess(data), 
-    (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
-  );
-  const onSuccess = (data) => {
-    if(data?.success) {
-      setMsg({visible: true,title:"항목 수정",msg:"항목 수정에 성공했습니다", isSuccess:true});
-      queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
-    } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
+    (data) => {
+      console.log('[디버깅] updateCheckup3Consultant 응답', { 
+        success: data?.success, 
+        code: data?.code,
+        message: data?.message,
+        timestamp: new Date().toISOString()
+      });
+      
+      if(data?.success && data?.code === "0000") {
+        // 모든 관련 쿼리를 무효화하여 데이터 갱신 강제
+        queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] });
+        queryClient.invalidateQueries({ queryKey: [`getcheckup3ReportSummary`] });
+        queryClient.invalidateQueries({ queryKey: [`getcheckup3ReportSummary1`] });
+        queryClient.invalidateQueries({ queryKey: [`getcheckup3ReportSummary`, selectHospital?.id] });
+        
+        // 특정 레포트 데이터도 명시적으로 무효화
+        if(checkup3Data?.id) {
+          queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`, checkup3Data?.id] });
+        }
+        
+        // 동의여부 상태에 따른 메시지 구성
+        const agreeStatusText = checkup3Data?.agree_status === 0 ? "미동의" : 
+                                checkup3Data?.agree_status === 1 ? "부분동의" : "전체동의";
+        
+        setMsg({
+          visible: true, 
+          title: "상담 내용 저장 완료", 
+          msg: `상담 내용이 저장되었습니다. 동의여부는 ${agreeStatusText}입니다.`,
+          isSuccess: true,
+          onOk: () => {
+            console.log('[디버깅] 저장 완료 메시지 - 확인 버튼 클릭');
+            // 변경사항 감지 상태 초기화
+            setHasUnsavedChanges(false);
+            
+            // 상담 목록 페이지 데이터도 갱신되도록 추가 무효화
+            queryClient.invalidateQueries({ queryKey: [`getcheckup3ReportSummary`] });
+            
+            // 필요한 경우 데이터를 다시 불러오는 로직 추가
+            // 예: navigate를 사용해 현재 페이지를 새로고침
+            // navigate(`/main/Checkup3Consultant/${checkup3Data?.id}`, { replace: true });
+          }
+        });
+      } else {
+        console.log('[디버깅] 저장 실패', data);
+        setMsg({visible: true, title: "상담 내용 저장 실패", msg: data?.message || "저장에 실패했습니다."});
+      }  
+    },  
+    (error) => {
+      console.error('[디버깅] 저장 오류', error);
+      setMsg({visible: true, title: `항목 수정 실패`, msg: `상담 내용 저장에 실패했습니다: ${error?.message || "알 수 없는 오류"}`})
     }
-  }
+  );
+
+  /* 동의여부 상태 수정 API */
+  const { mutate: updateAgreeStatus} = usePut([`updateAgreeStatus`], [], 0, 
+    (data) => {
+      console.log('[디버깅] updateAgreeStatus 응답', { 
+        success: data?.success, 
+        code: data?.code,
+        message: data?.message,
+        timestamp: new Date().toISOString()
+      });
+      
+      if(data?.success && data?.code === "0000") {
+        // 동의여부 업데이트에 성공한 경우 다른 로직 없이 조용히 성공 처리
+        // 상담 내용 저장 시 메시지가 표시됨
+      } else {
+        console.error("[디버깅] 동의여부 상태 업데이트 실패:", data?.message);
+      }  
+    },  
+    (error) => {
+      console.error("[디버깅] 동의여부 상태 업데이트 오류:", error?.message);
+    }
+  );
 
   /* 치료 항목 조회 */
   const { data: data1, isLoading: isLoading1 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
@@ -228,11 +322,14 @@ export const Checkup3Consultant = () => {
    */
   /* 작업 원내검진 데이터 */
   React.useEffect(()=>{
-
-    if(!isEmptyObject(reportData)) {
-      let newReportData = {...reportData};    
-
-      // treatment_plan_final가 빈경우 treatment_plan으로 설정
+    // totalItemList와 totalOptionList가 로드되기 전에는 처리하지 않음
+    if(!isEmptyObject(reportData) && totalItemList.length > 0 && totalOptionList.length > 0) {
+      // 원본 데이터 복사 (불변성 유지)
+      let newReportData = JSON.parse(JSON.stringify(reportData));
+      
+      // 한 번에 모든 데이터 처리를 완료합니다
+      
+      // 1. treatment_plan_final가 빈경우 treatment_plan으로 설정
       if(!newReportData?.treatment_plan_final || isEmptyObject(newReportData?.treatment_plan_final) || newReportData?.treatment_plan_final?.length === 0 ) {
         newReportData.treatment_plan_final = newReportData?.treatment_plan.map(item => ({
           ...item,
@@ -241,45 +338,49 @@ export const Checkup3Consultant = () => {
           price: item?.price || 0,
           select: 1,
         }));
+        
+        // 초기 treatment_plan_final 설정 시 agree_status도 자동으로 설정
+        // 기본적으로 전체동의(2)로 설정 (모든 항목이 select: 1로 설정되었으므로)
+        newReportData.agree_status = 2;
       }
 
-      // 옵션 빈경우 기본옵션 적용
-      newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => {
-        // option_code와 option_name이 모두 존재하면 기존값 유지
-        if(item?.option_code && item?.option_code !== "" && item?.option_name && item?.option_name !== "") {
-          return item;
-        }
-        // option_code나 option_name이 없는 경우에만 기본값 설정
-        const treatmentItem = totalItemList.find(titem => titem?.code === item?.code);
-        if(treatmentItem?.default_option_code) {
-          const treatmentOption = totalOptionList.find(oitem => oitem?.code === treatmentItem?.default_option_code);
-        
-          if(treatmentOption) {
-            return {
-              ...item,
-              option_code: treatmentOption?.code,
-              option_name: treatmentOption?.name,
-              price: treatmentOption?.price,
-            };
+      // 2. 옵션 빈경우 기본옵션 적용
+      if(newReportData?.treatment_plan_final && newReportData?.treatment_plan_final.length > 0) {
+        newReportData.treatment_plan_final = newReportData.treatment_plan_final.map(item => {
+          // option_code와 option_name이 모두 존재하면 기존값 유지
+          if(item?.option_code && item?.option_code !== "" && item?.option_name && item?.option_name !== "") {
+            return item;
           }
-        }
-
-        return item;
-      });
-
+          // option_code나 option_name이 없는 경우에만 기본값 설정
+          const treatmentItem = totalItemList.find(titem => titem?.code === item?.code);
+          if(treatmentItem?.default_option_code) {
+            const treatmentOption = totalOptionList.find(oitem => oitem?.code === treatmentItem?.default_option_code);
+          
+            if(treatmentOption) {
+              return {
+                ...item,
+                option_code: treatmentOption?.code,
+                option_name: treatmentOption?.name,
+                price: treatmentOption?.price,
+              };
+            }
+          }
+          return item;
+        });
+      }
       
-      // select항목체크해서 없으면 기본값 1 저장
-      if(newReportData?.treatment_plan_final && !isEmptyObject(newReportData?.treatment_plan_final) && newReportData?.treatment_plan_final?.length > 0) {
-        newReportData.treatment_plan_final = newReportData?.treatment_plan_final.map(item => ({
+      // 3. select항목 체크해서 없으면 기본값 1 저장
+      if(newReportData?.treatment_plan_final && newReportData?.treatment_plan_final.length > 0) {
+        newReportData.treatment_plan_final = newReportData.treatment_plan_final.map(item => ({
           ...item,
           select: (item?.select === undefined || item?.select === null) ? 1 : item?.select,
         }));
       }
 
-     
+      // 모든 처리가 완료된 후 한 번에 상태 업데이트
       setCheckup3Data(newReportData);
     }
-  },[reportData, loginInfo, totalItemList, totalOptionList]);
+  },[reportData, totalItemList, totalOptionList]);
 
   /* 체크업 이미지 리스트 만들기 */
   const convertCheckupImageList = (data) => {
@@ -305,6 +406,16 @@ export const Checkup3Consultant = () => {
     setImageList(convertCheckupImageList(checkup3Data));
   },[checkup3Data?.checkup_image, checkup3Data?.additional_image]);
 
+  // 치료항목 선택 여부 확인
+  React.useEffect(() => {
+    // 치료항목이 있고, 선택된 항목이 하나도 없는 경우 true, 그 외에는 false
+    const hasNoSelectedTreatment = 
+      checkup3Data?.treatment_plan_final?.length > 0 && 
+      !checkup3Data?.treatment_plan_final?.some(item => Number(item?.select) === 1);
+    
+    setHasMissingTreatmentSelection(hasNoSelectedTreatment);
+  }, [checkup3Data?.treatment_plan_final]);
+
 
   /**
    * 검진 저장 로직
@@ -314,27 +425,140 @@ export const Checkup3Consultant = () => {
    * treatment_plan_final_price 수정
    * 
    */
+  // 실제로 데이터를 저장하는 함수 분리
+  const saveData = React.useCallback((finalPrice, agreeStatusValue) => {
+    console.log('[디버깅] saveData 함수 호출', { 
+      finalPrice, 
+      agreeStatusValue,
+      timestamp: new Date().toISOString() 
+    });
+    
+    // 먼저 agree_status를 업데이트하고 완료 후 나머지 데이터 저장
+    updateAgreeStatus({
+      url: `/v1/dentist/checkup3-report/report/agree-status/${checkup3Data?.id}`, 
+      body: { agree_status: agreeStatusValue }
+    });
+    
+    const body = {
+      // agree_contract는 더 이상 웹에서 업데이트하지 않음
+      consultant_memo: checkup3Data?.consultant_memo ?? '',
+      contractual_precautions: isEmptyObject(checkup3Data?.contractual_precautions) ? null : JSON.stringify(checkup3Data?.contractual_precautions),
+      documents: isEmptyObject(checkup3Data?.documents) ? null : JSON.stringify(checkup3Data?.documents),
+      consultant_status: checkup3Data?.consultant_status === 0 ? 1 : checkup3Data?.consultant_status,
+      payment_status: checkup3Data?.payment_status ?? 0,
+      treatment_status: checkup3Data?.treatment_status ?? 0,
+      treatment_plan_final_price: finalPrice, // 항상 숫자값 (최소 0)
+      treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final),
+      // 상담사 정보 추가 (현재 로그인한 사용자)
+      consultant_id: loginInfo?.id || checkup3Data?.consultant_id,
+      consultant_name: loginInfo?.name || checkup3Data?.consultant_name,
+      // 백엔드에서도 처리하지만 명시적으로 agree_status 정보 포함
+      agree_status: agreeStatusValue
+    };
+
+    console.log('[디버깅] saveData - API 요청 body', body);
+    console.log('[디버깅] saveData - 치료항목 데이터', { 
+      treatment_plan_final: checkup3Data?.treatment_plan_final,
+      is_empty: isEmptyObject(checkup3Data?.treatment_plan_final),
+      json_data: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final)
+    });
+
+    // UI에 동의여부 상태 반영 (로컬 상태 업데이트)
+    setCheckup3Data({...checkup3Data, agree_status: agreeStatusValue});
+
+    // 약간의 지연 후 상담 데이터 업데이트 (agree_status가 먼저 적용되도록)
+    setTimeout(() => {
+      updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${checkup3Data?.id}`, body: body});
+    }, 100);
+  }, [checkup3Data, loginInfo, updateCheckup3Consultant, updateAgreeStatus]);
+  
   const onSave = React.useCallback(() => {
     if(checkup3Data) {
-      const body = {
-        agree_contract: checkup3Data?.agree_contract??0,
-        consultant_memo: checkup3Data?.consultant_memo??'',
-        contractual_precautions: isEmptyObject(checkup3Data?.contractual_precautions)? null : JSON.stringify(checkup3Data?.contractual_precautions),
-        documents: isEmptyObject(checkup3Data?.documents) ? null : JSON.stringify(checkup3Data?.documents),
-        consultant_status: checkup3Data?.consultant_status === 0 ? 1 : checkup3Data?.consultant_status,
-        payment_status: checkup3Data?.payment_status??0,
-        treatment_status: checkup3Data?.treatment_status??0,
-        treatment_plan_final_price: checkup3Data?.treatment_plan_final_price?? 0,
-        treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final) ? null : JSON.stringify(checkup3Data?.treatment_plan_final),
+      console.log('[디버깅] 저장 버튼 클릭 - 시작', { 
+        checkup3Data_id: checkup3Data?.id,
+        timestamp: new Date().toISOString() 
+      });
+      console.log('[디버깅] 저장 버튼 클릭 - 치료항목 데이터', { 
+        treatment_plan_final: checkup3Data?.treatment_plan_final,
+        treatment_plan_final_price: checkup3Data?.treatment_plan_final_price
+      });
+      
+      // 선택합계 계산 함수
+      const calculateSelectedPrice = (items) => {
+        if(items) {
+          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        }
+        return 0;
+      };
+      
+      // 전체합계 계산 함수
+      const calculateTotalPrice = (items) => {
+        if(items) {
+          return items.reduce((acc, item) => acc + (item?.price || 0), 0) || 0;
+        }
+        return 0;
+      };
+      
+      // 선택합계 및 전체합계 계산
+      const selectedTotalPrice = calculateSelectedPrice(checkup3Data?.treatment_plan_final);
+      const totalPrice = calculateTotalPrice(checkup3Data?.treatment_plan_final);
+      
+      console.log('[디버깅] 저장 버튼 클릭 - 계산된 가격', { 
+        selectedTotalPrice,
+        totalPrice
+      });
+      
+      // 동의여부 자동 계산
+      let agreeStatusValue = 0; // 기본값: 미동의
+      if (selectedTotalPrice > 0) {
+        if (totalPrice === selectedTotalPrice) {
+          agreeStatusValue = 2; // 전체동의
+        } else {
+          agreeStatusValue = 1; // 부분동의
+        }
       }
-
-
-      updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${checkup3Data?.id}`,body:body});
+      
+      console.log('[디버깅] 저장 버튼 클릭 - 동의여부 계산', { 
+        agreeStatusValue,
+        agree_status_before: checkup3Data?.agree_status
+      });
+      
+      // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
+      // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
+      if (selectedTotalPrice > 0 && (checkup3Data?.treatment_plan_final_price === 0 || 
+                                    checkup3Data?.treatment_plan_final_price === null || 
+                                    checkup3Data?.treatment_plan_final_price === undefined)) {
+        console.log('[디버깅] 저장 버튼 클릭 - 최종가격 확인 대화상자 표시');
+        setMsg({
+          visible: true, 
+          title: "최종가격 확인", 
+          msg: "최종가격이 0원으로 설정되어 있습니다. 진행하시겠습니까?",
+          isConfirm: true,
+          onOk: () => {
+            // 사용자가 확인하면 저장 진행
+            console.log('[디버깅] 최종가격 확인 - 확인 버튼 클릭');
+            saveData(0, agreeStatusValue); // 최종가격 0으로 저장
+          }
+        });
+        return;
+      }
+      
+      // 그 외의 경우 바로 저장 진행
+      console.log('[디버깅] 저장 버튼 클릭 - 바로 저장 진행');
+      saveData(checkup3Data?.treatment_plan_final_price, agreeStatusValue);
     }
-	
-  },[checkup3Data]);
-  
+  }, [checkup3Data, saveData]);
 
+  // 변경사항 감지 함수
+  const handleChangeDetected = (hasChanges) => {
+    setHasUnsavedChanges(hasChanges);
+  };
+
+  // 저장 후 변경사항 상태 초기화
+  const onSaveComplete = React.useCallback(() => {
+    onSave();
+    setHasUnsavedChanges(false);
+  }, [onSave]);
 
   if (isLoading || isLoading1 || isLoading2) {return (<FullLoading />)} 
   return  (
@@ -343,37 +567,84 @@ export const Checkup3Consultant = () => {
       <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked) &&
-        <Checkup3TopBar reportData={checkup3Data} step={"consultant"} onSave={onSave}/> 
+        <Checkup3TopBar 
+          reportData={checkup3Data} 
+          step={"consultant"} 
+          onSave={onSaveComplete}
+          hasUnsavedChanges={hasUnsavedChanges}
+          hasMissingTreatmentSelection={hasMissingTreatmentSelection}
+        /> 
       }
       </CardHeader>		
 
       <CardBody className='p-0 d-flex flex-wrap justify-content-start flex-wrap'>    
       { (selectHospitalIsLinked) ? 
       (
-        <>
-          <Splitter
-            style={{ width: "100%", height: "auto"}}
-            panes={splitterPanes}
-            onChange={onSplitterChange}
-          >
-            {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
-            <Checkup3DrawBoard 
-              panes={IMAGE_PANE} 
-              panelOrientation={"vertical"} 
-              drawEditMode={false} 
-              imageListEditMode={false} 
-              showZoomEnable={false}
-              images={imageList}
-              data={checkup3Data?.checkup_result??{}} 
-              boardWidth={"100%"} 
-              boardHeight={IMAGE_PANEL_HEIGHT}
-              imageSizeHeightBase={true} //높이기준
-              drawDataMode={true}
-            />
-            {/* 오른쪽 치료계획 판넬 */}
-            <ConsultantEditPanel width={"100%"} height={"100%"} />
-          </Splitter> 
-        </>
+        <div className="layout-container">
+          {isMobile ? (
+            // 모바일 레이아웃 - 세로로 쌓임
+            <div className="mobile-layout">
+              <div className="mobile-image-panel">
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">구강 이미지</h3>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={false} 
+                      imageListEditMode={false} 
+                      showZoomEnable={false}
+                      images={imageList}
+                      data={checkup3Data?.checkup_result??{}} 
+                      boardWidth={"100%"} 
+                      boardHeight={"400px"}
+                      imageSizeHeightBase={true}
+                      drawDataMode={true}
+                      pageType="consultant"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="mobile-treatment-panel">
+                <ConsultantEditPanel width={"100%"} height={"100%"} onChangeDetected={handleChangeDetected} />
+              </div>
+            </div>
+          ) : (
+            // 태블릿 & 데스크탑 레이아웃 - 스플리터 사용
+            <Splitter
+              style={{ width: "100%", height: "auto"}}
+              panes={splitterPanes}
+              onChange={onSplitterChange}
+            >
+              {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
+              <div className="panel-container">
+                <div className="panel-header">
+                  <h3 className="panel-title">구강 이미지</h3>
+                </div>
+                <div className="image-container">
+                  <Checkup3DrawBoard 
+                    panes={IMAGE_PANE} 
+                    panelOrientation={"vertical"} 
+                    drawEditMode={false} 
+                    imageListEditMode={false} 
+                    showZoomEnable={false}
+                    images={imageList}
+                    data={checkup3Data?.checkup_result??{}} 
+                    boardWidth={"100%"} 
+                    boardHeight={IMAGE_PANEL_HEIGHT}
+                    imageSizeHeightBase={true} //높이기준
+                    drawDataMode={true}
+                    pageType="consultant"
+                  />
+                </div>
+              </div>
+              {/* 오른쪽 치료계획 판넬 */}
+              <ConsultantEditPanel width={"100%"} height={"100%"} onChangeDetected={handleChangeDetected} />
+            </Splitter>
+          )}
+        </div>
       ) : (
           <div>
             <h4>권한이 없습니다.</h4>
@@ -382,7 +653,65 @@ export const Checkup3Consultant = () => {
       </CardBody>
       
       </Card>
-     
+      <style>{`
+        .layout-container {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+        }
+        
+        .mobile-layout {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+        
+        .mobile-image-panel {
+          width: 100%;
+        }
+        
+        .mobile-treatment-panel {
+          width: 100%;
+        }
+        
+        @media (max-width: 576px) {
+          .treatment-card {
+            margin: 5px !important;
+            padding: 5px !important;
+          }
+        }
+
+        .panel-container {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          height: 100%;
+        }
+
+        .panel-header {
+          background-color: #f9fafc;
+          padding: 6px 12px;
+          border-bottom: 1px solid #edf2f7;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          height: 40px;
+        }
+
+        .image-container {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .panel-title {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: #4a5568;
+        }
+      `}</style>
     </>
   );
 }

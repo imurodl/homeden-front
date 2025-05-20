@@ -70,11 +70,18 @@ export const Checkup3Report = () => {
 
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
   const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();          //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
-  const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore();        //선택된 리포트 타입
+  const {currentSelectReportType, setCurrentSelectReportType} = useCheckup3CurrentSelectReportTypeStore();        //선택된 리포트 타입
   const [drawEditMode, setDrawEditMode] = React.useState(false);                      //드로우 모드
   const [splitterPanes, setSplitterPanes] = React.useState(FRAME_PANE);
   const [msg, setMsg] = React.useState({visible:false});
   const [imageList, setImageList] = React.useState([]);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);           // 저장되지 않은 변경사항 상태
+  const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);       // 초기 불러온 데이터 저장
+
+  // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
+  React.useEffect(() => {
+    setCurrentSelectReportType('checkup_result');
+  }, [setCurrentSelectReportType]);
 
 	const onSplitterChange = (event) => {
     setSplitterPanes(event.newState);
@@ -168,6 +175,45 @@ export const Checkup3Report = () => {
       
   }, [data]);
 
+  /* 초기 데이터 저장 */
+  React.useEffect(() => {
+    if (reportData && Object.keys(reportData).length > 0) {
+      setOriginalCheckup3Data(JSON.stringify(reportData));
+      // 초기 로딩 시에는 변경사항 없음으로 설정
+      setHasUnsavedChanges(false);
+    }
+  }, [reportData]);
+
+  /* 데이터 변경 감지 */
+  React.useEffect(() => {
+    if (checkup3Data && originalCheckup3Data && Object.keys(checkup3Data).length > 0) {
+      // 초기 로딩 시에는 변경 감지 로직 건너뛰기
+      if (reportData?.id !== checkup3Data?.id) {
+        return;
+      }
+      
+      const currentDataStr = JSON.stringify({
+        additional_image: checkup3Data.additional_image,
+        checkup_result: checkup3Data.checkup_result,
+        consultant_messages: checkup3Data.consultant_messages,
+        treatment_plan: checkup3Data.treatment_plan
+      });
+      
+      const originalDataObj = JSON.parse(originalCheckup3Data);
+      const originalDataStr = JSON.stringify({
+        additional_image: originalDataObj.additional_image,
+        checkup_result: originalDataObj.checkup_result,
+        consultant_messages: originalDataObj.consultant_messages,
+        treatment_plan: originalDataObj.treatment_plan
+      });
+      
+      // 실제 데이터가 변경된 경우에만 hasUnsavedChanges를 true로 설정
+      if (currentDataStr !== originalDataStr) {
+        setHasUnsavedChanges(true);
+      }
+    }
+  }, [checkup3Data, originalCheckup3Data, reportData?.id]);
+
   /* 검진 데이터 항목 수정 (checkup_result 테이블)  */
   const { mutate: updateCheckup3Report} = usePut([`updateCheckup3Report`], [], 0, 
     (data) => onSuccess(data), 
@@ -177,6 +223,7 @@ export const Checkup3Report = () => {
     if(data?.success) {
       setMsg({visible: true,title:"검진 수정",msg:"검진 수정에 성공했습니다", isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
+      setHasUnsavedChanges(false); // 변경사항 저장 완료
     } else {
       setMsg({visible: true,title:"항목 수정",msg:data?.message});
     }
@@ -297,8 +344,10 @@ export const Checkup3Report = () => {
 	
   },[checkup3Data,totalItemList]);
 
-
-  
+  /* 모드 변경 함수 */
+  const handleModeChange = (mode) => {
+    setCurrentSelectReportType(mode);
+  };
 
   if (isLoading || isLoading2) {return (<FullLoading />)} 
   return  (
@@ -307,7 +356,12 @@ export const Checkup3Report = () => {
      <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked && isOpenPermission) &&
-        <Checkup3TopBar reportData={reportData} step={"checkup"} onSave={onSave}/> 
+        <Checkup3TopBar 
+          reportData={reportData} 
+          step={"checkup"} 
+          onSave={onSave}
+          hasUnsavedChanges={hasUnsavedChanges}
+        /> 
       }
       </CardHeader>		
 
@@ -321,36 +375,66 @@ export const Checkup3Report = () => {
             onChange={onSplitterChange}
           >
             {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
-            <Checkup3DrawBoard 
-              panes={IMAGE_PANE} 
-              panelOrientation={"vertical"} 
-              drawEditMode={drawEditMode} 
-              imageListEditMode={false} 
-              showZoomEnable={false}
-              images={imageList}
-              boardWidth={"100%"} 
-              boardHeight={IMAGE_PANEL_HEIGHT}
-              imagePath={""}
-              imageSizeHeightBase={true} //넓이기준
-              drawDataMode={true}
-              updateData={updateCheckup3Report}
-            />
+            <div className="panel-container">
+              <div className="panel-header">
+                <h3 className="panel-title">구강 이미지</h3>
+                <div className="mode-indicator">
+                  <span 
+                    className={`mode-label ${currentSelectReportType === 'ai_report' ? 'active' : ''}`}
+                    onClick={() => handleModeChange('ai_report')}
+                  >
+                    AI 검출결과
+                  </span>
+                  <span className="separator">/</span>
+                  <span 
+                    className={`mode-label ${currentSelectReportType === 'checkup_result' ? 'active' : ''}`}
+                    onClick={() => handleModeChange('checkup_result')}
+                  >
+                    Dentist 검진
+                  </span>
+                </div>
+              </div>
+              <div className="image-container">
+                <Checkup3DrawBoard 
+                  panes={IMAGE_PANE} 
+                  panelOrientation={"vertical"} 
+                  drawEditMode={drawEditMode} 
+                  imageListEditMode={false} 
+                  showZoomEnable={false}
+                  images={imageList}
+                  boardWidth={"100%"} 
+                  boardHeight={IMAGE_PANEL_HEIGHT}
+                  imagePath={""}
+                  imageSizeHeightBase={true} //넓이기준
+                  drawDataMode={true}
+                  updateData={updateCheckup3Report}
+                  pageType="checkup"
+                />
+              </div>
+            </div>
             {/* 오른쪽 추가 이미지 판넬 */}
-            <Checkup3DrawBoard 
-              panes={IMAGE_PANE} 
-              panelOrientation={"vertical"} 
-              drawEditMode={drawEditMode} 
-              imageListEditMode={true} 
-              showZoomEnable={false}
-              images={reportData?.additional_image??[]}
-              boardWidth={"100%"} 
-              boardHeight={IMAGE_PANEL_HEIGHT}
-              imagePath={"checkup3"}
-              imageSizeHeightBase={true} //높이기준 (영역의 넓이가 긴 경우)
-              drawDataMode={false}
-              updateData={updateCheckup3Report}
-              
-            /> 
+            <div className="panel-container">
+              <div className="panel-header">
+                <h3 className="panel-title">엑스레이</h3>
+              </div>
+              <div className="image-container">
+                <Checkup3DrawBoard 
+                  panes={IMAGE_PANE} 
+                  panelOrientation={"vertical"} 
+                  drawEditMode={drawEditMode} 
+                  imageListEditMode={true} 
+                  showZoomEnable={false}
+                  images={reportData?.additional_image??[]}
+                  boardWidth={"100%"} 
+                  boardHeight={IMAGE_PANEL_HEIGHT}
+                  imagePath={"checkup3"}
+                  imageSizeHeightBase={true} //높이기준 (영역의 넓이가 긴 경우)
+                  drawDataMode={false}
+                  updateData={updateCheckup3Report}
+                  pageType="checkup"
+                />
+              </div>
+            </div>
           </Splitter> 
           {/* 하단 ai데이터 정보 및 수정 판넬 */}
           <CheckupDataEditPanel editMode={drawEditMode}/>
@@ -364,6 +448,93 @@ export const Checkup3Report = () => {
       </CardBody>
       
       </Card>
+      <style>
+        {`
+          .panel-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+          }
+
+          .panel-header {
+            background-color: #f9fafc;
+            padding: 6px 12px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 40px;
+          }
+
+          .image-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+          }
+
+          .panel-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5568;
+          }
+          
+          .mode-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: #718096;
+            padding: 4px 8px;
+            background-color: #f1f5f9;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+          }
+          
+          .mode-label {
+            padding: 0 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+          }
+          
+          .mode-label:hover {
+            color: #4a5568;
+          }
+          
+          .mode-label.active {
+            color: #2563eb;
+            font-weight: 600;
+          }
+          
+          .mode-label.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 4px;
+            right: 4px;
+            height: 2px;
+            background-color: #2563eb;
+            border-radius: 1px;
+          }
+          
+          .mode-label:not(.active):hover::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 4px;
+            right: 4px;
+            height: 1px;
+            background-color: #cbd5e1;
+            border-radius: 1px;
+          }
+          
+          .separator {
+            color: #cbd5e1;
+            margin: 0 2px;
+          }
+        `}
+      </style>
      
     </>
   );
