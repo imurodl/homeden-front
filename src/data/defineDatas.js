@@ -23,7 +23,7 @@ export const userSideItems = [
 
 
 export const leftSideItems = [
-	{ name: 'consultReceive', text: '문진접수', type: 'image', image: 'form_icon.svg', route: '/main/consultReceive',  selected: false, auth:["A","O","D","S",]},
+	{ name: 'consultReceive', text: '문진접수', type: 'image', image: 'document_icon.svg', route: '/main/consultReceive',  selected: false, auth:["A","O","D","S",]},
 	//{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
 	{ name: 'a', text: '치아 상담', type: 'image', image: 'dentist_icon.svg', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
 	{ name: 'b', text: '스마트검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
@@ -35,7 +35,7 @@ export const leftSideItems = [
 	{ name: 'hospitalmanage', text: '의료기관(A)', type: 'image', image: 'hospital2_icon.svg', route: '/main/hospitalmanage',  selected: false, auth:["A","O"] },	
 	{ name: 'treatmentitemmanage', text: '치료항목관리(A)', type: 'image', image: 'treatment_items_icon.svg', route: '/main/treatmentitemmanage',  selected: false, auth:["A","O"] },	
 	{ separator: true},
-	{ name: 'consultManage', text: '상담관리', type: 'image', image: 'chat_icon.svg', route: '/main/consultManage',  selected: false, auth:["A","O","D","S"] },
+	{ name: 'consultManage', text: '상담관리', type: 'image', image: 'patient_chat_icon.svg', route: '/main/consultManage',  selected: false, auth:["A","O","D","S"] },
 ];
 
 export const pgLeftSideItems = [

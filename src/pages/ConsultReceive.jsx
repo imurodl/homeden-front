@@ -51,6 +51,9 @@ import {
   ActionCell
 } from 'components/common';
 
+// 구환등록 모달 컴포넌트 import
+import PatientRegistrationModal from 'components/patient/PatientRegistrationModal';
+
 // 가상의 환자 데이터 생성
 const generateDummyPatients = (count) => {
   const statuses = ['0', '1', '2', '3']; // 문진요청, 작성중, 작성완료, 상담연결
@@ -130,6 +133,10 @@ export const ConsultReceive = () => {
   const [patients, setPatients] = useState([]);
   const [isPatientDialogOpen, setIsPatientDialogOpen] = useState(false);
   const [isQuestionnaireDialogOpen, setIsQuestionnaireDialogOpen] = useState(false);
+  
+  // 구환등록 모달 상태 추가
+  const [isPatientRegistrationModalOpen, setIsPatientRegistrationModalOpen] = useState(false);
+  
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [gridData, setGridData] = useState({ data: [], total: 0 });
   const [dataState, setDataState] = useState({
@@ -402,6 +409,23 @@ export const ConsultReceive = () => {
     setPatients(updatedPatients);
   };
 
+  // 구환등록 모달 저장 핸들러
+  const handlePatientRegistrationSave = (newPatient) => {
+    console.log('구환 등록:', newPatient);
+    
+    // TODO: 향후 백엔드 연동 시 API 호출 필요
+    // 임시로 환자 목록에 데이터 추가
+    const updatedPatients = [newPatient, ...patients];
+    setPatients(updatedPatients);
+    
+    // 그리드 데이터 처리
+    const processedData = process(updatedPatients, dataState);
+    setGridData({
+      data: processedData.data,
+      total: updatedPatients.length
+    });
+  };
+
   if (isLoading) {
     return <FullLoading />;
   }
@@ -462,7 +486,7 @@ export const ConsultReceive = () => {
     <>
       <Card className="card-container">
         <PageHeader hospitalName={selectHospital?.name} pageTitle="문진접수 환자목록" />
-        <CardBody className="d-flex flex-wrap justify-content-start flex-wrap">
+        <CardBody className="d-flex flex-column align-items-start">
           {selectHospitalIsLinked ? (
             <>
               {/* 필터 영역 */}
@@ -493,7 +517,7 @@ export const ConsultReceive = () => {
                 total={gridData.total}
                 onDataStateChange={handleDataStateChange}
                 {...dataState}
-                style={{ height: 'calc(100vh - 250px)' }}
+                style={{ height: 'calc(100vh - 250px)', width: 'auto', padding: '0 8px' }}
                 rowRender={(trElement, props) => 
                   patientRowRender(
                     trElement, 
@@ -506,8 +530,19 @@ export const ConsultReceive = () => {
                 }
               >
                 <GridToolbar>
-                  <div style={{ padding: '8px 0' }}>
-                    총 <strong>{gridData.total}</strong>명의 환자
+                  <div className="d-flex justify-content-between w-100 align-items-center">
+                    <div>
+                      총 <strong>{gridData.total}</strong>명의 환자
+                    </div>
+                    <div>
+                      <Button 
+                        icon="user-add" 
+                        primary={true} 
+                        onClick={() => setIsPatientRegistrationModalOpen(true)}
+                      >
+                        구환 등록
+                      </Button>
+                    </div>
                   </div>
                 </GridToolbar>
                 
@@ -525,7 +560,7 @@ export const ConsultReceive = () => {
                 <GridColumn field="age" title="나이(만)" width="90px" />
                 <GridColumn field="referral_source" title="내원경로" width="110px" />
                 <GridColumn field="has_visit" title="내원유무" width="90px" cell={VisitStatusCell} />
-                <GridColumn field="visit_area" title="불편부위" width="100px" />
+                <GridColumn field="visit_area" title="내원목적" width="100px" />
                 <GridColumn field="has_insurance" title="보험유무(기간)" width="120px" cell={InsuranceCell} />
                 <GridColumn field="caution" title="주의" width="100px" cell={CautionCell} />
                 <GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
@@ -666,6 +701,13 @@ export const ConsultReceive = () => {
           </div>
         </Dialog>
       )}
+
+      {/* 구환 등록 모달 */}
+      <PatientRegistrationModal 
+        isOpen={isPatientRegistrationModalOpen} 
+        onClose={() => setIsPatientRegistrationModalOpen(false)}
+        onSave={handlePatientRegistrationSave}
+      />
     </>
   );
 }; 

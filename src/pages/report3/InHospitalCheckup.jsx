@@ -364,7 +364,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
     <>
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <Card className="card-container">
-      <PageHeader hospitalName={selectHospital?.name} pageTitle="스마트 검진" />
+      <PageHeader hospitalName={selectHospital?.name} pageTitle="스마트 검진 환자목록" />
       <CardBody className="d-flex flex-wrap justify-content-start flex-wrap">
       {selectHospitalIsLinked ? (
           <InlineEditGrid 

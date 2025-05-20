@@ -21,11 +21,11 @@ export const PatientFilters = ({
   treatmentStatusOptions
 }) => {
   return (
-    <div className="filter-bar">
+    <div className="filter-bar" style={{ width: 'auto', padding: '0 8px' }}>
       <div className="filter-left" style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>검색어</label>
-          <div className="search-box" style={{ width: '200px' }}>
+          <div className="search-box" style={{ width: '280px' }}>
             <Input
               placeholder="환자명 또는 연락처 검색"
               value={filterOptions.searchTerm}
@@ -36,7 +36,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>상담자</label>
-          <div className="consultant-filter" style={{ width: '120px' }}>
+          <div className="consultant-filter" style={{ width: '140px' }}>
             <DropDownList
               data={consultantOptions}
               textField="text"
@@ -50,7 +50,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>기간</label>
-          <div className="date-filter" style={{ width: '120px' }}>
+          <div className="date-filter" style={{ width: '140px' }}>
             <DropDownList
               data={dateFilterOptions}
               textField="text"
@@ -64,7 +64,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>내원경로</label>
-          <div className="referral-filter" style={{ width: '120px' }}>
+          <div className="referral-filter" style={{ width: '140px' }}>
             <DropDownList
               data={referralOptions}
               textField="text"
@@ -78,7 +78,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>연령대</label>
-          <div className="age-group-filter" style={{ width: '100px' }}>
+          <div className="age-group-filter" style={{ width: '120px' }}>
             <DropDownList
               data={ageGroupOptions}
               textField="text"
@@ -92,7 +92,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>상담결과</label>
-          <div className="consult-result-filter" style={{ width: '120px' }}>
+          <div className="consult-result-filter" style={{ width: '140px' }}>
             <DropDownList
               data={consultResultOptions}
               textField="text"
@@ -106,7 +106,7 @@ export const PatientFilters = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>치료진행상태</label>
-          <div className="treatment-status-filter" style={{ width: '120px' }}>
+          <div className="treatment-status-filter" style={{ width: '140px' }}>
             <DropDownList
               data={treatmentStatusOptions}
               textField="text"
@@ -118,7 +118,7 @@ export const PatientFilters = ({
           </div>
         </div>
         
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginLeft: 'auto' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold', opacity: 0 }}>버튼</label>
           <div style={{ display: 'flex', gap: '8px' }}>
             <Button
@@ -126,14 +126,7 @@ export const PatientFilters = ({
               onClick={resetFilters}
               title="필터 초기화"
             >
-              초기화
-            </Button>
-            <Button
-              primary={true}
-              icon="plus"
-              onClick={openNewPatientDialog}
-            >
-              구환등록
+              필터 초기화
             </Button>
           </div>
         </div>
