@@ -8,9 +8,14 @@
 			"@libs/*": ["libs/*"],
 			"@pages/*": ["pages/*"],
 			"@styles/*": ["styles/*"]
-		  }
+		},
+		"types": [],
+		"lib": ["dom", "es2015", "es2016", "es2017", "es2018", "es2019", "es2020"]
 	},
 	"include": [
 		"src"
-, "src/pages/.jsx"	]
+	],
+	"exclude": [
+		"node_modules"
+	]
 }

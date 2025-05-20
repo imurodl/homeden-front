@@ -163,3 +163,94 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 # KSB
 # KSB
+
+## 환자 컴포넌트 사용 방법
+
+### 1. 환자 필터 컴포넌트 사용하기
+
+```jsx
+import { PatientFilters } from 'components/common';
+
+// 컴포넌트 사용 예시
+<PatientFilters 
+  filterOptions={filterOptions}
+  handleFilterChange={handleFilterChange}
+  resetFilters={resetFilters}
+  setQuickDateFilter={setQuickDateFilter}
+  openNewPatientDialog={() => setIsPatientDialogOpen(true)}
+  consultantOptions={consultantOptions}
+  dateFilterOptions={dateFilterOptions}
+  referralOptions={referralOptions}
+  ageGroupOptions={ageGroupOptions}
+  consultResultOptions={consultResultOptions}
+  treatmentStatusOptions={treatmentStatusOptions}
+/>
+```
+
+### 2. 환자 상세 정보 카드 사용하기
+
+```jsx
+import { PatientDetailCards } from 'components/common';
+
+// 컴포넌트 사용 예시
+<PatientDetailCards patient={selectedPatient} />
+```
+
+### 3. 그리드 셀 컴포넌트 사용하기
+
+```jsx
+import { 
+  DateCell, 
+  NameCell, 
+  VisitStatusCell, 
+  InsuranceCell, 
+  CautionCell, 
+  ConsultResultCell, 
+  StatusCell 
+} from 'components/common';
+
+// Grid 컴포넌트 내에서 사용
+<GridColumn field="name" title="이름" width="90px" cell={NameCell} />
+<GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
+```
+
+### 4. 환자 행 확장 기능 사용하기
+
+```jsx
+import { patientRowRender, DetailButtonCell } from 'components/common';
+
+// rowRender 함수를 Grid 컴포넌트의 속성으로 전달
+<Grid
+  rowRender={(trElement, props) => 
+    patientRowRender(
+      trElement, 
+      props, 
+      expandedPatientId, 
+      selectedPatient, 
+      setExpandedPatientId, 
+      setSelectedPatient
+    )
+  }
+>
+  {/* DetailButtonCell 컴포넌트를 사용한 Grid 컬럼 */}
+  <GridColumn title="상세" width="70px" cell={(props) => 
+    <DetailButtonCell 
+      {...props} 
+      expandedPatientId={expandedPatientId}
+      setExpandedPatientId={setExpandedPatientId}
+      setSelectedPatient={setSelectedPatient}
+    />
+  } />
+</Grid>
+```
+
+### 5. 상담 액션 셀 컴포넌트 사용하기
+
+```jsx
+import { ActionCell } from 'components/common';
+
+// GridColumn 컴포넌트에서 사용
+<GridColumn title="상담" width="150px" cell={(props) => 
+  <ActionCell {...props} setSelectedPatient={setSelectedPatient} />
+} />
+```

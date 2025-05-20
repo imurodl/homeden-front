@@ -324,72 +324,6 @@ export const InHospitalCheckup = () => {         		                    //로그�
   /* 검진데이터 조회 */
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report-list-summary1/${selectHospital?.id}`,[`getcheckup3ReportSummary`,selectHospital?.id],0,true,false);
   
-  /* 병원 치료 옵션 목록 가져오기 - 진단금액 계산용 */
-  const { data: optionData, isLoading: optionLoading } = useGet(
-    `/v1/dentist/checkup-report3/hospital-treatment-option/list/${selectHospital?.id}`,
-    [`treatmentoptionlist`, selectHospital?.id],
-    0,
-    true,
-    false
-  );
-
-  // 치료 옵션 데이터 처리
-  const treatmentOptions = React.useMemo(() => {
-    if (!optionData?.success || !optionData?.data) return [];
-    return optionData.data;
-  }, [optionData]);
-
-  // 진단금액 계산 함수
-  const calculateDiagnosisPrice = React.useCallback((treatmentPlan, treatmentPlanFinal) => {
-    if (!treatmentPlan || treatmentPlan.length === 0) return 0;
-    
-    // 최종 치료 계획이 없는 경우 진단금액을 0으로 처리
-    if (!treatmentPlanFinal || treatmentPlanFinal.length === 0) return 0;
-    
-    // 옵션 데이터가 아직 로드되지 않은 경우 빈 배열로 처리
-    const options = treatmentOptions || [];
-    
-    // 각 치료 항목 코드별 옵션 그룹화
-    const optionsByItemCode = {};
-    options.forEach(option => {
-      if (!optionsByItemCode[option.item_code]) {
-        optionsByItemCode[option.item_code] = [];
-      }
-      optionsByItemCode[option.item_code].push(option);
-    });
-    
-    // 상담 과정에서 선택된 옵션 정보 활용
-    const finalOptionMap = {};
-    if (treatmentPlanFinal && treatmentPlanFinal.length > 0) {
-      treatmentPlanFinal.forEach(item => {
-        if (item.code && item.part) {
-          const key = `${item.code}_${item.part}`;
-          finalOptionMap[key] = {
-            option_code: item.option_code,
-            price: item.price
-          };
-        }
-      });
-    }
-    
-    // 각 치료 항목에 대해 가격 계산
-    return treatmentPlan.reduce((total, item) => {
-      if (!item.code) return total;
-      
-      // 1. treatment_plan_final에서 옵션 가격 확인
-      if (item.part) {
-        const finalOptionKey = `${item.code}_${item.part}`;
-        if (finalOptionMap[finalOptionKey] && finalOptionMap[finalOptionKey].price) {
-          return total + Number(finalOptionMap[finalOptionKey].price);
-        }
-      }
-      
-      // 2. 상담이 없는 경우(최종치료계획이 없는 경우) 0을 반환하므로 
-      // 이 부분은 실행되지 않지만, 코드 일관성을 위해 유지
-      return total;
-    }, 0);
-  }, [treatmentOptions]);
-  
   const gridDatas = React.useMemo( 
   () => {
     if(data?.success && data?.data) {      
@@ -401,27 +335,9 @@ export const InHospitalCheckup = () => {         		                    //로그�
             "") : 
           "";
           
-        // treatment_plan 및 treatment_plan_final 파싱
-        let treatmentPlan = [];
-        let treatmentPlanFinal = [];
-        
-        try {
-          if (data?.treatment_plan) {
-            treatmentPlan = JSON.parse(data.treatment_plan);
-          }
-          if (data?.treatment_plan_final) {
-            treatmentPlanFinal = JSON.parse(data.treatment_plan_final);
-          }
-        } catch (e) {
-          console.error("데이터 파싱 오류:", e);
-        }
-        
-        // 진단금액 계산 (treatmentPlanFinal 정보도 함께 전달)
-        const diagnosisPrice = calculateDiagnosisPrice(treatmentPlan, treatmentPlanFinal);
-          
         return {
           ...data,
-          diagnosis_price: convertKoreanPrice(diagnosisPrice), // 추가: 진단금액
+          diagnosis_price: convertKoreanPrice(data?.treatment_plan_total_price || 0), // 백엔드에서 계산된 진단금액 사용
           treatment_plan_price: convertKoreanPrice(data?.treatment_plan_price),
           treatment_plan_final_price: convertKoreanPrice(data?.treatment_plan_final_price),
           total_status: data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100,
@@ -439,10 +355,10 @@ export const InHospitalCheckup = () => {         		                    //로그�
       });
     }   
     return [];
-}, [data, calculateDiagnosisPrice]);
+}, [data]);
 
 
-  if (isLoading || optionLoading) {return (<FullLoading />)} 
+  if (isLoading) {return (<FullLoading />)} 
 
   return  (
     <>

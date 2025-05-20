@@ -1,0 +1,168 @@
+// 문진접수, 상담관리 페이지 공통 스타일
+
+// 필터바 스타일
+.filter-bar {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  
+  .filter-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  
+  .search-box {
+    .k-input {
+      border-radius: 6px;
+      &:focus {
+        border-color: #3a55da;
+        box-shadow: 0 0 0 3px rgba(58, 85, 218, 0.1);
+      }
+    }
+  }
+}
+
+// 상태 배지 배경색 클래스
+.bg-yellow-100 {
+  background-color: #fff8e5 !important;
+}
+
+.bg-blue-100 {
+  background-color: #e3f2fd !important;
+}
+
+.bg-green-100 {
+  background-color: #e8f5e9 !important;
+}
+
+.bg-purple-100 {
+  background-color: #f8e8f9 !important;
+}
+
+.bg-gray-100 {
+  background-color: #f0f0f0 !important;
+}
+
+// 상태 배지 텍스트 색상 클래스
+.text-yellow-800 {
+  color: #975a00 !important;
+}
+
+.text-blue-800 {
+  color: #0d47a1 !important;
+}
+
+.text-green-800 {
+  color: #388e3c !important;
+}
+
+.text-purple-800 {
+  color: #600071 !important;
+}
+
+.text-gray-800 {
+  color: #4f4e4f !important;
+}
+
+// 통계 표시 스타일
+.stats {
+  font-size: 14px;
+  background-color: #f0f4ff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  
+  .font-bold {
+    font-weight: 600;
+  }
+  
+  .text-yellow-600 {
+    color: #975a00;
+  }
+  
+  .text-blue-600 {
+    color: #0d47a1;
+  }
+  
+  .text-green-600 {
+    color: #388e3c;
+  }
+}
+
+// 상담 메시지 미리보기 박스
+.message-preview-box {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  
+  &:hover {
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+// 메시지 상세보기 스타일
+.message-detail {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  border-left: 4px solid #0d47a1;
+  
+  .message-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  
+  .message-content {
+    line-height: 1.5;
+  }
+}
+
+// 상담 액션 버튼
+.consult-button {
+  &.checkup-button {
+    background-color: #e3f2fd !important;
+    color: #1565c0 !important;
+  }
+  
+  &.edit-button {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32 !important;
+  }
+  
+  &.view-button {
+    background-color: #f3e5f5 !important;
+    color: #6a1b9a !important;
+  }
+}
+
+// 상담 다이얼로그 스타일
+.consultation-dialog {
+  .patient-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  
+  .patient-name {
+    font-size: 18px;
+    font-weight: bold;
+  }
+  
+  .patient-phone {
+    margin-left: 8px;
+    color: #666;
+  }
+  
+  .info-row {
+    margin-bottom: 4px;
+  }
+  
+  .info-label {
+    font-weight: bold;
+  }
+} 
