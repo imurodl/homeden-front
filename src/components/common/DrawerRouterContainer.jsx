@@ -1,4 +1,3 @@
-
 /**
  * DrawerRouterContainer
  *-------------------------------------------------------------------------------------------
@@ -6,7 +5,7 @@
  *-------------------------------------------------------------------------------------------
  */
  import React from 'react';
- import { useNavigate, Outlet } from 'react-router-dom';
+ import { useNavigate, Outlet, useLocation } from 'react-router-dom';
  import Enumerable from "linq";
  import { Drawer, DrawerContent, DrawerItem } from '@progress/kendo-react-layout';
  import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
@@ -75,6 +74,7 @@ const CustomDrawItem2 = (props) => {
 
  export const DrawerRouterContainer = (props) => {
 	const navigate = useNavigate();
+	const location = useLocation();
 	const {loginInfo, setLoginInfo} = useLoginInfoStore(state => state);			//로그인상태 정보
 	const {myProfileInfo} = useMyProfileStore();                             	//내프로필
 
@@ -115,7 +115,42 @@ const CustomDrawItem2 = (props) => {
 		}
 	},[loginInfo?.member_type]);
 
-
+	/* 현재 경로가 변경될 때마다 사이드바 메뉴 선택 상태 업데이트 */
+	React.useEffect(() => {
+		if (leftItems.length > 0 && location.pathname) {
+			const currentPath = location.pathname;
+			let selectedIndex = -1;
+			
+			// 1. 정확한 경로 매칭 확인
+			selectedIndex = leftItems.findIndex(item => item.route === currentPath);
+			
+			// 2. 정확한 매칭이 없으면 부분 경로 매칭 확인
+			if (selectedIndex === -1) {
+				// 가장 긴 매칭 경로를 찾기 위한 변수들
+				let longestMatch = '';
+				let longestMatchIndex = -1;
+				
+				leftItems.forEach((item, index) => {
+					if (item.route && item.route !== '/' && 
+						currentPath.startsWith(item.route) && 
+						item.route.length > longestMatch.length) {
+						longestMatch = item.route;
+						longestMatchIndex = index;
+					}
+				});
+				
+				if (longestMatchIndex !== -1) {
+					selectedIndex = longestMatchIndex;
+				}
+			}
+			
+			// 선택된 인덱스가 있으면 localStorage 업데이트
+			if (selectedIndex !== -1) {
+				window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE", currentPath);
+				window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX", selectedIndex.toString());
+			}
+		}
+	}, [location.pathname, leftItems]);
 
 	/* 메뉴 토글 */
 	const toggleLeft = (e) => {
@@ -171,18 +206,49 @@ const CustomDrawItem2 = (props) => {
 					className={isSmallerScreen ? 'left-mini' : 'left'}
 					expanded={leftExpanded}
 					animation={{ duration: 300 }}
-					items={
-						leftItems.map(
-							(item, index) => (
-								{
-								...item,
-								selected: index === Number(getLocalStorageItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX"))
+					items={(() => {
+						// 현재 경로에 따라 하나의 아이템만 선택하기 위한 로직
+						let selectedIndex = -1;
+						const currentPath = location.pathname;
+						
+						// 1. 정확한 경로 매칭 확인
+						selectedIndex = leftItems.findIndex(item => item.route === currentPath);
+						
+						// 2. 정확한 매칭이 없으면 부분 경로 매칭 확인
+						if (selectedIndex === -1) {
+							// 가장 긴 매칭 경로를 찾기 위한 변수들
+							let longestMatch = '';
+							let longestMatchIndex = -1;
+							
+							leftItems.forEach((item, index) => {
+								if (item.route && item.route !== '/' && 
+								    currentPath.startsWith(item.route) && 
+									item.route.length > longestMatch.length) {
+									longestMatch = item.route;
+									longestMatchIndex = index;
 								}
-							)
-						)
-					}
+							});
+							
+							if (longestMatchIndex !== -1) {
+								selectedIndex = longestMatchIndex;
+							}
+						}
+						
+						// 3. 그래도 없으면 localStorage 값 사용
+						if (selectedIndex === -1) {
+							const storedIndex = Number(getLocalStorageItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX"));
+							if (!isNaN(storedIndex) && storedIndex >= 0 && storedIndex < leftItems.length) {
+								selectedIndex = storedIndex;
+							}
+						}
+						
+						// 최종 아이템 맵핑
+						return leftItems.map((item, index) => ({
+							...item,
+							selected: index === selectedIndex
+						}));
+					})()}
 					item={(props) => <CustomDrawItem2 {...props} myInfo={myProfileInfo} />}
-
 					position={`start`}
 					mode={isSmallerScreen ? 'overlay' : 'push'}
 					mini={isSmallerScreen ? false : true}

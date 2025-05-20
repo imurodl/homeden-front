@@ -31,10 +31,13 @@ import { CheckupDataEditPanel } from 'components/report3/CheckupDataEditPanel'
 import { 
   useCheckup3DataStore,
   usePanelSizeChageStore, 
-  useCheckup3CurrentSelectReportTypeStore
+  useCheckup3CurrentSelectReportTypeStore,
+  useTreatmentItemListStore
  } from 'components/report3/useCheckup3Stores'
 
-
+import { TreatmentItemInfo } from 'components/report3/TreatmentItemInfo';
+import { Button } from '@progress/kendo-react-buttons';
+import { videoExternalIcon } from '@progress/kendo-svg-icons';
 
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
@@ -77,6 +80,7 @@ export const Checkup3Report = () => {
   const [imageList, setImageList] = React.useState([]);
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);           // 저장되지 않은 변경사항 상태
   const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);       // 초기 불러온 데이터 저장
+  const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null}); // 영상 재생 팝업 상태 추가
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
@@ -137,6 +141,12 @@ export const Checkup3Report = () => {
       }
       return [];
   }, [data2]);
+
+  // 치료 항목 리스트 저장 (TreatmentItemInfo에서 사용할 수 있도록)
+  const { setTreatmentItemList } = useTreatmentItemListStore();
+  React.useEffect(() => {
+    setTreatmentItemList(totalItemList);
+  }, [totalItemList, setTreatmentItemList]);
 
 
   /* 검진데이터 조회 */
@@ -349,10 +359,22 @@ export const Checkup3Report = () => {
     setCurrentSelectReportType(mode);
   };
 
+  /* 영상 정보 보기 */
+  const handleOpenVideoInfo = (item) => {
+    // 치료 항목에서 클릭한 항목을 기반으로 영상 정보 찾기
+    const treatmentItem = totalItemList.find(titem => titem?.ai_key === item?.ai_key);
+    if (treatmentItem) {
+      setOpenTreatmentItemInfo({visible: true, data: treatmentItem});
+    } else {
+      setMsg({visible: true, title: "정보 없음", msg: "해당 항목의 영상 정보가 없습니다."});
+    }
+  };
+
   if (isLoading || isLoading2) {return (<FullLoading />)} 
   return  (
     <>
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+     <TreatmentItemInfo data={openTreatmentItemInfo} setData={setOpenTreatmentItemInfo} />
      <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked && isOpenPermission) &&
@@ -437,7 +459,10 @@ export const Checkup3Report = () => {
             </div>
           </Splitter> 
           {/* 하단 ai데이터 정보 및 수정 판넬 */}
-          <CheckupDataEditPanel editMode={drawEditMode}/>
+          <CheckupDataEditPanel 
+            editMode={drawEditMode} 
+            onInfoClick={handleOpenVideoInfo} // 정보 버튼 클릭 핸들러 추가
+          />
          
         </>
       ) : (
@@ -532,6 +557,16 @@ export const Checkup3Report = () => {
           .separator {
             color: #cbd5e1;
             margin: 0 2px;
+          }
+
+          .info-button {
+            opacity: 0.7;
+            transition: all 0.2s ease;
+          }
+          
+          .info-button:hover {
+            opacity: 1;
+            transform: scale(1.1);
           }
         `}
       </style>

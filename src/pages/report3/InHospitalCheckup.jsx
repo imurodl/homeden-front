@@ -481,32 +481,32 @@ export const InHospitalCheckup = () => {         		                    //로그�
               mode: 'single'
             }}
             columns={[
-              { type: "date", field: "created_date", title: `등록일`, width:"120px", editable:false, filterable: true, sortable:true, orderField: "created", columnMenu:false},
-              { type: "date", field: "checkup_date", title: `검진일`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "patient_name", title: `환자명`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false,
+              { type: "date", field: "created_date", title: `등록일`, width:"100px", editable:false, filterable: true, sortable:true, orderField: "created", columnMenu:false},
+              { type: "date", field: "checkup_date", title: `검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) => <NameCustomCell {...props} />}
               },
-              { type: "text", field: "total_status_name", title: `검진상태`, width:"130px", editable:false, filterable: true, sortable:true, columnMenu:false, 
+              { type: "text", field: "total_status_name", title: `검진상태`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false, 
                 cells:{
                   filterCell: (props) =>  <CategoryFilterCell {...props} data={Object.values(STATUS_DEF)}  />,
                   data:(props) => <StatusCustomCell {...props} />
                 }  
               },
-              { type: "text", field: "diagnosis_price", title: `진단금액`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "treatment_plan_price", title: `상담동의금액`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "treatment_plan_final_price", title: `최종비용`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "text", field: "diagnosis_price", title: `진단금액`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "text", field: "treatment_plan_price", title: `상담동의금액`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "text", field: "treatment_plan_final_price", title: `최종비용`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
               { type: "text", field: "agree_status_name", title: `상담동의`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{
                   filterCell: (props) =>  <CategoryFilterCell {...props} data={Object.values(agreeStatusDef)}  />,
                   data: (props) => <AgreeStatusCustomCell {...props} />
                 }
               },
-              { type: "text", field: "agree_contract_name", title: `동의여부`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "text", field: "agree_contract_name", title: `계약동의`, width:"90px", editable:false, filterable: true, sortable:true, columnMenu:false},
 
-              { type: "text", field: "dentist_name", title: `진단의사`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false,
+              { type: "text", field: "dentist_name", title: `진단의사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) => <NameCustomCell {...props} />}
               },             
-              { type: "text", field: "consultant_name", title: `상담사`, width:"120px", editable:false, filterable: true, sortable:true, columnMenu:false,
+              { type: "text", field: "consultant_name", title: `상담사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) => <NameCustomCell {...props} />}
               },                         
               
