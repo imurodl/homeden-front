@@ -335,6 +335,13 @@ export const InHospitalCheckup = () => {         		                    //로그�
             "") : 
           "";
           
+        // 상담일 추가 (created를 상담일로 사용)
+        const formattedConsultDate = data?.created ? 
+          (new Date(data.created).getFullYear() > 1970 ? 
+            getFormatDate(data.created, "yyyy/MM/dd") : 
+            "") : 
+          "";
+          
         return {
           ...data,
           diagnosis_price: convertKoreanPrice(data?.treatment_plan_total_price || 0), // 백엔드에서 계산된 진단금액 사용
@@ -348,6 +355,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
           consultant_status: data?.consultant_status??0,
           treatment_status: data?.treatment_status??0,  
           checkup_date: formattedCheckupDate,
+          consult_date: formattedConsultDate, // 상담일 필드 추가
           created_date: getFormatDate(data?.created, "yyyy/MM/dd"), // 화면 표시용 필드
           created: data?.created, // 원본 날짜 데이터 보존 (정렬용)
           updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
@@ -398,7 +406,8 @@ export const InHospitalCheckup = () => {         		                    //로그�
             }}
             columns={[
               { type: "date", field: "created_date", title: `등록일`, width:"100px", editable:false, filterable: true, sortable:true, orderField: "created", columnMenu:false},
-              { type: "date", field: "checkup_date", title: `검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "date", field: "checkup_date", title: `최종검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "date", field: "consult_date", title: `첫상담일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
               { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) => <NameCustomCell {...props} />}
               },

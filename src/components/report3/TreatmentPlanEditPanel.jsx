@@ -490,7 +490,7 @@ console.log("xxx", newTreatmentPlan);
 						
 						.treatment-plan-panel {
 							flex: 1;
-							min-width: 400px;
+							min-width: 450px;
 							height: auto;
 						}
 						

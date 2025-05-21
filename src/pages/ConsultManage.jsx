@@ -392,7 +392,7 @@ export const ConsultManage = () => {
                   <Button
                     icon="reset"
                     onClick={resetFilters}
-                    title="필터 초기화"
+                    title="초기화"
                   >
                     초기화
                   </Button>

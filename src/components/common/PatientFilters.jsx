@@ -25,7 +25,7 @@ export const PatientFilters = ({
       <div className="filter-left" style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold' }}>검색어</label>
-          <div className="search-box" style={{ width: '280px' }}>
+          <div className="search-box" style={{ width: '270px' }}>
             <Input
               placeholder="환자명 또는 연락처 검색"
               value={filterOptions.searchTerm}
@@ -124,9 +124,9 @@ export const PatientFilters = ({
             <Button
               icon="reset"
               onClick={resetFilters}
-              title="필터 초기화"
+              title="필터초기화"
             >
-              필터 초기화
+              필터초기화
             </Button>
           </div>
         </div>
