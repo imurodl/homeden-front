@@ -52,6 +52,8 @@ import {
   Checkup3Consultant,
   ConsultReceive,
   ConsultManage,
+  ConsultationDetail,
+  PatientCRM,
   Test
 } from './pages';
 
@@ -107,12 +109,14 @@ const App = () => {
                 <Route path="/main/hpmanagement" element={<HospitalManagement/>}/>
 
                 <Route path="/main/patients" element={<Patients/>}/>
+                <Route path="/main/patientcrm" element={<PatientCRM/>}/>
                 <Route path="/main/members" element={<Members/>}/>
                 <Route path="/main/hospitalmanage" element={<HospitalManage/>}/>
                 <Route path="/main/treatmentitemmanage" element={<TreatmentItemManage/>}/>
                 
                 <Route path="/main/consultReceive" element={<ConsultReceive/>}/>
                 <Route path="/main/consultManage" element={<ConsultManage/>}/>
+                <Route path="consultation-detail/:patientId" element={<ConsultationDetail/>}/>
               </Route>
 
             </Routes>

@@ -17,6 +17,8 @@ import {
   CardBody,
 } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
+import { Input } from "@progress/kendo-react-inputs";
+import { DropDownList } from "@progress/kendo-react-dropdowns";
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
@@ -314,20 +316,144 @@ const CommandCell = props => {
   );
 };
 
+// 필터 컴포넌트 추가
+const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, consultantOptions }) => {
+  return (
+    <div className="filter-panel">
+      <div className="filter-content">
+        <div className="filter-row">
+          <div className="filter-item">
+            <span className="filter-label">환자명:</span>
+            <Input 
+              value={filters.patientName} 
+              onChange={(e) => setFilters({ ...filters, patientName: e.target.value })}
+              placeholder="환자 이름 검색" 
+              size="small"
+              className="compact-input"
+            />
+          </div>
+          <div className="filter-item">
+            <span className="filter-label">검진상태:</span>
+            <DropDownList 
+              data={[
+                { text: '전체', value: '' },
+                ...Object.entries(STATUS_DEF).map(([key, value]) => ({ text: value, value: key }))
+              ]} 
+              textField="text"
+              dataItemKey="value"
+              value={filters.status ? { text: STATUS_DEF[filters.status], value: filters.status } : { text: '전체', value: '' }}
+              onChange={(e) => setFilters({ ...filters, status: e.target.value.value })}
+              placeholder="검진상태 선택"
+              className="compact-dropdown"
+            />
+          </div>
+          <div className="filter-item">
+            <span className="filter-label">상담동의:</span>
+            <DropDownList 
+              data={[
+                { text: '전체', value: '' },
+                ...Object.entries(agreeStatusDef).map(([key, value]) => ({ text: value, value: key }))
+              ]} 
+              textField="text"
+              dataItemKey="value"
+              value={filters.agreeStatus ? { text: agreeStatusDef[filters.agreeStatus], value: filters.agreeStatus } : { text: '전체', value: '' }}
+              onChange={(e) => setFilters({ ...filters, agreeStatus: e.target.value.value })}
+              placeholder="상담동의 선택"
+              className="compact-dropdown"
+            />
+          </div>
+          <div className="filter-item">
+            <span className="filter-label">계약동의:</span>
+            <DropDownList 
+              data={[
+                { text: '전체', value: '' },
+                ...Object.entries(agreeContractStatusDef).map(([key, value]) => ({ text: value, value: key }))
+              ]} 
+              textField="text"
+              dataItemKey="value"
+              value={filters.agreeContract ? { text: agreeContractStatusDef[filters.agreeContract], value: filters.agreeContract } : { text: '전체', value: '' }}
+              onChange={(e) => setFilters({ ...filters, agreeContract: e.target.value.value })}
+              placeholder="계약동의 선택"
+              className="compact-dropdown"
+            />
+          </div>
+          <div className="filter-item">
+            <span className="filter-label">상담사:</span>
+            <DropDownList 
+              data={consultantOptions.map(consultant => ({ text: consultant, value: consultant === '전체' ? '' : consultant }))}
+              textField="text"
+              dataItemKey="value"
+              value={{ text: filters.consultant || '전체', value: filters.consultant || '' }}
+              onChange={(e) => setFilters({ ...filters, consultant: e.target.value.value })}
+              placeholder="상담사 선택"
+              className="compact-dropdown"
+            />
+          </div>
+          <div className="filter-actions">
+            <Button onClick={onApplyFilters} primary={true} className="filter-apply-btn">적용</Button>
+            <Button onClick={onClearFilters} className="filter-clear-btn">초기화</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const InHospitalCheckup = () => {         		                    //로그인정보
   const {selectHospital} = useSelectHospitalStore();	                        //선택 작업 의료기관
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();	        //선택 작업 의료기관의 소속 여부
   const [msg, setMsg] = React.useState({visible:false});
   const {loginInfo} = useLoginInfoStore();  // 로그인 정보 추가
+  
+  // 필터 상태 추가
+  const [filters, setFilters] = React.useState({
+    patientName: '',
+    status: '',
+    agreeStatus: '',
+    agreeContract: '',
+    consultant: ''
+  });
+  
+  // 필터 적용 여부 상태
+  const [isFiltersApplied, setIsFiltersApplied] = React.useState(false);
 
   /* 검진데이터 조회 */
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report-list-summary1/${selectHospital?.id}`,[`getcheckup3ReportSummary`,selectHospital?.id],0,true,false);
   
+  // 필터 적용 함수
+  const handleApplyFilters = () => {
+    setIsFiltersApplied(true);
+  };
+
+  // 필터 초기화 함수
+  const handleClearFilters = () => {
+    setFilters({
+      patientName: '',
+      status: '',
+      agreeStatus: '',
+      agreeContract: '',
+      consultant: ''
+    });
+    setIsFiltersApplied(false);
+  };
+  
+  // 상담사 목록 추출 (중복 제거)
+  const consultantOptions = React.useMemo(() => {
+    if(data?.success && data?.data) {
+      const consultants = data.data
+        .filter(item => item.consultant_name) // null 값 제외
+        .map(item => item.consultant_name);
+      
+      // 중복 제거
+      return ['전체', ...Array.from(new Set(consultants))];
+    }
+    return ['전체'];
+  }, [data]);
+  
   const gridDatas = React.useMemo( 
   () => {
     if(data?.success && data?.data) {      
-      return data?.data.map((data) => {
+      let filteredData = data?.data.map((data) => {
         // 검진일이 유효한지 확인 (1970/01/01 또는 null, undefined 체크)
         const formattedCheckupDate = data?.checkup_date ? 
           (new Date(data.checkup_date).getFullYear() > 1970 ? 
@@ -361,9 +487,45 @@ export const InHospitalCheckup = () => {         		                    //로그�
           updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
         }
       });
+      
+      // 필터가 적용된 경우 데이터 필터링
+      if(isFiltersApplied) {
+        filteredData = filteredData.filter(item => {
+          // 환자명 필터
+          if(filters.patientName && (item.patient_name == null || !String(item.patient_name).includes(filters.patientName))) {
+            return false;
+          }
+          
+          // 검진상태 필터
+          if(filters.status && (item.total_status == null || item.total_status.toString() !== filters.status)) {
+            return false;
+          }
+          
+          // 상담동의 필터
+          if(filters.agreeStatus && (item.agree_status == null || item.agree_status.toString() !== filters.agreeStatus)) {
+            return false;
+          }
+          
+          // 계약동의 필터
+          if(filters.agreeContract && (item.agree_contract == null || item.agree_contract.toString() !== filters.agreeContract)) {
+            return false;
+          }
+          
+          // 상담사 필터
+          if(filters.consultant && filters.consultant !== '전체') {
+            if(item.consultant_name !== filters.consultant) {
+              return false;
+            }
+          }
+          
+          return true;
+        });
+      }
+      
+      return filteredData;
     }   
     return [];
-}, [data]);
+}, [data, filters, isFiltersApplied]);
 
 
   if (isLoading) {return (<FullLoading />)} 
@@ -375,6 +537,14 @@ export const InHospitalCheckup = () => {         		                    //로그�
       <PageHeader hospitalName={selectHospital?.name} pageTitle="스마트 검진 환자목록" />
       <CardBody className="d-flex flex-wrap justify-content-start flex-wrap">
       {selectHospitalIsLinked ? (
+        <>
+          <FilterPanel 
+            filters={filters} 
+            setFilters={setFilters}
+            onApplyFilters={handleApplyFilters}
+            onClearFilters={handleClearFilters}
+            consultantOptions={consultantOptions}
+          />
           <InlineEditGrid 
             customClassName="modern-table checkup-grid"
             dataItemKey={DATA_ITEM_KEY}
@@ -444,7 +614,8 @@ export const InHospitalCheckup = () => {         		                    //로그�
              
 
             ]} 
-          />          
+          />
+        </>          
       ) : (
           <div className="hospital-access-denied">
             <div className="access-denied-icon">
@@ -462,6 +633,82 @@ export const InHospitalCheckup = () => {         		                    //로그�
       )}
       </CardBody>
       </Card>
+      
+      {/* 필터 패널용 CSS 추가 */}
+      <style jsx="true">{`
+        .filter-panel {
+          width: 100%;
+          margin-bottom: 10px;
+          background-color: #f9fafb;
+          border-radius: 6px;
+          padding: 8px 12px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .filter-content {
+          width: 100%;
+        }
+        
+        .filter-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          align-items: center;
+        }
+        
+        .filter-item {
+          display: flex;
+          align-items: center;
+          min-width: 200px;
+          padding: 0;
+          margin: 0;
+        }
+        
+        .filter-label {
+          font-size: 12px;
+          color: #4a5568;
+          font-weight: 500;
+          margin-right: 8px;
+          white-space: nowrap;
+        }
+        
+        .filter-apply-btn, .filter-clear-btn {
+          height: 30px;
+          padding: 0 10px;
+          font-size: 12px;
+          margin: 0 3px;
+        }
+        
+        .filter-actions {
+          display: flex;
+          margin-left: auto;
+        }
+        
+        .compact-input, .compact-dropdown {
+          font-size: 12px;
+          height: 30px;
+        }
+        
+        @media (max-width: 992px) {
+          .filter-panel {
+            padding: 6px 8px;
+          }
+          
+          .filter-row {
+            gap: 6px;
+          }
+          
+          .filter-item {
+            min-width: 48%;
+          }
+          
+          .filter-actions {
+            width: 100%;
+            justify-content: flex-end;
+            margin-top: 6px;
+          }
+        }
+      `}</style>
     </>
   );
 }

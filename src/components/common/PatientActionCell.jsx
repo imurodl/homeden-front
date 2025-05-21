@@ -13,12 +13,8 @@ export const ActionCell = (props) => {
   const handleConsultClick = () => {
     setSelectedPatient(dataItem);
     
-    // 상담 ID가 있으면 해당 상담 페이지로, 없으면 새 상담 페이지로 이동
-    if (dataItem.has_consultation && dataItem.consultation_id) {
-      navigate(`/main/consultManage/${dataItem.consultation_id}`);
-    } else {
-      navigate(`/main/consultManage/new?patientId=${dataItem.id}`);
-    }
+    // 환자 ID를 URL에 포함하여 상담 상세 페이지로 이동
+    navigate(`/main/consultation-detail/${dataItem.id}`);
   };
   
   return (

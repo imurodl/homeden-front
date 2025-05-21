@@ -339,7 +339,7 @@ export const ConsultManage = () => {
   return (
     <>
       <Card className="card-container">
-        <PageHeader hospitalName={selectHospital?.name} pageTitle="상담관리" />
+        <PageHeader hospitalName={selectHospital?.name} pageTitle="상담관리(예시)" />
         <CardBody className="d-flex flex-wrap justify-content-start flex-wrap">
           {selectHospitalIsLinked ? (
             <>

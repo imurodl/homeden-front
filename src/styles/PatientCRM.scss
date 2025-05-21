@@ -1,0 +1,112 @@
+.patient-crm-container {
+  padding: 20px;
+  
+  h1 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+  
+  h2 {
+    margin: 20px 0;
+    color: #444;
+  }
+  
+  .patient-filter-panel {
+    margin-bottom: 20px;
+    
+    .filter-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      
+      .filter-row {
+        display: flex;
+        gap: 20px;
+        
+        .filter-item {
+          flex: 1;
+          
+          label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+          }
+        }
+      }
+      
+      .filter-toggle {
+        margin: 10px 0;
+      }
+    }
+    
+    .search-container {
+      display: flex;
+      margin-top: 20px;
+      gap: 15px;
+      
+      .search-input {
+        flex: 1;
+      }
+      
+      .search-buttons {
+        display: flex;
+        gap: 10px;
+      }
+    }
+  }
+  
+  .patient-stats-container {
+    margin-bottom: 30px;
+    
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      
+      .stats-card {
+        h3 {
+          font-size: 18px;
+          margin-bottom: 10px;
+          color: #2c5282;
+        }
+        
+        p {
+          margin-bottom: 15px;
+          color: #4a5568;
+        }
+      }
+    }
+  }
+  
+  .patient-list-container {
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      
+      .action-btn {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+/* 반응형 스타일 */
+@media (max-width: 992px) {
+  .patient-crm-container {
+    .patient-filter-panel {
+      .filter-grid {
+        .filter-row {
+          flex-direction: column;
+        }
+      }
+    }
+    
+    .patient-stats-container {
+      .stats-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+} 

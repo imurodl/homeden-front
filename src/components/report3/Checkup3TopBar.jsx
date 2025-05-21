@@ -623,6 +623,51 @@ export const Checkup3TopBar = (props) => {
       }
     }
     
+    // 최종가격 체크 로직 추가
+    const calculateSelectedPrice = (items) => {
+      if(items) {
+        return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+      }
+      return 0;
+    };
+    
+    const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
+    
+    // 선택한 항목의 금액이 0보다 크지만 최종가격이 0인 경우 경고
+    if (selectedTotalPrice > 0 && 
+       (reportData?.treatment_plan_final_price === 0 || 
+        reportData?.treatment_plan_final_price === null || 
+        reportData?.treatment_plan_final_price === undefined)) {
+      setMsg({
+        visible: true,
+        title: "최종가격 확인",
+        msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
+        isConfirm: true,
+        onOk: () => {
+          // 저장되지 않은 변경사항이 있으면 저장 후 완료, 아니면 그냥 완료
+          if (hasUnsavedChanges) {
+            onSave();
+            setTimeout(() => {
+              if (reportData?.consultant_status === 1) {
+                updateCheckup3ConsultantStatus({
+                  url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
+                  body: { consultant_status: 2 }
+                });
+              }
+            }, 300);
+          } else {
+            if (reportData?.consultant_status === 1) {
+              updateCheckup3ConsultantStatus({
+                url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
+                body: { consultant_status: 2 }
+              });
+            }
+          }
+        }
+      });
+      return;
+    }
+    
     // 최초 상담 결과가 한 번도 저장된 적이 없는 경우 체크
     const hasInitialSave = reportData?.treatment_plan_final_last_updated || 
                           reportData?.last_saved_at || 
@@ -636,12 +681,24 @@ export const Checkup3TopBar = (props) => {
     if (!hasInitialSave) {
       setMsg({
         visible: true,
-        title:"상담 완료 불가",
-        msg:"상담 내용이 한 번도 저장되지 않았습니다. 먼저 상담 내용을 저장해주세요."
+        title: "상담 내용 저장 필요",
+        msg: "상담 내용이 저장되지 않았습니다. 저장 후 완료하시겠습니까?",
+        isConfirm: true,
+        onOk: () => {
+          onSave();
+          setTimeout(() => {
+            if (reportData?.consultant_status === 1) {
+              updateCheckup3ConsultantStatus({
+                url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
+                body: { consultant_status: 2 }
+              });
+            }
+          }, 300);
+        }
       });
       return;
     }
-
+    
     // 저장되지 않은 변경사항이 있는 경우 처리
     if (hasUnsavedChanges) {
       setPendingAction('consultantComplete');
@@ -649,6 +706,7 @@ export const Checkup3TopBar = (props) => {
       return;
     }
     
+    // 모든 검증을 통과하면 상담 완료 처리
     if(reportData?.consultant_status === 1) {
       updateCheckup3ConsultantStatus({
         url:`/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
@@ -674,7 +732,6 @@ export const Checkup3TopBar = (props) => {
       const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
       
       // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
-      // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
       if (selectedTotalPrice > 0 && 
           (reportData?.treatment_plan_final_price === 0 || 
            reportData?.treatment_plan_final_price === null || 
@@ -688,12 +745,12 @@ export const Checkup3TopBar = (props) => {
           msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
           isConfirm: true,
           onOk: () => {
-            // 확인 누르면 원래 동작 진행
+            // 확인 누르면 저장 후 상담완료 처리 진행
             setShowConfirmDialog(false);
             onSave();
             
             setTimeout(() => {
-              if (pendingAction === 'consultantComplete' && reportData?.consultant_status === 1) {
+              if (reportData?.consultant_status === 1) {
                 updateCheckup3ConsultantStatus({
                   url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
                   body: { consultant_status: 2 }

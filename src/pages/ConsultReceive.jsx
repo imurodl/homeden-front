@@ -61,7 +61,7 @@ const generateDummyPatients = (count) => {
   const referrals = ['인터넷 검색', '지인 추천', '광고', '기타'];
   const staff = ['김의사', '이간호사', '박실장'];
   const consultants = ['김의사', '이의사', '박의사', '정의사'];
-  const visitAreas = ['앞니', '어금니', '사랑니', '잇몸', '턱관절', '전체'];
+  const visitAreas = ['임플란트', '교정상담', '사랑니발치', '잇몸치료', '턱관절', '충치치료'];
   const visitStatus = [true, false];
   const insuranceStatus = [true, false];
   const insurancePeriods = ['1년', '3년', '5년', '10년', ''];
@@ -565,7 +565,7 @@ export const ConsultReceive = () => {
                 <GridColumn field="caution" title="주의" width="100px" cell={CautionCell} />
                 <GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
                 <GridColumn title="상담" width="150px" cell={(props) => 
-                  <ActionCell {...props} setSelectedPatient={setSelectedPatient} />
+                  <ActionCell {...props} setSelectedPatient={setSelectedPatient} navigate={navigate} />
                 } />
                 <GridColumn field="consultation_result" title="상담결과" width="120px" cell={ConsultResultCell} />
               </Grid>
