@@ -362,7 +362,7 @@ const getToolbarStyle = () => {
 }
 
 return (
-	<div className='imageDraw'>
+	<div className='imageDraw' style={{position: "relative", width: "100%", height: "auto", minHeight: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", overflow: "hidden"}}>
 		{/* 메시지 다이얼로그 */}
 		<MessageDialog msg={msg} setMsg={setMsg} onOk={() => setMsg({ visible: false })} />
 		

@@ -523,6 +523,9 @@ export const Checkup3Report = () => {
             flex-direction: column;
             width: 100%;
             height: 100%;
+            align-items: flex-start;
+            justify-content: flex-start;
+            overflow: auto;
           }
 
           .panel-header {
@@ -539,6 +542,9 @@ export const Checkup3Report = () => {
             flex: 1;
             display: flex;
             flex-direction: column;
+            width: 100%;
+            align-items: flex-start;
+            justify-content: flex-start;
           }
 
           .panel-title {

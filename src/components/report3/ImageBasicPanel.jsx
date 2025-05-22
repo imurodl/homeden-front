@@ -62,9 +62,9 @@
 				h = Math.round(w * (backImage?.height / backImage?.width));
 			}
 
-
+			// 이미지를 중앙이 아닌 상단에 위치하도록 수정
 			const x = Math.round((drawSize?.width-w)/2);
-			const y = Math.round((drawSize?.height-h)/2);
+			const y = 0; // 이미지가 상단에 위치하도록 수정
 
 			return { origin:{x:x,y:y}, backImageScale: {width: w, height: h, scale: s }};
 		} else {
@@ -74,7 +74,7 @@
 
 
 	return (
-		<div style={{width: "100%",height: "100%",}}>
+		<div style={{width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start"}}>
 			{/*이미지 영역 (stage)*/}
 			<div 
 				ref={drawRef} 

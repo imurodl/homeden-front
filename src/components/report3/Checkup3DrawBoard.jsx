@@ -142,15 +142,17 @@ export const Checkup3DrawBoard = React.memo((props) => {
 			>
 
 				{/* 선택 이미지 */}
-				<ImageBasicPanel 
-					drawDataMode={drawDataMode}
-					selectImage={selectImage} 
-					editMode={drawEditMode} 
-					imageSizeHeightBase={imageSizeHeightBase}
-					pageType={pageType}
-					imageWarnings={imageWarnings}
-					//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
-				/>
+				<div className="image-panel-container">
+					<ImageBasicPanel 
+						drawDataMode={drawDataMode}
+						selectImage={selectImage} 
+						editMode={drawEditMode} 
+						imageSizeHeightBase={imageSizeHeightBase}
+						pageType={pageType}
+						imageWarnings={imageWarnings}
+						//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
+					/>
+				</div>
 
 
 				{/* 이미지 리스트 */}
@@ -169,7 +171,18 @@ export const Checkup3DrawBoard = React.memo((props) => {
 				/>
 
 			</Splitter>
-		
+			
+			<style>{`
+				.image-panel-container {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					justify-content: flex-start;
+					width: 100%;
+					height: 100%;
+					overflow: auto;
+				}
+			`}</style>
 		</>
 	)
 });

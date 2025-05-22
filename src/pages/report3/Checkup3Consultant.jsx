@@ -586,9 +586,7 @@ export const Checkup3Consultant = () => {
             <div className="mobile-layout">
               <div className="mobile-image-panel">
                 <div className="panel-container">
-                  <div className="panel-header">
-                    <h3 className="panel-title">구강 이미지</h3>
-                  </div>
+                
                   <div className="image-container">
                     <Checkup3DrawBoard 
                       panes={IMAGE_PANE} 
@@ -620,9 +618,7 @@ export const Checkup3Consultant = () => {
             >
               {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
               <div className="panel-container">
-                <div className="panel-header">
-                  <h3 className="panel-title">구강 이미지</h3>
-                </div>
+                
                 <div className="image-container">
                   <Checkup3DrawBoard 
                     panes={IMAGE_PANE} 
@@ -687,6 +683,9 @@ export const Checkup3Consultant = () => {
           flex-direction: column;
           width: 100%;
           height: 100%;
+          align-items: flex-start;
+          justify-content: flex-start;
+          overflow: auto;
         }
 
         .panel-header {
@@ -703,6 +702,9 @@ export const Checkup3Consultant = () => {
           flex: 1;
           display: flex;
           flex-direction: column;
+          width: 100%;
+          align-items: flex-start;
+          justify-content: flex-start;
         }
 
         .panel-title {
