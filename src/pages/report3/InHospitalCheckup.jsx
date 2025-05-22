@@ -318,6 +318,15 @@ const CommandCell = props => {
 
 // 필터 컴포넌트 추가
 const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, consultantOptions }) => {
+  // 기간 옵션 정의
+  const periodOptions = [
+    { text: '전체', value: 'all' },
+    { text: '오늘', value: 'today' },
+    { text: '이번주', value: 'thisWeek' },
+    { text: '이번달', value: 'thisMonth' },
+    { text: '지난달', value: 'lastMonth' }
+  ];
+  
   return (
     <div className="filter-panel">
       <div className="filter-content">
@@ -330,6 +339,18 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, cons
               placeholder="환자 이름 검색" 
               size="small"
               className="compact-input"
+            />
+          </div>
+          <div className="filter-item">
+            <span className="filter-label">기간:</span>
+            <DropDownList 
+              data={periodOptions} 
+              textField="text"
+              dataItemKey="value"
+              value={periodOptions.find(p => p.value === filters.period) || periodOptions[0]}
+              onChange={(e) => setFilters({ ...filters, period: e.target.value.value })}
+              placeholder="기간 선택"
+              className="compact-dropdown"
             />
           </div>
           <div className="filter-item">
@@ -411,7 +432,8 @@ export const InHospitalCheckup = () => {         		                    //로그�
     status: '',
     agreeStatus: '',
     agreeContract: '',
-    consultant: ''
+    consultant: '',
+    period: 'all' // 기간 필터 추가
   });
   
   // 필터 적용 여부 상태
@@ -432,9 +454,49 @@ export const InHospitalCheckup = () => {         		                    //로그�
       status: '',
       agreeStatus: '',
       agreeContract: '',
-      consultant: ''
+      consultant: '',
+      period: 'all'
     });
     setIsFiltersApplied(false);
+  };
+
+  // 날짜 필터 기간 계산 함수
+  const getDateRangeByPeriod = (period) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const endDate = new Date();
+    endDate.setHours(23, 59, 59, 999);
+    
+    let startDate = new Date();
+    
+    switch(period) {
+      case 'today':
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'thisWeek':
+        // 이번 주 일요일로 설정 (한국 기준으로는 월요일부터 시작할 수도 있음)
+        startDate.setDate(today.getDate() - today.getDay());
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'thisMonth':
+        startDate.setDate(1);
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'lastMonth':
+        startDate.setMonth(today.getMonth() - 1);
+        startDate.setDate(1);
+        startDate.setHours(0, 0, 0, 0);
+        
+        endDate.setMonth(today.getMonth());
+        endDate.setDate(0);
+        endDate.setHours(23, 59, 59, 999);
+        break;
+      default: // 'all'
+        return null;
+    }
+    
+    return { startDate, endDate };
   };
   
   // 상담사 목록 추출 (중복 제거)
@@ -515,6 +577,17 @@ export const InHospitalCheckup = () => {         		                    //로그�
           if(filters.consultant && filters.consultant !== '전체') {
             if(item.consultant_name !== filters.consultant) {
               return false;
+            }
+          }
+          
+          // 기간 필터
+          if(filters.period && filters.period !== 'all') {
+            const dateRange = getDateRangeByPeriod(filters.period);
+            if(dateRange) {
+              const itemDate = new Date(item.created);
+              if(itemDate < dateRange.startDate || itemDate > dateRange.endDate) {
+                return false;
+              }
             }
           }
           
@@ -658,7 +731,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
         .filter-item {
           display: flex;
           align-items: center;
-          min-width: 200px;
+          min-width: 180px;
           padding: 0;
           margin: 0;
         }
@@ -672,15 +745,43 @@ export const InHospitalCheckup = () => {         		                    //로그�
         }
         
         .filter-apply-btn, .filter-clear-btn {
-          height: 30px;
-          padding: 0 10px;
-          font-size: 12px;
-          margin: 0 3px;
+          height: 32px;
+          padding: 0 12px;
+          font-size: 13px;
+          margin: 0 5px;
+          border-radius: 5px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-apply-btn {
+          background-color: #1b73e8;
+          border: 1px solid #0e62d0;
+          color: white;
+        }
+        
+        .filter-apply-btn:hover {
+          background-color: #0d66da;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .filter-clear-btn {
+          background-color: #f1f3f5;
+          border: 1px solid #dee2e6;
+          color: #495057;
+        }
+        
+        .filter-clear-btn:hover {
+          background-color: #e9ecef;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
         
         .filter-actions {
           display: flex;
           margin-left: auto;
+          align-items: center;
+          padding: 0 5px;
         }
         
         .compact-input, .compact-dropdown {
