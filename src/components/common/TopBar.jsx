@@ -4,32 +4,28 @@
  * 메인 상단 바
  *-------------------------------------------------------------------------------------------
  */
- import React from 'react';
- import { AppBar, AppBarSection, AppBarSpacer, Avatar } from '@progress/kendo-react-layout';
- import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
- import { bellIcon, menuIcon } from '@progress/kendo-svg-icons';
- import { Button } from '@progress/kendo-react-buttons';
- import { DropDownList } from '@progress/kendo-react-dropdowns';
- import { useNavigate, useLocation, useParams } from 'react-router-dom';
- import { 
-	useLoginInfoStore,useLinkedHospitalStore,
-	getLocalStorageItem,useSelectHospitalIdStore,
+import React from 'react';
+import { AppBar, AppBarSection, AppBarSpacer, Avatar } from '@progress/kendo-react-layout';
+import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
+import { bellIcon, menuIcon } from '@progress/kendo-svg-icons';
+import { Button } from '@progress/kendo-react-buttons';
+import { DropDownList } from '@progress/kendo-react-dropdowns';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { 
+	useLoginInfoStore, useLinkedHospitalStore,
+	getLocalStorageItem, useSelectHospitalIdStore,
 	useGet
-  } from 'libs';
- import { defaultAvatar } from 'data/defineDatas';
- 
+} from 'libs';
+import { defaultAvatar } from 'data/defineDatas';
 
-
- 
 export const TopBar = (props) => {
-	const {onLeftClick, onRightClick} = props;
-	const {loginInfo} = useLoginInfoStore(state => state);								//로그인정보
-	const {linkedHospitals} = useLinkedHospitalStore(state => state);			//연결의료기관리스트
-	const {setSelectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
+	const { onLeftClick, onRightClick } = props;
+	const { loginInfo } = useLoginInfoStore(state => state);
+	const { linkedHospitals } = useLinkedHospitalStore(state => state);
+	const { setSelectHospitalId } = useSelectHospitalIdStore(state => state);
 	const [selHp, setSelHp] = React.useState(null);
 	const navigate = useNavigate();
 	const location = useLocation();
-	const params = useParams();
 
 	// 선택된 환자 ID 추적
 	const [selectedPatientId, setSelectedPatientId] = React.useState(null);
@@ -51,7 +47,6 @@ export const TopBar = (props) => {
 
 	// URL에서 환자 ID 추출
 	React.useEffect(() => {
-		// 모든 가능한 경로 패턴을 검사 (대소문자 구분 없이)
 		const pathSegments = location.pathname.toLowerCase().split('/');
 		const reportIdIndex = pathSegments.findIndex(segment => 
 			segment === 'checkup3report' || 
@@ -64,11 +59,18 @@ export const TopBar = (props) => {
 			setSelectedPatientId(patientId);
 		} else {
 			setSelectedPatientId(null);
+      // 환자 ID가 없으면 patientStatus도 초기화
+      setPatientStatus({
+        checkup_status: null,
+        consultant_status: null,
+        treatment_status: null,
+        total_status: null
+      });
 		}
 	}, [location.pathname]);
 
 	// 선택된 환자의 상태 정보 가져오기
-	const { data: patientData } = useGet(
+	const { data: patientApiData } = useGet(
 		selectedPatientId ? `/v1/dentist/checkup3-report/report/${selectedPatientId}` : null,
 		[`getCheckup3ReportStatus`, selectedPatientId],
 		0,
@@ -77,18 +79,24 @@ export const TopBar = (props) => {
 
 	// 환자 상태 데이터 설정
 	React.useEffect(() => {
-		if (patientData?.success && patientData?.data) {
-			const data = patientData.data;
+		if (patientApiData?.success && patientApiData?.data) {
+			const data = patientApiData.data;
 			const statusValues = {
 				checkup_status: data.checkup_status ?? 0,
 				consultant_status: data.consultant_status ?? 0,
 				treatment_status: data.treatment_status ?? 0,
 				total_status: (data.checkup_status ?? 0) + (data.consultant_status ?? 0) * 10 + (data.treatment_status ?? 0) * 100
 			};
-			
 			setPatientStatus(statusValues);
-		}
-	}, [patientData]);
+		} else if (!selectedPatientId) {
+      setPatientStatus({
+        checkup_status: null,
+        consultant_status: null,
+        treatment_status: null,
+        total_status: null
+      });
+    }
+	}, [patientApiData, selectedPatientId]);
 	
 	const setSelectHospital = (e) => {
 		console.log(e.value);
@@ -99,8 +107,7 @@ export const TopBar = (props) => {
 
 	// 상담 상태에 따른 메뉴 라벨 결정
 	const getMenuLabel = (menuId) => {
-		// 환자가 선택되지 않았거나 데이터가 없으면 기본 라벨 사용
-		if (!selectedPatientId || !patientStatus) {
+		if (!selectedPatientId || patientStatus.checkup_status === null) {
 			switch (menuId) {
 				case 'checkup': return '검진하기';
 				case 'treatment': return '치료계획';
@@ -109,7 +116,6 @@ export const TopBar = (props) => {
 			}
 		}
 
-		// 상담 중이거나 상담 완료 상태
 		if (patientStatus.consultant_status === 1 || patientStatus.consultant_status === 2) {
 			switch (menuId) {
 				case 'checkup': return '검진수정';
@@ -118,8 +124,7 @@ export const TopBar = (props) => {
 				default: return '스마트검진목록';
 			}
 		}
-
-		// 기본 라벨
+		
 		switch (menuId) {
 			case 'checkup': return '검진하기';
 			case 'treatment': return '치료계획';
@@ -128,7 +133,46 @@ export const TopBar = (props) => {
 		}
 	};
 
-	// 메인 메뉴 아이템 - 경로는 소문자로 통일
+  // "치료계획" 메뉴가 활성화될 수 있는지 확인하는 함수
+  const isTreatmentMenuEnabled = () => {
+    // 1. 환자 선택 여부
+    if (!selectedPatientId) return false;
+
+    // 2. 기본 상태 조건 (checkup_status)
+    if (!(patientStatus.checkup_status === 1 || patientStatus.checkup_status === 2)) {
+      return false;
+    }
+
+    // 3. treatment_plan 존재 여부 확인
+    if (patientApiData?.success && patientApiData?.data) {
+      const reportDetail = patientApiData.data;
+      if (!reportDetail.treatment_plan) {
+        return false;
+      }
+      
+      try {
+        // JSON 문자열인 경우 파싱
+        const parsedTreatmentPlan = 
+          typeof reportDetail.treatment_plan === 'string' 
+            ? JSON.parse(reportDetail.treatment_plan) 
+            : reportDetail.treatment_plan;
+            
+        // 배열이고 비어있지 않아야 함
+        if (!(Array.isArray(parsedTreatmentPlan) && parsedTreatmentPlan.length > 0)) {
+          return false;
+        }
+      } catch (e) {
+        console.error("TopBar: 치료계획 JSON 파싱 실패:", e);
+        return false;
+      }
+    } else {
+      return false;
+    }
+    
+    return true;
+  };
+
+	// 메인 메뉴 아이템
 	const mainMenuItems = [
 		{ id: 'patients', label: getMenuLabel('patients'), path: '/main/inhospitalcheckup' },
 		{ id: 'checkup', label: getMenuLabel('checkup'), path: '/main/checkup3report', needsPatient: true, 
@@ -139,64 +183,28 @@ export const TopBar = (props) => {
 			activeStatus: { checkup_status: [2], consultant_status: [0, 1, 2] } }
 	];
 
-	// 현재 경로가 메뉴의 경로와 일치하는지 확인 (대소문자 무시)
+	// 현재 경로가 메뉴의 경로와 일치하는지 확인
 	const isPathMatching = (menuPath) => {
 		const currentPathLower = location.pathname.toLowerCase();
 		const menuPathLower = menuPath.toLowerCase();
 		
-		// 정확한 경로 매칭을 위해 구체적으로 확인
 		if (menuPath === '/main/inhospitalcheckup') {
 			return currentPathLower.startsWith('/main/inhospitalcheckup');
 		}
 		
-		// 검진하기 메뉴는 checkup3report가 포함된 모든 경로에서 활성화
 		if (menuPath === '/main/checkup3report') {
 			return currentPathLower.includes('checkup3report');
 		}
 		
-		// 치료계획 메뉴는 checkup3treatmentplan이 포함된 모든 경로에서 활성화
 		if (menuPath === '/main/checkup3treatmentplan') {
 			return currentPathLower.includes('checkup3treatmentplan');
 		}
 		
-		// 상담하기 메뉴는 checkup3consultant가 포함된 모든 경로에서 활성화 (대소문자 구분 무시)
 		if (menuPath === '/main/checkup3consultant') {
 			return currentPathLower.includes('checkup3consultant');
 		}
 		
 		return currentPathLower.includes(menuPathLower);
-	};
-
-	// 현재 활성화된 메뉴 확인
-	const isActiveMenu = (item) => {
-		// 스마트검진목록은 항상 접근 가능
-		if (item.id === 'patients') {
-			return location.pathname.toLowerCase().startsWith('/main/inhospitalcheckup');
-		}
-		
-		// 현재 경로에 있는 메뉴는 항상 활성화
-		if (isPathMatching(item.path)) {
-			return true;
-		}
-		
-		// 환자 ID가 필요한 메뉴인데 선택된 환자가 없으면 비활성화
-		if (item.needsPatient && !selectedPatientId) {
-			return false;
-		}
-		
-		// 특정 상태에 따른 활성화 조건 확인
-		if (item.activeStatus) {
-			const isActiveByStatus = Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
-				return validValues.includes(patientStatus[statusKey]);
-			});
-			
-			if (!isActiveByStatus) {
-				return false;
-			}
-		}
-		
-		// 경로에 기반한 활성화 확인
-		return false;
 	};
 
 	// 메뉴 클릭 핸들러
@@ -218,8 +226,14 @@ export const TopBar = (props) => {
 			return;
 		}
 		
+    // "treatment" 메뉴에 대한 특별 처리
+    if (item.id === 'treatment' && !isTreatmentMenuEnabled()) {
+      alert('검진 데이터 저장 후 치료계획을 설정할 수 있습니다. 먼저 검진 내용을 저장해주세요.');
+      return;
+    }
+    
 		// 상태 확인
-		if (item.activeStatus) {
+		if (item.activeStatus && item.id !== 'treatment') { // treatment는 위에서 이미 처리
 			const isActiveByStatus = Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
 				return validValues.includes(patientStatus[statusKey]);
 			});
@@ -228,8 +242,6 @@ export const TopBar = (props) => {
 				let message = '해당 기능을 사용할 수 없는 상태입니다.';
 				if (item.id === 'checkup') {
 					message = '검진 신청 또는 검진중 상태에서만 사용 가능합니다.';
-				} else if (item.id === 'treatment') {
-					message = '검진중 또는 검진완료 상태에서만 사용 가능합니다.';
 				} else if (item.id === 'consultation') {
 					message = '검진완료 상태에서만 사용 가능합니다.';
 				}
@@ -244,33 +256,65 @@ export const TopBar = (props) => {
 
 	// 각 메뉴 항목의 버튼 스타일 결정
 	const getMenuButtonStyle = (item) => {
-		let isActive = isActiveMenu(item);
+		const isCurrentPage = isPathMatching(item.path);
 		let isDisabled = false;
-		
-		// 현재 경로에 있는 메뉴는 항상 활성화
-		if (isPathMatching(item.path)) {
-			return {
-				className: `menu-button active`,
-				disabled: false
-			};
-		}
 		
 		// 환자 ID가 필요한데 선택되지 않은 경우
 		if (item.needsPatient && !selectedPatientId) {
 			isDisabled = true;
-		}
-		// 상태 조건에 맞지 않는 경우
-		else if (item.activeStatus && !Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
-			return validValues.includes(patientStatus[statusKey]);
-		})) {
-			isDisabled = true;
-		}
-		
+		} else {
+      // "treatment" 메뉴에 대한 특별 처리
+      if (item.id === 'treatment') {
+        isDisabled = !isTreatmentMenuEnabled();
+      } else if (item.activeStatus) {
+        // 다른 메뉴들의 상태 조건 확인
+        const meetsStatusCondition = Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
+          return patientStatus[statusKey] !== null && 
+                patientStatus[statusKey] !== undefined && 
+                validValues.includes(patientStatus[statusKey]);
+        });
+        
+        if (!meetsStatusCondition) {
+          isDisabled = true;
+        }
+      }
+    }
+
 		return {
-			className: `menu-button ${isActive ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`,
+			className: `menu-button ${isCurrentPage && !isDisabled ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`,
 			disabled: isDisabled
 		};
 	};
+
+  // 시각적으로 활성화된 메뉴인지 (밑줄 표시 등)
+  const isVisuallyActiveMenu = (item) => {
+    // 스마트검진목록은 경로만 일치하면 활성
+    if (item.id === 'patients') {
+      return isPathMatching(item.path);
+    }
+    
+    // 환자 없으면 시각적으로도 비활성
+    if (!selectedPatientId && item.needsPatient) return false;
+
+    // 현재 경로에 해당하면 추가 조건 확인
+    if (isPathMatching(item.path)) {
+      // 치료계획 메뉴는 treatment plan이 있어야만 시각적으로도 활성
+      if (item.id === 'treatment') {
+        return isTreatmentMenuEnabled();
+      }
+      
+      // 다른 메뉴들은 기본 상태만 만족하면 됨
+      if (item.activeStatus) {
+        return Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
+          return patientStatus[statusKey] !== null && 
+                patientStatus[statusKey] !== undefined && 
+                validValues.includes(patientStatus[statusKey]);
+        });
+      }
+      return true;
+    }
+    return false;
+  };
 
 	return (
 		<>
@@ -292,6 +336,7 @@ export const TopBar = (props) => {
 			<AppBarSection className="center-menu">
 				{mainMenuItems.map((item) => {
 					const buttonStyle = getMenuButtonStyle(item);
+          const showActiveIndicator = isVisuallyActiveMenu(item) && !buttonStyle.disabled;
 					return (
 						<Button 
 							key={item.id}
@@ -301,7 +346,7 @@ export const TopBar = (props) => {
 							onClick={() => handleMenuClick(item)}
 						>
 							{item.label}
-							{isActiveMenu(item) && <span className="active-indicator"></span>}
+							{showActiveIndicator && <span className="active-indicator"></span>}
 						</Button>
 					);
 				})}
@@ -353,9 +398,6 @@ export const TopBar = (props) => {
 				font-size: 18px;
 				margin: 0;
 			}
-			//.k-badge-container {
-				//margin-right: 8px;
-			//}
 			.center-menu {
 				display: flex;
 				justify-content: center;
@@ -370,20 +412,22 @@ export const TopBar = (props) => {
 				position: relative;
 				display: flex;
 				align-items: center;
+        outline: none;
 			}
 			.menu-button.active {
 				color: var(--kendo-color-primary);
 				font-weight: 600;
 			}
 			.menu-button.disabled {
-				color: #bbb;
+				color: #bbb !important;
 				cursor: not-allowed;
 				opacity: 0.7;
+        font-weight: 500 !important;
 			}
 			.menu-button.disabled:hover {
-				color: #bbb;
-				background-color: transparent;
-				transform: none;
+				color: #bbb !important;
+				background-color: transparent !important;
+				transform: none !important;
 			}
 			.active-indicator {
 				position: absolute;
@@ -395,7 +439,6 @@ export const TopBar = (props) => {
 			}
 		`}
 		</style>
-
 		</>
 	)
-  };
+};

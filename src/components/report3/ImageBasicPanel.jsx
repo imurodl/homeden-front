@@ -17,7 +17,8 @@
 	const {
 		selectImage, 
 		editMode, imageSizeHeightBase, drawDataMode,
-		pageType
+		pageType,
+		imageWarnings
 	} = props;
 
 	//const [loading, setLoading] = React.useState(false);
@@ -27,7 +28,8 @@
 	const [backImage] = useImage(selectImage?.file_url);
 	const {bChangeSizeToggle} = usePanelSizeChageStore();  //이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
 
-
+	// 현재 이미지에 경고가 있는지 확인
+	const hasWarning = imageWarnings && selectImage && imageWarnings[selectImage.filename];
 
 	//드로우 영역 크기 변경
 	React.useEffect(() => {
@@ -74,13 +76,19 @@
 	return (
 		<div style={{width: "100%",height: "100%",}}>
 			{/*이미지 영역 (stage)*/}
-			<div ref={drawRef} style={{
-				width: "100%",
-				height: "100%", 
-				background: "#d0d0d0",
-				borderRadius: "10px",
-				overflow: "hidden"
-			}}  >
+			<div 
+				ref={drawRef} 
+				className={hasWarning ? 'image-warning' : ''} 
+				data-warning={hasWarning || ''}
+				style={{
+					width: "100%",
+					height: "100%", 
+					background: "#d0d0d0",
+					borderRadius: "10px",
+					overflow: "hidden",
+					position: "relative"
+				}}
+			>
 			{ backImage && (
 				<ImageDraw 
 					drawDataMode={drawDataMode}
@@ -96,6 +104,11 @@
 },
 // memo 비교 함수: selectImage가 변경될 때만 리렌더링
 (prevProps, nextProps) => {
+	// imageWarnings도 비교에 포함시킴
+	if (prevProps.imageWarnings !== nextProps.imageWarnings) {
+		return false;
+	}
+	
 	return prevProps.selectImage?.file_url === nextProps.selectImage?.file_url &&
 				 prevProps.editMode === nextProps.editMode &&
 				 prevProps.drawDataMode === nextProps.drawDataMode;

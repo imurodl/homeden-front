@@ -8,7 +8,7 @@ import React, { useRef } from 'react';
 import Enumerable from "linq";
 import { Card, CardTitle, CardBody, CardHeader, CardSubtitle} from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
-import { minusOutlineIcon} from '@progress/kendo-svg-icons';
+import { minusOutlineIcon, warningIcon } from '@progress/kendo-svg-icons';
 import { Popup } from '@progress/kendo-react-popup'
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { Checkbox } from '@progress/kendo-react-inputs';
@@ -40,7 +40,7 @@ import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 //치료아이템 수정 판넬
 export const TreatmentPlanEditPanel = React.memo(
 	(props) => {
-	const {width,height} = props;
+	const {width, height, imageWarnings} = props;
 	const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
 	const {selectHospital} = useSelectHospitalStore();	                        				//선택 작업 의료기관
 	const {treatmentItemList} = useTreatmentItemListStore();															//치료 항목 리스트
@@ -53,6 +53,9 @@ export const TreatmentPlanEditPanel = React.memo(
 	const [reportCheckItems, setReportCheckItems] = React.useState([]);
 	const [reportBoilerplateConfigs, setReportBoilerplateConfigs] = React.useState([]);
 	const itemRefs = useRef([]);
+
+	// 치아번호 불일치 경고 존재 여부 확인
+	const hasImageWarnings = imageWarnings && Object.keys(imageWarnings).length > 0;
 
 
 	/* config 초기화 */
@@ -291,6 +294,22 @@ console.log("xxx", newTreatmentPlan);
 				</CardHeader>						
 		
 				<CardBody className='d-flex flex-column w-100 p-1' style={{flex: 'none', overflowY: 'auto'}}>
+					{/* 치아번호 불일치 경고 메시지 */}
+					{hasImageWarnings && (
+						<div className="tooth-number-warning">
+							<div className="warning-icon">
+								<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="8" x2="12" y2="12"></line>
+									<line x1="12" y1="16" x2="12.01" y2="16"></line>
+								</svg>
+							</div>
+							<div className="warning-message">
+								올바르지 않은 사진입력이 있습니다. 치아번호를 확인 후 수정해주세요
+							</div>
+						</div>
+					)}
+
 					{ /* 치료항목 추가 */}
 					<div className="treatment-dropdown-container">
 						<DropDownList 
@@ -499,6 +518,31 @@ console.log("xxx", newTreatmentPlan);
 							min-width: 400px;
 							height: auto;
 						}
+
+						.tooth-number-warning {
+							display: flex;
+							align-items: center;
+							padding: 12px 16px;
+							margin: 0 5px 12px;
+							background-color: #fff0f0;
+							border-left: 4px solid #ff3333;
+							border-radius: 6px;
+							box-shadow: 0 2px 6px rgba(255, 0, 0, 0.15);
+						}
+
+						.warning-icon {
+							color: #ff3333;
+							margin-right: 12px;
+							display: flex;
+							flex-shrink: 0;
+						}
+
+						.warning-message {
+							font-weight: 500;
+							color: #cc0000;
+							font-size: 14px;
+							line-height: 1.5;
+						}
 						
 						/* 태블릿 크기 */
 						@media (max-width: 992px) {
@@ -529,6 +573,15 @@ console.log("xxx", newTreatmentPlan);
 							
 							.header-subtitle {
 								font-size: 12px;
+							}
+
+							.tooth-number-warning {
+								padding: 10px;
+								margin: 0 2px 10px;
+							}
+
+							.warning-message {
+								font-size: 13px;
 							}
 						}
 						

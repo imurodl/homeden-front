@@ -24,12 +24,14 @@ import {
 export const Checkup3DrawBoard = React.memo((props) => {
 	const { 
 		panes, panelOrientation, boardWidth, boardHeight, 
-		drawEditMode, imageListEditMode, showZoomEnable,imagePath, imageSizeHeightBase,
+		drawEditMode, imageListEditMode, showZoomEnable, imagePath, imageSizeHeightBase,
 		drawDataMode,
 		images, 
 		updateData,
 		data,
-		pageType
+		pageType,
+		imageWarnings,
+		isShowFileName
 	} = props;
 
 
@@ -146,6 +148,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 					editMode={drawEditMode} 
 					imageSizeHeightBase={imageSizeHeightBase}
 					pageType={pageType}
+					imageWarnings={imageWarnings}
 					//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
 				/>
 
@@ -162,6 +165,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 					onChangeSelectImage={changeSelectImage}
 					onChangeImages={handleChangeImages}
 					imagePath={imagePath}
+					isShowFileName={isShowFileName}
 				/>
 
 			</Splitter>

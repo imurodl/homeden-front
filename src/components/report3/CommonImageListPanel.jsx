@@ -31,6 +31,16 @@
 	image_type: "empty"
  };
  
+ /* 빈 이미지(추가 버튼) 컨테이너 스타일 */
+ const EMPTY_IMAGE_STYLE = {
+	display: 'flex',
+	justifyContent: 'center',
+	alignItems: 'center',
+	height: '100%',
+	width: '100%',
+	boxSizing: 'border-box'
+ };
+ 
 
 
 
@@ -45,9 +55,23 @@
 	const [imageList, setImageList] = React.useState([]);
 	const [layoutKey, setLayoutKey] = React.useState(1);
 	const [scrollPosition, setScrollPosition] = React.useState(0);
+	const [selectedImage, setSelectedImage] = React.useState(null);
 	const scrollContainerRef = React.useRef(null);
 
-
+	/* 썸네일 컨테이너 높이 설정 */
+	React.useEffect(() => {
+		if (scrollContainerRef.current) {
+			// 수평 레이아웃인 경우 이미지 높이로 고정
+			if (orientation === "horizontal") {
+				const imageHeightNum = parseInt(imageHeight) || 0;
+				// 이미지 높이 + 여유 공간 (선택 효과와 업로더 버튼이 잘리지 않도록 충분한 여유 확보)
+				const containerHeight = imageHeightNum + (editMode ? 20 : 8);
+				scrollContainerRef.current.style.height = `${containerHeight}px`;
+			} else {
+				scrollContainerRef.current.style.height = '100%';
+			}
+		}
+	}, [orientation, imageHeight, layoutKey, editMode]);
 
 	/* 초기 이미지 리스트 가공 */
 	React.useEffect(() => {
@@ -74,6 +98,14 @@
 		}
 		setImageList(newImageList);
 		setLayoutKey(layoutKey + 1);
+		
+		// 첫 번째 "notEmpty" 이미지를 선택된 상태로 설정
+		if (newImageList.length > 0) {
+			const firstNonEmptyImage = newImageList.find(img => img.image_type === "notEmpty");
+			if (firstNonEmptyImage) {
+				setSelectedImage(firstNonEmptyImage);
+			}
+		}
 	},[images]);
 
 	// 스크롤 위치에 따른 버튼 상태 업데이트
@@ -133,8 +165,11 @@
 
 	/* 이미지 선택 변경	*/
 	const changeSelectImage = (image) => {
-		if(onChangeSelectImage && image?.image_type !== "empty") {
-			onChangeSelectImage(image);
+		if(image?.image_type !== "empty") {
+			setSelectedImage(image);
+			if(onChangeSelectImage) {
+				onChangeSelectImage(image);
+			}
 		}
 	}
 
@@ -167,8 +202,15 @@
 		scrollContainerRef.current.scrollWidth > scrollContainerRef.current.clientWidth + scrollPosition + 5 : 
 		false;
 
+	// 이미지가 현재 선택된 이미지인지 확인하는 함수
+	const isSelected = (image) => {
+		return selectedImage && 
+			((image.file_id && selectedImage.file_id && image.file_id === selectedImage.file_id) || 
+			 (image.filename && selectedImage.filename && image.filename === selectedImage.filename));
+	}
+
 	return (
-		<div className='p-2' style={{backgroundColor: "white", position: 'relative'}} >
+		<div className='p-1' style={{backgroundColor: "white", position: 'relative', boxSizing: 'border-box', overflow: 'hidden'}} >
 			<div className="thumbnails-container">
 				{/* 이미지 목록 */}
 				<div 
@@ -180,38 +222,49 @@
 						className='p-0'
 						orientation={orientation}
 						align={{horizontal: hAlign, vertical: vAlign}}
-						gap={8}
+						gap={4}
 						style={{
 							width: orientation === "horizontal" ?  `max-content` : `${layoutWidth}`,
 							height: orientation === "horizontal" ? `${layoutHeight}` : `100%`,
+							boxSizing: 'border-box'
 						}}
 					>
 						{	
 							imageList.map((image, index) => {
+								const isImageSelected = isSelected(image);
 								return (							
-									<div className="image-with-text" key={index} style={{ alignSelf: "center" }} onClick={() => {changeSelectImage(image)}}>
-										<BadgeContainer className='m-0' style={{
-											width: imageWidth, 
-											height: imageHeight, 
+									<div 
+										className={`image-with-text ${isImageSelected ? 'selected-thumbnail' : ''}`} 
+										key={index} 
+										style={{ alignSelf: "center" }} 
+										onClick={() => {changeSelectImage(image)}}
+									>
+										<BadgeContainer className={`m-0 ${isImageSelected ? 'selected-badge' : ''} ${image?.image_type === "empty" ? 'empty-badge' : ''}`} style={{
+											width: isImageSelected ? `calc(${imageWidth} - 4px)` : imageWidth, 
+											height: isImageSelected ? `calc(${imageHeight} - 4px)` : imageHeight, 
 											borderRadius: "8px", 
-											overflow: "hidden"
+											overflow: "hidden",
+											border: isImageSelected ? '1px solid #0066cc' : (image?.image_type === "empty" ? 'none' : '1px solid transparent'),
+											transition: 'all 0.2s ease'
 										}}>
 											{ /* 빈 이미지 데이터일 경우 이미지 업로더 표시 */
 												(image?.image_type === "empty") ? (
-													<ImageUploader data={image} width={imageWidth} height={imageHeight} prefix={imagePath} onChangeFileId={(fileId) => addImage(index,fileId)} 
-														isResize={true} resizeWidth={1500} resizeHeight={1500} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
-													/>
+													<div style={EMPTY_IMAGE_STYLE} className="empty-image-container">
+														<ImageUploader data={image} width={imageWidth} height={imageHeight} prefix={imagePath} onChangeFileId={(fileId) => addImage(index,fileId)} 
+															isResize={true} resizeWidth={1500} resizeHeight={1500} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
+															style={{border: 'none', background: 'transparent'}}
+														/>
+													</div>
 												
 												) : (
 													<>
-														<ShowImageImg isPopup={showZoom??true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
+														<div className="image-container">
+															<ShowImageImg isPopup={showZoom??true} value={image?.file_url} title={image?.filename} width={imageWidth} height={imageHeight} />
+														</div>
 														{isShowFileName && (
-															<Badge 
-																align={{vertical: 'top',horizontal: 'start'}} position={'inside'} 
-																style={{ top: 5, left: 10, maxWidth: `150px`, textOverflow: `ellipsis`, overflow: `hidden`, whiteSpace: `nowrap`,display: `block`}} 
-															>
-															{image?.filename}
-														</Badge>
+															<div className="modern-label">
+																<span className="label-text">{image?.filename}</span>
+															</div>
 														)}
 														{	/*삭제 버튼 */
 															(editMode && image?.image_type !== "empty") && 
@@ -220,7 +273,18 @@
 																		e.stopPropagation();
 																		deleteImage(index);
 																	}}
-																	style={{ width: `auto`, position:"absolute", zIndex: 1,top: 5,right: 10,}}
+																	style={{ 
+																		width: `auto`, 
+																		position:"absolute", 
+																		zIndex: 8,
+																		top: isImageSelected ? 24 : 5,
+																		right: 10,
+																		opacity: 1,
+																		background: 'rgba(255, 235, 235, 0.9)',
+																		boxShadow: '0 2px 5px rgba(255, 0, 0, 0.2)',
+																		border: '1px solid rgba(255, 100, 100, 0.5)'
+																	}}
+																	className="delete-thumbnail-btn"
 																/>
 														}
 													</>
@@ -262,24 +326,79 @@
 			</div>
 			<style>
 			{`
-				.thumbnails-container {
-					display: flex;
-					align-items: center;
-					position: relative;
-					width: 100%;
-					height: 100%;
-					padding: 0;
-				}
-				
-				.thumbnails-scroll-container {
-					flex: 1;
-					overflow-x: hidden;
-					scroll-behavior: smooth;
-					-webkit-overflow-scrolling: touch;
-					padding: 4px 16px; /* 좌우 패딩 추가하여 버튼과 겹치지 않도록 */
-					width: 100%;
-					position: relative;
-				}
+										.thumbnails-container {
+							display: flex;
+							align-items: center;
+							position: relative;
+							width: 100%;
+							height: 100%;
+							padding: 0;
+							overflow: hidden;
+						}
+						
+						.thumbnails-scroll-container {
+							flex: 1;
+							overflow-x: hidden;
+							overflow-y: hidden;
+							scroll-behavior: smooth;
+							-webkit-overflow-scrolling: touch;
+							padding: 4px 16px; /* 좌우 패딩 추가하여 버튼과 겹치지 않도록 */
+							width: 100%;
+							position: relative;
+						}
+						
+						.image-with-text {
+							cursor: pointer;
+							position: relative;
+							transition: all 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+							margin: 0 2px;
+							border-radius: 8px;
+							box-sizing: border-box;
+						}
+						
+						.image-with-text:hover {
+							transform: translateY(-1px) scale(1.02);
+							z-index: 5;
+						}
+						
+						.image-with-text:not(.selected-thumbnail):hover BadgeContainer {
+							box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+						}
+						
+						.selected-thumbnail {
+							background: linear-gradient(135deg, rgba(0,102,204,0.08) 0%, rgba(0,102,204,0.01) 100%);
+							transform: scale(0.98);
+							padding: 0;
+							margin: 0 3px;
+						}
+						
+						.selected-thumbnail::before {
+							content: '';
+							position: absolute;
+							top: 0;
+							right: 0;
+							width: 18px;
+							height: 18px;
+							background-color: #0066cc;
+							border-radius: 0 8px 0 8px;
+							z-index: 6;
+						}
+						
+						.selected-thumbnail::after {
+							content: '✓';
+							position: absolute;
+							top: 0;
+							right: 5px;
+							color: white;
+							font-size: 12px;
+							font-weight: bold;
+							z-index: 7;
+						}
+						
+						.selected-badge {
+							box-shadow: 0 5px 15px rgba(0, 102, 204, 0.25) !important;
+							transform: scale(1.02);
+						}
 				
 				.scroll-button {
 					background-color: rgba(245, 245, 245, 0.92) !important; /* 배경색을 약간 더 밝게 */
@@ -360,45 +479,70 @@
 				}
 				
 				/* 반응형 디자인 */
-				@media (max-width: 768px) {
-					.scroll-button {
-						width: 38px !important;
-						height: 38px !important;
-					}
-					
-					.scroll-button-icon.k-svg-icon svg {
-						width: 20px !important;
-						height: 20px !important;
-					}
-					
-					.left-button {
-						left: 6px;
-					}
-					
-					.right-button {
-						right: 6px;
-					}
-				}
-				
-				@media (max-width: 480px) {
-					.scroll-button {
-						width: 36px !important;
-						height: 36px !important;
-					}
-					
-					.scroll-button-icon.k-svg-icon svg {
-						width: 18px !important;
-						height: 18px !important;
-					}
-					
-					.left-button {
-						left: 4px;
-					}
-					
-					.right-button {
-						right: 4px;
-					}
-				}
+										@media (max-width: 768px) {
+							.scroll-button {
+								width: 38px !important;
+								height: 38px !important;
+							}
+							
+							.scroll-button-icon.k-svg-icon svg {
+								width: 20px !important;
+								height: 20px !important;
+							}
+							
+							.left-button {
+								left: 6px;
+							}
+							
+							.right-button {
+								right: 6px;
+							}
+							
+							.selected-thumbnail::before {
+								width: 18px;
+								height: 18px;
+							}
+							
+							.selected-thumbnail::after {
+								right: 5px;
+								font-size: 12px;
+							}
+						}
+						
+						@media (max-width: 480px) {
+							.scroll-button {
+								width: 36px !important;
+								height: 36px !important;
+							}
+							
+							.scroll-button-icon.k-svg-icon svg {
+								width: 18px !important;
+								height: 18px !important;
+							}
+							
+							.left-button {
+								left: 4px;
+							}
+							
+							.right-button {
+								right: 4px;
+							}
+							
+							.selected-thumbnail::before {
+								width: 16px;
+								height: 16px;
+							}
+							
+							.selected-thumbnail::after {
+								right: 4px;
+								top: 0;
+								font-size: 11px;
+							}
+							
+							.image-with-text {
+								margin: 0 1px;
+							}
+						}
 				
 				.static-fab2 {
 					position: absolute !important;
@@ -412,10 +556,122 @@
 					height: 20px !important;
 				}
 				
-				.static-fab2 .k-fab-icon {
-					padding-inline: 0;
-					padding-block: 0;
-				}
+										.static-fab2 .k-fab-icon {
+							padding-inline: 0;
+							padding-block: 0;
+						}
+						
+						.delete-thumbnail-btn {
+							transition: all 0.2s ease;
+							color: #ff3333 !important;
+							min-width: 22px !important;
+							min-height: 22px !important;
+						}
+						
+						.delete-thumbnail-btn:hover {
+							opacity: 1 !important;
+							transform: scale(1.15);
+							background: rgba(255, 220, 220, 1) !important;
+							box-shadow: 0 3px 6px rgba(255, 0, 0, 0.25) !important;
+							border: 1px solid rgba(255, 80, 80, 0.8) !important;
+						}
+						
+						.delete-thumbnail-btn:active {
+							transform: scale(0.95);
+							background: rgba(255, 200, 200, 1) !important;
+						}
+						
+						.selected-thumbnail .delete-thumbnail-btn {
+							background: rgba(255, 235, 235, 0.95) !important;
+						}
+						
+						.delete-thumbnail-btn .k-svg-icon svg {
+							fill: #e53e3e !important;
+							width: 16px !important;
+							height: 16px !important;
+						}
+						
+						.delete-thumbnail-btn:hover .k-svg-icon svg {
+							fill: #cc0000 !important;
+						}
+						
+						/* 이미지 업로더(추가 버튼) 스타일 */
+						.empty-image-container {
+							border-radius: 8px;
+							background-color: transparent;
+							border: none;
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							transition: all 0.2s ease;
+						}
+						
+						.empty-image-container:hover {
+							background-color: rgba(240, 245, 250, 0.5);
+							box-shadow: none;
+						}
+						
+						/* 일반 이미지 컨테이너 스타일 */
+						.image-container {
+							width: 100%;
+							height: 100%;
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							border-radius: 6px;
+							overflow: hidden;
+							box-sizing: border-box;
+						}
+						
+						.selected-badge .image-container {
+							transform: scale(0.98);
+						}
+						
+						/* 빈 이미지 배지 스타일 */
+						.empty-badge {
+							background-color: transparent !important;
+							box-shadow: none !important;
+						}
+						
+						/* 모던한 이미지 라벨 스타일 */
+						.modern-label {
+							position: absolute;
+							top: 8px;
+							left: 8px;
+							background: rgba(0, 0, 0, 0.65);
+							color: white;
+							padding: 3px 8px;
+							border-radius: 4px;
+							font-size: 12px;
+							font-weight: 500;
+							max-width: 80%;
+							backdrop-filter: blur(3px);
+							box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+							opacity: 0.9;
+							transition: all 0.2s ease;
+							z-index: 5;
+							border-left: 2px solid #0066cc;
+							letter-spacing: 0.3px;
+						}
+						
+						.modern-label:hover {
+							opacity: 1;
+							transform: translateY(-1px);
+							box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+						}
+						
+						.label-text {
+							display: block;
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							max-width: 100%;
+						}
+						
+						.selected-thumbnail .modern-label {
+							background: rgba(0, 102, 204, 0.75);
+							border-left: 2px solid white;
+						}
 			`}
 			</style>
 		</div>

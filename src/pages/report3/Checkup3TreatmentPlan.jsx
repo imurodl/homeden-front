@@ -78,6 +78,7 @@ export const Checkup3TreatmentPlan = () => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);    // 저장되지 않은 변경사항 상태
   const [originalTreatmentPlan, setOriginalTreatmentPlan] = React.useState(null); // 초기 불러온 데이터 저장
   const [hasMissingToothSelection, setHasMissingToothSelection] = React.useState(false); // 치식 선택 미완료 상태
+  const [imageWarnings, setImageWarnings] = React.useState({});  // 이미지별 경고 상태 저장
 
 	const onSplitterChange = (event) => {
     setSplitterPanes(event.newState);
@@ -278,6 +279,69 @@ export const Checkup3TreatmentPlan = () => {
     }
   },[reportData,loginInfo]);
 
+  /* 치아번호 불일치 확인 */
+  React.useEffect(() => {
+    if (checkup3Data && checkup3Data.checkup_result) {
+      const warnings = {};
+      
+      // 각 이미지별로 치아번호 확인
+      Object.entries(checkup3Data.checkup_result).forEach(([imageName, imageData]) => {
+        // 상악/하악 이미지만 검사
+        if (imageName !== "maxilla" && imageName !== "mandible") return;
+
+        let hasUpperTeeth = false;
+        let hasLowerTeeth = false;
+
+        // 이미지의 모든 검출 데이터 확인
+        Object.values(imageData || {}).forEach(detections => {
+          if (!Array.isArray(detections)) return;
+          
+          detections.forEach(detection => {
+            const toothNumber = detection?.value?.tooth_number;
+            if (!toothNumber) return;
+            
+            // 10번대, 20번대는 상악 치아
+            if (toothNumber >= 11 && toothNumber <= 28) {
+              hasUpperTeeth = true;
+            }
+            // 30번대, 40번대는 하악 치아
+            if (toothNumber >= 31 && toothNumber <= 48) {
+              hasLowerTeeth = true;
+            }
+          });
+        });
+
+        // 치료 계획에서 치아 번호 확인
+        if (checkup3Data.treatment_plan && checkup3Data.treatment_plan.length > 0) {
+          checkup3Data.treatment_plan.forEach(item => {
+            const part = item.part;
+            if (!part) return;
+            
+            // 10번대, 20번대는 상악 치아
+            if (part >= 11 && part <= 28) {
+              hasUpperTeeth = true;
+            }
+            // 30번대, 40번대는 하악 치아
+            if (part >= 31 && part <= 48) {
+              hasLowerTeeth = true;
+            }
+          });
+        }
+
+        // 상악 이미지인데 하악 치아가 검출됨
+        if (imageName === "maxilla" && hasLowerTeeth) {
+          warnings[imageName] = "하악 사진입니다, 치아번호를 확인 후 수정해주세요";
+        }
+        // 하악 이미지인데 상악 치아가 검출됨
+        else if (imageName === "mandible" && hasUpperTeeth) {
+          warnings[imageName] = "상악 사진입니다, 치아번호를 확인 후 수정해주세요";
+        }
+      });
+      
+      setImageWarnings(warnings);
+    }
+  }, [checkup3Data]);
+
   /* 체크업 이미지 리스트 만들기 */
   const convertCheckupImageList = (data) => {
     const checupImageList = Object.entries(data?.checkup_image??{})
@@ -381,6 +445,7 @@ export const Checkup3TreatmentPlan = () => {
                       imageSizeHeightBase={true} //높이기준
                       drawDataMode={true}
                       pageType="treatment"
+                      imageWarnings={imageWarnings}
                     />
                   </div>
                 </div>
@@ -415,6 +480,7 @@ export const Checkup3TreatmentPlan = () => {
                     imageSizeHeightBase={true} //높이기준
                     drawDataMode={true}
                     pageType="treatment"
+                    imageWarnings={imageWarnings}
                   />
                 </div>
               </div>
@@ -488,6 +554,25 @@ export const Checkup3TreatmentPlan = () => {
           font-size: 16px;
           font-weight: 600;
           color: #4a5568;
+        }
+
+        .image-warning {
+          border: 2px solid #FF0000;
+          position: relative;
+        }
+
+        .image-warning::after {
+          content: attr(data-warning);
+          position: absolute;
+          top: 4px;
+          left: 4px;
+          background-color: #FF0000;
+          color: white;
+          padding: 2px 6px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: bold;
+          z-index: 10;
         }
       `}</style>
     </>

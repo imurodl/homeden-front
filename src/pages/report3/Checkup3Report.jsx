@@ -81,6 +81,7 @@ export const Checkup3Report = () => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);           // 저장되지 않은 변경사항 상태
   const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);       // 초기 불러온 데이터 저장
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null}); // 영상 재생 팝업 상태 추가
+  const [imageWarnings, setImageWarnings] = React.useState({});  // 이미지별 경고 상태 저장
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
@@ -268,10 +269,6 @@ export const Checkup3Report = () => {
 
   },[reportData,loginInfo]);
 
-
-
-
-
   /* 선택 리포트 데이터가 ai가 아니면 수정 모드 활성화 */
   React.useEffect(()=>{
       setDrawEditMode((currentSelectReportType === "ai_report")? false:true);
@@ -291,12 +288,56 @@ export const Checkup3Report = () => {
     return newImageList;
   }
 
-
   /* 체크업 이미지 리스트 만들기 */
   React.useEffect(()=>{
     setImageList(convertCheckupImageList(checkup3Data?.checkup_image));
   },[checkup3Data?.checkup_image]);
 
+  /* 치아번호 불일치 확인 */
+  React.useEffect(() => {
+    if (checkup3Data && !isEmptyObject(checkup3Data[currentSelectReportType])) {
+      const warnings = {};
+      
+      // 각 이미지별로 치아번호 확인
+      Object.entries(checkup3Data[currentSelectReportType]).forEach(([imageName, imageData]) => {
+        // 상악/하악 이미지만 검사
+        if (imageName !== "maxilla" && imageName !== "mandible") return;
+
+        let hasUpperTeeth = false;
+        let hasLowerTeeth = false;
+
+        // 이미지의 모든 검출 데이터 확인
+        Object.values(imageData || {}).forEach(detections => {
+          if (!Array.isArray(detections)) return;
+          
+          detections.forEach(detection => {
+            const toothNumber = detection?.value?.tooth_number;
+            if (!toothNumber) return;
+            
+            // 10번대, 20번대는 상악 치아
+            if (toothNumber >= 11 && toothNumber <= 28) {
+              hasUpperTeeth = true;
+            }
+            // 30번대, 40번대는 하악 치아
+            if (toothNumber >= 31 && toothNumber <= 48) {
+              hasLowerTeeth = true;
+            }
+          });
+        });
+
+        // 상악 이미지인데 하악 치아가 검출됨
+        if (imageName === "maxilla" && hasLowerTeeth) {
+          warnings[imageName] = "하악 사진입니다";
+        }
+        // 하악 이미지인데 상악 치아가 검출됨
+        else if (imageName === "mandible" && hasUpperTeeth) {
+          warnings[imageName] = "상악 사진입니다";
+        }
+      });
+      
+      setImageWarnings(warnings);
+    }
+  }, [checkup3Data, currentSelectReportType]);
 
   /**
    * 검진 저장 로직
@@ -431,6 +472,8 @@ export const Checkup3Report = () => {
                   drawDataMode={true}
                   updateData={updateCheckup3Report}
                   pageType="checkup"
+                  imageWarnings={imageWarnings}
+                  isShowFileName={true}
                 />
               </div>
             </div>
@@ -567,6 +610,25 @@ export const Checkup3Report = () => {
           .info-button:hover {
             opacity: 1;
             transform: scale(1.1);
+          }
+
+          .image-warning {
+            border: 2px solid #FF0000;
+            position: relative;
+          }
+
+          .image-warning::after {
+            content: attr(data-warning);
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background-color: #FF0000;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 10;
           }
         `}
       </style>
