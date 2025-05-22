@@ -333,7 +333,7 @@ return (
          totalFilterable={false}
          totalPageable={false}    
          columns={[
-           { type: "text", field: "payment_date", title: `일정`, width:"110px", editable:true, filterable: false, sortable:false, 
+           { type: "text", field: "payment_date", title: `일정`, width:"140px", editable:true, filterable: false, sortable:false, 
              cells:{
                data:(props) => <SimpleDateCell {...props} />
              }

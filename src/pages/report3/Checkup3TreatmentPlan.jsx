@@ -311,30 +311,13 @@ export const Checkup3TreatmentPlan = () => {
           });
         });
 
-        // 치료 계획에서 치아 번호 확인
-        if (checkup3Data.treatment_plan && checkup3Data.treatment_plan.length > 0) {
-          checkup3Data.treatment_plan.forEach(item => {
-            const part = item.part;
-            if (!part) return;
-            
-            // 10번대, 20번대는 상악 치아
-            if (part >= 11 && part <= 28) {
-              hasUpperTeeth = true;
-            }
-            // 30번대, 40번대는 하악 치아
-            if (part >= 31 && part <= 48) {
-              hasLowerTeeth = true;
-            }
-          });
-        }
-
         // 상악 이미지인데 하악 치아가 검출됨
         if (imageName === "maxilla" && hasLowerTeeth) {
-          warnings[imageName] = "하악 사진입니다, 치아번호를 확인 후 수정해주세요";
+          warnings[imageName] = "상악 이미지에 하악 치아가 검출되었습니다";
         }
         // 하악 이미지인데 상악 치아가 검출됨
         else if (imageName === "mandible" && hasUpperTeeth) {
-          warnings[imageName] = "상악 사진입니다, 치아번호를 확인 후 수정해주세요";
+          warnings[imageName] = "하악 이미지에 상악 치아가 검출되었습니다";
         }
       });
       

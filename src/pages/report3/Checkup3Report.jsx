@@ -566,27 +566,31 @@ export const Checkup3Report = () => {
           }
           
           .mode-label {
-            padding: 0 4px;
+            padding: 2px 8px;
             transition: all 0.2s ease;
             cursor: pointer;
             position: relative;
+            border-radius: 3px;
           }
           
           .mode-label:hover {
             color: #4a5568;
+            background-color: rgba(203, 213, 225, 0.3);
           }
           
           .mode-label.active {
             color: #2563eb;
             font-weight: 600;
+            background-color: rgba(37, 99, 235, 0.1);
+            box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.2);
           }
           
           .mode-label.active::after {
             content: '';
             position: absolute;
-            bottom: -3px;
-            left: 4px;
-            right: 4px;
+            bottom: -1px;
+            left: 0;
+            right: 0;
             height: 2px;
             background-color: #2563eb;
             border-radius: 1px;
@@ -595,9 +599,9 @@ export const Checkup3Report = () => {
           .mode-label:not(.active):hover::after {
             content: '';
             position: absolute;
-            bottom: -3px;
-            left: 4px;
-            right: 4px;
+            bottom: -1px;
+            left: 0;
+            right: 0;
             height: 1px;
             background-color: #cbd5e1;
             border-radius: 1px;
@@ -606,6 +610,7 @@ export const Checkup3Report = () => {
           .separator {
             color: #cbd5e1;
             margin: 0 2px;
+            display: none;
           }
 
           .info-button {

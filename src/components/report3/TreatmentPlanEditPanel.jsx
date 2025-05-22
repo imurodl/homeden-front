@@ -654,17 +654,19 @@ console.log("xxx", newTreatmentPlan);
 							margin: 10px 3px 2px;
 							color: #ff5252;
 							font-size: 13px;
-							font-style: italic;
+							font-style: normal;
 							padding-left: 10px;
 							border-left: 2px solid #ff5252;
+							line-height: 1.5;
 						}
 						.treatment-warning {
 							margin: 8px 3px 2px;
 							color: #ff5252;
 							font-size: 13px;
-							font-style: italic;
+							font-style: normal;
 							padding-left: 10px;
 							border-left: 2px solid #ff5252;
+							line-height: 1.5;
 						}
 						.treatment-info {
 							margin: 8px 3px 5px;
@@ -672,6 +674,7 @@ console.log("xxx", newTreatmentPlan);
 							font-size: 13px;
 							padding-left: 10px;
 							border-left: 2px solid #0073FF;
+							line-height: 1.5;
 						}
 						.badge-example {
 							display: inline-block;
@@ -687,6 +690,7 @@ console.log("xxx", newTreatmentPlan);
 							background-color: #f9f9fb;
 							padding: 10px;
 							border-radius: 8px;
+							box-shadow: 0 1px 3px rgba(0,0,0,0.03);
 						}
 						.treatment-dropdown-container {
 							padding: 10px 5px 8px;
