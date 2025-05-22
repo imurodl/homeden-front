@@ -576,8 +576,6 @@ export const InHospitalCheckup = () => {         		                    //로그�
             }}
             columns={[
               { type: "date", field: "created_date", title: `등록일`, width:"100px", editable:false, filterable: true, sortable:true, orderField: "created", columnMenu:false},
-              { type: "date", field: "checkup_date", title: `최종검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "date", field: "consult_date", title: `첫상담일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
               { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
                 cells:{data:(props) => <NameCustomCell {...props} />}
               },
@@ -608,7 +606,8 @@ export const InHospitalCheckup = () => {         		                    //로그�
               { type: "text", field: "", title: `작업수행`, width:"140px", editable:false, filterable: false, sortable:false, columnMenu:false, 
                 cells:{data:(props) =><CommandCell {...props}/>}
               },
-              
+              { type: "date", field: "checkup_date", title: `최종검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
+              { type: "date", field: "consult_date", title: `첫상담일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
               { type: "text", field: "consultant_memo", title: `메모`, width:"700px", editable:false, filterable: true, sortable:true, columnMenu:false},
               
              
