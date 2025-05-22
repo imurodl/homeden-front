@@ -45,26 +45,26 @@
 			let s = 1;
 			let w = 0;
 
-			//console.log("drawSize",drawSize);
-
-			if(drawSize.height < drawSize.width) {
-			//if(imageSizeHeightBase) {
-				//console.log("높이 기준");
-				/* 높이 기준 */
-				h = Math.min(drawSize?.height, backImage?.height);
-				s = Math.round((drawSize?.height / backImage?.height)*1000 )/1000;
-				w = Math.round(h * (backImage?.width / backImage?.height));
+			// 이미지 비율과 컨테이너 비율 계산
+			const imageRatio = backImage.width / backImage.height; // 구강 이미지는 보통 4:3 비율
+			const containerRatio = drawSize.width / drawSize.height;
+			
+			// 컨테이너 비율이 이미지 비율보다 작으면 (컨테이너가 더 세로로 길면) 가로 기준으로 맞춤
+			if (containerRatio < imageRatio) {
+				// 가로 기준 (화면 너비에 맞추고 세로 비율 유지)
+				w = Math.min(drawSize.width, backImage.width);
+				s = Math.round((drawSize.width / backImage.width) * 1000) / 1000;
+				h = Math.round(w / imageRatio);
 			} else {
-				/* 넓이 기준 */
-				//console.log("넓이 기준");
-				w = Math.min(drawSize?.width, backImage?.width);
-				s = Math.round((drawSize?.width / backImage?.width)*1000 )/1000;
-				h = Math.round(w * (backImage?.height / backImage?.width));
+				// 세로 기준 (화면 높이에 맞추고 가로 비율 유지)
+				h = Math.min(drawSize.height, backImage.height);
+				s = Math.round((drawSize.height / backImage.height) * 1000) / 1000;
+				w = Math.round(h * imageRatio);
 			}
 
-			// 이미지를 중앙이 아닌 상단에 위치하도록 수정
-			const x = Math.round((drawSize?.width-w)/2);
-			const y = 0; // 이미지가 상단에 위치하도록 수정
+			// 이미지가 수직 및 수평으로 중앙에 위치하도록 수정
+			const x = Math.round((drawSize.width - w) / 2);
+			const y = Math.round((drawSize.height - h) / 2);
 
 			return { origin:{x:x,y:y}, backImageScale: {width: w, height: h, scale: s }};
 		} else {
@@ -74,7 +74,7 @@
 
 
 	return (
-		<div style={{width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start"}}>
+		<div style={{width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center"}}>
 			{/*이미지 영역 (stage)*/}
 			<div 
 				ref={drawRef} 
@@ -86,7 +86,10 @@
 					background: "#d0d0d0",
 					borderRadius: "10px",
 					overflow: "hidden",
-					position: "relative"
+					position: "relative",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center"
 				}}
 			>
 			{ backImage && (
