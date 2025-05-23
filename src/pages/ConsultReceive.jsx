@@ -537,7 +537,7 @@ export const ConsultReceive = () => {
                     <div>
                       <Button 
                         icon="user-add" 
-                        primary={true} 
+                        themeColor="primary" 
                         onClick={() => setIsPatientRegistrationModalOpen(true)}
                       >
                         구환 등록
@@ -678,7 +678,7 @@ export const ConsultReceive = () => {
           </div>
           <div className="k-dialog-actions">
             <Button onClick={() => setIsPatientDialogOpen(false)}>취소</Button>
-            <Button primary={true} onClick={handleNewPatientSubmit}>환자 등록</Button>
+            <Button themeColor="primary" onClick={handleNewPatientSubmit}>환자 등록</Button>
           </div>
         </Dialog>
       )}
@@ -697,7 +697,7 @@ export const ConsultReceive = () => {
           </div>
           <div className="k-dialog-actions">
             <Button onClick={() => setIsQuestionnaireDialogOpen(false)}>취소</Button>
-            <Button primary={true} onClick={handleSendQuestionnaire}>발송하기</Button>
+            <Button themeColor="primary" onClick={handleSendQuestionnaire}>발송하기</Button>
           </div>
         </Dialog>
       )}
