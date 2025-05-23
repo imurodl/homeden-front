@@ -31,7 +31,8 @@ export const Checkup3DrawBoard = React.memo((props) => {
 		data,
 		pageType,
 		imageWarnings,
-		isShowFileName
+		isShowFileName,
+		placeholderImage
 	} = props;
 
 
@@ -150,6 +151,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 						imageSizeHeightBase={imageSizeHeightBase}
 						pageType={pageType}
 						imageWarnings={imageWarnings}
+						placeholderImage={placeholderImage}
 						//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
 					/>
 				</div>

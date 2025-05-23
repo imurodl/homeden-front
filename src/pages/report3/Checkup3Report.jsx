@@ -55,6 +55,9 @@ const IMAGE_PANE = [
 
 const IMAGE_PANEL_HEIGHT = "600px";
 
+// 엑스레이 예시 이미지 경로 (chair 이미지 사용)
+const XRAY_PLACEHOLDER_IMAGE = '/front_resource/images/chair.png';
+
 
 /**
  * 원내 검진 데이터 확인
@@ -497,6 +500,7 @@ export const Checkup3Report = () => {
                   drawDataMode={false}
                   updateData={updateCheckup3Report}
                   pageType="checkup"
+                  placeholderImage={XRAY_PLACEHOLDER_IMAGE}
                 />
               </div>
             </div>
