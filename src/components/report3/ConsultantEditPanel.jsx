@@ -32,9 +32,6 @@ import {
 	useTreatmentOptionListStore
  } from 'components/report3/useCheckup3Stores'
 
-
-
-
 import { 
 	convertKoreanPrice,
 	BadgeSpan,
@@ -267,6 +264,8 @@ export const ConsultantEditPanel = React.memo(
 	(props) => {
 	const {onChangeDetected} = props;
 	const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();                     //작업 원내검진 데이터
+	const {treatmentItemList} = useTreatmentItemListStore();                           //치료 항목 리스트
+	const {treatmentOptionList} = useTreatmentOptionListStore();                       //치료 옵션 리스트
 	const {selectHospital} = useSelectHospitalStore();	                        				//선택 작업 의료기관
 	const queryClient = useQueryClient();
 	const [msg, setMsg] = React.useState({visible:false});
@@ -611,6 +610,17 @@ export const ConsultantEditPanel = React.memo(
 			return;
 		}
 
+		// 치료 항목/옵션 데이터가 로드되지 않은 경우 경고
+		if (!treatmentItemList || treatmentItemList.length === 0 || 
+			!treatmentOptionList || treatmentOptionList.length === 0) {
+			setMsg({
+				visible: true, 
+				title: "데이터 로딩 중", 
+				msg: "치료 항목 데이터를 로딩 중입니다. 잠시 후 다시 시도해주세요."
+			});
+			return;
+		}
+
 		// 현재 treatment_plan_final 데이터 가져오기
 		const currentFinalPlan = checkup3Data?.treatment_plan_final || [];
 
@@ -621,14 +631,35 @@ export const ConsultantEditPanel = React.memo(
 				finalItem => finalItem.code === planItem.code && finalItem.part === planItem.part
 			);
 
-			// 기존 항목이 있으면 그 값을 유지하고, 없으면 기본값으로 설정
-			return {
+			let finalItem = {
 				...planItem,
 				option_code: existingItem?.option_code || null,
 				option_name: existingItem?.option_name || '',
 				price: existingItem?.price || 0,
 				select: existingItem?.select || 1
 			};
+
+			// 🟢 추가: 옵션이 빈 경우 디폴트 옵션 적용 로직
+			if (!finalItem.option_code || finalItem.option_code === '' || 
+				!finalItem.option_name || finalItem.option_name === '') {
+				
+				// treatmentItemList에서 해당 코드의 기본 옵션 찾기
+				const treatmentItem = treatmentItemList.find(titem => titem?.code === planItem?.code);
+				if (treatmentItem?.default_option_code) {
+					const treatmentOption = treatmentOptionList.find(oitem => oitem?.code === treatmentItem?.default_option_code);
+					
+					if (treatmentOption) {
+						finalItem = {
+							...finalItem,
+							option_code: treatmentOption?.code,
+							option_name: treatmentOption?.name,
+							price: treatmentOption?.price,
+						};
+					}
+				}
+			}
+
+			return finalItem;
 		});
 
 		// 변경사항 감지 상태 업데이트
