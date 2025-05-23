@@ -896,7 +896,6 @@ export const ConsultationDetail = () => {
             {/* 저장 버튼 */}
             <div className="d-flex justify-content-end mb-4">
               <Button
-                primary={true}
                 icon="save"
                 size="large"
                 themeColor="primary"
@@ -1099,7 +1098,7 @@ export const ConsultationDetail = () => {
                     </div>
                     <div>
                       <Button
-                        primary={true}
+                        themeColor="primary"
                         icon="save"
                         onClick={handleSaveContacts}
                         style={{ backgroundColor: '#16a085', borderColor: '#16a085' }}
@@ -1121,7 +1120,7 @@ export const ConsultationDetail = () => {
           <p>이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</p>
           <div className="k-dialog-actions">
             <Button onClick={() => setIsDeleteDialogOpen(false)}>취소</Button>
-            <Button primary={true} onClick={handleDeleteConsultation}>삭제</Button>
+            <Button themeColor="primary" onClick={handleDeleteConsultation}>삭제</Button>
           </div>
         </Dialog>
       )}

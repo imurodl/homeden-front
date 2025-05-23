@@ -171,7 +171,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                   
                   <div className="form-actions">
                     <Button look="outline" onClick={() => setCurrentStaff(null)}>취소</Button>
-                    <Button primary={true} onClick={handleSave}>저장</Button>
+                    <Button themeColor="primary" onClick={handleSave}>저장</Button>
                   </div>
                 </div>
               </div>
