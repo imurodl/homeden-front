@@ -18,7 +18,7 @@ export const TreatmentItemInfo = (props) => {
 	const {data, setData} = props;
 	const {treatmentItemList} = useTreatmentItemListStore();      //치료 항목 리스트
 	const [treatmentItem, setTreatmentItem] = React.useState(null);
-	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth*0.85, height:window.innerHeight*0.85});
+	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth*0.85, height:window.innerHeight*0.95});
 
 	// 화면 크기에 따라 레이아웃 방향 결정
 	const [isSmallScreen, setIsSmallScreen] = React.useState(window.innerWidth < 992);
@@ -28,7 +28,7 @@ export const TreatmentItemInfo = (props) => {
 			setIsSmallScreen(window.innerWidth < 992);
 			setWindowSize({
 				width: window.innerWidth * 0.85,
-				height: window.innerHeight * 0.85
+				height: window.innerHeight * 0.95
 			});
 		};
 
