@@ -17,7 +17,7 @@ import {
 import { Button } from '@progress/kendo-react-buttons';
 import { EditorCustom2 } from 'components/common/EditorCustom2';
 import { MessageDialog } from 'components/common/MessageDialog';
-import { useSelectHospitalIdStore } from 'libs';
+import { isEmptyObject, useSelectHospitalIdStore } from 'libs';
 import { CommonImageListPanel } from '../report3/CommonImageListPanel';
 import { TextBox } from '@progress/kendo-react-inputs';
 import { InputPrefix, InputSeparator, InputSuffix } from '@progress/kendo-react-inputs';
@@ -42,12 +42,15 @@ export const TreatmentInfo = (props) => {
   /* 치료 설명 저장 */
   const saveInfo = (htmlContent) => {
     
+	 const trimContent = htmlContent.replace(/<p>|<\/p>/g, '').trim();
+	 
       if(adminMode) {
         const body = {
+		  ai_key: selectedItem?.ai_key,
           default_option_code: selectedItem?.default_option_code,
           name: selectedItem?.name,
           type: selectedItem?.type,
-          info: JSON.stringify({content: htmlContent}), //변경 대상
+          info: (trimContent === "") ? null : JSON.stringify({content: htmlContent}), //변경 대상
           image_info: JSON.stringify(selectedItem?.image_info),
           video_info: selectedItem?.video_info,
         }
@@ -57,7 +60,7 @@ export const TreatmentInfo = (props) => {
           default_option_code: selectedItem?.default_option_code, //변경 대상
           hospital_id: selectHospitalId, //
           item_code: selectedItem?.code,
-          info: JSON.stringify({content: htmlContent}), //변경 대상
+          info: (trimContent === "") ? null : JSON.stringify({content: htmlContent}), //변경 대상
           image_info: JSON.stringify(selectedItem?.image_info),
           video_info: selectedItem?.video_info,
         }
@@ -71,11 +74,12 @@ export const TreatmentInfo = (props) => {
   const changeImages = (images) => {
     if(adminMode) {
       const body = {
+		ai_key: selectedItem?.ai_key,
         default_option_code: selectedItem?.default_option_code,
         name: selectedItem?.name,
         type: selectedItem?.type,
         info: JSON.stringify({content: selectedItem?.info?.content}),
-        image_info: JSON.stringify(images), //변경 대상
+        image_info: (isEmptyObject(images) || images.length === 0) ? null : JSON.stringify(images), //변경 대상
         video_info: selectedItem?.video_info,
       }
       updateItem({url:`/v1/admin/checkup-report3/treatment-item/${selectedItem?.code}`,body:body});
@@ -85,7 +89,7 @@ export const TreatmentInfo = (props) => {
         hospital_id: selectHospitalId, //
         item_code: selectedItem?.code, //
         info: JSON.stringify({content: selectedItem?.info?.content}),
-        image_info: JSON.stringify(images), //변경 대상
+        image_info: (isEmptyObject(images) || images.length === 0) ? null : JSON.stringify(images), //변경 대상
         video_info: selectedItem?.video_info,
       }
       updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${selectedItem?.code}`,body:body});
@@ -99,19 +103,16 @@ export const TreatmentInfo = (props) => {
 
   /* 치료 관련 동영상 링크 저장 */
   const saveVideoUrl = () => {
-    /*if(String(videoUrl).trim() === "") {
-      setMsg({visible: true,title:"동영상 링크 저장",msg:"동영상 링크를 입력해주세요."});
-      return;
-    }*/
-
+    
     if(adminMode) {
       const body = {
+		ai_key: selectedItem?.ai_key,
         default_option_code: selectedItem?.default_option_code,
         name: selectedItem?.name,
         type: selectedItem?.type,
         info: JSON.stringify({content: selectedItem?.info?.content}),
         image_info: JSON.stringify(selectedItem?.image_info), //변경 대상
-        video_info: videoUrl, //변경 대상
+        video_info: (isEmptyObject(videoUrl) || videoUrl === "") ? null : videoUrl, //변경 대상
       }
       updateItem({url:`/v1/admin/checkup-report3/treatment-item/${selectedItem?.code}`,body:body});
     } else {
@@ -121,7 +122,7 @@ export const TreatmentInfo = (props) => {
         item_code: selectedItem?.code, //
         info: JSON.stringify({content: selectedItem?.info?.content}),
         image_info: JSON.stringify(selectedItem?.image_info), //변경 대상
-        video_info: videoUrl, //변경 대상
+        video_info: (isEmptyObject(videoUrl) || videoUrl === "") ? null : videoUrl, //변경 대상
       }
       updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${selectedItem?.code}`,body:body});
     }

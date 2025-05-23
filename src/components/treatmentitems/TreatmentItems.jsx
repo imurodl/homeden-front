@@ -173,9 +173,9 @@ export const TreatmentItems = (props) => {
         ai_key: data?.ai_key !== undefined ? data.ai_key : (originalItem?.ai_key || ""), // 기존 값 보존
         name: data?.name,
         type: data?.type,
-        info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),
-        image_info: JSON.stringify(data?.image_info),
-        //video_info: JSON.stringify(data?.video_info),
+        info: (isEmptyObject(data?.info) || data?.info?.content?.replace(/<p>|<\/p>/g, '').trim() === "") ? null : JSON.stringify(data?.info),
+        image_info: (isEmptyObject(data?.image_info) || data?.image_info.length === 0) ? null : JSON.stringify(data?.image_info),
+        video_info: (data?.video_info === "") ? null : data?.video_info,
       }
       updateItem({url:`/v1/admin/checkup-report3/treatment-item/${data?.code}`,body:body});
 
@@ -183,9 +183,9 @@ export const TreatmentItems = (props) => {
       const body = {
         default_option_code: data?.default_option_code, //변경 대상
         hospital_id: selectHospitalId, //
-        info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),
-        image_info: JSON.stringify(data?.image_info),
-        //video_info: JSON.stringify(data?.video_info),
+        info: (isEmptyObject(data?.info) || data?.info?.content?.replace(/<p>|<\/p>/g, '').trim() === "") ? null : JSON.stringify(data?.info),
+        image_info: (isEmptyObject(data?.image_info) || data?.image_info.length === 0) ? null : JSON.stringify(data?.image_info),
+        video_info: (data?.video_info === "") ? null : data?.video_info,
       }
       updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${data?.code}`,body:body});
     }

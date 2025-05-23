@@ -19,7 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
   useGet,usePut,
-  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore,
+  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore,useSelectHospitalIdStore,
   FullLoading, 
   getFormatDate,
   isEmptyObject
@@ -85,6 +85,7 @@ export const Checkup3Report = () => {
   const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);       // 초기 불러온 데이터 저장
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null}); // 영상 재생 팝업 상태 추가
   const [imageWarnings, setImageWarnings] = React.useState({});  // 이미지별 경고 상태 저장
+  const {selectHospitalId} = useSelectHospitalIdStore();	    //선택 작업 의료기관 ID
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
@@ -122,7 +123,7 @@ export const Checkup3Report = () => {
 
 
   /* 치료 항목 조회 */
-  const { data: data2, isLoading: isLoading2} = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
+  const { data: data2, isLoading: isLoading2} = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,[`treatmentitemlist`,selectHospitalId],0,true,false);
   const totalItemList = React.useMemo( 
     () => {
       if(data2?.success ) {

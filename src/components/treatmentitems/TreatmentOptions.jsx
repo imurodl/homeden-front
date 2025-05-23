@@ -124,7 +124,7 @@ export const TreatmentOptions = (props) => {
         price: data?.price,
         info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),
         image_info: JSON.stringify(data?.image_info),
-        //video_info: JSON.stringify(data?.video_info),
+        video_info: (data?.video_info === "") ? null : data?.video_info,
       }
       updateOption({url:`/v1/admin/checkup-report3/treatment-option/${data?.code}`,body:body});
     } else {
@@ -136,7 +136,7 @@ export const TreatmentOptions = (props) => {
         price: data?.price,
         info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),
         image_info: JSON.stringify(data?.image_info),
-        //video_info: JSON.stringify(data?.video_info),
+        video_info: (data?.video_info === "") ? null : data?.video_info,
       }
 
       updateOption({url:`/v1/dentist/checkup-report3/hospital-treatment-option/${data?.code}`,body:body});
@@ -153,12 +153,13 @@ export const TreatmentOptions = (props) => {
       if(adminMode) {
         /* 관리자 모드 */
         const body = {
+		  ai_key: selectedItem?.ai_key,
           default_option_code: (value) ? option?.code : null,
           name: selectedItem?.name,
           type: selectedItem?.type,
           info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
           image_info: JSON.stringify(selectedItem?.image_info),
-          //video_info: JSON.stringify(selectedItem?.video_info),
+          video_info: (selectedItem?.video_info === "") ? null : selectedItem?.video_info,
         }
         updateItem({url:`/v1/admin/checkup-report3/treatment-item/${option?.item_code}`,body:body});
         
@@ -170,7 +171,7 @@ export const TreatmentOptions = (props) => {
           item_code: selectedItem?.code,
           info: isEmptyObject(selectedItem?.info) ? null : JSON.stringify(selectedItem?.info),
           image_info: JSON.stringify(selectedItem?.image_info),
-          //video_info: JSON.stringify(selectedItem?.video_info),
+          video_info: (selectedItem?.video_info === "") ? null : selectedItem?.video_info,
         }
         console.log("body",body);
         updateItem({url:`/v1/dentist/checkup-report3/hospital-treatment-item/${option?.item_code}`,body:body});

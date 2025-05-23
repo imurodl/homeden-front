@@ -19,7 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
   useGet,usePut,
-  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore, 
+  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore, useSelectHospitalIdStore,
   FullLoading, 
   getFormatDate,
   isEmptyObject
@@ -77,7 +77,8 @@ export const Checkup3Consultant = () => {
   const [isTablet, setIsTablet] = React.useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);    // 변경사항 감지 상태 추가
   const [hasMissingTreatmentSelection, setHasMissingTreatmentSelection] = React.useState(false); // 치료항목 선택 여부 확인
-
+  const {selectHospitalId} = useSelectHospitalIdStore();	    //선택 작업 의료기관 ID
+  
   const onSplitterChange = (event) => {
     setSplitterPanes(event.newState);
     setChangeSizeToggle(!bChangeSizeToggle);
@@ -250,7 +251,7 @@ export const Checkup3Consultant = () => {
   );
 
   /* 치료 항목 조회 */
-  const { data: data1, isLoading: isLoading1 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,[`treatmentitemlist`,selectHospital?.id],0,true,false);
+  const { data: data1, isLoading: isLoading1 } = useGet(`/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,[`treatmentitemlist`,selectHospitalId],0,true,false);
   const totalItemList = React.useMemo( 
     () => {
       if(!data1) {
@@ -262,12 +263,10 @@ export const Checkup3Consultant = () => {
             return {
             ...data, 
             id: index,
-            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
             created:getFormatDate(data?.created,"yyyy/MM/dd"),
-            //options: getOptions(data?.code)
           }
         });
       } else {
@@ -291,7 +290,6 @@ export const Checkup3Consultant = () => {
             return {
             ...data, 
             id: index,
-            //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
             updated: getFormatDate(data?.updated,"yyyy/MM/dd"),
