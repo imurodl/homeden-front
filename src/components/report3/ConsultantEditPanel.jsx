@@ -949,7 +949,7 @@ export const ConsultantEditPanel = React.memo(
 			
 			<div className='right-column'>
 				{/* 상담 전달사항 */}
-				<Card className="m-2 flex-grow-1">
+				<Card className="m-2" style={{height: '300px'}}>
 					<CardHeader className="panel-header p-3" 
 						style={{
 							display: 'flex',
@@ -968,7 +968,7 @@ export const ConsultantEditPanel = React.memo(
 						</div>
 					</CardHeader>							
 
-					<CardBody className='d-flex flex-column w-100 p-2'>
+					<CardBody className='d-flex flex-column w-100 p-2' style={{height: 'calc(100% - 64px)', overflowY: 'auto'}}>
 						<div className="consultation-message-container">
 							{ 
 								consultantMessages.map((item, index) => {
@@ -998,7 +998,9 @@ export const ConsultantEditPanel = React.memo(
 				{/* 예상 치료 종료 시기 */}
 				<TreatmentSchedulePanel reportId={checkup3Data?.id} width={"100%"} height={"200px"}	/> 
 				{/* 치료보증 안내 및 발급 서류 */}
-				<DocumentListEditor data={checkup3Data?.documents??[]} width={"100%"} height={"200px"} onUpdate={updateDocument}	/>
+				<div className="flex-grow-1">
+					<DocumentListEditor data={checkup3Data?.documents??[]} width={"100%"} height={"200px"} onUpdate={updateDocument}	/>
+				</div>
 			</div>
 
 			<style>
