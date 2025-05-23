@@ -188,11 +188,14 @@ export const TreatmentPlanEditPanel = React.memo(
 
 	/* 표시된 치료항목 리스트 변경 (기존 선택 비활성)*/
 	React.useEffect(() => {
-		//treatmentItemType의 name이 존재하면 desabled false처리
-		if(treatmentItemList.length > 0 && treatmentItemType.length > 0) {
-			const newTreatmentItemList = treatmentItemList.map(item => {
-				return {...item, disabled: treatmentItemType.some(type => type.name === item.name)};
-			});
+		//treatmentItemType의 name이 존재하면 disabled true 처리
+		//DRAW_INFO_ITEMS에 포함된 디폴트 항목들은 드롭다운에서 제외
+		if(treatmentItemList.length > 0) {
+			const newTreatmentItemList = treatmentItemList
+				.filter(item => !DRAW_INFO_ITEMS.includes(item?.ai_key)) // 디폴트 항목 제외
+				.map(item => {
+					return {...item, disabled: treatmentItemType.some(type => type.name === item.name)};
+				});
 			setCurrentTreatmentItem(newTreatmentItemList);
 		}
 	}, [treatmentItemList, treatmentItemType]);
