@@ -139,7 +139,7 @@ const PatientFilterPanel = ({
               
               <div className="ml-auto" style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: '1px' }}>
                 <ButtonGroup>
-                  <Button primary={true} style={{ height: '32px', fontSize: '0.85rem', backgroundColor: '#3498db', borderColor: '#2980b9' }}>
+                  <Button themeColor="primary" style={{ height: '32px', fontSize: '0.85rem', backgroundColor: '#3498db', borderColor: '#2980b9' }}>
                     <i className="k-icon k-i-search" style={{ marginRight: '3px' }}></i>
                     검색
                   </Button>
