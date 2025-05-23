@@ -411,7 +411,7 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, cons
             />
           </div>
           <div className="filter-actions">
-            <Button onClick={onApplyFilters} primary={true} className="filter-apply-btn">적용</Button>
+            <Button onClick={onApplyFilters} themeColor="primary" className="filter-apply-btn">적용</Button>
             <Button onClick={onClearFilters} className="filter-clear-btn">초기화</Button>
           </div>
         </div>
