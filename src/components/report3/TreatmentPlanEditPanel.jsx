@@ -8,7 +8,7 @@ import React, { useRef } from 'react';
 import Enumerable from "linq";
 import { Card, CardTitle, CardBody, CardHeader, CardSubtitle} from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
-import { minusOutlineIcon, warningIcon } from '@progress/kendo-svg-icons';
+import { minusOutlineIcon, warningIcon, plusIcon } from '@progress/kendo-svg-icons';
 import { Popup } from '@progress/kendo-react-popup'
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { Checkbox } from '@progress/kendo-react-inputs';
@@ -35,7 +35,11 @@ import {
 import { ListBoxItem } from 'components/common/ListBoxItem';
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
-
+// 치료항목 연관성 매핑 (ai_key 기준)
+const TREATMENT_RELATIONS = {
+  'crown': ['endo', 'core'],      // 크라운 → 신경치료, 코어
+  'implant': ['bone_graft']       // 임플란트 → 뼈이식
+};
 
 //치료아이템 수정 판넬
 export const TreatmentPlanEditPanel = React.memo(
@@ -268,7 +272,86 @@ console.log("xxx", newTreatmentPlan);
 		);	
 	}, [checkup3Data]);
 
+	/* 해당 치료항목에서 치아번호 추출 */
+	const extractToothNumbers = React.useCallback((sourceItem) => {
+		const sourceItems = getTypeItems(sourceItem);
+		return sourceItems.map(item => item.part).filter(part => part !== null && part !== undefined);
+	}, [checkup3Data?.treatment_plan]);
 
+	/* 연관 치료항목 찾기 */
+	const findRelatedTreatmentItems = React.useCallback((sourceAiKey) => {
+		const relatedAiKeys = TREATMENT_RELATIONS[sourceAiKey] || [];
+		return relatedAiKeys.map(aiKey => 
+			treatmentItemList.find(item => item.ai_key === aiKey)
+		).filter(item => item !== undefined);
+	}, [treatmentItemList]);
+
+	/* 연관 항목 추가 */
+	const addRelatedTreatmentItems = React.useCallback((sourceItem) => {
+		const relatedItems = findRelatedTreatmentItems(sourceItem.ai_key);
+		if (relatedItems.length === 0) return;
+
+		// 원본 항목의 치아번호 추출
+		const toothNumbers = extractToothNumbers(sourceItem);
+		if (toothNumbers.length === 0) return;
+
+		let newTreatmentPlan = [...(checkup3Data?.treatment_plan || [])];
+		let newTreatmentItemType = [...treatmentItemType];
+
+		relatedItems.forEach(relatedItem => {
+			// 이미 해당 연관 항목이 존재하는지 확인
+			const existingItem = treatmentItemType.find(item => item.code === relatedItem.code);
+			
+			if (!existingItem) {
+				// treatmentItemType에 추가
+				const newType = { 
+					ai_key: relatedItem.ai_key, 
+					code: relatedItem.code, 
+					name: relatedItem.name, 
+					type: relatedItem.type, 
+					count: toothNumbers.length 
+				};
+				newTreatmentItemType.push(newType);
+
+				// 각 치아번호에 대해 치료계획 데이터 추가
+				toothNumbers.forEach(toothNumber => {
+					newTreatmentPlan.push({
+						ai_key: relatedItem.ai_key,
+						code: relatedItem.code,
+						name: relatedItem.name,
+						type: relatedItem.type,
+						part: toothNumber
+					});
+				});
+			} else {
+				// 기존 항목이 있으면 치아번호만 추가
+				const existingToothNumbers = extractToothNumbers(existingItem);
+				const newToothNumbers = toothNumbers.filter(tn => !existingToothNumbers.includes(tn));
+				
+				if (newToothNumbers.length > 0) {
+					newToothNumbers.forEach(toothNumber => {
+						newTreatmentPlan.push({
+							ai_key: relatedItem.ai_key,
+							code: relatedItem.code,
+							name: relatedItem.name,
+							type: relatedItem.type,
+							part: toothNumber
+						});
+					});
+
+					// count 업데이트
+					const updatedType = newTreatmentItemType.find(item => item.code === relatedItem.code);
+					if (updatedType) {
+						updatedType.count += newToothNumbers.length;
+					}
+				}
+			}
+		});
+
+		// 데이터 업데이트
+		setTreatmentItemType(newTreatmentItemType);
+		setCheckup3Data({...checkup3Data, treatment_plan: newTreatmentPlan});
+	}, [checkup3Data, treatmentItemType, treatmentItemList, extractToothNumbers, findRelatedTreatmentItems]);
 
 
 	return (
@@ -417,23 +500,39 @@ console.log("xxx", newTreatmentPlan);
 										</div>
 									</div>
 
-									{ /* 삭제 버튼 - 고정 위치 */
-										(!DRAW_INFO_ITEMS.includes(item?.ai_key)) ? (
-											<div className='delete-button-container' style={{width: '40px', flexShrink: 0}}>
+									{ /* 추가/삭제 버튼 - 고정 위치 */}
+									{DRAW_INFO_ITEMS.includes(item?.ai_key) ? (
+										// 디폴트 항목: + 버튼 표시 (연관 항목이 있는 경우만)
+										TREATMENT_RELATIONS[item?.ai_key] ? (
+											<div className='add-button-container' style={{width: '40px', flexShrink: 0}}>
 												<Button
-													className='delete-button'
+													className='add-button'
 													size={'large'}
-													svgIcon={minusOutlineIcon}
+													svgIcon={plusIcon}
 													type="button"
 													fillMode={'clear'}
-													style={{height: '50px',color: '#ff0000'}}
-													onClick={() => deleteTreatmenPlan(item)}
+													style={{height: '50px', color: '#0073FF'}}
+													onClick={() => addRelatedTreatmentItems(item)}
+													title={`${item?.name}과 연관된 치료항목 추가`}
 												/>
 											</div>
 										) : (
-											<div className='delete-button-container' style={{width: '40px', flexShrink: 0}}></div>
+											<div className='add-button-container' style={{width: '40px', flexShrink: 0}}></div>
 										)
-									}
+									) : (
+										// 추가 항목: - 버튼 표시
+										<div className='delete-button-container' style={{width: '40px', flexShrink: 0}}>
+											<Button
+												className='delete-button'
+												size={'large'}
+												svgIcon={minusOutlineIcon}
+												type="button"
+												fillMode={'clear'}
+												style={{height: '50px',color: '#ff0000'}}
+												onClick={() => deleteTreatmenPlan(item)}
+											/>
+										</div>
+									)}
 								</div>
 							)
 						})}
@@ -783,6 +882,20 @@ console.log("xxx", newTreatmentPlan);
 						}
 						.treatment-item-custom {
 							border-left: 3px solid #0073FF !important;
+						}
+						.add-button-container {
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							margin-left: 4px;
+						}
+						.add-button {
+							opacity: 0.7;
+							transition: all 0.2s ease;
+						}
+						.add-button:hover {
+							opacity: 1;
+							background-color: rgba(0, 115, 255, 0.1);
 						}
 					`}
 				</style>
