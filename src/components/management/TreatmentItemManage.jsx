@@ -46,7 +46,7 @@ export const TreatmentItemManage = () => {
         return data1?.data.map((data,index) => {
           return {
             ...data, 
-            id: index,
+            id: data.code || data.id || index,
             //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),
@@ -66,7 +66,7 @@ export const TreatmentItemManage = () => {
         return data2?.data.map((data,index) => {
           return {
             ...data, 
-            id: index,
+            id: data.code || data.id || index,
             //video_info: (data?.video_info === "" || !data?.video_info) ? [] : JSON.parse(data?.video_info),
             image_info: (data?.image_info === "" || !data?.image_info) ? [] : JSON.parse(data?.image_info),
             info: (data?.info === "" || !data?.info) ? {} : JSON.parse(data?.info),

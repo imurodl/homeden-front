@@ -39,7 +39,7 @@ const emptyItem = {
 }
 
 
-const DATA_ITEM_KEY = "id";
+const DATA_ITEM_KEY = "code";
 const INITIAL_SORT = [ { field: "ai_key", dir: "desc"}];
 const INITIAL_DATA_STATE = {
 	sort: INITIAL_SORT,
@@ -165,10 +165,12 @@ export const TreatmentItems = (props) => {
     }
   
     if(adminMode) {
-      // ai_key는 선택사항으로 처리
+      // 기존 데이터를 찾아서 누락된 필드 보존
+      const originalItem = totalItemList.find(item => item.code === data.code);
+      
       const body = {
         default_option_code: data?.default_option_code, //변경 대상
-        ai_key: data?.ai_key || "", // 비어있으면 빈 문자열로 처리
+        ai_key: data?.ai_key !== undefined ? data.ai_key : (originalItem?.ai_key || ""), // 기존 값 보존
         name: data?.name,
         type: data?.type,
         info: isEmptyObject(data?.info) ? null : JSON.stringify(data?.info),

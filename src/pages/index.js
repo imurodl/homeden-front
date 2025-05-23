@@ -32,7 +32,6 @@ export * from './Admin/TreatmentItemManage';
 export * from './Admin/HospitalManage';
 
 export * from './ConsultReceive';
-export * from './ConsultManage';
 export * from './ConsultationDetail';
 
 export * from './test';

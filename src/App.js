@@ -51,7 +51,6 @@ import {
   Checkup3TreatmentPlan,
   Checkup3Consultant,
   ConsultReceive,
-  ConsultManage,
   ConsultationDetail,
   PatientCRM,
   Test
@@ -115,7 +114,6 @@ const App = () => {
                 <Route path="/main/treatmentitemmanage" element={<TreatmentItemManage/>}/>
                 
                 <Route path="/main/consultReceive" element={<ConsultReceive/>}/>
-                <Route path="/main/consultManage" element={<ConsultManage/>}/>
                 <Route path="consultation-detail/:patientId" element={<ConsultationDetail/>}/>
               </Route>
 

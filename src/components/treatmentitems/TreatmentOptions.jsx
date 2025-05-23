@@ -32,7 +32,7 @@ import { MessageDialog } from 'components/common/MessageDialog';
 
 
 
-const DATA_ITEM_KEY = "id";
+const DATA_ITEM_KEY = "code";
 const INITIAL_SORT = [ { field: "name", dir: "acs"}];
 const INITIAL_DATA_STATE = {
 	sort: INITIAL_SORT,

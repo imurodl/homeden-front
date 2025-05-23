@@ -26,17 +26,15 @@ export const leftSideItems = [
 	{ name: 'consultReceive', text: '문진접수', type: 'image', image: 'ic_1.png', route: '/main/consultReceive',  selected: false, auth:["A","O","D","S",]},
 	//{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
 	{ name: 'a', text: '치아 상담', type: 'image', image: 'ic_2.png', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
-	{ name: 'b', text: '스마트검진', type: 'image', image: 'ic_3.png', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
+	{ name: 'b', text: '스마트검진', type: 'image', image: 'inhospital_exam_icon.svg', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
 	//{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
-	{ name: 'patientCRM', text: '구환 CRM', type: 'image', image: 'ic_4.png', route: '/main/patientcrm',  selected: false, auth:["A","O","D","S"] },
+	{ name: 'patientCRM', text: '구환 CRM', type: 'image', image: 'ic_3.png', route: '/main/patientcrm',  selected: false, auth:["A","O","D","S"] },
 	{ name: 'management', text: '관리', type: 'image', image: 'ic_5.png', route: '/main/hpmanagement',  selected: false, auth:["D","S"] },
 	{ separator: true},
-	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'ic_6.png', route: '/main/patients',  selected: false, auth:["A","O"] },
-	{ name: 'members', text: '멤버목록(A)', type: 'image', image: 'ic_6.png', route: '/main/members',  selected: false, auth:["A","O"] },
-	{ name: 'hospitalmanage', text: '의료기관(A)', type: 'image', image: 'ic_6.png', route: '/main/hospitalmanage',  selected: false, auth:["A","O"] },	
-	{ name: 'treatmentitemmanage', text: '치료항목관리(A)', type: 'image', image: 'ic_6.png', route: '/main/treatmentitemmanage',  selected: false, auth:["A","O"] },	
-	{ separator: true},
-	{ name: 'consultManage', text: '상담관리', type: 'image', image: 'ic_6.png', route: '/main/consultManage',  selected: false, auth:["A","O","D","S"] },
+	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'patients list_icon.svg', route: '/main/patients',  selected: false, auth:["A","O"] },
+	{ name: 'members', text: '멤버목록(A)', type: 'image', image: 'members list_icon.svg', route: '/main/members',  selected: false, auth:["A","O"] },
+	{ name: 'hospitalmanage', text: '의료기관(A)', type: 'image', image: 'hospital2_icon.svg', route: '/main/hospitalmanage',  selected: false, auth:["A","O"] },	
+	{ name: 'treatmentitemmanage', text: '치료항목관리(A)', type: 'image', image: 'treatment_items_icon.svg', route: '/main/treatmentitemmanage',  selected: false, auth:["A","O"] },	
 ];
 
 export const pgLeftSideItems = [
