@@ -178,13 +178,11 @@ export const paymentStatusArray = [
 
 export const agreeContractStatusDef = {
 	0:'미동의',
-	1:'부분동의',
-	2:'전체동의',
+	1:'동의',
 }
 export const agreeContractStatusArray = [
 	{key:0, value:'미동의'},
-	{key:1, value:'부분동의'},
-	{key:2, value:'전체동의'},
+	{key:1, value:'동의'},
 ]
 
 export const treatmentUnitDef = {
