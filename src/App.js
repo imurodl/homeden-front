@@ -55,6 +55,7 @@ import {
   PatientCRM,
   Test
 } from './pages';
+import Questionnaire from './pages/Questionnaire';
 
 
 import ConfigProvider from './components/common/ConfigProvider.jsx'
@@ -89,6 +90,7 @@ const App = () => {
               <Route path="/" element={<Home/>}/>
               <Route path="/signin" element={<SignIn/>}/>
               <Route path="/signup" element={<SignUp/>}/>
+              <Route path="/hospital/:hospitalId/questionnaire/:questionnaireId" element={<Questionnaire/>}/>
                 
               <Route path="/main" element={<Main/>}>
                 <Route path="/main/profile" element={<Profile/>}/>
