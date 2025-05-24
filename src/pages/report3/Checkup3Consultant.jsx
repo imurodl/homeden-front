@@ -558,6 +558,21 @@ export const Checkup3Consultant = () => {
     setHasUnsavedChanges(false);
   }, [onSave]);
 
+  /* 문진 조회 */
+  const { data: questionnaireData, isLoading: isQuestionnaireLoading } = useGet(
+    `/v1/member/questionnaire/hospital/${selectHospital?.id}/patient/${reportData?.patient_id}/answer`,
+    [`getQuestionnaire`, selectHospital?.id, reportData?.patient_id],
+    0,
+    false,
+    false
+  );
+
+  const handleQuestionnaireClick = () => {
+    if (questionnaireData) {
+      console.log('문진 데이터:', questionnaireData);
+    }
+  };
+
   if (isLoading || isLoading1 || isLoading2) {return (<FullLoading />)} 
   return  (
     <>
@@ -566,7 +581,7 @@ export const Checkup3Consultant = () => {
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked) &&
         <Checkup3TopBar 
-          reportData={checkup3Data} 
+          reportData={reportData} 
           step={"consultant"} 
           onSave={onSaveComplete}
           hasUnsavedChanges={hasUnsavedChanges}
@@ -593,7 +608,7 @@ export const Checkup3Consultant = () => {
                       imageListEditMode={false} 
                       showZoomEnable={false}
                       images={imageList}
-                      data={checkup3Data?.checkup_result??{}} 
+                      data={reportData?.checkup_result??{}} 
                       boardWidth={"100%"} 
                       boardHeight={"400px"}
                       imageSizeHeightBase={true}
@@ -625,7 +640,7 @@ export const Checkup3Consultant = () => {
                     imageListEditMode={false} 
                     showZoomEnable={false}
                     images={imageList}
-                    data={checkup3Data?.checkup_result??{}} 
+                    data={reportData?.checkup_result??{}} 
                     boardWidth={"100%"} 
                     boardHeight={IMAGE_PANEL_HEIGHT}
                     imageSizeHeightBase={true} //높이기준
@@ -710,6 +725,25 @@ export const Checkup3Consultant = () => {
           font-size: 16px;
           font-weight: 600;
           color: #4a5568;
+        }
+
+        .questionnaire-button {
+          margin: 10px;
+          padding: 8px 16px;
+          background-color: #4a90e2;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+        
+        .questionnaire-button:hover {
+          background-color: #357abd;
+        }
+        
+        .questionnaire-button:disabled {
+          background-color: #ccc;
+          cursor: not-allowed;
         }
       `}</style>
     </>

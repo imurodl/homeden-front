@@ -22,7 +22,8 @@ import {
   usePost,
   getFormatDate,
   BadgeSpan,
-  useLoginInfoStore
+  useLoginInfoStore,
+  useGet
 } from 'libs';
 import { 
   checkupStatusDef, 
@@ -40,6 +41,139 @@ export const Checkup3TopBar = (props) => {
   const [msg, setMsg] = React.useState({visible:false});
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState(null);
+
+  /* 문진 조회 */
+  const { data: questionnaireData, isLoading: isQuestionnaireLoading, refetch: refetchQuestionnaire } = useGet(
+    `/v1/member/questionnaire/hospital/${reportData?.hospital_id}/patient/${reportData?.patient_id}/answer`,
+    [`getQuestionnaire`, reportData?.hospital_id, reportData?.patient_id],
+    0,
+    false,
+    false
+  );
+
+  const handleQuestionnaireClick = async () => {
+    try {
+      const result = await refetchQuestionnaire();
+      
+      if (!result.data) {
+        setMsg({
+          visible: true,
+          title: "문진 조회",
+          msg: "문진 데이터가 없습니다."
+        });
+        return;
+      }
+
+      if (result.data?.success && result.data?.code === "0000") {
+        const data = result.data.data;
+        
+        // 카테고리별로 답변 분류
+        const categories = {
+          basic: {
+            title: "기본 정보",
+            items: [
+              { question: "이름", answer: data.name },
+              { question: "성별", answer: data.gender === 1 ? '남성' : '여성' },
+              { question: "생년월일", answer: data.birthday },
+              { question: "연락처", answer: data.phoneNumber },
+              { question: "주소", answer: data.answers.find(a => a.id === "q5")?.answer }
+            ]
+          },
+          emergency: {
+            title: "긴급 연락처",
+            items: [
+              { question: "긴급 연락처 성명", answer: data.answers.find(a => a.id === "q9")?.answer },
+              { question: "긴급 연락처 관계", answer: data.answers.find(a => a.id === "q10")?.answer },
+              { question: "긴급 연락처 번호", answer: data.answers.find(a => a.id === "q11")?.answer }
+            ]
+          },
+          insurance: {
+            title: "보험 정보",
+            items: [
+              { question: "사보험 가입 여부", answer: data.answers.find(a => a.id === "q6")?.answer },
+              { question: "사보험 가입 기간", answer: data.answers.find(a => a.id === "q7")?.answer },
+              { question: "보험사", answer: data.answers.find(a => a.id === "q8")?.answer }
+            ]
+          },
+          dental: {
+            title: "치과 관련 정보",
+            items: [
+              { question: "내원 사유", answer: data.answers.find(a => a.id === "q11")?.answer },
+              { question: "치료 필요 부위", answer: data.answers.find(a => a.id === "q12")?.answer },
+              { question: "치과 알게된 경로", answer: data.answers.find(a => a.id === "q13")?.answer },
+              { question: "마지막 치과 방문", answer: data.answers.find(a => a.id === "q17")?.answer },
+              { question: "치과 치료 시 불안감", answer: data.answers.find(a => a.id === "q25")?.answer },
+              { question: "수면치료 희망", answer: data.answers.find(a => a.id === "q26")?.answer }
+            ]
+          },
+          health: {
+            title: "건강 정보",
+            items: [
+              { question: "복용 중인 약물", answer: data.answers.find(a => a.id === "q18")?.answer },
+              { question: "현재 질환", answer: data.answers.find(a => a.id === "q19")?.answer },
+              { question: "알러지", answer: data.answers.find(a => a.id === "q20")?.answer },
+              { question: "임신/수유 여부", answer: data.answers.find(a => a.id === "q21")?.answer },
+              { question: "임신 주수", answer: data.answers.find(a => a.id === "q22")?.answer },
+              { question: "흡연 여부", answer: data.answers.find(a => a.id === "q23")?.answer },
+              { question: "흡연량", answer: data.answers.find(a => a.id === "q24")?.answer }
+            ]
+          },
+          additional: {
+            title: "추가 정보",
+            items: [
+              { question: "의료진 전달사항", answer: data.answers.find(a => a.id === "q27")?.answer }
+            ]
+          }
+        };
+
+        // HTML 생성
+        const tableHtml = `
+          <div style="max-height: 600px; overflow-y: auto; padding: 0 10px;">
+            ${Object.entries(categories).map(([key, category]) => `
+              <div style="margin-bottom: 20px;">
+                <h3 style="color: #2b6cb0; margin: 0 0 10px 0; padding: 10px; background-color: #ebf8ff; border-radius: 4px;">
+                  ${category.title}
+                </h3>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                  ${category.items.map(item => `
+                    <tr>
+                      <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: 500; width: 30%; color: #4a5568;">
+                        ${item.question}
+                      </td>
+                      <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #2d3748;">
+                        ${Array.isArray(item.answer) ? item.answer.join(', ') : item.answer}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </table>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        setMsg({
+          visible: true,
+          title: "문진 조회",
+          msg: tableHtml,
+          isSuccess: true,
+          isHtml: true
+        });
+      } else {
+        setMsg({
+          visible: true,
+          title: "문진 조회",
+          msg: result.data?.message || "문진 데이터 조회에 실패했습니다."
+        });
+      }
+    } catch (error) {
+      console.error('문진 조회 중 오류 발생:', error);
+      setMsg({
+        visible: true,
+        title: "문진 조회",
+        msg: "문진 데이터 조회 중 오류가 발생했습니다."
+      });
+    }
+  };
 
   /* 검진 상태 수정  */
   const { mutate: updateCheckup3ReportStatus} = usePut([`updateCheckup3ReportStatus`], [], 0, 
@@ -883,6 +1017,13 @@ export const Checkup3TopBar = (props) => {
                   ? getBirthDate(reportData.resident_number)
                   : "생년월일 없음"})
               </span>
+              <Button 
+                className="questionnaire-button"
+                onClick={handleQuestionnaireClick}
+                title="문진 조회"
+              >
+                문진 조회
+              </Button>
               {reportData?.chart_number && (
                 <span className="patient-chart-number">#{reportData.chart_number}</span>
               )}
@@ -1080,6 +1221,24 @@ export const Checkup3TopBar = (props) => {
         .patient-chart-number {
           font-size: 14px;
           color: #718096;
+        }
+        
+        .questionnaire-button {
+          margin-left: 10px;
+          padding: 4px 12px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #2b6cb0;
+          background-color: #ebf8ff;
+          border: 1px solid #bee3f8;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        
+        .questionnaire-button:hover {
+          background-color: #e6f6ff;
+          border-color: #90cdf4;
         }
         
         .report-id {

@@ -33,11 +33,14 @@ export const MessageDialog = (props) => {
 	return (
 		<>
 		{msg?.visible && (
-			<Dialog width={350} title={<TitleBar />} onClose={()=>setMsg({visible:false})}>
+			<Dialog width={msg?.isHtml ? 800 : 350} title={<TitleBar />} onClose={()=>setMsg({visible:false})}>
 				<>
-				<div className='d-flex flex-column justify-content-center' style={{minHeight:`100px`}} >
-	  	 	 		<span className='text-center'>{msg?.msg??''}</span>
-
+				<div className='d-flex flex-column justify-content-center' style={{minHeight:`100px`, maxHeight: `600px`, overflowY: 'auto'}} >
+	  	 	 		{msg?.isHtml ? (
+            <div dangerouslySetInnerHTML={{ __html: msg.msg?.replace(/undefined/g, '') }} />
+          ) : (
+            <span className='text-center'>{msg?.msg?.replace(/undefined/g, '') ?? ''}</span>
+          )}
 				</div>
 				{/*<div className="k-loading-image" />
 				<div className="k-loading-color" />*/}
