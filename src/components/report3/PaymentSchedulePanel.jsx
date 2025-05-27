@@ -22,6 +22,7 @@ import { Button } from '@progress/kendo-react-buttons';
 import { InlineEditGrid } from 'components/Grid/InlineEditGrid'
 import { SvgIcon } from '@progress/kendo-react-common';
 import { calendarIcon } from "@progress/kendo-svg-icons";
+import { DatePicker } from '@progress/kendo-react-dateinputs';
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
@@ -45,41 +46,39 @@ const INITIAL_SORT = [ { field: "payment_date", dir: "asc"}];
 //   );
 // };
 
-// 날짜 입력을 위한 커스텀 셀 (달력 아이콘 왼쪽 배치)
+
+// 날짜 입력을 위한 커스텀 셀 (Kendo DatePicker 사용, 자동 open 지원)
 const SimpleDateCell = (props) => {
   const value = props?.dataItem[props?.field];
   const inputRef = React.useRef(null);
-  
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    // 새로 추가된 행(즉, id가 null)이고, inEdit 상태일 때 자동 open
+    if (props?.dataItem?.inEdit && props?.dataItem?.id === null) {
+      setOpen(true);
+    } else {
+      setOpen(false);
+    }
+  }, [props?.dataItem?.inEdit, props?.dataItem?.id]);
+
   const handleChange = (event) => {
-    const makeEvent = {dataItem:props?.dataItem, field:props?.field, value: event.target.value};
+    const makeEvent = {dataItem:props?.dataItem, field:props?.field, value: event.value ? getFormatDate(event.value, 'yyyy/MM/dd') : ''};
     props?.onChange(makeEvent);
   }
-  
-  const handleIconClick = () => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.showPicker && inputRef.current.showPicker();
-    }
-  }
-  
   return (
     <td {...props.tdProps}>
       {(props?.dataItem?.inEdit) ? (
-        <div className="date-input-container">
-          <SvgIcon 
-            icon={calendarIcon} 
-            className="date-icon" 
-            onClick={handleIconClick}
-            title="날짜 선택"
-          />
-          <input 
-            ref={inputRef}
-            type="date" 
-            className="k-input k-textbox date-input" 
-            value={value ? value.replace(/\//g, '-') : ''} 
-            onChange={handleChange}
-          />
-        </div>
+        <DatePicker
+          ref={inputRef}
+          value={value ? new Date(value) : null}
+          format={'yyyy/MM/dd'}
+          onChange={handleChange}
+          style={{width: '100%'}}
+          focusedDate={new Date()} defaultShow
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+        />
       ) : (
         <span>{value}</span>
       )}
@@ -349,12 +348,12 @@ return (
          totalFilterable={false}
          totalPageable={false}    
          columns={[
-           { type: "text", field: "payment_date", title: `일정`, width:"140px", editable:true, filterable: false, sortable:false, 
+           { type: "text", field: "payment_date", title: `일정`, width:"160px", editable:true, filterable: false, sortable:false, 
              cells:{
                data:(props) => <SimpleDateCell {...props} />
              }
            },
-           { type: "text", field: "payment_completed", title: `수납`, width:"50px", editable:true, filterable: false, sortable:false, editor:"boolean",
+           { type: "text", field: "payment_completed", title: `수납`, width:"60px", editable:true, filterable: false, sortable:false, editor:"boolean",
              cells:{
                data:(props) => <CheckboxCell {...props} />
              }
