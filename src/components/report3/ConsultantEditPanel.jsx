@@ -1082,6 +1082,27 @@ export const ConsultantEditPanel = React.memo(
 						flex: none;
 					}
 					
+					.consultant-panel-container.tablet .panel-header {
+						height: 58px !important;
+					}
+					
+					.consultant-panel-container.tablet .header-title {
+						font-size: 17px;
+					}
+					
+					.consultant-panel-container.tablet .header-subtitle {
+						font-size: 13px;
+					}
+					
+					.consultant-panel-container.tablet .update-button {
+						font-size: 13px;
+						padding: 3px 8px;
+					}
+					
+					.consultant-panel-container.tablet .treatment-plan-card {
+						min-width: 100%;
+					}
+					
 					/* 모바일 레이아웃 */
 					.consultant-panel-container.mobile {
 						flex-direction: column;
@@ -1125,6 +1146,35 @@ export const ConsultantEditPanel = React.memo(
 						
 						.treatment-item-info {
 							min-width: 100px;
+						}
+					}
+
+					@media (max-width: 992px) {
+						.tooth-image-container {
+							width: 130px !important;
+							min-width: 130px !important;
+						}
+						
+						.treatment-item-name {
+							font-size: 14px;
+						}
+						
+						.treatment-item-count,
+						.treatment-item-price {
+							font-size: 14px;
+						}
+						
+						.header-title {
+							font-size: 17px;
+						}
+						
+						.header-subtitle {
+							font-size: 13px;
+						}
+						
+						.update-button {
+							font-size: 13px;
+							padding: 3px 8px;
 						}
 					}
 

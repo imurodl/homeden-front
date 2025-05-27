@@ -1053,45 +1053,71 @@ export const Checkup3TopBar = (props) => {
           {/* 오른쪽 섹션: 액션 버튼 */}
           <div className="topbar-right">
             <div className="action-buttons">
-              <Button 
-                className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
-                icon={saveIcon}
-                onClick={handleSave}
-                title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
-              >
-                저장
-              </Button>
-              
               {step === "checkup" && (
-                <Button 
-                  className={`action-button next-button ${(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? 'disabled-button' : ''}`}
-                  icon={chevronRightIcon}
-                  onClick={goTreatmentPlan}
-                  title={(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? "검진 데이터를 먼저 저장해주세요" : "치료계획 설정 페이지로 이동"}
-                >
-                  치료계획설정 
-                </Button>
+                <>
+                  <Button 
+                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                    icon={saveIcon}
+                    onClick={handleSave}
+                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                  >
+                    저장
+                  </Button>
+                  
+                  <Button 
+                    className={`action-button next-button ${(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? 'disabled-button' : ''}`}
+                    icon={chevronRightIcon}
+                    onClick={goTreatmentPlan}
+                    title={(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? "검진 데이터를 먼저 저장해주세요" : "치료계획 설정 페이지로 이동"}
+                  >
+                    치료계획설정 
+                  </Button>
+                </>
               )}
               
-              {step === "treatmentplan" && reportData?.checkup_status === 1 && (
-                <Button 
-                  className={`action-button complete-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
-                  icon={checkOutlineIcon}
-                  onClick={checkupComplete}
-                  title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다." : "검진 완료 처리"}
-                >
-                  검진완료
-                </Button>
+              {step === "treatmentplan" && (
+                <>
+                  <Button 
+                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                    icon={saveIcon}
+                    onClick={handleSave}
+                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                  >
+                    저장
+                  </Button>
+                  
+                  {reportData?.checkup_status === 1 && (
+                    <Button 
+                      className={`action-button complete-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                      icon={checkOutlineIcon}
+                      onClick={checkupComplete}
+                      title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다." : "검진 완료 처리"}
+                    >
+                      검진완료
+                    </Button>
+                  )}
+                  
+                  {reportData?.checkup_status === 2 && (
+                    <Button 
+                      className={`action-button next-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                      icon={chevronRightIcon}
+                      onClick={goCheckup3Consultant}
+                      title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : "상담 페이지로 이동"}
+                    >
+                      상담하기
+                    </Button>
+                  )}
+                </>
               )}
               
-              {step === "treatmentplan" && reportData?.checkup_status === 2 && (
+              {step === "consultant" && reportData?.consultant_status === 1 && (
                 <Button 
-                  className={`action-button next-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
-                  icon={chevronRightIcon}
-                  onClick={goCheckup3Consultant}
-                  title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : "상담 페이지로 이동"}
+                  className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  icon={saveIcon}
+                  onClick={handleSave}
+                  title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
                 >
-                  상담하기
+                  저장
                 </Button>
               )}
               
@@ -1135,6 +1161,15 @@ export const Checkup3TopBar = (props) => {
               
               {step === "consultant" && reportData?.consultant_status === 2 && (
                 <div className="status-selectors">
+                  <Button 
+                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                    icon={saveIcon}
+                    onClick={handleSave}
+                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                  >
+                    저장
+                  </Button>
+                  
                   <div className="status-selector" data-label="치료상태">
                     <span className="selector-label" title="치료상태">치료상태</span>
                     <DropDownList
@@ -1473,14 +1508,47 @@ export const Checkup3TopBar = (props) => {
         
         @media (max-width: 768px) {
           .meta-info {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            white-space: nowrap;
+          }
+          
+          .staff-person {
+            flex-shrink: 0;
+            font-size: 14px;
+          }
+          
+          .checkup-date {
+            flex-shrink: 0;
+          }
+          
+          .meta-label {
+            font-size: 12px;
+          }
+          
+          .meta-value {
+            font-size: 13px;
+          }
+          
+          .custom-avatar {
+            width: 24px;
+            height: 24px;
           }
           
           .action-buttons {
-            flex-wrap: wrap;
-            gap: 10px;
+            flex-wrap: nowrap;
+            gap: 8px;
+            overflow-x: auto;
+          }
+          
+          .action-button {
+            flex-shrink: 0;
+            padding: 6px 10px;
+            font-size: 13px;
+            white-space: nowrap;
           }
           
           .status-selector {
@@ -1507,6 +1575,46 @@ export const Checkup3TopBar = (props) => {
         @media (max-width: 576px) {
           .topbar-inner {
             padding: 8px;
+          }
+          
+          .patient-info {
+            gap: 8px;
+          }
+          
+          .patient-name {
+            font-size: 18px;
+          }
+          
+          .patient-birth {
+            font-size: 14px;
+          }
+          
+          .questionnaire-button {
+            padding: 3px 8px;
+            font-size: 12px;
+            margin-left: 6px;
+          }
+          
+          .meta-info {
+            gap: 10px;
+            margin-left: 12px;
+            padding-left: 12px;
+          }
+          
+          .staff-person {
+            font-size: 13px;
+            gap: 6px;
+          }
+          
+          .custom-avatar {
+            width: 20px;
+            height: 20px;
+          }
+          
+          .action-button {
+            padding: 5px 8px;
+            font-size: 12px;
+            min-height: 28px;
           }
           
           .status-selectors {
@@ -1541,6 +1649,49 @@ export const Checkup3TopBar = (props) => {
         }
         
         @media (max-width: 480px) {
+          .patient-name {
+            font-size: 16px;
+          }
+          
+          .patient-birth {
+            font-size: 13px;
+          }
+          
+          .questionnaire-button {
+            padding: 2px 6px;
+            font-size: 11px;
+          }
+          
+          .meta-info {
+            gap: 8px;
+            margin-left: 8px;
+            padding-left: 8px;
+          }
+          
+          .staff-person {
+            font-size: 12px;
+            gap: 4px;
+          }
+          
+          .custom-avatar {
+            width: 18px;
+            height: 18px;
+          }
+          
+          .meta-label {
+            font-size: 11px;
+          }
+          
+          .meta-value {
+            font-size: 12px;
+          }
+          
+          .action-button {
+            padding: 4px 6px;
+            font-size: 11px;
+            min-height: 26px;
+          }
+          
           .selector-label {
             display: none;
           }

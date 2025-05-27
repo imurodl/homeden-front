@@ -327,7 +327,7 @@ export const SignUpForm = (props) => {
 						{
 							(!isCreate && !accountInfo?.created) ? null
 							: (
-								<div className="mx-5 my-2 d-flex justify-content-center">
+								<div className="mx-5 my-2 d-flex justify-content-center signup-form-wrapper">
 									<Form  
 											initialValues={accountInfo}
 											key={formKey}
@@ -338,6 +338,7 @@ export const SignUpForm = (props) => {
 											<FormElement 
 												horizontal={true}
 												style={{width: 500}}
+												className="signup-form-element"
 											>
 												<fieldset className={'k-form-fieldset my-2'}>         
 													{
@@ -357,19 +358,19 @@ export const SignUpForm = (props) => {
 				
 													{/* 본인 인증 & 이름, 폰번호 */}
 													{ isCreate ? (
-															<div className={'mt-4 d-flex flex-row-reverse'} style={{width: '400px'}}>
+															<div className={'mt-4 d-flex flex-row-reverse signup-cert-button'} style={{width: '400px'}}>
 																<span className="span-button align-middle" onClick={() => { onClickCertification(formRenderProps)} } 
 																	style={{width:'280px', height:'50px', backgroundColor: 'var(--kendo-color-error)'}}>본인 인증</span>
 															</div>
 														) : null
 													}
-													<div className={'my-2'} style={{width: '400px'}}>
+													<div className={'my-2 signup-field'} style={{width: '400px'}}>
 													{ isCreate ? 
 														(<Field id={"name"} name={"name"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"이름"} validator={(value) => eachValidator(value,emptyValidator)}/>) : 
 														(<Field id={"name"} name={"name"} component={FormMaskedTextBox}  label={"이름"}  readonly={true} />)
 													}
 													</div>
-													<div className={'my-2 mb-5'} style={{width: '400px'}}>
+													<div className={'my-2 mb-5 signup-field'} style={{width: '400px'}}>
 													{ isCreate ? 
 														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox} readonly={true} hint={'본인 인증을 통해서 입력됩니다.'} label={"휴대폰 번호"} validator={(value) => eachValidator(value,emptyValidator)}/>) : 
 														(<Field id={"phone_number"} name={"phone_number"} component={FormMaskedTextBox}  label={"휴대폰 번호"}  readonly={false} />)
@@ -377,13 +378,13 @@ export const SignUpForm = (props) => {
 													</div>	
 
 													{/* 이메일, 비밀번호 */}
-													<div className={'my-2'} style={{width: '400px'}}>
+													<div className={'my-2 signup-field'} style={{width: '400px'}}>
 														{ isCreate ? 
 															(<Field id={"email"} name={"email"} type={"email"} component={FormInput} label={"이메일"} validator={(value) => eachValidator(value,emailValidator)} />) : 
 															(<Field id={"email"} name={"email"} component={FormMaskedTextBox}  label={"이메일"}  readonly={true} />)
 														}
 													</div>													
-													<div className={'my-2'} style={{width: '400px'}}>
+													<div className={'my-2 signup-field'} style={{width: '400px'}}>
 													{ isCreate ? 
 														(<Field id={"password"} name={"password"} component={FormPWInput} label={"비밀번호"} hint={'최소 8자리 이상 영문 대소문자, 숫자, 특수문자가 각각 1개 이상'} validator={(value) => eachValidator(value,passwordValidator)} />) : 
 														null
@@ -399,29 +400,29 @@ export const SignUpForm = (props) => {
 																</div>
 																<span className={'k-form-separator'} />		
 
-																<div className={'my-2'} style={{width: '400px'}}>
+																<div className={'my-2 signup-field'} style={{width: '400px'}}>
 																	<Field id={"rrn"} name={"rrn"} component={FormMaskedTextBox}  readonly={false} label={"주민번호"} mask="000000-0000000" hint={'국가검진청구시 필요'} 
 																		validator={(value) => eachValidator(value,maskTextValidator)}
 																	/>
 																</div>	
-																<div className={'my-2'} style={{width: '400px'}}>
+																<div className={'my-2 signup-field'} style={{width: '400px'}}>
 																	<Field id={"license_number"} name={"license_number"} component={FormMaskedTextBox}  readonly={false} mask="00000" label={"면허번호"} 
 																		validator={(value) => eachValidator(value,maskTextValidator)}
 																	/>
 																</div>
 																{/* 이미지 첨부 */}
-																<div className={'my-2'} style={{width: '400px'}}>
+																<div className={'my-2 signup-field'} style={{width: '400px'}}>
 																	<Field id={'signature_file_url'} name={'signature_file_url'} component={FormSignature} label={'서명'} hint={''} 
 																		validator={(value) => eachValidator(value,emptyValidator)}
 																		/>
 																</div>
-																<div className={'my-2'} style={{width: '400px'}}>
+																<div className={'my-2 signup-field'} style={{width: '400px'}}>
 																	<Field id={'photo_file_url'} name={"photo_file_url"} imageUrl={accountInfo?.photo_file_url} component={FormImageInput} label={"프로필사진"} 
 																	isResize={true} resizeWidth={1000} resizeHeight={1000} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
 																	validator={(value) => eachValidator(value,emptyValidator)}
 																	/>
 																</div>
-																<div className={'my-2'} style={{width: '400px'}}>
+																<div className={'my-2 signup-field'} style={{width: '400px'}}>
 																	<Field id={'license_file_url'} name={"license_file_url"} imageUrl={accountInfo?.license_file_url} component={FormImageInput} label={"면허증"} 
 																	isResize={true} resizeWidth={1000} resizeHeight={1000} resizeImageType={'PNG'} resizeImageQuality={100} resizeRotation={0} resizeOutputType={'base64'}
 																	validator={(value) => eachValidator(value,emptyValidator)}
@@ -444,7 +445,7 @@ export const SignUpForm = (props) => {
 						
 												<span className={'k-form-separator'} />
 												<div className="mb-5 k-form-buttons d-flex justify-content-center">
-													<Button type={'submit'} className="sign-button" style={{width: '300px'}}>{(isCreate)? '가입':'수정'}</Button>
+													<Button type={'submit'} className="sign-button signup-submit-button" style={{width: '300px'}}>{(isCreate)? '가입':'수정'}</Button>
 												</div>
 									
 											</FormElement>
@@ -471,7 +472,77 @@ export const SignUpForm = (props) => {
 							.k-chip-avatar {
 								border-color: var(--kendo-color-info);
 								border-width: 1px;
-							}		
+							}
+							
+							/* 태블릿 반응형 스타일 */
+							@media (max-width: 1024px) and (min-width: 769px) {
+								.k-card {
+									width: 100% !important;
+									max-width: 600px !important;
+									margin: 1rem !important;
+								}
+								
+								.signup-form-wrapper {
+									margin: 1rem 2rem !important;
+								}
+								
+								.signup-form-element {
+									width: 100% !important;
+									max-width: 450px !important;
+								}
+								
+								.signup-field {
+									width: 100% !important;
+									max-width: 350px !important;
+								}
+								
+								.signup-cert-button {
+									width: 100% !important;
+									max-width: 350px !important;
+								}
+								
+								.signup-cert-button .span-button {
+									width: 100% !important;
+									max-width: 250px !important;
+								}
+								
+								.signup-submit-button {
+									width: 100% !important;
+									max-width: 250px !important;
+								}
+							}
+							
+							/* 모바일 반응형 스타일 */
+							@media (max-width: 768px) {
+								.k-card {
+									width: 100% !important;
+									margin: 0.5rem !important;
+								}
+								
+								.signup-form-wrapper {
+									margin: 1rem !important;
+								}
+								
+								.signup-form-element {
+									width: 100% !important;
+								}
+								
+								.signup-field {
+									width: 100% !important;
+								}
+								
+								.signup-cert-button {
+									width: 100% !important;
+								}
+								
+								.signup-cert-button .span-button {
+									width: 100% !important;
+								}
+								
+								.signup-submit-button {
+									width: 100% !important;
+								}
+							}
 					`}
 				</style>
 		</div>     

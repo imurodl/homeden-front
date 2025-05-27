@@ -357,7 +357,7 @@ export const TopBar = (props) => {
 			{/* 의료기관 선택 (의사 로그인 경우) */}
 			{	
 				(loginInfo?.member_type === "A" || loginInfo?.member_type === "D" || loginInfo?.member_type === "S") ?
-				<AppBarSection>
+				<AppBarSection className="hospital-section">
 					<span style={{marginRight:`var(--kendo-spacing-2)`}}>소속 의료 기관</span>
 					<DropDownList
 						textField={'name'}
@@ -379,12 +379,12 @@ export const TopBar = (props) => {
 				</Button>
 			</AppBarSection>		
 
-			<AppBarSection>
+			<AppBarSection className="separator-section">
 				<span className="k-appbar-separator" />
 			</AppBarSection>
 
 
-			<AppBarSection>
+			<AppBarSection className="avatar-section">
 				<Avatar type="image" border={true} fillMode={'outline'}>
 					<img src={defaultAvatar} alt=""  onClick={onRightClick}/>
 				</Avatar>
@@ -436,6 +436,132 @@ export const TopBar = (props) => {
 				width: 100%;
 				height: 3px;
 				background-color: var(--kendo-color-primary);
+			}
+			
+			/* 태블릿 반응형 스타일 */
+			@media (max-width: 1024px) and (min-width: 769px) {
+				.k-appbar {
+					flex-wrap: wrap;
+					padding: 0.5rem 1rem;
+				}
+				
+				.center-menu {
+					order: 3;
+					width: 100%;
+					justify-content: center;
+					margin-top: 0.5rem;
+					padding-top: 0.5rem;
+					border-top: 1px solid var(--kendo-color-border);
+				}
+				
+				.menu-button {
+					padding: 0 12px;
+					margin: 0 8px;
+					font-size: 0.9rem;
+				}
+				
+				.title {
+					font-size: 16px;
+				}
+				
+				/* 우측 요소들을 끝으로 이동 */
+				.k-appbar > .k-appbar-section:last-child,
+				.k-appbar > .k-appbar-section:nth-last-child(2),
+				.k-appbar > .k-appbar-section:nth-last-child(3),
+				.k-appbar > .k-appbar-section:nth-last-child(4) {
+					margin-left: auto;
+				}
+				
+				.actions {
+					margin-left: 0 !important;
+				}
+			}
+			
+			/* 모바일 반응형 스타일 */
+			@media (max-width: 768px) {
+				.k-appbar {
+					flex-wrap: wrap;
+					padding: 0.5rem;
+				}
+				
+				.center-menu {
+					order: 3;
+					width: 100%;
+					justify-content: flex-start;
+					margin-top: 0.5rem;
+					padding-top: 0.5rem;
+					border-top: 1px solid var(--kendo-color-border);
+					overflow-x: auto;
+					white-space: nowrap;
+					display: flex !important;
+				}
+				
+				.menu-button {
+					padding: 0 10px;
+					margin: 0 5px;
+					font-size: 0.85rem;
+					flex-shrink: 0;
+					white-space: nowrap;
+				}
+				
+				.title {
+					font-size: 14px;
+				}
+				
+				/* 의료기관 선택 섹션 */
+				.hospital-section {
+					display: flex !important;
+					align-items: center;
+					order: 1;
+				}
+				
+				/* 의료기관 선택 텍스트만 숨김 */
+				.hospital-section > span:first-child {
+					display: none !important;
+				}
+				
+				.hospital-section .k-dropdown {
+					min-width: 100px;
+					display: block !important;
+				}
+				
+				/* 알림 섹션 */
+				.actions {
+					display: flex !important;
+					align-items: center;
+					order: 2;
+				}
+				
+				.actions .k-button {
+					padding: 0.25rem;
+				}
+				
+				/* 구분선 숨김 */
+				.separator-section {
+					display: none !important;
+				}
+				
+				/* 아바타 섹션 */
+				.avatar-section {
+					display: flex !important;
+					align-items: center;
+					order: 2;
+				}
+				
+				.k-avatar {
+					width: 32px;
+					height: 32px;
+				}
+				
+				.k-avatar img {
+					width: 100%;
+					height: 100%;
+				}
+				
+				/* AppBarSpacer 숨김 */
+				.k-appbar-spacer {
+					display: none !important;
+				}
 			}
 		`}
 		</style>

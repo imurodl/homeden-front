@@ -576,6 +576,7 @@ export const Checkup3Report = () => {
             cursor: pointer;
             position: relative;
             border-radius: 3px;
+            white-space: nowrap;
           }
           
           .mode-label:hover {
@@ -645,6 +646,86 @@ export const Checkup3Report = () => {
             font-size: 12px;
             font-weight: bold;
             z-index: 10;
+          }
+
+          /* 모바일 반응형 스타일 */
+          @media (max-width: 768px) {
+            .k-splitter {
+              flex-direction: column !important;
+            }
+            
+            .k-splitter .k-pane {
+              width: 100% !important;
+              height: auto !important;
+              min-height: 300px;
+            }
+            
+            .k-splitter .k-pane:first-child {
+              height: 400px !important;
+            }
+            
+            .k-splitter .k-pane:last-child {
+              height: 300px !important;
+            }
+            
+            .k-splitter-splitbar {
+              width: 100% !important;
+              height: 8px !important;
+              cursor: row-resize !important;
+            }
+            
+            .panel-header {
+              flex-direction: column;
+              align-items: flex-start;
+              height: auto;
+              padding: 8px 12px;
+              gap: 8px;
+            }
+            
+            .panel-title {
+              font-size: 14px;
+            }
+            
+            .mode-indicator {
+              font-size: 12px;
+              padding: 3px 6px;
+              align-self: flex-end;
+              width: auto;
+            }
+            
+            .mode-label {
+              padding: 2px 6px;
+              font-size: 11px;
+            }
+          }
+          
+          @media (max-width: 480px) {
+            .k-splitter .k-pane:first-child {
+              height: 350px !important;
+            }
+            
+            .k-splitter .k-pane:last-child {
+              height: 250px !important;
+            }
+            
+            .panel-header {
+              padding: 6px 8px;
+              gap: 6px;
+            }
+            
+            .panel-title {
+              font-size: 13px;
+            }
+            
+            .mode-indicator {
+              font-size: 11px;
+              padding: 2px 4px;
+            }
+            
+            .mode-label {
+              padding: 1px 4px;
+              font-size: 10px;
+            }
           }
         `}
       </style>

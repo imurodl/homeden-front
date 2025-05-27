@@ -594,8 +594,8 @@ export const Checkup3Consultant = () => {
       { (selectHospitalIsLinked) ? 
       (
         <div className="layout-container">
-          {isMobile ? (
-            // 모바일 레이아웃 - 세로로 쌓임
+          {isMobile || isTablet ? (
+            // 모바일 & 태블릿 레이아웃 - 세로로 쌓임
             <div className="mobile-layout">
               <div className="mobile-image-panel">
                 <div className="panel-container">
@@ -610,7 +610,7 @@ export const Checkup3Consultant = () => {
                       images={imageList}
                       data={reportData?.checkup_result??{}} 
                       boardWidth={"100%"} 
-                      boardHeight={"400px"}
+                      boardHeight={isTablet ? "500px" : "400px"}
                       imageSizeHeightBase={true}
                       drawDataMode={true}
                       pageType="consultant"
@@ -623,7 +623,7 @@ export const Checkup3Consultant = () => {
               </div>
             </div>
           ) : (
-            // 태블릿 & 데스크탑 레이아웃 - 스플리터 사용
+            // 데스크탑 레이아웃 - 스플리터 사용
             <Splitter
               style={{ width: "100%", height: "auto"}}
               panes={splitterPanes}
@@ -688,6 +688,39 @@ export const Checkup3Consultant = () => {
           .treatment-card {
             margin: 5px !important;
             padding: 5px !important;
+          }
+        }
+
+        @media (max-width: 992px) {
+          .mobile-layout {
+            gap: 12px;
+          }
+          
+          .mobile-image-panel {
+            min-height: 500px;
+          }
+          
+          .mobile-treatment-panel {
+            min-height: 600px;
+          }
+        }
+
+        @media (max-width: 576px) {
+          .treatment-card {
+            margin: 5px !important;
+            padding: 5px !important;
+          }
+          
+          .mobile-layout {
+            gap: 10px;
+          }
+          
+          .mobile-image-panel {
+            min-height: 400px;
+          }
+          
+          .mobile-treatment-panel {
+            min-height: 500px;
           }
         }
 
