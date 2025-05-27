@@ -661,6 +661,27 @@ console.log("xxx", newTreatmentPlan);
 								width: 100%;
 								min-width: 100%;
 							}
+							
+							.header-title {
+								font-size: 17px;
+							}
+							
+							.header-subtitle {
+								font-size: 13px;
+							}
+							
+							.tooth-image-container {
+								width: 150px !important;
+								min-width: 150px !important;
+							}
+							
+							.treatment-item-name {
+								font-size: 14px;
+							}
+							
+							.treatment-dropdown {
+								max-width: 100%;
+							}
 						}
 						
 						/* 모바일 크기 */

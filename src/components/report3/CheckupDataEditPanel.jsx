@@ -447,8 +447,112 @@ export const CheckupDataEditPanel = (props) => {
 				}
 				
 				@media (max-width: 768px) {
+					.checkup-data-panel {
+						padding: 12px;
+						margin-top: 12px;
+					}
+					
 					.checkup-item-card {
 						width: 100%;
+						min-width: auto;
+						padding: 12px 14px;
+					}
+					
+					.item-name {
+						font-size: 14px;
+					}
+					
+					.item-count {
+						font-size: 14px;
+						min-width: 24px;
+						height: 24px;
+						border-radius: 12px;
+						padding: 0 6px;
+					}
+					
+					.shape-button {
+						width: 32px;
+						height: 32px;
+					}
+					
+					.rect-icon, .circle-icon, .video-icon {
+						width: 20px;
+						height: 20px;
+					}
+					
+					.shape-count {
+						font-size: 11px;
+					}
+					
+					.add-button {
+						font-size: 12px;
+						padding: 5px;
+					}
+				}
+				
+				@media (max-width: 480px) {
+					.checkup-data-panel {
+						padding: 8px;
+						margin-top: 8px;
+					}
+					
+					.checkup-items-container {
+						gap: 10px;
+					}
+					
+					.checkup-item-card {
+						padding: 10px 12px;
+					}
+					
+					.item-content {
+						flex-direction: column;
+						align-items: flex-start;
+						gap: 8px;
+					}
+					
+					.item-name {
+						font-size: 13px;
+						width: 100%;
+					}
+					
+					.shape-buttons, .ai-result-container {
+						width: 100%;
+						justify-content: flex-end;
+					}
+					
+					.item-count {
+						font-size: 13px;
+						min-width: 22px;
+						height: 22px;
+						border-radius: 11px;
+					}
+					
+					.shape-button {
+						width: 28px;
+						height: 28px;
+					}
+					
+					.rect-icon, .circle-icon, .video-icon {
+						width: 18px;
+						height: 18px;
+					}
+					
+					.shape-count {
+						font-size: 10px;
+					}
+					
+					.button-container {
+						margin-top: 8px;
+					}
+					
+					.add-button {
+						font-size: 11px;
+						padding: 4px;
+					}
+					
+					.empty-state {
+						padding: 24px 12px;
+						font-size: 14px;
 					}
 				}
 			`}</style>

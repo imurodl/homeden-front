@@ -406,8 +406,8 @@ export const Checkup3TreatmentPlan = () => {
       { (selectHospitalIsLinked && isOpenPermission) ? 
       (
         <div className="layout-container">
-          {isMobile ? (
-            // 모바일 레이아웃 - 세로로 쌓임
+          {isMobile || isTablet ? (
+            // 모바일 & 태블릿 레이아웃 - 세로로 쌓임
             <div className="mobile-layout">
               <div className="mobile-image-panel">
                 <div className="panel-container">
@@ -436,7 +436,7 @@ export const Checkup3TreatmentPlan = () => {
               </div>
             </div>
           ) : (
-            // 태블릿 & 데스크탑 레이아웃 - 스플리터 사용
+            // 데스크탑 레이아웃 - 스플리터 사용
             <Splitter
               style={{ width: "100%", height: "auto"}}
               panes={splitterPanes}
@@ -506,6 +506,20 @@ export const Checkup3TreatmentPlan = () => {
           .treatment-card {
             margin: 5px !important;
             padding: 5px !important;
+          }
+        }
+
+        @media (max-width: 992px) {
+          .mobile-layout {
+            gap: 10px;
+          }
+          
+          .mobile-image-panel {
+            min-height: 400px;
+          }
+          
+          .mobile-treatment-panel {
+            min-height: 500px;
           }
         }
 

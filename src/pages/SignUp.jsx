@@ -178,6 +178,56 @@ export const SignUp = () => {
         }
         
         /* 반응형 스타일 */
+        @media (max-width: 1024px) and (min-width: 769px) {
+          /* 태블릿 스타일 */
+          .signup-layout {
+            flex-direction: row;
+          }
+          
+          .signup-illustration {
+            flex: 0.4;
+            padding-top: 3rem;
+          }
+          
+          .illustration-content {
+            padding: 1.5rem 2rem;
+            margin-top: 1rem;
+          }
+          
+          .illustration-content h1 {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+          }
+          
+          .illustration-content p {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+          }
+          
+          .illustration-image {
+            max-width: 350px;
+            margin-top: 0.3rem;
+          }
+          
+          .signup-form-container {
+            flex: 0.6;
+            padding: 1rem;
+          }
+          
+          .signup-form-content {
+            max-width: 100%;
+            padding: 1.5rem;
+          }
+          
+          .signup-logo img {
+            height: 2.2rem;
+          }
+          
+          .signup-welcome h2 {
+            font-size: 1.6rem;
+          }
+        }
+        
         @media (max-width: 768px) {
           .signup-layout {
             flex-direction: column;

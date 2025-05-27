@@ -45,25 +45,41 @@ const INITIAL_SORT = [ { field: "payment_date", dir: "asc"}];
 //   );
 // };
 
-// 날짜 입력을 위한 커스텀 셀 (달력 아이콘 없는 버전)
+// 날짜 입력을 위한 커스텀 셀 (달력 아이콘 왼쪽 배치)
 const SimpleDateCell = (props) => {
   const value = props?.dataItem[props?.field];
+  const inputRef = React.useRef(null);
   
   const handleChange = (event) => {
     const makeEvent = {dataItem:props?.dataItem, field:props?.field, value: event.target.value};
     props?.onChange(makeEvent);
   }
   
+  const handleIconClick = () => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.showPicker && inputRef.current.showPicker();
+    }
+  }
+  
   return (
     <td {...props.tdProps}>
       {(props?.dataItem?.inEdit) ? (
-        <input 
-          type="date" 
-          className="k-input k-textbox" 
-          value={value ? value.replace(/\//g, '-') : ''} 
-          onChange={handleChange}
-          style={{width: '100%'}}
-        />
+        <div className="date-input-container">
+          <SvgIcon 
+            icon={calendarIcon} 
+            className="date-icon" 
+            onClick={handleIconClick}
+            title="날짜 선택"
+          />
+          <input 
+            ref={inputRef}
+            type="date" 
+            className="k-input k-textbox date-input" 
+            value={value ? value.replace(/\//g, '-') : ''} 
+            onChange={handleChange}
+          />
+        </div>
       ) : (
         <span>{value}</span>
       )}
@@ -338,7 +354,7 @@ return (
                data:(props) => <SimpleDateCell {...props} />
              }
            },
-           { type: "text", field: "payment_completed", title: `수납여부`, width:"80px", editable:true, filterable: false, sortable:false, editor:"boolean",
+           { type: "text", field: "payment_completed", title: `수납`, width:"50px", editable:true, filterable: false, sortable:false, editor:"boolean",
              cells:{
                data:(props) => <CheckboxCell {...props} />
              }
@@ -353,7 +369,7 @@ return (
                data:(props) => <SimplePriceCell {...props} min={0}/>
              }
            },
-           { type: "commandStyle2", field: "", title: ``, width:"110px", editable:false, filterable: false, sortable:false, onlyEdit:false}
+           { type: "commandStyle2", field: "", title: ``, width:"90px", editable:false, filterable: false, sortable:false, onlyEdit:false}
          ]}
          gridData={dataList}
          emptyItem={{ id:null, payment_date: getFormatDate( new Date(),"yyyy/MM/dd"), description: "", payment_completed: false, payment_price: 0 }}
@@ -461,26 +477,48 @@ return (
        
        /* 편집/삭제 버튼 스타일 개선 */
        .payment-schedule-grid.k-grid .k-command-cell .k-button {
-         margin: 0 2px;
-         min-width: 30px;
+         margin: 0 1px;
+         min-width: 32px;
+         height: 24px;
+         padding: 2px 6px;
+         font-size: 11px;
+         line-height: 1.2;
+         border-radius: 3px;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
        }
        
        .payment-schedule-grid.k-grid .k-command-cell {
          text-align: center !important;
          white-space: nowrap;
-         padding: 3px 6px !important;
+         padding: 6px 4px !important;
+         vertical-align: middle;
        }
        
        .payment-schedule-grid.k-grid .k-command-cell .btn-actions-container {
          display: flex;
          justify-content: center;
+         align-items: center;
+         gap: 2px;
+         height: 100%;
        }
        
        .payment-schedule-grid.k-grid .k-command-cell .edit-btn,
        .payment-schedule-grid.k-grid .k-command-cell .delete-btn,
-       .payment-schedule-grid.k-grid .k-command-cell .cancel-btn {
+       .payment-schedule-grid.k-grid .k-command-cell .cancel-btn,
+       .payment-schedule-grid.k-grid .k-command-cell .save-btn {
+         min-width: 32px;
+         height: 24px;
          padding: 2px 6px;
-         font-size: 12px;
+         font-size: 11px;
+         line-height: 1.2;
+         border-radius: 3px;
+         margin: 0;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         box-sizing: border-box;
        }
        
        /* 모든 셀의 높이 통일 */
@@ -591,6 +629,52 @@ return (
        .empty-add-button {
          padding: 6px 12px;
          font-size: 13px;
+       }
+       
+       /* 날짜 입력 컨테이너 스타일 */
+       .date-input-container {
+         display: flex;
+         align-items: center;
+         width: 100%;
+         position: relative;
+         background-color: white;
+         border: 1px solid #e2e8f0;
+         border-radius: 4px;
+         padding: 0 6px;
+         height: 26px;
+       }
+       
+       .date-icon {
+         color: var(--kendo-color-primary);
+         width: 14px;
+         height: 14px;
+         margin-right: 6px;
+         flex-shrink: 0;
+         cursor: pointer;
+       }
+       
+       .date-input {
+         border: none !important;
+         background: transparent !important;
+         padding: 0 !important;
+         margin: 0 !important;
+         width: 100% !important;
+         height: 100% !important;
+         box-shadow: none !important;
+         outline: none !important;
+       }
+       
+       .date-input::-webkit-calendar-picker-indicator {
+         display: none;
+       }
+       
+       .date-input-container:hover {
+         border-color: var(--kendo-color-primary);
+       }
+       
+       .date-input-container:focus-within {
+         border-color: var(--kendo-color-primary);
+         box-shadow: 0 0 0 2px rgba(0, 115, 255, 0.1);
        }
      `}
     </style>
