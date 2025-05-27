@@ -208,7 +208,7 @@ export const apiPut = async (input) => {
  */
 export const getQuestionnaireAnswers = async (hospitalId) => {
 	try {
-		const result = await apiGet(`/v1/member/questionnaire/hospital/${hospitalId}/answers`);
+		const result = await apiGet(`/v1/member/questionnaire/1/hospital/${hospitalId}/answers`);
 		return result;
 	} catch (e) {
 		throw new Error();
