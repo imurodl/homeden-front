@@ -201,6 +201,20 @@ export const apiPut = async (input) => {
 	}   
 };
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getQuestionnaireAnswers
+ *-------------------------------------------------------------------------------------------
+ */
+export const getQuestionnaireAnswers = async (hospitalId) => {
+	try {
+		const result = await apiGet(`/v1/member/questionnaire/hospital/${hospitalId}/answers`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
+
 
 
 
