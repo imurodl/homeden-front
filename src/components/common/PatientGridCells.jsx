@@ -29,23 +29,32 @@ export const InsuranceCell = (props) => {
     return <td style={{ color: '#757575' }}>없음</td>;
   }
   return (
-    <td>
-      <span style={{ 
-        backgroundColor: '#e8f5e9', 
-        color: '#388e3c', 
-        padding: '2px 8px', 
-        borderRadius: '4px',
-        fontWeight: '500',
-        fontSize: '13px'
+    <td style={{ 
+      backgroundColor: '#e8f5e9',
+      padding: '4px'
+    }}>
+      <div style={{ 
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '2px'
       }}>
-        있음
-      </span>
-      {props.dataItem.insurance_period ? 
-        <span style={{ marginLeft: '5px', fontSize: '13px', color: '#555' }}>
-          ({props.dataItem.insurance_period})
-        </span> : 
-        null
-      }
+        <span style={{ 
+          color: '#388e3c', 
+          fontWeight: '500',
+          fontSize: '13px'
+        }}>
+          있음
+        </span>
+        {props.dataItem.insurance_period ? 
+          <span style={{ 
+            fontSize: '13px', 
+            color: '#388e3c'
+          }}>
+            ({props.dataItem.insurance_period})
+          </span> : 
+          null
+        }
+      </div>
     </td>
   );
 };

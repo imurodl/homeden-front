@@ -439,12 +439,26 @@ export const ConsultationDetail = () => {
     try {
       // 저장 직전에 데이터 변환
       const saveData = {
-        ...formData,
         questionnaireAnswerId: parseInt(questionnaireAnswerId),
+        consultDate: formData.consultDate || new Date().toISOString(),
         consultResult: formData.consultResult?.value,
         consultantId: formData.consultantId?.value,
         diagnosisDentistId: formData.diagnosisDentistId?.value,
-        patientType: newConsultation.is_new_patient ? 1 : 2  // 신환: 1, 구환: 2
+        patientType: newConsultation.is_new_patient ? 1 : 2,  // 신환: 1, 구환: 2
+        diagnosisAmount: formData.diagnosisAmount,
+        agreedAmount: formData.agreedAmount,
+        treatmentPlan: formData.treatmentPlan,
+        consultMemo: formData.consultMemo,
+        // 연락 기록 데이터를 개별 필드로 전송
+        firstContactDate: formData.firstContactDate,
+        firstContactMethod: formData.firstContactMethod?.value,
+        firstContactMemo: formData.firstContactMemo,
+        secondContactDate: formData.secondContactDate,
+        secondContactMethod: formData.secondContactMethod?.value,
+        secondContactMemo: formData.secondContactMemo,
+        thirdContactDate: formData.thirdContactDate,
+        thirdContactMethod: formData.thirdContactMethod?.value,
+        thirdContactMemo: formData.thirdContactMemo
       };
 
       await saveConsultation(saveData);
