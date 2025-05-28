@@ -201,23 +201,93 @@ export const apiPut = async (input) => {
 	}   
 };
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getQuestionnaireAnswers
+ *-------------------------------------------------------------------------------------------
+ */
+export const getQuestionnaireAnswers = async (hospitalId) => {
+	try {
+		const result = await apiGet(`/v1/member/questionnaire/1/hospital/${hospitalId}/answers`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getConsultationHistory
+ *-------------------------------------------------------------------------------------------
+ */
+export const getConsultationHistory = async (questionnaireAnswerId) => {
+	try {
+		const result = await apiGet(`/v1/member/consultant/questionnaire-answer/${questionnaireAnswerId}`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getPatientInfo
+ *-------------------------------------------------------------------------------------------
+ */
+export const getPatientInfo = async (questionnaireAnswerId, hospitalId) => {
+	try {
+		const result = await apiGet(`/v1/member/questionnaire/answer/${questionnaireAnswerId}/hospital/${hospitalId}`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getDentists
+ *-------------------------------------------------------------------------------------------
+ */
+export const getDentists = async (hospitalId) => {
+	try {
+		const result = await apiGet(`/v1/member/staff/dentists/${hospitalId}`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
+/**
+ *-------------------------------------------------------------------------------------------
+ * getConsultants
+ *-------------------------------------------------------------------------------------------
+ */
+export const getConsultants = async (hospitalId) => {
+	try {
+		const result = await apiGet(`/v1/member/staff/staff/${hospitalId}`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
+/**
+ *-------------------------------------------------------------------------------------------
+ * saveConsultation
+ *-------------------------------------------------------------------------------------------
+ */
+export const saveConsultation = async (data) => {
+	try {
+		console.log('saveConsultation data =======>', data);
+		const result = await apiPost({
+			url: '/v1/member/consultant',
+			body: data
+		});
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
 
 /**
  *-------------------------------------------------------------------------------------------

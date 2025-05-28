@@ -34,6 +34,7 @@ import {
   BadgeSpan,
   getFormatDate
 } from 'libs';
+import { getQuestionnaireAnswers } from 'libs/apis/api';
 
 // 새로 만든 공통 컴포넌트 import
 import { 
@@ -53,72 +54,6 @@ import {
 
 // 구환등록 모달 컴포넌트 import
 import PatientRegistrationModal from 'components/patient/PatientRegistrationModal';
-
-// 가상의 환자 데이터 생성
-const generateDummyPatients = (count) => {
-  const statuses = ['0', '1', '2', '3']; // 문진요청, 작성중, 작성완료, 상담연결
-  const genders = ['남성', '여성'];
-  const referrals = ['인터넷 검색', '지인 추천', '광고', '기타'];
-  const staff = ['김의사', '이간호사', '박실장'];
-  const consultants = ['김의사', '이의사', '박의사', '정의사'];
-  const visitAreas = ['임플란트', '교정상담', '사랑니발치', '잇몸치료', '턱관절', '충치치료'];
-  const visitStatus = [true, false];
-  const insuranceStatus = [true, false];
-  const insurancePeriods = ['1년', '3년', '5년', '10년', ''];
-  const cautionNotes = ['당뇨', '고혈압', '심장질환', '알레르기', ''];
-  const treatmentStatuses = ['치료대기', '치료중', '치료종결', '치료중단', '환불', ''];
-  const consultResults = ['전체동의', '부분동의', '미동의', ''];
-  
-  return Array.from({ length: count }, (_, i) => {
-    const birthDate = new Date(1960 + Math.floor(Math.random() * 40), Math.floor(Math.random() * 12), Math.floor(1 + Math.random() * 28));
-    const hasInsurance = insuranceStatus[Math.floor(Math.random() * insuranceStatus.length)];
-    const age = new Date().getFullYear() - birthDate.getFullYear();
-    const consultant = consultants[Math.floor(Math.random() * consultants.length)];
-    const treatmentStatus = treatmentStatuses[Math.floor(Math.random() * treatmentStatuses.length)];
-    const consultResult = consultResults[Math.floor(Math.random() * consultResults.length)];
-    const hasConsultation = Math.random() > 0.4; // 60% 확률로 상담 기록 있음
-    
-    return {
-      id: i + 1,
-      name: `환자${i + 1}`,
-      phone_number: `010-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
-      gender: genders[Math.floor(Math.random() * genders.length)],
-      birth_date: birthDate,
-      age: age,
-      age_group: Math.floor(age / 10) * 10 + "대",
-      referral_source: referrals[Math.floor(Math.random() * referrals.length)],
-      has_visit: visitStatus[Math.floor(Math.random() * visitStatus.length)],
-      visit_area: visitAreas[Math.floor(Math.random() * visitAreas.length)],
-      has_insurance: hasInsurance,
-      insurance_period: hasInsurance ? insurancePeriods[Math.floor(Math.random() * (insurancePeriods.length - 1))] : '',
-      caution: cautionNotes[Math.floor(Math.random() * cautionNotes.length)],
-      status: statuses[Math.floor(Math.random() * statuses.length)],
-      created_at: new Date(2023, Math.floor(Math.random() * 5), Math.floor(1 + Math.random() * 28)),
-      note: Math.random() > 0.7 ? `환자 메모 ${i+1}` : '',
-      registrant: staff[Math.floor(Math.random() * staff.length)],
-      consultant: hasConsultation ? consultant : null,
-      consultation_result: hasConsultation ? consultResult : '',
-      treatment_status: hasConsultation ? treatmentStatus : '',
-      has_consultation: hasConsultation,
-      consultation_id: hasConsultation ? 1000 + i : null,
-      // 추가 세부 정보
-      address: `서울시 강남구 삼성동 ${Math.floor(100 + Math.random() * 900)}번지`,
-      email: `patient${i+1}@example.com`,
-      emergency_contact: `010-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
-      visit_count: Math.floor(Math.random() * 10),
-      visit_date: new Date(2023, Math.floor(Math.random() * 5), Math.floor(1 + Math.random() * 28)),
-      visit_purpose: ['일반검진', '치통', '충치치료', '임플란트 상담', '교정상담'][Math.floor(Math.random() * 5)],
-      allergies: Math.random() > 0.7 ? ['페니실린', '아스피린', '라텍스', '없음'][Math.floor(Math.random() * 4)] : '없음',
-      medical_history: Math.random() > 0.6 ? ['고혈압', '당뇨', '심장질환', '없음'][Math.floor(Math.random() * 4)] : '없음',
-      medications: Math.random() > 0.7 ? ['고혈압약', '당뇨약', '없음'][Math.floor(Math.random() * 3)] : '없음',
-      pregnancy: Math.random() > 0.9,
-      smoking: Math.random() > 0.7,
-      insurance_company: hasInsurance ? ['삼성생명', '한화생명', '교보생명', '메리츠화재'][Math.floor(Math.random() * 4)] : '',
-      insurance_number: hasInsurance ? `INS-${Math.floor(10000 + Math.random() * 90000)}` : '',
-      insurance_expiry: hasInsurance ? new Date(2025, Math.floor(Math.random() * 12), Math.floor(1 + Math.random() * 28)) : null,
-    };
-  });
-};
 
 export const ConsultReceive = () => {
   const navigate = useNavigate();
@@ -172,25 +107,81 @@ export const ConsultReceive = () => {
 
   const [expandedPatientId, setExpandedPatientId] = useState(null);
 
-  // 데이터 로드 (가상 데이터)
+  // 데이터 로드 (실제 API 호출)
   useEffect(() => {
     if (selectHospitalId && selectHospitalIsLinked) {
       setIsLoading(true);
       
-      // 실제 구현에서는 API 호출로 대체
-      setTimeout(() => {
-        const dummyData = generateDummyPatients(50);
-        setPatients(dummyData);
-        
-        // 그리드 데이터 처리
-        const processedData = process(dummyData, dataState);
-        setGridData({
-          data: processedData.data,
-          total: dummyData.length
-        });
-        
-        setIsLoading(false);
-      }, 500);
+      const fetchPatients = async () => {
+        try {
+          const response = await getQuestionnaireAnswers(selectHospitalId);
+          if (response.code === '0000' && response.data) {
+            // API 응답 데이터를 그리드에 맞게 변환
+            const transformedData = response.data.map(patient => ({
+              id: patient.id,
+              name: patient.name,
+              phone_number: patient.phoneNumber,
+              gender: patient.gender === 1 ? '남성' : '여성',
+              birth_date: new Date(patient.birthday),
+              age: new Date().getFullYear() - new Date(patient.birthday).getFullYear(),
+              age_group: Math.floor((new Date().getFullYear() - new Date(patient.birthday).getFullYear()) / 10) * 10 + "대",
+              referral_source: patient.answers.find(a => a.id === 'q13')?.answer || '기타',
+              has_visit: true,
+              visit_area: patient.answers.find(a => a.id === 'q12')?.answer?.[0] || '',
+              has_insurance: patient.answers.find(a => a.id === 'q6')?.answer === '가입했어요',
+              insurance_period: patient.answers.find(a => a.id === 'q7')?.answer || '',
+              caution: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '',
+              status: patient.consultStatus ? '3' : '2', // 상담연결: 3, 작성완료: 2
+              created_at: new Date(patient.created),
+              note: patient.answers.find(a => a.id === 'q27')?.answer || '',
+              registrant: '시스템',
+              consultant: patient.consultantName,
+              consultation_result: patient.consultResult === 1 ? '전체동의' : 
+                                 patient.consultResult === 2 ? '부분동의' : 
+                                 patient.consultResult === 3 ? '미동의' : '',
+              treatment_status: patient.consultStatus === 1 ? '치료대기' :
+                              patient.consultStatus === 2 ? '치료중' :
+                              patient.consultStatus === 3 ? '치료종결' :
+                              patient.consultStatus === 4 ? '치료중단' :
+                              patient.consultStatus === 5 ? '환불' : '',
+              has_consultation: !!patient.consultantId,
+              consultation_id: patient.consultantId,
+              // 추가 세부 정보
+              address: patient.answers.find(a => a.id === 'q5')?.answer || '',
+              email: patient.answers.find(a => a.id === 'q28')?.answer || '',
+              emergency_contact: patient.answers.find(a => a.id === 'q10')?.answer || '',
+              visit_count: 0,
+              visit_date: new Date(patient.created),
+              visit_purpose: patient.answers.find(a => a.id === 'q11')?.answer || '',
+              allergies: patient.answers.find(a => a.id === 'q20')?.answer?.[0] || '없음',
+              medical_history: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '없음',
+              medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
+              pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
+              smoking: patient.answers.find(a => a.id === 'q23')?.answer !== '비흡연',
+              insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || '',
+              insurance_number: '',
+              insurance_expiry: null,
+            }));
+            
+            setPatients(transformedData);
+            
+            // 그리드 데이터 처리
+            const processedData = process(transformedData, dataState);
+            setGridData({
+              data: processedData.data,
+              total: transformedData.length
+            });
+          } else {
+            throw new Error(response.message || '환자 목록을 불러오는데 실패했습니다.');
+          }
+        } catch (err) {
+          console.error('환자 목록 조회 실패:', err);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      fetchPatients();
     }
   }, [selectHospitalId, selectHospitalIsLinked]);
 
@@ -560,7 +551,7 @@ export const ConsultReceive = () => {
                 <GridColumn field="age" title="나이(만)" width="90px" />
                 <GridColumn field="referral_source" title="내원경로" width="110px" />
                 <GridColumn field="has_visit" title="내원유무" width="90px" cell={VisitStatusCell} />
-                <GridColumn field="visit_area" title="내원목적" width="100px" />
+                <GridColumn field="visit_purpose" title="내원목적" width="100px" />
                 <GridColumn field="has_insurance" title="보험유무(기간)" width="120px" cell={InsuranceCell} />
                 <GridColumn field="caution" title="주의" width="100px" cell={CautionCell} />
                 <GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
