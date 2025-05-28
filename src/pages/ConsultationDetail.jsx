@@ -43,7 +43,8 @@ import {
   getPatientInfo,
   getDentists,
   getConsultants,
-  saveConsultation
+  saveConsultation,
+  deleteConsultation
 } from 'libs';
 
 // 테스트용 더미 데이터 생성 함수
@@ -323,11 +324,16 @@ export const ConsultationDetail = () => {
   };
 
   // 상담 기록 삭제 핸들러
-  const handleDeleteConsultation = () => {
-    // 실제 구현에서는 API 호출로 대체
-    setConsultations(prev => prev.filter(c => c.id !== selectedConsultationId));
-    setIsDeleteDialogOpen(false);
-    setSelectedConsultationId(null);
+  const handleDeleteConsultation = async () => {
+    try {
+      await deleteConsultation(selectedConsultationId);
+      setIsDeleteDialogOpen(false);
+      setSelectedConsultationId(null);
+      window.location.reload(); // 페이지 새로고침
+    } catch (error) {
+      alert('상담 내역 삭제에 실패했습니다.');
+      console.error('상담 내역 삭제 실패:', error);
+    }
   };
 
   // 상담 기록 수정 핸들러
