@@ -108,8 +108,25 @@ export const OnlineCheckup = () => {
               { type: "text", field: "satisfaction", title: `${localizationService.toLanguageString(`dbcolumms.satisfaction`)}`, width:"200px", editable:false, filterable: true, sortable:true, 
                 cells:{data:(props) =><ReviewRankCell {...props} totalCount={5}/>}
               },
+              { type: "text", field: "is_regular", title: "단골여부", width:"100px", editable:false, filterable: true, sortable:true,
+                cells: {
+                  data: (props) => (
+                    <td style={{ 
+                      textAlign: 'center',
+                      verticalAlign: 'middle',
+                      padding: '8px'
+                    }}>
+                      <span style={{ 
+                        color: props.dataItem.is_regular === 1 ? '#0073FF' : '#666666',
+                        fontWeight: props.dataItem.is_regular === 1 ? 'bold' : 'normal'
+                      }}>
+                        {props.dataItem.is_regular === 1 ? '단골' : '일반'}
+                      </span>
+                    </td>
+                  )
+                }
+              },
               { type: "empty", field: "", title: ``,  width:"300px"}   
-
             ]} 
             gridData={report2datas}
           />
@@ -122,3 +139,14 @@ export const OnlineCheckup = () => {
 	  </Card>
   );
 }
+
+<style>
+  {`
+    .k-grid th[data-field="is_regular"] {
+      text-align: center !important;
+    }
+    .k-grid td[data-field="is_regular"] {
+      text-align: center !important;
+    }
+  `}
+</style>
