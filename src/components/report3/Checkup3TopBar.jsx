@@ -1,49 +1,66 @@
 /**
  * Checkup3TopBar
  *-------------------------------------------------------------------------------------------
- * Checkup3TopBar 
+ * Checkup3TopBar
  * 각 페이지 상단 표시 컴포넌트 (공통)
  * 상태에 따라 버튼 표시 및 이벤트 처리
  *-------------------------------------------------------------------------------------------
  */
-import React from 'react';
+import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from '@tanstack/react-query';
-import { AppBar } from '@progress/kendo-react-layout';
-import { SvgIcon } from '@progress/kendo-react-common';
-import { chevronRightIcon, saveIcon, checkOutlineIcon, envelopIcon} from '@progress/kendo-svg-icons';
-import { Button } from '@progress/kendo-react-buttons';
-import { DropDownList } from '@progress/kendo-react-dropdowns';
-import { MessageDialog } from 'components/common/MessageDialog';
-import { Dialog } from '@progress/kendo-react-dialogs';
+import { useQueryClient } from "@tanstack/react-query";
+import { AppBar } from "@progress/kendo-react-layout";
+import { SvgIcon } from "@progress/kendo-react-common";
+import {
+  chevronRightIcon,
+  saveIcon,
+  checkOutlineIcon,
+  envelopIcon,
+} from "@progress/kendo-svg-icons";
+import { Button } from "@progress/kendo-react-buttons";
+import { DropDownList } from "@progress/kendo-react-dropdowns";
+import { MessageDialog } from "components/common/MessageDialog";
+import { Dialog } from "@progress/kendo-react-dialogs";
 
-import { 
+import {
   usePut,
   usePost,
   getFormatDate,
   BadgeSpan,
   useLoginInfoStore,
-  useGet
-} from 'libs';
-import { 
-  checkupStatusDef, 
-  consultantStatusDef, 
-  treatmentStatusDef, treatmentStatusArray,
-  paymentStatusDef,  paymentStatusArray
-} from 'data/defineDatas';
-
+  useGet,
+} from "libs";
+import {
+  checkupStatusDef,
+  consultantStatusDef,
+  treatmentStatusDef,
+  treatmentStatusArray,
+  paymentStatusDef,
+  paymentStatusArray,
+} from "data/defineDatas";
 
 export const Checkup3TopBar = (props) => {
-  const {reportData, onSave, step, hasUnsavedChanges, hasMissingToothSelection, hasMissingTreatmentSelection} = props;
+  const {
+    reportData,
+    onSave,
+    step,
+    hasUnsavedChanges,
+    hasMissingToothSelection,
+    hasMissingTreatmentSelection,
+  } = props;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const {loginInfo} = useLoginInfoStore();
-  const [msg, setMsg] = React.useState({visible:false});
+  const { loginInfo } = useLoginInfoStore();
+  const [msg, setMsg] = React.useState({ visible: false });
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState(null);
 
   /* 문진 조회 */
-  const { data: questionnaireData, isLoading: isQuestionnaireLoading, refetch: refetchQuestionnaire } = useGet(
+  const {
+    data: questionnaireData,
+    isLoading: isQuestionnaireLoading,
+    refetch: refetchQuestionnaire,
+  } = useGet(
     `/v1/member/questionnaire/hospital/${reportData?.hospital_id}/patient/${reportData?.patient_id}/answer`,
     [`getQuestionnaire`, reportData?.hospital_id, reportData?.patient_id],
     0,
@@ -54,100 +71,175 @@ export const Checkup3TopBar = (props) => {
   const handleQuestionnaireClick = async () => {
     try {
       const result = await refetchQuestionnaire();
-      
+
       if (!result.data) {
         setMsg({
           visible: true,
           title: "문진 조회",
-          msg: "문진 데이터가 없습니다."
+          msg: "문진 데이터가 없습니다.",
         });
         return;
       }
 
       if (result.data?.success && result.data?.code === "0000") {
         const data = result.data.data;
-        
+
         // 카테고리별로 답변 분류
         const categories = {
           basic: {
             title: "기본 정보",
             items: [
               { question: "이름", answer: data.name },
-              { question: "성별", answer: data.gender === 1 ? '남성' : '여성' },
+              { question: "성별", answer: data.gender === 1 ? "남성" : "여성" },
               { question: "생년월일", answer: data.birthday },
               { question: "연락처", answer: data.phoneNumber },
-              { question: "주소", answer: data.answers.find(a => a.id === "q5")?.answer }
-            ]
+              {
+                question: "주소",
+                answer: data.answers.find((a) => a.id === "q5")?.answer,
+              },
+            ],
           },
           emergency: {
             title: "긴급 연락처",
             items: [
-              { question: "긴급 연락처 성명", answer: data.answers.find(a => a.id === "q9")?.answer },
-              { question: "긴급 연락처 관계", answer: data.answers.find(a => a.id === "q10")?.answer },
-              { question: "긴급 연락처 번호", answer: data.answers.find(a => a.id === "q11")?.answer }
-            ]
+              {
+                question: "긴급 연락처 성명",
+                answer: data.answers.find((a) => a.id === "q9")?.answer,
+              },
+              {
+                question: "긴급 연락처 관계",
+                answer: data.answers.find((a) => a.id === "q10")?.answer,
+              },
+              {
+                question: "긴급 연락처 번호",
+                answer: data.answers.find((a) => a.id === "q11")?.answer,
+              },
+            ],
           },
           insurance: {
             title: "보험 정보",
             items: [
-              { question: "사보험 가입 여부", answer: data.answers.find(a => a.id === "q6")?.answer },
-              { question: "사보험 가입 기간", answer: data.answers.find(a => a.id === "q7")?.answer },
-              { question: "보험사", answer: data.answers.find(a => a.id === "q8")?.answer }
-            ]
+              {
+                question: "사보험 가입 여부",
+                answer: data.answers.find((a) => a.id === "q6")?.answer,
+              },
+              {
+                question: "사보험 가입 기간",
+                answer: data.answers.find((a) => a.id === "q7")?.answer,
+              },
+              {
+                question: "보험사",
+                answer: data.answers.find((a) => a.id === "q8")?.answer,
+              },
+            ],
           },
           dental: {
             title: "치과 관련 정보",
             items: [
-              { question: "내원 사유", answer: data.answers.find(a => a.id === "q11")?.answer },
-              { question: "치료 필요 부위", answer: data.answers.find(a => a.id === "q12")?.answer },
-              { question: "치과 알게된 경로", answer: data.answers.find(a => a.id === "q13")?.answer },
-              { question: "마지막 치과 방문", answer: data.answers.find(a => a.id === "q17")?.answer },
-              { question: "치과 치료 시 불안감", answer: data.answers.find(a => a.id === "q25")?.answer },
-              { question: "수면치료 희망", answer: data.answers.find(a => a.id === "q26")?.answer }
-            ]
+              {
+                question: "내원 사유",
+                answer: data.answers.find((a) => a.id === "q11")?.answer,
+              },
+              {
+                question: "치료 필요 부위",
+                answer: data.answers.find((a) => a.id === "q12")?.answer,
+              },
+              {
+                question: "치과 알게된 경로",
+                answer: data.answers.find((a) => a.id === "q13")?.answer,
+              },
+              {
+                question: "마지막 치과 방문",
+                answer: data.answers.find((a) => a.id === "q17")?.answer,
+              },
+              {
+                question: "치과 치료 시 불안감",
+                answer: data.answers.find((a) => a.id === "q25")?.answer,
+              },
+              {
+                question: "수면치료 희망",
+                answer: data.answers.find((a) => a.id === "q26")?.answer,
+              },
+            ],
           },
           health: {
             title: "건강 정보",
             items: [
-              { question: "복용 중인 약물", answer: data.answers.find(a => a.id === "q18")?.answer },
-              { question: "현재 질환", answer: data.answers.find(a => a.id === "q19")?.answer },
-              { question: "알러지", answer: data.answers.find(a => a.id === "q20")?.answer },
-              { question: "임신/수유 여부", answer: data.answers.find(a => a.id === "q21")?.answer },
-              { question: "임신 주수", answer: data.answers.find(a => a.id === "q22")?.answer },
-              { question: "흡연 여부", answer: data.answers.find(a => a.id === "q23")?.answer },
-              { question: "흡연량", answer: data.answers.find(a => a.id === "q24")?.answer }
-            ]
+              {
+                question: "복용 중인 약물",
+                answer: data.answers.find((a) => a.id === "q18")?.answer,
+              },
+              {
+                question: "현재 질환",
+                answer: data.answers.find((a) => a.id === "q19")?.answer,
+              },
+              {
+                question: "알러지",
+                answer: data.answers.find((a) => a.id === "q20")?.answer,
+              },
+              {
+                question: "임신/수유 여부",
+                answer: data.answers.find((a) => a.id === "q21")?.answer,
+              },
+              {
+                question: "임신 주수",
+                answer: data.answers.find((a) => a.id === "q22")?.answer,
+              },
+              {
+                question: "흡연 여부",
+                answer: data.answers.find((a) => a.id === "q23")?.answer,
+              },
+              {
+                question: "흡연량",
+                answer: data.answers.find((a) => a.id === "q24")?.answer,
+              },
+            ],
           },
           additional: {
             title: "추가 정보",
             items: [
-              { question: "의료진 전달사항", answer: data.answers.find(a => a.id === "q27")?.answer }
-            ]
-          }
+              {
+                question: "의료진 전달사항",
+                answer: data.answers.find((a) => a.id === "q27")?.answer,
+              },
+            ],
+          },
         };
 
         // HTML 생성
         const tableHtml = `
           <div style="max-height: 600px; overflow-y: auto; padding: 0 10px;">
-            ${Object.entries(categories).map(([key, category]) => `
+            ${Object.entries(categories)
+              .map(
+                ([key, category]) => `
               <div style="margin-bottom: 20px;">
                 <h3 style="color: #2b6cb0; margin: 0 0 10px 0; padding: 10px; background-color: #ebf8ff; border-radius: 4px;">
                   ${category.title}
                 </h3>
                 <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-                  ${category.items.map(item => `
+                  ${category.items
+                    .map(
+                      (item) => `
                     <tr>
                       <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: 500; width: 30%; color: #4a5568;">
                         ${item.question}
                       </td>
                       <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #2d3748;">
-                        ${Array.isArray(item.answer) ? item.answer.join(', ') : item.answer}
+                        ${
+                          Array.isArray(item.answer)
+                            ? item.answer.join(", ")
+                            : item.answer
+                        }
                       </td>
                     </tr>
-                  `).join('')}
+                  `
+                    )
+                    .join("")}
                 </table>
               </div>
-            `).join('')}
+            `
+              )
+              .join("")}
           </div>
         `;
 
@@ -156,131 +248,210 @@ export const Checkup3TopBar = (props) => {
           title: "문진 조회",
           msg: tableHtml,
           isSuccess: true,
-          isHtml: true
+          isHtml: true,
         });
       } else {
         setMsg({
           visible: true,
           title: "문진 조회",
-          msg: result.data?.message || "문진 데이터 조회에 실패했습니다."
+          msg: result.data?.message || "문진 데이터 조회에 실패했습니다.",
         });
       }
     } catch (error) {
-      console.error('문진 조회 중 오류 발생:', error);
+      console.error("문진 조회 중 오류 발생:", error);
       setMsg({
         visible: true,
         title: "문진 조회",
-        msg: "문진 데이터 조회 중 오류가 발생했습니다."
+        msg: "문진 데이터 조회 중 오류가 발생했습니다.",
       });
     }
   };
 
   /* 검진 상태 수정  */
-  const { mutate: updateCheckup3ReportStatus} = usePut([`updateCheckup3ReportStatus`], [], 0, 
+  const { mutate: updateCheckup3ReportStatus } = usePut(
+    [`updateCheckup3ReportStatus`],
+    [],
+    0,
     (data) => {
-      if(data?.success) {
+      if (data?.success) {
         queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
-        setMsg({visible: true,title:"검진 상태 변경",msg:"검진 상태 변경 완료",isSuccess:true});
+        setMsg({
+          visible: true,
+          title: "검진 상태 변경",
+          msg: "검진 상태 변경 완료",
+          isSuccess: true,
+        });
       } else {
-        setMsg({visible: true,title:"검진 상태 변경",msg:data?.message});
-      }   
-    }, 
-    (error) => setMsg({visible: true, title:`검진 변경`,msg:`검진 상태 변경에 실패했습니다`})
+        setMsg({ visible: true, title: "검진 상태 변경", msg: data?.message });
+      }
+    },
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `검진 변경`,
+        msg: `검진 상태 변경에 실패했습니다`,
+      })
   );
 
   /* 상담 데이터 수정  */
-  const { mutate: updateCheckup3Consultant} = usePut([`updateCheckup3Consultant`], [], 0, 
-  (data) => {
-    if(data?.success && data?.code === "0000") {
-      navigate(`/main/Checkup3Consultant/${reportData?.id}`);
-    } else {
-      setMsg({visible: true,title:"항목 수정",msg:data?.message});
-    }  
-  },  
-  (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
+  const { mutate: updateCheckup3Consultant } = usePut(
+    [`updateCheckup3Consultant`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        navigate(`/main/Checkup3Consultant/${reportData?.id}`);
+      } else {
+        setMsg({ visible: true, title: "항목 수정", msg: data?.message });
+      }
+    },
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `항목 수정`,
+        msg: `항목 수정에 실패했습니다`,
+      })
   );
 
   /* 상담 상태 수정  */
-  const { mutate: updateCheckup3ConsultantStatus} = usePut([`updateCheckup3ConsultantStatus`], [], 0, 
+  const { mutate: updateCheckup3ConsultantStatus } = usePut(
+    [`updateCheckup3ConsultantStatus`],
+    [],
+    0,
     (data) => {
-      if(data?.success) {
+      if (data?.success) {
         queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
-        
+
         // 동의여부 상태에 따른 메시지 구성 (agree_contract -> agree_status)
-        const agreeStatusText = reportData?.agree_status === 0 ? "미동의" : 
-                               reportData?.agree_status === 1 ? "부분동의" : "전체동의";
-        
+        const agreeStatusText =
+          reportData?.agree_status === 0
+            ? "미동의"
+            : reportData?.agree_status === 1
+            ? "부분동의"
+            : "전체동의";
+
         setMsg({
           visible: true,
-          title:"상담 상태 변경",
+          title: "상담 상태 변경",
           msg: `상담 상태 변경 완료. 동의여부는 ${agreeStatusText}입니다.`,
-          isSuccess:true
+          isSuccess: true,
         });
         navigate(`/main/checkup3consultant/${reportData?.id}`);
       } else {
-        setMsg({visible: true,title:"상담 상태 변경",msg:data?.message});
-      }   
-    }, 
-    (error) => setMsg({visible: true, title:`상담 상태 변경`,msg:`상담 상태 변경에 실패했습니다`})
+        setMsg({ visible: true, title: "상담 상태 변경", msg: data?.message });
+      }
+    },
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `상담 상태 변경`,
+        msg: `상담 상태 변경에 실패했습니다`,
+      })
   );
 
   /* 치료 상태 수정  */
-  const { mutate: updateCheckup3TreatmentStatus} = usePut([`updateCheckup3TreatmentStatus`], [], 0, 
+  const { mutate: updateCheckup3TreatmentStatus } = usePut(
+    [`updateCheckup3TreatmentStatus`],
+    [],
+    0,
     (data) => {
-      if(data?.success) {
+      if (data?.success) {
         queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
-        setMsg({visible: true,title:"치료 상태 변경",msg:"치료 상태 변경 완료",isSuccess:true});
+        setMsg({
+          visible: true,
+          title: "치료 상태 변경",
+          msg: "치료 상태 변경 완료",
+          isSuccess: true,
+        });
         navigate(`/main/checkup3consultant/${reportData?.id}`);
       } else {
-        setMsg({visible: true,title:"치료 상태 변경",msg:data?.message});
-      }   
-    }, 
-    (error) => setMsg({visible: true, title:`치료 상태 변경`,msg:`치료 상태 변경에 실패했습니다`})
+        setMsg({ visible: true, title: "치료 상태 변경", msg: data?.message });
+      }
+    },
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `치료 상태 변경`,
+        msg: `치료 상태 변경에 실패했습니다`,
+      })
   );
 
   /* 수납 상태 수정  */
-  const { mutate: updateCheckup3PaymentStatus} = usePut([`updateCheckup3PaymentStatus`], [], 0, 
+  const { mutate: updateCheckup3PaymentStatus } = usePut(
+    [`updateCheckup3PaymentStatus`],
+    [],
+    0,
     (data) => {
-      if(data?.success) {
+      if (data?.success) {
         queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] }); //요청 리스트 무효화하고 다시 조회
-        setMsg({visible: true,title:"수납 상태 변경",msg:"수납 상태 변경 완료",isSuccess:true});
+        setMsg({
+          visible: true,
+          title: "수납 상태 변경",
+          msg: "수납 상태 변경 완료",
+          isSuccess: true,
+        });
         navigate(`/main/checkup3consultant/${reportData?.id}`);
       } else {
-        setMsg({visible: true,title:"수납 상태 변경",msg:data?.message});
-      }   
-    }, 
-    (error) => setMsg({visible: true, title:`수납 상태 변경`,msg:`수납 상태 변경에 실패했습니다`})
-  );
-  
-  /* 계약서 전송 */
-  const { mutate: pushContract } = usePost([`pushContract`], [], 0,
-    (data) => {
-      if(data?.success) {
-        setMsg({visible: true, title:"계약서 전송", msg:"계약서 전송이 완료되었습니다.", isSuccess:true});
-      } else {
-        setMsg({visible: true, title:"계약서 전송", msg:data?.message});
+        setMsg({ visible: true, title: "수납 상태 변경", msg: data?.message });
       }
     },
-    (error) => setMsg({visible: true, title:"계약서 전송", msg:"계약서 전송에 실패했습니다."})
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `수납 상태 변경`,
+        msg: `수납 상태 변경에 실패했습니다`,
+      })
+  );
+
+  /* 계약서 전송 */
+  const { mutate: pushContract } = usePost(
+    [`pushContract`],
+    [],
+    0,
+    (data) => {
+      if (data?.success) {
+        setMsg({
+          visible: true,
+          title: "계약서 전송",
+          msg: "계약서 전송이 완료되었습니다.",
+          isSuccess: true,
+        });
+      } else {
+        setMsg({ visible: true, title: "계약서 전송", msg: data?.message });
+      }
+    },
+    (error) =>
+      setMsg({
+        visible: true,
+        title: "계약서 전송",
+        msg: "계약서 전송에 실패했습니다.",
+      })
   );
 
   /* 검진 치료계획 페이지 이동 */
   const goTreatmentPlan = () => {
     // treatment_plan이 없거나 비어있으면 저장 알림
-    if(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) {
-      setMsg({visible: true, title:"치료계획", msg:"검진 데이터를 먼저 저장해야 치료계획 페이지로 이동할 수 있습니다."});
+    if (
+      !reportData?.treatment_plan ||
+      reportData?.treatment_plan.length === 0
+    ) {
+      setMsg({
+        visible: true,
+        title: "치료계획",
+        msg: "검진 데이터를 먼저 저장해야 치료계획 페이지로 이동할 수 있습니다.",
+      });
       return;
     }
-    
+
     // 저장되지 않은 변경사항이 있는 경우 처리
     if (hasUnsavedChanges) {
-      setPendingAction('treatmentPlan');
+      setPendingAction("treatmentPlan");
       setShowConfirmDialog(true);
       return;
     }
-    
+
     navigate(`/main/checkup3treatmentplan/${reportData?.id}`);
-  }
+  };
 
   /**
    * 상담 페이지 이동 (상담상태 변경)
@@ -290,27 +461,30 @@ export const Checkup3TopBar = (props) => {
     // 치식 선택이 완료되지 않은 경우 이동 방지
     if (hasMissingToothSelection) {
       setMsg({
-        visible: true, 
-        title: "치료부위 미설정", 
-        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+        visible: true,
+        title: "치료부위 미설정",
+        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다.",
       });
       return;
     }
-    
+
     // 저장되지 않은 변경사항이 있는 경우 처리
     if (hasUnsavedChanges) {
-      setPendingAction('consultant');
+      setPendingAction("consultant");
       setShowConfirmDialog(true);
       return;
     }
-    
+
     //검진 완료 상태에서 상담 데이터가 없으면 상담 데이터 추가
-    if(reportData?.checkup_status === 2 && (!reportData?.consultant_status || reportData?.consultant_status === 0)) {
+    if (
+      reportData?.checkup_status === 2 &&
+      (!reportData?.consultant_status || reportData?.consultant_status === 0)
+    ) {
       /* 상담 데이터 추가(빈항목) */
       const body = {
         agree_contract: 0,
-        consultant_memo: '',
-        contractual_precautions: '',
+        consultant_memo: "",
+        contractual_precautions: "",
         documents: null,
         consultant_status: 1, //상담대기 -> 상담중
         payment_status: 0,
@@ -319,146 +493,165 @@ export const Checkup3TopBar = (props) => {
         treatment_plan_final: null,
         // 상담사 정보 추가 (현재 로그인한 사용자)
         consultant_id: loginInfo?.id,
-        consultant_name: loginInfo?.name
-      }
+        consultant_name: loginInfo?.name,
+      };
 
-      updateCheckup3Consultant({url:`/v1/dentist/checkup3-report/report/consultant/${reportData?.id}`,body:body});
-     } else {
-     navigate(`/main/checkup3consultant/${reportData?.id}`)
+      updateCheckup3Consultant({
+        url: `/v1/dentist/checkup3-report/report/consultant/${reportData?.id}`,
+        body: body,
+      });
+    } else {
+      navigate(`/main/checkup3consultant/${reportData?.id}`);
     }
-  }
-
+  };
 
   /* 검진 완료 (검진상태 변경) 검진중 -> 검진완료 */
   const checkupComplete = () => {
     // 치식 선택이 완료되지 않은 경우 이동 방지
     if (hasMissingToothSelection) {
       setMsg({
-        visible: true, 
-        title: "치료부위 미설정", 
-        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+        visible: true,
+        title: "치료부위 미설정",
+        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다.",
       });
       return;
     }
-    
+
     // 저장되지 않은 변경사항이 있는 경우 처리
     if (hasUnsavedChanges) {
-      setPendingAction('complete');
+      setPendingAction("complete");
       setShowConfirmDialog(true);
       return;
     }
-    
-    if(reportData?.checkup_status === 1) {
-      updateCheckup3ReportStatus({url:`/v1/dentist/checkup3-report/report/checkup-status/${reportData?.id}`,body:{ checkup_status: 2}}); //검진중 -> 검진완료
-    } 
-  }
-   
+
+    if (reportData?.checkup_status === 1) {
+      updateCheckup3ReportStatus({
+        url: `/v1/dentist/checkup3-report/report/checkup-status/${reportData?.id}`,
+        body: { checkup_status: 2 },
+      }); //검진중 -> 검진완료
+    }
+  };
+
   /* 치료상태 변경 */
   const changeTreatmentStatus = (e) => {
-    if(reportData?.consultant_status === 2) {
-      updateCheckup3TreatmentStatus({url:`/v1/dentist/checkup3-report/report/treatment-status/${reportData?.id}`,body:{ treatment_status: e.value.key}});
+    if (reportData?.consultant_status === 2) {
+      updateCheckup3TreatmentStatus({
+        url: `/v1/dentist/checkup3-report/report/treatment-status/${reportData?.id}`,
+        body: { treatment_status: e.value.key },
+      });
     } else {
-      setMsg({visible: true,title:"치료 상태 변경",msg:"상담 상태가 완료되지 않았습니다."});
+      setMsg({
+        visible: true,
+        title: "치료 상태 변경",
+        msg: "상담 상태가 완료되지 않았습니다.",
+      });
     }
-  }
+  };
 
   /* 수납상태 변경 */
   const changePaymentStatus = (e) => {
-    if(reportData?.consultant_status === 2) {
-      updateCheckup3PaymentStatus({url:`/v1/dentist/checkup3-report/report/payment-status/${reportData?.id}`,body:{ payment_status: e.value.key}});
+    if (reportData?.consultant_status === 2) {
+      updateCheckup3PaymentStatus({
+        url: `/v1/dentist/checkup3-report/report/payment-status/${reportData?.id}`,
+        body: { payment_status: e.value.key },
+      });
     } else {
-      setMsg({visible: true,title:"수납 상태 변경",msg:"상담 상태가 완료되지 않았습니다."});
+      setMsg({
+        visible: true,
+        title: "수납 상태 변경",
+        msg: "상담 상태가 완료되지 않았습니다.",
+      });
     }
-  }
+  };
 
   // 생년월일 추출 함수
   const getBirthDate = (residentNumber) => {
-    if (!residentNumber || residentNumber.length < 6) return '생년월일 없음';
-    
-    const yearPrefix = residentNumber.charAt(6) <= '2' ? '19' : '20';
+    if (!residentNumber || residentNumber.length < 6) return "생년월일 없음";
+
+    const yearPrefix = residentNumber.charAt(6) <= "2" ? "19" : "20";
     const year = yearPrefix + residentNumber.substring(0, 2);
     const month = residentNumber.substring(2, 4);
     const day = residentNumber.substring(4, 6);
-    
+
     return `${year}.${month}.${day}`;
   };
 
   // 상태별 배지 스타일 정의
   const getBadgeStyle = (status, type) => {
     // 검진 상태에 따른 스타일
-    if (type === 'checkup') {
-      switch(status) {
+    if (type === "checkup") {
+      switch (status) {
         case 0: // 검진신청
-          return { 
-            backgroundColor: '#e8f5e9', 
-            color: '#388e3c',
-            boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
-            border: '1px solid #c8e6c9'
+          return {
+            backgroundColor: "#e8f5e9",
+            color: "#388e3c",
+            boxShadow: "0 2px 4px rgba(56, 142, 60, 0.15)",
+            border: "1px solid #c8e6c9",
           };
         case 1: // 검진중
-          return { 
-            backgroundColor: '#ffeae5', 
-            color: '#c72600',
-            boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
-            border: '1px solid #ffccbc'
+          return {
+            backgroundColor: "#ffeae5",
+            color: "#c72600",
+            boxShadow: "0 2px 4px rgba(199, 38, 0, 0.15)",
+            border: "1px solid #ffccbc",
           };
         case 2: // 검진완료
-          return { 
-            backgroundColor: '#f5f5f5', 
-            color: '#5a5a5a',
-            boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
-            border: '1px solid #e0e0e0'
+          return {
+            backgroundColor: "#f5f5f5",
+            color: "#5a5a5a",
+            boxShadow: "0 2px 4px rgba(90, 90, 90, 0.1)",
+            border: "1px solid #e0e0e0",
           };
         default:
-          return { 
-            backgroundColor: '#e0e0e0', 
-            color: '#4f4e4f',
-            boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
-            border: '1px solid #c5c5c5'
+          return {
+            backgroundColor: "#e0e0e0",
+            color: "#4f4e4f",
+            boxShadow: "0 2px 4px rgba(79, 78, 79, 0.1)",
+            border: "1px solid #c5c5c5",
           };
       }
     }
-    
+
     // 상담 상태에 따른 스타일
-    if (type === 'consultant') {
-      switch(status) {
+    if (type === "consultant") {
+      switch (status) {
         case 0: // 상담대기
-          return { 
-            backgroundColor: '#e8f5e9', 
-            color: '#388e3c',
-            boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
-            border: '1px solid #c8e6c9'
+          return {
+            backgroundColor: "#e8f5e9",
+            color: "#388e3c",
+            boxShadow: "0 2px 4px rgba(56, 142, 60, 0.15)",
+            border: "1px solid #c8e6c9",
           };
         case 1: // 상담중
-          return { 
-            backgroundColor: '#f8e8f9', 
-            color: '#600071',
-            boxShadow: '0 2px 4px rgba(96, 0, 113, 0.15)',
-            border: '1px solid #e1bee7'
+          return {
+            backgroundColor: "#f8e8f9",
+            color: "#600071",
+            boxShadow: "0 2px 4px rgba(96, 0, 113, 0.15)",
+            border: "1px solid #e1bee7",
           };
         case 2: // 상담완료
-          return { 
-            backgroundColor: '#f5f5f5', 
-            color: '#5a5a5a',
-            boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
-            border: '1px solid #e0e0e0'
+          return {
+            backgroundColor: "#f5f5f5",
+            color: "#5a5a5a",
+            boxShadow: "0 2px 4px rgba(90, 90, 90, 0.1)",
+            border: "1px solid #e0e0e0",
           };
         default:
-          return { 
-            backgroundColor: '#e0e0e0', 
-            color: '#4f4e4f',
-            boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
-            border: '1px solid #c5c5c5'
+          return {
+            backgroundColor: "#e0e0e0",
+            color: "#4f4e4f",
+            boxShadow: "0 2px 4px rgba(79, 78, 79, 0.1)",
+            border: "1px solid #c5c5c5",
           };
       }
     }
-    
+
     // 기본값 반환
-    return { 
-      backgroundColor: '#e0e0e0', 
-      color: '#4f4e4f',
-      boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
-      border: '1px solid #c5c5c5'
+    return {
+      backgroundColor: "#e0e0e0",
+      color: "#4f4e4f",
+      boxShadow: "0 2px 4px rgba(79, 78, 79, 0.1)",
+      border: "1px solid #c5c5c5",
     };
   };
 
@@ -467,7 +660,7 @@ export const Checkup3TopBar = (props) => {
     let status = null;
     let statusText = "";
     let statusType = "";
-    
+
     if (step === "checkup" || step === "treatmentplan") {
       status = reportData?.checkup_status;
       statusText = checkupStatusDef[status];
@@ -477,82 +670,126 @@ export const Checkup3TopBar = (props) => {
       statusText = consultantStatusDef[status];
       statusType = "consultant";
     }
-    
-    return <BadgeSpan colorStyle={getBadgeStyle(status, statusType)} text={statusText} />;
+
+    return (
+      <BadgeSpan
+        colorStyle={getBadgeStyle(status, statusType)}
+        text={statusText}
+      />
+    );
   };
 
   // 저장 함수 확장
-  const handleSave = () => {
+  const handleSave = (shouldSendContract = false) => {
+    console.log(
+      "handleSave called with shouldSendContract:",
+      shouldSendContract
+    );
+    console.log("Current final price:", reportData?.treatment_plan_final_price);
+    console.log("ahwl ?", shouldSendContract);
+    console.log(shouldSendContract == true);
     // 치식 선택이 완료되지 않은 경우 저장 방지
     if (hasMissingToothSelection) {
       setMsg({
-        visible: true, 
-        title: "치료부위 미설정", 
-        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+        visible: true,
+        title: "치료부위 미설정",
+        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다.",
       });
       return;
     }
-    
+
     // 상담 페이지에서만 최종가격 체크
     if (step === "consultant") {
       // 선택합계가 0보다 큰 경우에만 최종가격 필수
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
       // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
       // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
-      if (selectedTotalPrice > 0 && 
-          (reportData?.treatment_plan_final_price === 0 || 
-           reportData?.treatment_plan_final_price === null || 
-           reportData?.treatment_plan_final_price === undefined)) {
+      if (
+        selectedTotalPrice > 0 &&
+        (reportData?.treatment_plan_final_price === 0 ||
+          reportData?.treatment_plan_final_price === null ||
+          reportData?.treatment_plan_final_price === undefined)
+      ) {
         setMsg({
-          visible: true, 
-          title: "최종가격 확인", 
+          visible: true,
+          title: "최종가격 확인",
           msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
           isConfirm: true,
           onOk: () => {
             // 확인 누르면 저장 진행
-            onSave();
-          }
+            onSave({
+              skipDialog: shouldSendContract,
+            });
+            if (shouldSendContract) {
+              sendContract();
+            }
+          },
         });
         return;
       }
     }
-    
+
     // 상담 페이지에서 치료항목 선택 여부 확인 - 미동의 케이스는 제외
     if (step === "consultant" && hasMissingTreatmentSelection) {
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
+
       // 선택합계가 0인 경우(미동의 케이스)에는 치료항목이 선택되지 않아도 저장 가능
       if (selectedTotalPrice > 0) {
         setMsg({
-          visible: true, 
-          title: "치료항목 미선택", 
-          msg: "선택된 치료항목이 없습니다. 최소 하나 이상의 치료항목을 선택해주세요."
+          visible: true,
+          title: "치료항목 미선택",
+          msg: "선택된 치료항목이 없습니다. 최소 하나 이상의 치료항목을 선택해주세요.",
         });
         return;
       }
     }
-    
-    onSave();
+
+    onSave({
+      skipDialog: shouldSendContract,
+    });
+    if (shouldSendContract) {
+      sendContract();
+    }
   };
+
+  const sendContract = () =>
+    pushContract({
+      url: `/v1/dentist/checkup3-report/report/${reportData?.id}/push`,
+    });
 
   // 저장 확인 대화상자 취소 처리
   const handleConfirmDialogCancel = () => {
@@ -563,25 +800,32 @@ export const Checkup3TopBar = (props) => {
   /* 저장 확인 대화상자 계속 진행 처리 */
   const handleConfirmDialogContinue = () => {
     setShowConfirmDialog(false);
-    
+
     // 저장하지 않고 계속 진행
-    if (pendingAction === 'treatmentPlan') {
+    if (pendingAction === "treatmentPlan") {
       // 검진 데이터가 이미 저장되어 있는 경우에만 이동
-      if(reportData?.treatment_plan && reportData.treatment_plan.length > 0) {
+      if (reportData?.treatment_plan && reportData.treatment_plan.length > 0) {
         navigate(`/main/checkup3treatmentplan/${reportData?.id}`);
       } else {
-        setMsg({visible: true, title:"치료계획", msg:"검진 데이터가 저장되어 있지 않습니다. 먼저 저장해주세요."});
+        setMsg({
+          visible: true,
+          title: "치료계획",
+          msg: "검진 데이터가 저장되어 있지 않습니다. 먼저 저장해주세요.",
+        });
       }
-    } else if (pendingAction === 'consultant') {
+    } else if (pendingAction === "consultant") {
       navigate(`/main/checkup3consultant/${reportData?.id}`);
-    } else if (pendingAction === 'consultantComplete' && reportData?.consultant_status === 1) {
+    } else if (
+      pendingAction === "consultantComplete" &&
+      reportData?.consultant_status === 1
+    ) {
       // 상담완료 처리
       updateCheckup3ConsultantStatus({
         url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-        body: { consultant_status: 2 }
+        body: { consultant_status: 2 },
       });
     }
-    
+
     setPendingAction(null);
   };
 
@@ -592,61 +836,71 @@ export const Checkup3TopBar = (props) => {
       // 선택합계가 0보다 큰 경우에만 최종가격 필수
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
+
       // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
       // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
-      if (selectedTotalPrice > 0 && 
-          (reportData?.treatment_plan_final_price === 0 || 
-           reportData?.treatment_plan_final_price === null || 
-           reportData?.treatment_plan_final_price === undefined)) {
+      if (
+        selectedTotalPrice > 0 &&
+        (reportData?.treatment_plan_final_price === 0 ||
+          reportData?.treatment_plan_final_price === null ||
+          reportData?.treatment_plan_final_price === undefined)
+      ) {
         setShowConfirmDialog(false);
         setPendingAction(null);
-        
+
         setMsg({
-          visible: true, 
-          title: "최종가격 확인", 
+          visible: true,
+          title: "최종가격 확인",
           msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
           isConfirm: true,
           onOk: () => {
             // 확인 누르면 원래 동작 진행
             setShowConfirmDialog(false);
             onSave();
-            
+
             setTimeout(() => {
-              if (pendingAction === 'treatmentPlan') {
+              if (pendingAction === "treatmentPlan") {
                 navigate(`/main/checkup3treatmentplan/${reportData?.id}`);
-              } else if (pendingAction === 'consultant') {
+              } else if (pendingAction === "consultant") {
                 navigate(`/main/checkup3consultant/${reportData?.id}`);
               }
               setPendingAction(null);
             }, 300);
-          }
+          },
         });
         return;
       }
     }
-    
+
     setShowConfirmDialog(false);
-    
+
     // 저장 후 진행
     onSave();
-    
+
     // 저장 완료 후 다음 로직 실행
     setTimeout(() => {
-      if (pendingAction === 'treatmentPlan') {
+      if (pendingAction === "treatmentPlan") {
         navigate(`/main/checkup3treatmentplan/${reportData?.id}`);
-      } else if (pendingAction === 'consultant') {
+      } else if (pendingAction === "consultant") {
         navigate(`/main/checkup3consultant/${reportData?.id}`);
       }
-      
+
       setPendingAction(null);
     }, 300);
   };
@@ -658,75 +912,88 @@ export const Checkup3TopBar = (props) => {
       setShowConfirmDialog(false);
       setPendingAction(null);
       setMsg({
-        visible: true, 
-        title: "치료부위 미설정", 
-        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+        visible: true,
+        title: "치료부위 미설정",
+        msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다.",
       });
       return;
     }
-    
+
     // 상담 페이지에서 최종가격 체크
     if (step === "consultant") {
       // 선택합계가 0보다 큰 경우에만 최종가격 필수
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
+
       // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
       // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
-      if (selectedTotalPrice > 0 && 
-          (reportData?.treatment_plan_final_price === 0 || 
-           reportData?.treatment_plan_final_price === null || 
-           reportData?.treatment_plan_final_price === undefined)) {
+      if (
+        selectedTotalPrice > 0 &&
+        (reportData?.treatment_plan_final_price === 0 ||
+          reportData?.treatment_plan_final_price === null ||
+          reportData?.treatment_plan_final_price === undefined)
+      ) {
         setShowConfirmDialog(false);
         setPendingAction(null);
-        
+
         setMsg({
-          visible: true, 
-          title: "최종가격 확인", 
+          visible: true,
+          title: "최종가격 확인",
           msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
           isConfirm: true,
           onOk: () => {
             // 확인 누르면 원래 동작 진행
             setShowConfirmDialog(false);
             onSave();
-            
+
             setTimeout(() => {
-              if (pendingAction === 'complete' && reportData?.checkup_status === 1) {
+              if (
+                pendingAction === "complete" &&
+                reportData?.checkup_status === 1
+              ) {
                 updateCheckup3ReportStatus({
                   url: `/v1/dentist/checkup3-report/report/checkup-status/${reportData?.id}`,
-                  body: { checkup_status: 2 }
+                  body: { checkup_status: 2 },
                 });
               }
               setPendingAction(null);
             }, 300);
-          }
+          },
         });
         return;
       }
     }
-    
+
     setShowConfirmDialog(false);
-    
+
     // 저장 후 진행
     onSave();
-    
+
     // 저장 완료 후 검진완료 처리
     setTimeout(() => {
-      if (pendingAction === 'complete' && reportData?.checkup_status === 1) {
+      if (pendingAction === "complete" && reportData?.checkup_status === 1) {
         updateCheckup3ReportStatus({
           url: `/v1/dentist/checkup3-report/report/checkup-status/${reportData?.id}`,
-          body: { checkup_status: 2 }
+          body: { checkup_status: 2 },
         });
       }
-      
+
       setPendingAction(null);
     }, 300);
   };
@@ -737,41 +1004,59 @@ export const Checkup3TopBar = (props) => {
     if (hasMissingTreatmentSelection) {
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
+
       // 선택합계가 0인 경우(미동의 케이스)에는 치료항목이 선택되지 않아도 완료 가능
       if (selectedTotalPrice > 0) {
         setMsg({
           visible: true,
-          title:"상담 완료 불가",
-          msg:"선택된 치료항목이 없습니다. 최소 하나 이상의 치료항목을 선택해주세요."
+          title: "상담 완료 불가",
+          msg: "선택된 치료항목이 없습니다. 최소 하나 이상의 치료항목을 선택해주세요.",
         });
         return;
       }
     }
-    
+
     // 최종가격 체크 로직 추가
     const calculateSelectedPrice = (items) => {
-      if(items) {
-        return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+      if (items) {
+        return (
+          items.reduce(
+            (acc, item) =>
+              acc + (item?.price || 0) * (Number(item?.select) || 0),
+            0
+          ) || 0
+        );
       }
       return 0;
     };
-    
-    const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-    
+
+    const selectedTotalPrice = calculateSelectedPrice(
+      reportData?.treatment_plan_final
+    );
+
     // 선택한 항목의 금액이 0보다 크지만 최종가격이 0인 경우 경고
-    if (selectedTotalPrice > 0 && 
-       (reportData?.treatment_plan_final_price === 0 || 
-        reportData?.treatment_plan_final_price === null || 
-        reportData?.treatment_plan_final_price === undefined)) {
+    if (
+      selectedTotalPrice > 0 &&
+      (reportData?.treatment_plan_final_price === 0 ||
+        reportData?.treatment_plan_final_price === null ||
+        reportData?.treatment_plan_final_price === undefined)
+    ) {
       setMsg({
         visible: true,
         title: "최종가격 확인",
@@ -785,7 +1070,7 @@ export const Checkup3TopBar = (props) => {
               if (reportData?.consultant_status === 1) {
                 updateCheckup3ConsultantStatus({
                   url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                  body: { consultant_status: 2 }
+                  body: { consultant_status: 2 },
                 });
               }
             }, 300);
@@ -793,25 +1078,27 @@ export const Checkup3TopBar = (props) => {
             if (reportData?.consultant_status === 1) {
               updateCheckup3ConsultantStatus({
                 url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                body: { consultant_status: 2 }
+                body: { consultant_status: 2 },
               });
             }
           }
-        }
+        },
       });
       return;
     }
-    
+
     // 최초 상담 결과가 한 번도 저장된 적이 없는 경우 체크
-    const hasInitialSave = reportData?.treatment_plan_final_last_updated || 
-                          reportData?.last_saved_at || 
-                          reportData?.updated_at ||
-                          (reportData?.id && (
-                            (reportData?.treatment_plan_final && reportData?.treatment_plan_final.length > 0) || 
-                            reportData?.consultant_memo || 
-                            (reportData?.contractual_precautions && Object.keys(reportData?.contractual_precautions).length > 0)
-                          ));
-    
+    const hasInitialSave =
+      reportData?.treatment_plan_final_last_updated ||
+      reportData?.last_saved_at ||
+      reportData?.updated_at ||
+      (reportData?.id &&
+        ((reportData?.treatment_plan_final &&
+          reportData?.treatment_plan_final.length > 0) ||
+          reportData?.consultant_memo ||
+          (reportData?.contractual_precautions &&
+            Object.keys(reportData?.contractual_precautions).length > 0)));
+
     if (!hasInitialSave) {
       setMsg({
         visible: true,
@@ -824,30 +1111,30 @@ export const Checkup3TopBar = (props) => {
             if (reportData?.consultant_status === 1) {
               updateCheckup3ConsultantStatus({
                 url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                body: { consultant_status: 2 }
+                body: { consultant_status: 2 },
               });
             }
           }, 300);
-        }
+        },
       });
       return;
     }
-    
+
     // 저장되지 않은 변경사항이 있는 경우 처리
     if (hasUnsavedChanges) {
-      setPendingAction('consultantComplete');
+      setPendingAction("consultantComplete");
       setShowConfirmDialog(true);
       return;
     }
-    
+
     // 모든 검증을 통과하면 상담 완료 처리
-    if(reportData?.consultant_status === 1) {
+    if (reportData?.consultant_status === 1) {
       updateCheckup3ConsultantStatus({
-        url:`/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-        body:{ consultant_status: 2 }
+        url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
+        body: { consultant_status: 2 },
       }); // 상담중 -> 상담완료
     }
-  }
+  };
 
   // 저장 확인 대화상자에서 저장 후 상담완료 처리
   const handleConfirmDialogSaveAndConsultantComplete = () => {
@@ -856,127 +1143,163 @@ export const Checkup3TopBar = (props) => {
       // 선택합계가 0보다 큰 경우에만 최종가격 필수
       // 선택합계 계산 함수
       const calculateSelectedPrice = (items) => {
-        if(items) {
-          return items.reduce((acc, item) => acc + ((item?.price || 0) * (Number(item?.select) || 0)), 0) || 0;
+        if (items) {
+          return (
+            items.reduce(
+              (acc, item) =>
+                acc + (item?.price || 0) * (Number(item?.select) || 0),
+              0
+            ) || 0
+          );
         }
         return 0;
       };
-      
+
       // 선택합계 계산
-      const selectedTotalPrice = calculateSelectedPrice(reportData?.treatment_plan_final);
-      
+      const selectedTotalPrice = calculateSelectedPrice(
+        reportData?.treatment_plan_final
+      );
+
       // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
-      if (selectedTotalPrice > 0 && 
-          (reportData?.treatment_plan_final_price === 0 || 
-           reportData?.treatment_plan_final_price === null || 
-           reportData?.treatment_plan_final_price === undefined)) {
+      if (
+        selectedTotalPrice > 0 &&
+        (reportData?.treatment_plan_final_price === 0 ||
+          reportData?.treatment_plan_final_price === null ||
+          reportData?.treatment_plan_final_price === undefined)
+      ) {
         setShowConfirmDialog(false);
         setPendingAction(null);
-        
+
         setMsg({
-          visible: true, 
-          title: "최종가격 확인", 
+          visible: true,
+          title: "최종가격 확인",
           msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
           isConfirm: true,
           onOk: () => {
             // 확인 누르면 저장 후 상담완료 처리 진행
             setShowConfirmDialog(false);
             onSave();
-            
+
             setTimeout(() => {
               if (reportData?.consultant_status === 1) {
                 updateCheckup3ConsultantStatus({
                   url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                  body: { consultant_status: 2 }
+                  body: { consultant_status: 2 },
                 });
               }
               setPendingAction(null);
             }, 300);
-          }
+          },
         });
         return;
       }
     }
-    
+
     setShowConfirmDialog(false);
-    
+
     // 저장 후 진행
     onSave();
-    
+
     // 저장 완료 후 상담완료 처리
     setTimeout(() => {
-      if (pendingAction === 'consultantComplete' && reportData?.consultant_status === 1) {
+      if (
+        pendingAction === "consultantComplete" &&
+        reportData?.consultant_status === 1
+      ) {
         updateCheckup3ConsultantStatus({
           url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-          body: { consultant_status: 2 }
+          body: { consultant_status: 2 },
         });
       }
-      
+
       setPendingAction(null);
     }, 300);
   };
 
-  return  (
+  return (
     <>
-      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-      
+      <MessageDialog
+        msg={msg}
+        setMsg={setMsg}
+        onOk={() => setMsg({ visible: false })}
+      />
+
       {/* 저장 확인 대화상자 */}
       {showConfirmDialog && (
-        <Dialog title="저장되지 않은 변경사항" onClose={handleConfirmDialogCancel} width={450}>
+        <Dialog
+          title="저장되지 않은 변경사항"
+          onClose={handleConfirmDialogCancel}
+          width={450}
+        >
           <div className="confirm-dialog-content">
             <p>저장되지 않은 변경사항이 있습니다. 어떻게 진행하시겠습니까?</p>
             <div className="confirm-dialog-actions">
-              <Button className="dialog-button cancel-button" onClick={handleConfirmDialogCancel}>
+              <Button
+                className="dialog-button cancel-button"
+                onClick={handleConfirmDialogCancel}
+              >
                 취소
               </Button>
-              
-              {pendingAction === 'complete' ? (
+
+              {pendingAction === "complete" ? (
                 <>
-                  <Button 
-                    className={`dialog-button continue-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  <Button
+                    className={`dialog-button continue-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
                     onClick={() => {
                       if (hasMissingToothSelection) {
                         setShowConfirmDialog(false);
                         setPendingAction(null);
                         setMsg({
-                          visible: true, 
-                          title: "치료부위 미설정", 
-                          msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+                          visible: true,
+                          title: "치료부위 미설정",
+                          msg: "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다.",
                         });
                         return;
                       }
-                      
+
                       setShowConfirmDialog(false);
-                      if(reportData?.checkup_status === 1) {
+                      if (reportData?.checkup_status === 1) {
                         updateCheckup3ReportStatus({
                           url: `/v1/dentist/checkup3-report/report/checkup-status/${reportData?.id}`,
-                          body: { checkup_status: 2 }
+                          body: { checkup_status: 2 },
                         });
                       }
                       setPendingAction(null);
                     }}
-                    title={hasMissingToothSelection ? "치료부위 설정이 완료되지 않았습니다" : ""}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정이 완료되지 않았습니다"
+                        : ""
+                    }
                   >
                     저장하지 않고 완료처리
                   </Button>
-                  <Button 
-                    className={`dialog-button save-continue-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  <Button
+                    className={`dialog-button save-continue-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
                     onClick={handleConfirmDialogSaveAndComplete}
-                    title={hasMissingToothSelection ? "치료부위 설정이 완료되지 않았습니다" : ""}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정이 완료되지 않았습니다"
+                        : ""
+                    }
                   >
                     저장 후 완료처리
                   </Button>
                 </>
-              ) : pendingAction === 'consultantComplete' ? (
+              ) : pendingAction === "consultantComplete" ? (
                 <>
-                  <Button 
-                    className="dialog-button continue-button" 
+                  <Button
+                    className="dialog-button continue-button"
                     onClick={() => {
                       setShowConfirmDialog(false);
-                      if(reportData?.consultant_status === 1) {
+                      if (reportData?.consultant_status === 1) {
                         updateCheckup3ConsultantStatus({
                           url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                          body: { consultant_status: 2 }
+                          body: { consultant_status: 2 },
                         });
                       }
                       setPendingAction(null);
@@ -984,8 +1307,8 @@ export const Checkup3TopBar = (props) => {
                   >
                     저장하지 않고 완료처리
                   </Button>
-                  <Button 
-                    className="dialog-button save-continue-button" 
+                  <Button
+                    className="dialog-button save-continue-button"
                     onClick={handleConfirmDialogSaveAndConsultantComplete}
                   >
                     저장 후 완료처리
@@ -993,10 +1316,16 @@ export const Checkup3TopBar = (props) => {
                 </>
               ) : (
                 <>
-                  <Button className="dialog-button continue-button" onClick={handleConfirmDialogContinue}>
+                  <Button
+                    className="dialog-button continue-button"
+                    onClick={handleConfirmDialogContinue}
+                  >
                     저장하지 않고 계속
                   </Button>
-                  <Button className="dialog-button save-continue-button" onClick={handleConfirmDialogSaveAndContinue}>
+                  <Button
+                    className="dialog-button save-continue-button"
+                    onClick={handleConfirmDialogSaveAndContinue}
+                  >
                     저장 후 계속
                   </Button>
                 </>
@@ -1005,19 +1334,23 @@ export const Checkup3TopBar = (props) => {
           </div>
         </Dialog>
       )}
-      
+
       <AppBar className="topbar" positionMode="static">
         <div className="topbar-inner">
           {/* 왼쪽 섹션: 환자 정보 */}
           <div className="topbar-left">
             <div className="patient-info">
-              <span className="patient-name">{reportData?.patient_name ?? ""}</span>
-              <span className="patient-birth">
-                ({reportData?.resident_number 
-                  ? getBirthDate(reportData.resident_number)
-                  : "생년월일 없음"})
+              <span className="patient-name">
+                {reportData?.patient_name ?? ""}
               </span>
-              <Button 
+              <span className="patient-birth">
+                (
+                {reportData?.resident_number
+                  ? getBirthDate(reportData.resident_number)
+                  : "생년월일 없음"}
+                )
+              </span>
+              <Button
                 className="questionnaire-button"
                 onClick={handleQuestionnaireClick}
                 title="문진 조회"
@@ -1025,132 +1358,189 @@ export const Checkup3TopBar = (props) => {
                 문진 조회
               </Button>
               {reportData?.chart_number && (
-                <span className="patient-chart-number">#{reportData.chart_number}</span>
+                <span className="patient-chart-number">
+                  #{reportData.chart_number}
+                </span>
               )}
               <span className="report-id">ID:{reportData?.id}</span>
               {renderStatusBadge()}
               <div className="meta-info">
                 <div className="checkup-date">
                   <span className="meta-label">검진일</span>
-                  <span className="meta-value">{getFormatDate(reportData?.checkup_date, "yyyy.MM.dd")}</span>
+                  <span className="meta-value">
+                    {getFormatDate(reportData?.checkup_date, "yyyy.MM.dd")}
+                  </span>
                 </div>
                 <div className="staff-person">
                   <div className="custom-avatar dentist">
-                    <img src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/dentist_avatar.svg`} alt="담당의사" />
+                    <img
+                      src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/dentist_avatar.svg`}
+                      alt="담당의사"
+                    />
                   </div>
                   <span>{reportData?.dentist_name ?? ""}</span>
                 </div>
                 <div className="staff-person">
                   <div className="custom-avatar consultant">
-                    <img src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/staff_avatar.svg`} alt="상담자" />
+                    <img
+                      src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/staff_avatar.svg`}
+                      alt="상담자"
+                    />
                   </div>
                   <span>{reportData?.consultant_name ?? ""}</span>
                 </div>
               </div>
             </div>
           </div>
-          
+
           {/* 오른쪽 섹션: 액션 버튼 */}
           <div className="topbar-right">
             <div className="action-buttons">
               {step === "checkup" && (
                 <>
-                  <Button 
-                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  <Button
+                    className={`action-button save-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
                     icon={saveIcon}
-                    onClick={handleSave}
-                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                    onClick={() => handleSave(false)}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정을 완료해주세요"
+                        : ""
+                    }
                   >
                     저장
                   </Button>
-                  
-                  <Button 
-                    className={`action-button next-button ${(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? 'disabled-button' : ''}`}
+
+                  <Button
+                    className={`action-button next-button ${
+                      !reportData?.treatment_plan ||
+                      reportData?.treatment_plan.length === 0
+                        ? "disabled-button"
+                        : ""
+                    }`}
                     icon={chevronRightIcon}
                     onClick={goTreatmentPlan}
-                    title={(!reportData?.treatment_plan || reportData?.treatment_plan.length === 0) ? "검진 데이터를 먼저 저장해주세요" : "치료계획 설정 페이지로 이동"}
+                    title={
+                      !reportData?.treatment_plan ||
+                      reportData?.treatment_plan.length === 0
+                        ? "검진 데이터를 먼저 저장해주세요"
+                        : "치료계획 설정 페이지로 이동"
+                    }
                   >
-                    치료계획설정 
+                    치료계획설정
                   </Button>
                 </>
               )}
-              
+
               {step === "treatmentplan" && (
                 <>
-                  <Button 
-                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  <Button
+                    className={`action-button save-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
                     icon={saveIcon}
-                    onClick={handleSave}
-                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                    onClick={() => handleSave(false)}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정을 완료해주세요"
+                        : ""
+                    }
                   >
                     저장
                   </Button>
-                  
+
                   {reportData?.checkup_status === 1 && (
-                    <Button 
-                      className={`action-button complete-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                    <Button
+                      className={`action-button complete-button ${
+                        hasMissingToothSelection ? "disabled-button" : ""
+                      }`}
                       icon={checkOutlineIcon}
                       onClick={checkupComplete}
-                      title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다." : "검진 완료 처리"}
+                      title={
+                        hasMissingToothSelection
+                          ? "치료부위 설정을 완료해주세요. 붉은색 테두리가 있는 항목은 검진된 갯수만큼 치아번호를 선택해야 합니다."
+                          : "검진 완료 처리"
+                      }
                     >
                       검진완료
                     </Button>
                   )}
-                  
+
                   {reportData?.checkup_status === 2 && (
-                    <Button 
-                      className={`action-button next-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                    <Button
+                      className={`action-button next-button ${
+                        hasMissingToothSelection ? "disabled-button" : ""
+                      }`}
                       icon={chevronRightIcon}
                       onClick={goCheckup3Consultant}
-                      title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : "상담 페이지로 이동"}
+                      title={
+                        hasMissingToothSelection
+                          ? "치료부위 설정을 완료해주세요"
+                          : "상담 페이지로 이동"
+                      }
                     >
                       상담하기
                     </Button>
                   )}
                 </>
               )}
-              
+
               {step === "consultant" && reportData?.consultant_status === 1 && (
-                <Button 
-                  className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                <Button
+                  className={`action-button save-button ${
+                    hasMissingToothSelection ? "disabled-button" : ""
+                  }`}
                   icon={saveIcon}
-                  onClick={handleSave}
-                  title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                  onClick={() => handleSave(false)}
+                  title={
+                    hasMissingToothSelection
+                      ? "치료부위 설정을 완료해주세요"
+                      : ""
+                  }
                 >
                   저장
                 </Button>
               )}
-              
+
               {step === "consultant" && reportData?.consultant_status === 1 && (
-                <Button 
+                <Button
                   className={`action-button complete-button ${
                     hasMissingTreatmentSelection ||
                     // 저장된 적이 있는지 확인 (treatment_plan_final의 last_updated 필드나 다른 지표로 판단)
-                    !(reportData?.treatment_plan_final_last_updated || 
-                      reportData?.last_saved_at || 
+                    !(
+                      reportData?.treatment_plan_final_last_updated ||
+                      reportData?.last_saved_at ||
                       reportData?.updated_at ||
-                      (reportData?.id && (
-                        (reportData?.treatment_plan_final && reportData?.treatment_plan_final.length > 0) || 
-                        reportData?.consultant_memo || 
-                        (reportData?.contractual_precautions && Object.keys(reportData?.contractual_precautions).length > 0)
-                      ))
+                      (reportData?.id &&
+                        ((reportData?.treatment_plan_final &&
+                          reportData?.treatment_plan_final.length > 0) ||
+                          reportData?.consultant_memo ||
+                          (reportData?.contractual_precautions &&
+                            Object.keys(reportData?.contractual_precautions)
+                              .length > 0)))
                     )
-                    ? 'disabled-button' : ''
+                      ? "disabled-button"
+                      : ""
                   }`}
                   icon={checkOutlineIcon}
                   onClick={consultantComplete}
                   title={
                     hasMissingTreatmentSelection
-                    ? "선택된 치료항목이 없습니다"
-                    : !(reportData?.treatment_plan_final_last_updated || 
-                        reportData?.last_saved_at || 
-                        reportData?.updated_at ||
-                        (reportData?.id && (
-                          (reportData?.treatment_plan_final && reportData?.treatment_plan_final.length > 0) || 
-                          reportData?.consultant_memo || 
-                          (reportData?.contractual_precautions && Object.keys(reportData?.contractual_precautions).length > 0)
-                        ))
-                      )
+                      ? "선택된 치료항목이 없습니다"
+                      : !(
+                          reportData?.treatment_plan_final_last_updated ||
+                          reportData?.last_saved_at ||
+                          reportData?.updated_at ||
+                          (reportData?.id &&
+                            ((reportData?.treatment_plan_final &&
+                              reportData?.treatment_plan_final.length > 0) ||
+                              reportData?.consultant_memo ||
+                              (reportData?.contractual_precautions &&
+                                Object.keys(reportData?.contractual_precautions)
+                                  .length > 0)))
+                        )
                       ? "상담 내용이 한 번도 저장되지 않았습니다. 먼저 저장해주세요."
                       : "상담 완료 처리"
                   }
@@ -1158,56 +1548,72 @@ export const Checkup3TopBar = (props) => {
                   상담완료
                 </Button>
               )}
-              
+
               {step === "consultant" && reportData?.consultant_status === 2 && (
                 <div className="status-selectors">
-                  <Button 
-                    className={`action-button save-button ${hasMissingToothSelection ? 'disabled-button' : ''}`}
+                  <Button
+                    className={`action-button save-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
                     icon={saveIcon}
-                    onClick={handleSave}
-                    title={hasMissingToothSelection ? "치료부위 설정을 완료해주세요" : ""}
+                    onClick={() => handleSave(false)}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정을 완료해주세요"
+                        : ""
+                    }
                   >
                     저장
                   </Button>
-                  
+
                   <div className="status-selector" data-label="치료상태">
-                    <span className="selector-label" title="치료상태">치료상태</span>
+                    <span className="selector-label" title="치료상태">
+                      치료상태
+                    </span>
                     <DropDownList
                       className="selector-dropdown"
                       textField="value"
                       dataItemKey="key"
                       data={treatmentStatusArray || []}
-                      value={{key:reportData?.treatment_status, value:treatmentStatusDef[reportData?.treatment_status]}}
+                      value={{
+                        key: reportData?.treatment_status,
+                        value: treatmentStatusDef[reportData?.treatment_status],
+                      }}
                       onChange={changeTreatmentStatus}
-                    />				
+                    />
                   </div>
-                  
+
                   <div className="status-selector" data-label="수납상태">
-                    <span className="selector-label" title="수납상태">수납상태</span>
+                    <span className="selector-label" title="수납상태">
+                      수납상태
+                    </span>
                     <DropDownList
                       className="selector-dropdown"
                       textField="value"
                       dataItemKey="key"
                       data={paymentStatusArray || []}
-                      value={{key:reportData?.payment_status, value:paymentStatusDef[reportData?.payment_status]}}
+                      value={{
+                        key: reportData?.payment_status,
+                        value: paymentStatusDef[reportData?.payment_status],
+                      }}
                       onChange={changePaymentStatus}
-                    />				
+                    />
                   </div>
-                  
-                  <Button 
-                    className="action-button contract-button" 
+
+                  <Button
+                    className="action-button contract-button"
                     icon={envelopIcon}
-                    onClick={() => pushContract({url:`/v1/dentist/checkup3-report/report/${reportData?.id}/push`})}
+                    onClick={() => handleSave(true)}
                   >
                     계약서 전송
-                  </Button>              
+                  </Button>
                 </div>
               )}
             </div>
           </div>
         </div>
       </AppBar>
-      
+
       <style>{`
         .topbar {
           background-color: #ffffff;
@@ -1769,4 +2175,4 @@ export const Checkup3TopBar = (props) => {
       `}</style>
     </>
   );
-}
+};
