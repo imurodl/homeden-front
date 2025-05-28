@@ -367,3 +367,17 @@ export const loginPost = async (input) => {
 		throw new Error();
 	}   
 };
+
+/**
+ *-------------------------------------------------------------------------------------------
+ * deleteConsultation
+ *-------------------------------------------------------------------------------------------
+ */
+export const deleteConsultation = async (id) => {
+	try {
+		const result = await apiDelete(`/v1/member/consultant/${id}`);
+		return result;
+	} catch (e) {
+		throw new Error();
+	}
+};
