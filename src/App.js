@@ -116,7 +116,7 @@ const App = () => {
                 <Route path="/main/treatmentitemmanage" element={<TreatmentItemManage/>}/>
                 
                 <Route path="/main/consultReceive" element={<ConsultReceive/>}/>
-                <Route path="consultation-detail/:patientId" element={<ConsultationDetail/>}/>
+                <Route path="consultation-detail/:questionnaireAnswerId" element={<ConsultationDetail/>}/>
               </Route>
 
             </Routes>

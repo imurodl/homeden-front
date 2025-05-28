@@ -38,7 +38,12 @@ import {
   useLoginInfoStore, 
   useSelectHospitalStore,
   FullLoading,
-  getFormatDate
+  getFormatDate,
+  getConsultationHistory,
+  getPatientInfo,
+  getDentists,
+  getConsultants,
+  saveConsultation
 } from 'libs';
 
 // 테스트용 더미 데이터 생성 함수
@@ -79,11 +84,18 @@ const generateDummyPatient = (patientId) => {
 // 날짜 형식화 함수
 const formatDate = (date) => {
   if (!date) return '';
-  return new Intl.DateTimeFormat('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(date);
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(dateObj.getTime())) return '';
+    return new Intl.DateTimeFormat('ko-KR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(dateObj);
+  } catch (error) {
+    console.error('날짜 변환 오류:', error);
+    return '';
+  }
 };
 
 // 금액 형식화 함수
@@ -93,7 +105,7 @@ const formatCurrency = (amount) => {
 };
 
 export const ConsultationDetail = () => {
-  const { patientId } = useParams();
+  const { questionnaireAnswerId } = useParams();
   const navigate = useNavigate();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
@@ -132,9 +144,44 @@ export const ConsultationDetail = () => {
     memo: ''
   });
 
+  const [dentists, setDentists] = useState([]);
+  const [consultants, setConsultants] = useState([]);
+  const [formData, setFormData] = useState({
+    patientType: 2, // 신환
+    diagnosisDentistId: '',
+    consultantId: '',
+    consultDate: new Date().toISOString(),
+    consultResult: 1,
+    diagnosisAmount: 0,
+    agreedAmount: 0,
+    treatmentPlan: '',
+    consultMemo: '',
+    firstContactDate: '',
+    firstContactMethod: '',
+    firstContactMemo: '',
+    secondContactDate: '',
+    secondContactMethod: '',
+    secondContactMemo: '',
+    thirdContactDate: '',
+    thirdContactMethod: '',
+    thirdContactMemo: ''
+  });
+
   // 선택 옵션 목록
-  const contactMethodOptions = ['전화', 'SMS', '이메일', '방문', '기타'];
-  const consultationResultOptions = ['전체동의', '부분동의', '미동의'];
+  const contactMethodOptions = [
+    { text: '전화', value: '전화' },
+    { text: 'SMS', value: 'SMS' },
+    { text: '이메일', value: '이메일' },
+    { text: '방문', value: '방문' },
+    { text: '기타', value: '기타' }
+  ];
+  
+  const consultationResultOptions = [
+    { text: '전체동의', value: 1 },
+    { text: '부분동의', value: 2 },
+    { text: '미동의', value: 3 }
+  ];
+  
   const patientTypeOptions = [
     { text: '신환', value: true },
     { text: '구환', value: false }
@@ -144,26 +191,49 @@ export const ConsultationDetail = () => {
   const doctorOptions = ['김의사', '이의사', '박의사', '임지훈'];
   const consultantOptions = ['김상담', '이상담', '박상담', '임예지'];
 
-  // 데이터 로드 (가상 데이터)
+  // 데이터 로드
   useEffect(() => {
-    setIsLoading(true);
-    
-    // 실제 구현에서는 API 호출로 대체
-    setTimeout(() => {
-      const dummyPatient = generateDummyPatient(patientId);
-      setPatient(dummyPatient);
+    const fetchData = async () => {
+      if (!selectHospital?.id) return;
       
-      const dummyConsultations = [generateDummyConsultation(patientId)];
-      setConsultations(dummyConsultations);
-      
-      setIsLoading(false);
-    }, 500);
-  }, [patientId]);
+      setIsLoading(true);
+      try {
+        // 환자 정보 가져오기
+        const patientResult = await getPatientInfo(questionnaireAnswerId, selectHospital.id);
+        if (patientResult?.success && patientResult?.data) {
+          setPatient(patientResult.data);
+        }
+
+        // 상담 기록 가져오기
+        const consultationResult = await getConsultationHistory(questionnaireAnswerId);
+        if (consultationResult?.success && consultationResult?.data) {
+          setConsultations(consultationResult.data);
+        }
+
+        const [dentistsData, consultantsData] = await Promise.all([
+          getDentists(selectHospital.id),
+          getConsultants(selectHospital.id)
+        ]);
+        
+        // 데이터가 배열인지 확인하고 설정
+        setDentists(Array.isArray(dentistsData?.data) ? dentistsData.data : []);
+        setConsultants(Array.isArray(consultantsData?.data) ? consultantsData.data : []);
+      } catch (error) {
+        console.error('데이터 조회 실패:', error);
+        setDentists([]);
+        setConsultants([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [questionnaireAnswerId, selectHospital?.id]);
 
   // 폼 입력 핸들러
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setNewConsultation(prev => ({
+    setFormData(prev => ({
       ...prev,
       [name]: value
     }));
@@ -171,7 +241,7 @@ export const ConsultationDetail = () => {
 
   // 드롭다운 핸들러
   const handleDropDownChange = (field, value) => {
-    setNewConsultation(prev => ({
+    setFormData(prev => ({
       ...prev,
       [field]: value
     }));
@@ -223,7 +293,7 @@ export const ConsultationDetail = () => {
       diagnosis_amount: newConsultation.diagnosis_amount,
       consultation_amount: newConsultation.consultation_amount,
       memo: newConsultation.memo || '',
-      patient_id: patientId
+      patient_id: questionnaireAnswerId
     };
     
     setConsultations(prev => [newConsultationRecord, ...prev]);
@@ -359,6 +429,27 @@ export const ConsultationDetail = () => {
     }
   };
 
+  const handleSave = async () => {
+    try {
+      // 저장 직전에 데이터 변환
+      const saveData = {
+        ...formData,
+        questionnaireAnswerId: parseInt(questionnaireAnswerId),
+        consultResult: formData.consultResult?.value,
+        consultantId: formData.consultantId?.value,
+        diagnosisDentistId: formData.diagnosisDentistId?.value,
+        patientType: newConsultation.is_new_patient ? 1 : 2  // 신환: 1, 구환: 2
+      };
+
+      await saveConsultation(saveData);
+      alert('상담 기록이 저장되었습니다.');
+      window.location.reload();  // 페이지 새로고침
+    } catch (error) {
+      console.error('Error saving consultation:', error);
+      alert('상담 기록 저장에 실패했습니다.');
+    }
+  };
+
   if (isLoading) {
     return <FullLoading />;
   }
@@ -412,7 +503,7 @@ export const ConsultationDetail = () => {
                 className="grid-cell text-center" 
               />
               <GridColumn 
-                field="consultation_date" 
+                field="created" 
                 title="상담일자" 
                 width="120px"
                 headerClassName="grid-header-cell"
@@ -421,36 +512,36 @@ export const ConsultationDetail = () => {
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <i className="k-icon k-i-calendar" style={{ marginRight: '5px', color: '#3498db' }}></i>
-                      {formatDate(dataItem.consultation_date)}
+                      {formatDate(dataItem.created)}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="doctor" title="진단원장" width="100px" 
+              <GridColumn field="diagnosisDentistName" title="진단원장" width="100px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <i className="k-icon k-i-user" style={{ marginRight: '5px', color: '#2c3e50' }}></i>
-                      {dataItem.doctor}
+                      {dataItem.diagnosisDentistName}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="consultant" title="상담자" width="100px" 
+              <GridColumn field="consultantName" title="상담자" width="100px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <i className="k-icon k-i-user-female" style={{ marginRight: '5px', color: '#9b59b6' }}></i>
-                      {dataItem.consultant}
+                      {dataItem.consultantName}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="result" title="상담결과" width="120px" 
+              <GridColumn field="consultResult" title="상담결과" width="120px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
@@ -461,44 +552,45 @@ export const ConsultationDetail = () => {
                       fontSize: '0.9rem',
                       color: 'white',
                       backgroundColor: 
-                        dataItem.result === '전체동의' ? '#27ae60' : 
-                        dataItem.result === '부분동의' ? '#f39c12' : '#e74c3c'
+                        dataItem.consultResult === 1 ? '#27ae60' : 
+                        dataItem.consultResult === 2 ? '#f39c12' : '#e74c3c'
                     }}>
-                      {dataItem.result}
+                      {dataItem.consultResult === 1 ? '전체동의' : 
+                       dataItem.consultResult === 2 ? '부분동의' : '미동의'}
                     </span>
                   </td>
                 )}
               />
               <GridColumn 
-                field="diagnosis_amount" 
+                field="diagnosisAmount" 
                 title="진단금액" 
                 width="120px"
                 headerClassName="grid-header-cell"
                 className="grid-cell text-end" 
                 cell={({ dataItem }) => (
                   <td style={{ textAlign: 'right', fontWeight: '500' }}>
-                    {formatCurrency(dataItem.diagnosis_amount)}
+                    {formatCurrency(dataItem.diagnosisAmount)}
                   </td>
                 )}
               />
               <GridColumn 
-                field="consultation_amount" 
+                field="agreedAmount" 
                 title="상담금액" 
                 width="120px"
                 headerClassName="grid-header-cell"
                 className="grid-cell text-end" 
                 cell={({ dataItem }) => (
                   <td style={{ textAlign: 'right', fontWeight: '500', color: '#2980b9' }}>
-                    {formatCurrency(dataItem.consultation_amount)}
+                    {formatCurrency(dataItem.agreedAmount)}
                   </td>
                 )}
               />
-              <GridColumn field="memo" title="상담메모" width="150px" 
+              <GridColumn field="consultMemo" title="상담메모" width="150px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
                   <td>
-                    {dataItem.memo ? (
+                    {dataItem.consultMemo ? (
                       <div style={{ 
                         maxHeight: '40px', 
                         overflow: 'hidden', 
@@ -508,7 +600,7 @@ export const ConsultationDetail = () => {
                         WebkitBoxOrient: 'vertical',
                         lineHeight: '1.3'
                       }}>
-                        {dataItem.memo}
+                        {dataItem.consultMemo}
                       </div>
                     ) : (
                       <span style={{ color: '#bbb', fontStyle: 'italic' }}>메모 없음</span>
@@ -623,16 +715,20 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>성별</label>
                   <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
-                    {patient?.gender === '남성' ? 
-                      <span style={{ color: '#3498db' }}><i className="k-icon k-i-user-male"></i> {patient?.gender}</span> : 
-                      <span style={{ color: '#e83e8c' }}><i className="k-icon k-i-user-female"></i> {patient?.gender}</span>}
+                    {patient?.gender === 1 ? 
+                      <span style={{ color: '#3498db' }}><i className="k-icon k-i-user-male"></i> 남성</span> : 
+                      <span style={{ color: '#e83e8c' }}><i className="k-icon k-i-user-female"></i> 여성</span>}
                   </div>
                 </div>
               </div>
               <div className="col-md-2">
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>나이</label>
-                  <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>{patient?.age}세</div>
+                  <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
+                    {patient?.birthday ? 
+                      new Date().getFullYear() - new Date(patient.birthday).getFullYear() + '세' : 
+                      '-'}
+                  </div>
                 </div>
               </div>
               <div className="col-md-5">
@@ -640,7 +736,7 @@ export const ConsultationDetail = () => {
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>전화번호</label>
                   <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
                     <i className="k-icon k-i-phone" style={{ marginRight: '5px', color: '#27ae60' }}></i>
-                    {patient?.phone_number || '-'}
+                    {patient?.phoneNumber || '-'}
                   </div>
                 </div>
               </div>
@@ -653,7 +749,7 @@ export const ConsultationDetail = () => {
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>생년월일</label>
                   <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
                     <i className="k-icon k-i-calendar" style={{ marginRight: '5px', color: '#f39c12' }}></i>
-                    {formatDate(patient?.birth_date) || '-'}
+                    {formatDate(new Date(patient?.birthday)) || '-'}
                   </div>
                 </div>
               </div>
@@ -661,7 +757,7 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>등록일</label>
                   <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {formatDate(patient?.created_at || patient?.registration_date) || '-'}
+                    {formatDate(new Date(patient?.created)) || '-'}
                   </div>
                 </div>
               </div>
@@ -669,7 +765,7 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>내원경로</label>
                   <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.referral_source || '-'}
+                    {patient?.answers?.find(a => a.id === 'q13')?.answer || '-'}
                   </div>
                 </div>
               </div>
@@ -677,7 +773,7 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>내원목적</label>
                   <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.visit_area || '-'}
+                    {patient?.answers?.find(a => a.id === 'q11')?.answer || '-'}
                   </div>
                 </div>
               </div>
@@ -689,8 +785,8 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>보험유무</label>
                   <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.has_insurance ? 
-                      <span style={{ color: '#27ae60' }}><i className="k-icon k-i-check-circle"></i> 가입{patient?.insurance_period ? `(${patient.insurance_period})` : ''}</span> : 
+                    {patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? 
+                      <span style={{ color: '#27ae60' }}><i className="k-icon k-i-check-circle"></i> 가입{patient?.answers?.find(a => a.id === 'q7')?.answer ? `(${patient.answers.find(a => a.id === 'q7').answer})` : ''}</span> : 
                       <span style={{ color: '#e74c3c' }}><i className="k-icon k-i-close-circle"></i> 미가입</span>}
                   </div>
                 </div>
@@ -699,18 +795,19 @@ export const ConsultationDetail = () => {
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px', display: 'flex', alignItems: 'center' }}>
                     <span>주의사항</span>
-                    {patient?.caution && <span style={{ marginLeft: '5px', padding: '1px 6px', backgroundColor: '#e74c3c', color: 'white', borderRadius: '10px', fontSize: '0.7rem' }}>중요</span>}
+                    {patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false && 
+                     <span style={{ marginLeft: '5px', padding: '1px 6px', backgroundColor: '#e74c3c', color: 'white', borderRadius: '10px', fontSize: '0.7rem' }}>중요</span>}
                   </label>
-                  <div style={{ fontSize: '1rem', color: patient?.caution ? '#e74c3c' : '#2c3e50', fontWeight: patient?.caution ? 'bold' : 'normal' }}>
-                    {patient?.caution || '없음'}
+                  <div style={{ fontSize: '1rem', color: patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false ? '#e74c3c' : '#2c3e50', fontWeight: patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false ? 'bold' : 'normal' }}>
+                    {patient?.answers?.find(a => a.id === 'q19')?.answer || '없음'}
                   </div>
                 </div>
               </div>
               <div className="col-md-6">
                 <div className="mb-1">
                   <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>메모</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50', backgroundColor: patient?.note ? '#f8f4e3' : 'transparent', padding: patient?.note ? '5px 8px' : '0', borderRadius: '4px' }}>
-                    {patient?.note || '없음'}
+                  <div style={{ fontSize: '1rem', color: '#2c3e50', backgroundColor: patient?.answers?.find(a => a.id === 'q27')?.answer ? '#f8f4e3' : 'transparent', padding: patient?.answers?.find(a => a.id === 'q27')?.answer ? '5px 8px' : '0', borderRadius: '4px' }}>
+                    {patient?.answers?.find(a => a.id === 'q27')?.answer || '없음'}
                   </div>
                 </div>
               </div>
@@ -764,9 +861,11 @@ export const ConsultationDetail = () => {
                   <div className="mb-3">
                     <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>진단원장</label>
                     <DropDownList
-                      data={doctorOptions}
-                      value={newConsultation.doctor}
-                      onChange={(e) => handleDropDownChange('doctor', e.target.value)}
+                      data={Array.isArray(dentists) ? dentists.map(d => ({ text: d.name, value: d.member_id })) : []}
+                      textField="text"
+                      dataItemKey="value"
+                      value={formData.diagnosisDentistId}
+                      onChange={(e) => handleDropDownChange('diagnosisDentistId', e.target.value)}
                       style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                       placeholder="선택하세요"
                     />
@@ -776,9 +875,11 @@ export const ConsultationDetail = () => {
                   <div className="mb-3">
                     <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담자</label>
                     <DropDownList
-                      data={consultantOptions}
-                      value={newConsultation.consultant}
-                      onChange={(e) => handleDropDownChange('consultant', e.target.value)}
+                      data={Array.isArray(consultants) ? consultants.map(c => ({ text: c.name, value: c.member_id })) : []}
+                      textField="text"
+                      dataItemKey="value"
+                      value={formData.consultantId}
+                      onChange={(e) => handleInputChange({ target: { name: 'consultantId', value: e.target.value } })}
                       style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                       placeholder="선택하세요"
                     />
@@ -799,15 +900,17 @@ export const ConsultationDetail = () => {
                     <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담결과</label>
                     <DropDownList
                       data={consultationResultOptions}
-                      value={newConsultation.result}
-                      onChange={(e) => handleDropDownChange('result', e.target.value)}
+                      textField="text"
+                      dataItemKey="value"
+                      value={formData.consultResult}
+                      onChange={(e) => handleInputChange({ target: { name: 'consultResult', value: e.target.value } })}
                       style={{ 
                         width: '100%', 
                         border: '1px solid #ddd', 
                         borderRadius: '4px', 
                         backgroundColor: 
-                          newConsultation.result === '전체동의' ? '#e8f8f0' : 
-                          newConsultation.result === '부분동의' ? '#fef5e7' : '#fdedec' 
+                          formData.consultResult === 1 ? '#e8f8f0' : 
+                          formData.consultResult === 2 ? '#fef5e7' : '#fdedec' 
                       }}
                     />
                   </div>
@@ -816,8 +919,8 @@ export const ConsultationDetail = () => {
                   <div className="mb-3">
                     <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>진단 금액</label>
                     <NumericTextBox
-                      value={newConsultation.diagnosis_amount}
-                      onChange={(e) => handleNumericChange('diagnosis_amount', e.target.value)}
+                      value={formData.diagnosisAmount}
+                      onChange={(e) => handleInputChange({ target: { name: 'diagnosisAmount', value: e.target.value } })}
                       format="n0"
                       style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                     />
@@ -827,8 +930,8 @@ export const ConsultationDetail = () => {
                   <div className="mb-3">
                     <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담 동의금액</label>
                     <NumericTextBox
-                      value={newConsultation.consultation_amount}
-                      onChange={(e) => handleNumericChange('consultation_amount', e.target.value)}
+                      value={formData.agreedAmount}
+                      onChange={(e) => handleInputChange({ target: { name: 'agreedAmount', value: e.target.value } })}
                       format="n0"
                       style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px', fontWeight: '500', color: '#2980b9' }}
                     />
@@ -848,8 +951,8 @@ export const ConsultationDetail = () => {
                 <div className="col-md-6">
                   <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>치료 계획 및 상세 사항</label>
                   <Input
-                    name="treatment_plan"
-                    value={newConsultation.treatment_plan}
+                    name="treatmentPlan"
+                    value={formData.treatmentPlan}
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
@@ -866,7 +969,7 @@ export const ConsultationDetail = () => {
                 
                 <div className="col-md-6">
                   <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>
-                    {newConsultation.result !== '전체동의' ? (
+                    {formData.consultResult !== 1 ? (
                       <span style={{ color: '#e74c3c', display: 'flex', alignItems: 'center' }}>
                         <i className="k-icon k-i-warning" style={{ marginRight: '5px' }}></i>
                         비동의 사유
@@ -874,8 +977,8 @@ export const ConsultationDetail = () => {
                     ) : '상담 메모'}
                   </label>
                   <Input
-                    name={newConsultation.result !== '전체동의' ? "disagreement_reason" : "memo"}
-                    value={newConsultation.result !== '전체동의' ? newConsultation.disagreement_reason : newConsultation.memo}
+                    name="consultMemo"
+                    value={formData.consultMemo}
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
@@ -885,9 +988,9 @@ export const ConsultationDetail = () => {
                       borderRadius: '4px',
                       padding: '8px 12px',
                       minHeight: '80px',
-                      backgroundColor: newConsultation.result !== '전체동의' ? '#fdedec' : 'white'
+                      backgroundColor: formData.consultResult !== 1 ? '#fdedec' : 'white'
                     }}
-                    placeholder={newConsultation.result !== '전체동의' ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
+                    placeholder={formData.consultResult !== 1 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
                   />
                 </div>
               </div>
@@ -899,7 +1002,7 @@ export const ConsultationDetail = () => {
                 icon="save"
                 size="large"
                 themeColor="primary"
-                onClick={handleSaveConsultation}
+                onClick={handleSave}
                 style={{ 
                   fontSize: '1rem', 
                   padding: '10px 24px', 
@@ -945,8 +1048,8 @@ export const ConsultationDetail = () => {
                         <div className="col-2 me-2">
                           <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>1차 연락일</label>
                           <DatePicker
-                            value={newConsultation.first_contact_date}
-                            onChange={(e) => handleDateChange('first_contact_date', e.value)}
+                            value={formData.firstContactDate}
+                            onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
                             format="yyyy. MM. dd."
                             style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                             placeholder="연도. 월. 일."
@@ -956,16 +1059,18 @@ export const ConsultationDetail = () => {
                           <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>1차 연락방법</label>
                           <DropDownList
                             data={contactMethodOptions}
-                            value={newConsultation.first_contact_method}
-                            onChange={(e) => handleDropDownChange('first_contact_method', e.target.value)}
+                            textField="text"
+                            dataItemKey="value"
+                            value={formData.firstContactMethod}
+                            onChange={(e) => handleInputChange({ target: { name: 'firstContactMethod', value: e.target.value } })}
                             style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                           />
                         </div>
                         <div className="col-5 me-2">
                           <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
                           <Input
-                            name="first_contact_memo"
-                            value={newConsultation.first_contact_memo || ''}
+                            name="firstContactMemo"
+                            value={formData.firstContactMemo}
                             onChange={handleInputChange}
                             style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                             placeholder="연락 내용을 간략히 입력하세요"
@@ -992,8 +1097,8 @@ export const ConsultationDetail = () => {
                           <div className="col-2 me-2">
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>2차 연락일</label>
                             <DatePicker
-                              value={newConsultation.second_contact_date}
-                              onChange={(e) => handleDateChange('second_contact_date', e.value)}
+                              value={formData.secondContactDate}
+                              onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
                               format="yyyy. MM. dd."
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                               placeholder="연도. 월. 일."
@@ -1003,16 +1108,18 @@ export const ConsultationDetail = () => {
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>2차 연락방법</label>
                             <DropDownList
                               data={contactMethodOptions}
-                              value={newConsultation.second_contact_method}
-                              onChange={(e) => handleDropDownChange('second_contact_method', e.target.value)}
+                              textField="text"
+                              dataItemKey="value"
+                              value={formData.secondContactMethod}
+                              onChange={(e) => handleInputChange({ target: { name: 'secondContactMethod', value: e.target.value } })}
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                             />
                           </div>
                           <div className="col-5 me-2">
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
                             <Input
-                              name="second_contact_memo"
-                              value={newConsultation.second_contact_memo || ''}
+                              name="secondContactMemo"
+                              value={formData.secondContactMemo}
                               onChange={handleInputChange}
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                               placeholder="연락 내용을 간략히 입력하세요"
@@ -1040,8 +1147,8 @@ export const ConsultationDetail = () => {
                           <div className="col-2 me-2">
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>3차 연락일</label>
                             <DatePicker
-                              value={newConsultation.third_contact_date}
-                              onChange={(e) => handleDateChange('third_contact_date', e.value)}
+                              value={formData.thirdContactDate}
+                              onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
                               format="yyyy. MM. dd."
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                               placeholder="연도. 월. 일."
@@ -1051,16 +1158,18 @@ export const ConsultationDetail = () => {
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>3차 연락방법</label>
                             <DropDownList
                               data={contactMethodOptions}
-                              value={newConsultation.third_contact_method}
-                              onChange={(e) => handleDropDownChange('third_contact_method', e.target.value)}
+                              textField="text"
+                              dataItemKey="value"
+                              value={formData.thirdContactMethod}
+                              onChange={(e) => handleInputChange({ target: { name: 'thirdContactMethod', value: e.target.value } })}
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                             />
                           </div>
                           <div className="col-5 me-2">
                             <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
                             <Input
-                              name="third_contact_memo"
-                              value={newConsultation.third_contact_memo || ''}
+                              name="thirdContactMemo"
+                              value={formData.thirdContactMemo}
                               onChange={handleInputChange}
                               style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
                               placeholder="연락 내용을 간략히 입력하세요"
