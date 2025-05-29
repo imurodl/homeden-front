@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { Button } from '@progress/kendo-react-buttons';
-import { DatePicker } from '@progress/kendo-react-dateinputs';
-import { RadioButton, Checkbox } from '@progress/kendo-react-inputs';
-import { apiGet, apiPost } from 'libs/apis/api';
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { Button } from "@progress/kendo-react-buttons";
+import { DatePicker } from "@progress/kendo-react-dateinputs";
+import { RadioButton, Checkbox } from "@progress/kendo-react-inputs";
+import { apiGet, apiPost } from "libs/apis/api";
 
 function Questionnaire() {
   const { hospitalId, questionnaireId } = useParams();
@@ -16,9 +16,13 @@ function Questionnaire() {
   // 모든 문항을 flat하게 펼치기
   const getAllQuestions = (sections) => {
     if (!sections) return [];
-    return sections.reduce((acc, section) => (
-      acc.concat(section.questions.map(q => ({ ...q, sectionTitle: section.title })))
-    ), []);
+    return sections.reduce(
+      (acc, section) =>
+        acc.concat(
+          section.questions.map((q) => ({ ...q, sectionTitle: section.title }))
+        ),
+      []
+    );
   };
 
   useEffect(() => {
@@ -26,13 +30,17 @@ function Questionnaire() {
       try {
         setLoading(true);
         setError(null);
-        const response = await apiGet(`/v1/patient/questionnaire/${questionnaireId}/hospital/${hospitalId}`);
-        if (response.code === '0000' && response.data) {
+        const response = await apiGet(
+          `/v1/patient/questionnaire/${questionnaireId}/hospital/${hospitalId}`
+        );
+        if (response.code === "0000" && response.data) {
           const template = JSON.parse(response.data.template);
           template._hospitalName = response.data.hospital_name;
           setTemplate(template);
         } else {
-          throw new Error(response.message || '설문지를 불러오는데 실패했습니다.');
+          throw new Error(
+            response.message || "설문지를 불러오는데 실패했습니다."
+          );
         }
       } catch (err) {
         setError(err.message);
@@ -43,8 +51,16 @@ function Questionnaire() {
     if (hospitalId && questionnaireId) fetchTemplate();
   }, [hospitalId, questionnaireId]);
 
-  if (loading) return <div style={{textAlign:'center',padding:'40px'}}>로딩 중...</div>;
-  if (error) return <div style={{textAlign:'center',padding:'40px',color:'red'}}>{error}</div>;
+  if (loading)
+    return (
+      <div style={{ textAlign: "center", padding: "40px" }}>로딩 중...</div>
+    );
+  if (error)
+    return (
+      <div style={{ textAlign: "center", padding: "40px", color: "red" }}>
+        {error}
+      </div>
+    );
   if (!template) return null;
 
   const questions = getAllQuestions(template.sections);
@@ -54,13 +70,13 @@ function Questionnaire() {
   // 답변 핸들러
   const handleAnswer = (qid, value, type) => {
     let v = value;
-    if (type === 'date' && value instanceof Date) {
+    if (type === "date" && value instanceof Date) {
       const year = value.getFullYear();
-      const month = String(value.getMonth() + 1).padStart(2, '0');
-      const day = String(value.getDate()).padStart(2, '0');
+      const month = String(value.getMonth() + 1).padStart(2, "0");
+      const day = String(value.getDate()).padStart(2, "0");
       v = `${year}-${month}-${day}`;
     }
-    setAnswers(prev => ({ ...prev, [qid]: v }));
+    setAnswers((prev) => ({ ...prev, [qid]: v }));
   };
 
   // 필수 문항 체크
@@ -68,7 +84,7 @@ function Questionnaire() {
     if (!currentQuestion.required) return true;
     const v = answers[currentQuestion.id];
     if (Array.isArray(v)) return v.length > 0;
-    return v !== undefined && v !== '' && v !== null;
+    return v !== undefined && v !== "" && v !== null;
   };
 
   // 다음 문항
@@ -80,38 +96,45 @@ function Questionnaire() {
     }
   };
 
+  // 이전 문항
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+    }
+  };
+
   // 제출
   const handleSubmit = async () => {
     if (!isValid()) {
-      alert('필수 질문에 답변해주세요.');
+      alert("필수 질문에 답변해주세요.");
       return;
     }
     try {
       // name, birth_day, phone_number, gender 추출
-      const name = answers['q1'] || '';
-      const phone_number = answers['q2'] || '';
-      const birth_day = answers['q3'] || '';
-      const gender = answers['q4'] || '';
+      const name = answers["q1"] || "";
+      const phone_number = answers["q2"] || "";
+      const birth_day = answers["q3"] || "";
+      const gender = answers["q4"] || "";
       // 나머지 답변만 answers에 포함
       const filteredAnswers = { ...answers };
-      delete filteredAnswers['q1'];
-      delete filteredAnswers['q2'];
-      delete filteredAnswers['q3'];
-      delete filteredAnswers['q4'];
+      delete filteredAnswers["q1"];
+      delete filteredAnswers["q2"];
+      delete filteredAnswers["q3"];
+      delete filteredAnswers["q4"];
 
       // undefined 값을 공란으로 처리
-      Object.keys(filteredAnswers).forEach(key => {
+      Object.keys(filteredAnswers).forEach((key) => {
         if (filteredAnswers[key] === undefined) {
-          filteredAnswers[key] = '';
+          filteredAnswers[key] = "";
         }
       });
 
-      console.log('제출 데이터:', {
+      console.log("제출 데이터:", {
         name,
         birth_day,
         phone_number,
         gender,
-        answers: filteredAnswers
+        answers: filteredAnswers,
       });
 
       const response = await apiPost({
@@ -121,22 +144,22 @@ function Questionnaire() {
           birth_day: birth_day,
           phone_number: phone_number,
           gender: gender,
-          answers: filteredAnswers
-        }
+          answers: filteredAnswers,
+        },
       });
 
-      console.log('API 응답:', response);
+      console.log("API 응답:", response);
 
-      if (response.code === '0000') {
-        alert('답변이 성공적으로 제출되었습니다.');
+      if (response.code === "0000") {
+        alert("답변이 성공적으로 제출되었습니다.");
         // 입력값 초기화
         setAnswers({});
         setCurrentIndex(0);
       } else {
-        throw new Error(response.message || '답변 제출에 실패했습니다.');
+        throw new Error(response.message || "답변 제출에 실패했습니다.");
       }
     } catch (err) {
-      console.error('제출 오류:', err);
+      console.error("제출 오류:", err);
       setError(err.message);
     }
   };
@@ -144,14 +167,44 @@ function Questionnaire() {
   // 진행률 가로막대
   const percent = ((currentIndex + 1) / totalQuestions) * 100;
   const renderProgressBar = () => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
-      <span style={{ fontWeight: 600, fontSize: 15, minWidth: 48, textAlign: 'right' }}>
-        <span style={{ color: '#FF5A5F' }}>{currentIndex + 1}</span>
-        <span style={{ color: '#222' }}>/</span>
-        <span style={{ color: '#222' }}>{totalQuestions}</span>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        margin: "16px 0",
+      }}
+    >
+      <span
+        style={{
+          fontWeight: 600,
+          fontSize: 15,
+          minWidth: 48,
+          textAlign: "right",
+        }}
+      >
+        <span style={{ color: "#FF5A5F" }}>{currentIndex + 1}</span>
+        <span style={{ color: "#222" }}>/</span>
+        <span style={{ color: "#222" }}>{totalQuestions}</span>
       </span>
-      <div style={{ flex: 1, height: 8, background: '#F2CFCF', borderRadius: 4, overflow: 'hidden' }}>
-        <div style={{ width: `${percent}%`, height: '100%', background: '#FF5A5F', borderRadius: 4, transition: 'width 0.3s' }} />
+      <div
+        style={{
+          flex: 1,
+          height: 8,
+          background: "#F2CFCF",
+          borderRadius: 4,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            width: `${percent}%`,
+            height: "100%",
+            background: "#FF5A5F",
+            borderRadius: 4,
+            transition: "width 0.3s",
+          }}
+        />
       </div>
     </div>
   );
@@ -159,108 +212,108 @@ function Questionnaire() {
   // 문항별 입력/선택 렌더링
   function renderInput(q) {
     switch (q.type) {
-      case 'text':
+      case "text":
         return (
           <input
             type="text"
             style={{
-              width: '100%',
-              border: '1.5px solid #E0E0E0',
-              background: '#FAFAFA',
+              width: "100%",
+              border: "1.5px solid #E0E0E0",
+              background: "#FAFAFA",
               borderRadius: 12,
-              padding: '16px',
+              padding: "16px",
               fontSize: 16,
               marginBottom: 8,
-              color: '#222',
-              outline: 'none',
-              boxSizing: 'border-box',
-              fontWeight: 500
+              color: "#222",
+              outline: "none",
+              boxSizing: "border-box",
+              fontWeight: 500,
             }}
             placeholder={q.label}
-            value={answers[q.id] || ''}
-            onChange={e => handleAnswer(q.id, e.target.value, q.type)}
+            value={answers[q.id] || ""}
+            onChange={(e) => handleAnswer(q.id, e.target.value, q.type)}
           />
         );
-      case 'phone':
+      case "phone":
         return (
           <input
             type="tel"
             style={{
-              width: '100%',
-              border: '1.5px solid #E0E0E0',
-              background: '#FAFAFA',
+              width: "100%",
+              border: "1.5px solid #E0E0E0",
+              background: "#FAFAFA",
               borderRadius: 12,
-              padding: '16px',
+              padding: "16px",
               fontSize: 16,
               marginBottom: 8,
-              color: '#222',
-              outline: 'none',
-              boxSizing: 'border-box',
-              fontWeight: 500
+              color: "#222",
+              outline: "none",
+              boxSizing: "border-box",
+              fontWeight: 500,
             }}
             placeholder={q.label}
-            value={answers[q.id] || ''}
-            onChange={e => handleAnswer(q.id, e.target.value, q.type)}
+            value={answers[q.id] || ""}
+            onChange={(e) => handleAnswer(q.id, e.target.value, q.type)}
           />
         );
-      case 'date':
+      case "date":
         return (
           <DatePicker
-            style={{ borderRadius: 12, marginBottom: 8, width: '100%' }}
+            style={{ borderRadius: 12, marginBottom: 8, width: "100%" }}
             value={answers[q.id] ? new Date(answers[q.id]) : null}
-            onChange={e => handleAnswer(q.id, e.value, q.type)}
+            onChange={(e) => handleAnswer(q.id, e.value, q.type)}
             format="yyyy-MM-dd"
           />
         );
-      case 'textarea':
+      case "textarea":
         return (
           <textarea
             style={{
-              width: '100%',
-              border: '1.5px solid #E0E0E0',
-              background: '#FAFAFA',
+              width: "100%",
+              border: "1.5px solid #E0E0E0",
+              background: "#FAFAFA",
               borderRadius: 12,
-              padding: '16px',
+              padding: "16px",
               fontSize: 16,
               marginBottom: 8,
-              color: '#222',
-              outline: 'none',
-              boxSizing: 'border-box',
+              color: "#222",
+              outline: "none",
+              boxSizing: "border-box",
               fontWeight: 500,
-              resize: 'vertical',
-              minHeight: 80
+              resize: "vertical",
+              minHeight: 80,
             }}
             placeholder={q.label}
-            value={answers[q.id] || ''}
-            onChange={e => handleAnswer(q.id, e.target.value, q.type)}
+            value={answers[q.id] || ""}
+            onChange={(e) => handleAnswer(q.id, e.target.value, q.type)}
           />
         );
-      case 'radio':
+      case "radio":
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {q.options.map(opt => (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {q.options.map((opt) => (
               <label
                 key={opt.value}
                 style={{
-                  border: '1.5px solid',
-                  borderColor: answers[q.id] === opt.value ? '#FF5A5F' : '#eee',
+                  border: "1.5px solid",
+                  borderColor: answers[q.id] === opt.value ? "#FF5A5F" : "#eee",
                   borderRadius: 12,
-                  padding: '16px 12px',
-                  background: answers[q.id] === opt.value ? '#FFF0F0' : '#fff',
+                  padding: "16px 12px",
+                  background: answers[q.id] === opt.value ? "#FFF0F0" : "#fff",
                   fontWeight: 500,
                   fontSize: 16,
-                  color: '#505966',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center'
+                  color: "#505966",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
                 }}
               >
                 <RadioButton
                   name={q.id}
                   value={opt.value}
                   checked={answers[q.id] === opt.value}
-                  onChange={e => handleAnswer(q.id, e.value, q.type)}
+                  onChange={(e) => handleAnswer(q.id, e.value, q.type)}
                   style={{ marginRight: 8 }}
                 />
                 {opt.label}
@@ -268,34 +321,38 @@ function Questionnaire() {
             ))}
           </div>
         );
-      case 'checkbox':
+      case "checkbox":
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {q.options.map(opt => (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {q.options.map((opt) => (
               <label
                 key={opt.value}
                 style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  border: '1.5px solid',
-                  borderColor: (answers[q.id] || []).includes(opt.value) ? '#FF5A5F' : '#eee',
+                  display: "flex",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  border: "1.5px solid",
+                  borderColor: (answers[q.id] || []).includes(opt.value)
+                    ? "#FF5A5F"
+                    : "#eee",
                   borderRadius: 12,
-                  padding: '16px 12px',
-                  background: (answers[q.id] || []).includes(opt.value) ? '#FFF0F0' : '#fff',
+                  padding: "16px 12px",
+                  background: (answers[q.id] || []).includes(opt.value)
+                    ? "#FFF0F0"
+                    : "#fff",
                   fontWeight: 500,
                   fontSize: 16,
-                  color: '#505966',
-                  cursor: 'pointer'
+                  color: "#505966",
+                  cursor: "pointer",
                 }}
               >
                 <Checkbox
                   checked={(answers[q.id] || []).includes(opt.value)}
-                  onChange={e => {
+                  onChange={(e) => {
                     const arr = answers[q.id] || [];
                     const next = e.value
                       ? [...arr, opt.value]
-                      : arr.filter(v => v !== opt.value);
+                      : arr.filter((v) => v !== opt.value);
                     handleAnswer(q.id, next, q.type);
                   }}
                   style={{ marginRight: 8 }}
@@ -311,70 +368,112 @@ function Questionnaire() {
   }
 
   return (
-    <div style={{ maxWidth: 420, margin: '0 auto', padding: 24 }}>
+    <div style={{ maxWidth: 420, margin: "0 auto", padding: 24 }}>
       {/* 진행률 및 타이틀/설명 */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontWeight: 700, fontSize: 20, color: '#222', textAlign: 'center', marginBottom: 4 }}>
+        <div
+          style={{
+            fontWeight: 700,
+            fontSize: 20,
+            color: "#222",
+            textAlign: "center",
+            marginBottom: 4,
+          }}
+        >
           {template._hospitalName} {template.title}
         </div>
         {renderProgressBar()}
       </div>
       {/* 문항 */}
-      <div style={{ margin: '32px 0 24px 0' }}>
+      <div style={{ margin: "32px 0 24px 0" }}>
         {currentQuestion.sectionTitle && (
-          <div style={{
-            display: 'inline-block',
-            background: '#F6F7F9',
-            color: '#6B7684',
-            fontSize: 13,
-            fontWeight: 500,
-            padding: '6px 16px',
-            borderRadius: 8,
-            textAlign: 'center',
-            marginBottom: 12
-          }}>
+          <div
+            style={{
+              display: "inline-block",
+              background: "#F6F7F9",
+              color: "#6B7684",
+              fontSize: 13,
+              fontWeight: 500,
+              padding: "6px 16px",
+              borderRadius: 8,
+              textAlign: "center",
+              marginBottom: 12,
+            }}
+          >
             {currentQuestion.sectionTitle}
           </div>
         )}
-        <div style={{
-          fontFamily: 'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif',
-          fontWeight: 600,
-          fontSize: 21,
-          color: '#313E47',
-          letterSpacing: '-0.02em',
-          lineHeight: 1.4,
-          marginBottom: 16
-        }}>
-          {currentQuestion.required && <span style={{ color: '#FF5A5F', marginRight: 4 }}>*</span>}
+        <div
+          style={{
+            fontFamily:
+              'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif',
+            fontWeight: 600,
+            fontSize: 21,
+            color: "#313E47",
+            letterSpacing: "-0.02em",
+            lineHeight: 1.4,
+            marginBottom: 16,
+          }}
+        >
+          {currentQuestion.required && (
+            <span style={{ color: "#FF5A5F", marginRight: 4 }}>*</span>
+          )}
           {currentQuestion.label}
         </div>
         {renderInput(currentQuestion)}
       </div>
       {/* 다음/제출 버튼 */}
-      <Button
-        themeColor="primary"
-        size="large"
-        style={{
-          width: '100%',
-          borderRadius: 12,
-          background: isValid() ? '#FF5A5F' : '#F2CFCF',
-          color: isValid() ? '#fff' : '#aaa',
-          fontWeight: 700,
-          fontSize: 16,
-          paddingTop: 16,
-          paddingBottom: 16,
-          boxShadow: 'none',
-          outline: 'none',
-          border: 'none'
-        }}
-        disabled={!isValid()}
-        onClick={handleNext}
-        onFocus={e => e.target.style.boxShadow = 'none'}
-        onBlur={e => e.target.style.boxShadow = 'none'}
-        onMouseDown={e => e.target.style.boxShadow = 'none'}
-      >
-        {currentIndex === totalQuestions - 1 ? '제출하기' : '다음'}
-      </Button>
+      <div style={{ display: "flex", gap: 12 }}>
+        {currentIndex > 0 && (
+          <Button
+            themeColor="secondary"
+            size="large"
+            style={{
+              flex: 1,
+              borderRadius: 12,
+              background: "#F6F7F9",
+              color: "#6B7684",
+              fontWeight: 700,
+              fontSize: 16,
+              paddingTop: 16,
+              paddingBottom: 16,
+              boxShadow: "none",
+              outline: "none",
+              border: "none",
+            }}
+            onClick={handlePrev}
+            onFocus={(e) => (e.target.style.boxShadow = "none")}
+            onBlur={(e) => (e.target.style.boxShadow = "none")}
+            onMouseDown={(e) => (e.target.style.boxShadow = "none")}
+          >
+            이전
+          </Button>
+        )}
+        <Button
+          themeColor="primary"
+          size="large"
+          style={{
+            flex: 1,
+            borderRadius: 12,
+            background: isValid() ? "#FF5A5F" : "#F2CFCF",
+            color: isValid() ? "#fff" : "#aaa",
+            fontWeight: 700,
+            fontSize: 16,
+            paddingTop: 16,
+            paddingBottom: 16,
+            boxShadow: "none",
+            outline: "none",
+            border: "none",
+          }}
+          disabled={!isValid()}
+          onClick={handleNext}
+          onFocus={(e) => (e.target.style.boxShadow = "none")}
+          onBlur={(e) => (e.target.style.boxShadow = "none")}
+          onMouseDown={(e) => (e.target.style.boxShadow = "none")}
+        >
+          {currentIndex === totalQuestions - 1 ? "제출하기" : "다음"}
+        </Button>
+      </div>
     </div>
   );
 }
