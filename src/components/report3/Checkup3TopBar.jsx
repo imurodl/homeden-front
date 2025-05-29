@@ -112,7 +112,7 @@ export const Checkup3TopBar = (props) => {
               },
               {
                 question: "긴급 연락처 번호",
-                answer: data.answers.find((a) => a.id === "q11")?.answer,
+                answer: data.answers.find((a) => a.id === "q29")?.answer,
               },
             ],
           },
