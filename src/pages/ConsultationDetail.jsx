@@ -556,14 +556,6 @@ export const ConsultationDetail = () => {
                 <i className="k-icon k-i-table" style={{ marginRight: '8px', color: '#2980b9' }}></i>
                 상담 기록 내역
               </h3>
-              <span style={{ 
-                backgroundColor: '#3498db', 
-                color: 'white', 
-                padding: '4px 12px', 
-                borderRadius: '20px', 
-                fontSize: '0.85rem', 
-                fontWeight: '500'
-              }}>진행중</span>
             </div>
           </CardTitle>
           <CardBody style={{ padding: '0 20px 20px 20px' }}>

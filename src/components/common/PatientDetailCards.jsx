@@ -88,32 +88,12 @@ export const PatientDetailCards = ({ patient }) => {
               <div>{patient.referral_source}</div>
             </div>
             <div style={{ display: 'flex', marginBottom: '8px' }}>
-              <div style={{ minWidth: '80px', fontWeight: 'bold' }}>내원여부:</div>
-              <div>{patient.has_visit ? '내원' : '비내원'}</div>
-            </div>
-            <div style={{ display: 'flex', marginBottom: '8px' }}>
-              <div style={{ minWidth: '80px', fontWeight: 'bold' }}>내원횟수:</div>
-              <div>{patient.visit_count}회</div>
-            </div>
-            <div style={{ display: 'flex', marginBottom: '8px' }}>
-              <div style={{ minWidth: '80px', fontWeight: 'bold' }}>최근내원일:</div>
-              <div>{patient.visit_date.toLocaleDateString('ko-KR')}</div>
-            </div>
-            <div style={{ display: 'flex', marginBottom: '8px' }}>
               <div style={{ minWidth: '80px', fontWeight: 'bold' }}>내원목적:</div>
               <div>{patient.visit_purpose}</div>
             </div>
             <div style={{ display: 'flex', marginBottom: '8px' }}>
               <div style={{ minWidth: '80px', fontWeight: 'bold' }}>불편부위:</div>
               <div>{patient.visit_area}</div>
-            </div>
-            <div style={{ display: 'flex', marginBottom: '8px' }}>
-              <div style={{ minWidth: '80px', fontWeight: 'bold' }}>상담결과:</div>
-              <div>{patient.consultation_result || '-'}</div>
-            </div>
-            <div style={{ display: 'flex', marginBottom: '8px' }}>
-              <div style={{ minWidth: '80px', fontWeight: 'bold' }}>치료상태:</div>
-              <div>{patient.treatment_status || '-'}</div>
             </div>
           </div>
         </CardBody>
@@ -186,16 +166,8 @@ export const PatientDetailCards = ({ patient }) => {
                   <div>{patient.insurance_company}</div>
                 </div>
                 <div style={{ display: 'flex', marginBottom: '8px' }}>
-                  <div style={{ minWidth: '80px', fontWeight: 'bold' }}>보험번호:</div>
-                  <div>{patient.insurance_number}</div>
-                </div>
-                <div style={{ display: 'flex', marginBottom: '8px' }}>
                   <div style={{ minWidth: '80px', fontWeight: 'bold' }}>보험기간:</div>
                   <div>{patient.insurance_period}</div>
-                </div>
-                <div style={{ display: 'flex', marginBottom: '8px' }}>
-                  <div style={{ minWidth: '80px', fontWeight: 'bold' }}>만료일:</div>
-                  <div>{patient.insurance_expiry?.toLocaleDateString('ko-KR')}</div>
                 </div>
               </>
             )}

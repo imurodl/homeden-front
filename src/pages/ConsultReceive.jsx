@@ -139,28 +139,19 @@ export const ConsultReceive = () => {
               consultation_result: patient.consultResult === 1 ? '전체동의' : 
                                  patient.consultResult === 2 ? '부분동의' : 
                                  patient.consultResult === 3 ? '미동의' : '',
-              treatment_status: patient.consultStatus === 1 ? '치료대기' :
-                              patient.consultStatus === 2 ? '치료중' :
-                              patient.consultStatus === 3 ? '치료종결' :
-                              patient.consultStatus === 4 ? '치료중단' :
-                              patient.consultStatus === 5 ? '환불' : '',
               has_consultation: !!patient.consultantId,
               consultation_id: patient.consultantId,
               // 추가 세부 정보
               address: patient.answers.find(a => a.id === 'q5')?.answer || '',
               email: patient.answers.find(a => a.id === 'q28')?.answer || '',
-              emergency_contact: patient.answers.find(a => a.id === 'q10')?.answer || '',
-              visit_count: 0,
-              visit_date: new Date(patient.created),
+              emergency_contact: patient.answers.find(a => a.id === 'q29')?.answer || '',
               visit_purpose: patient.answers.find(a => a.id === 'q11')?.answer || '',
               allergies: patient.answers.find(a => a.id === 'q20')?.answer?.[0] || '없음',
               medical_history: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '없음',
               medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
               pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
               smoking: patient.answers.find(a => a.id === 'q23')?.answer !== '비흡연',
-              insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || '',
-              insurance_number: '',
-              insurance_expiry: null,
+              insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || ''
             }));
             
             setPatients(transformedData);
