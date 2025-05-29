@@ -14,20 +14,36 @@
  * 멤버타입에 따라 가입 단계 변경
  *-------------------------------------------------------------------------------------------
  */
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { logoUrl } from 'data/defineDatas';
-import { useInView } from 'react-intersection-observer';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { logoUrl } from "data/defineDatas";
+import { useInView } from "react-intersection-observer";
+import homeImage from "assets/home.png";
 
 export const Home = () => {
   const navigate = useNavigate();
-  
+
   // 인터섹션 옵저버 설정으로 스크롤 애니메이션 효과 구현
-  const { ref: heroRef, inView: heroInView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const { ref: featureRef1, inView: feature1InView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const { ref: featureRef2, inView: feature2InView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const { ref: featureRef3, inView: feature3InView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const { ref: ctaRef, inView: ctaInView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const { ref: heroRef, inView: heroInView } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
+  const { ref: featureRef1, inView: feature1InView } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
+  const { ref: featureRef2, inView: feature2InView } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
+  const { ref: featureRef3, inView: feature3InView } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
+  const { ref: ctaRef, inView: ctaInView } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
 
   return (
     <div className="home-container">
@@ -37,25 +53,46 @@ export const Home = () => {
           <img src={logoUrl} alt="홈덴 로고" />
         </div>
         <div className="navbar-links">
-          <button className="btn-login" onClick={() => navigate('/signin')}>로그인</button>
-          <button className="btn-signup" onClick={() => navigate('/signup')}>신규가입</button>
+          <button className="btn-login" onClick={() => navigate("/signin")}>
+            로그인
+          </button>
+          <button className="btn-signup" onClick={() => navigate("/signup")}>
+            신규가입
+          </button>
         </div>
       </nav>
 
       {/* 히어로 섹션 */}
-      <section ref={heroRef} className={`hero-section ${heroInView ? 'fade-in' : ''}`}>
+      <section
+        ref={heroRef}
+        className={`hero-section ${heroInView ? "fade-in" : ""}`}
+        style={{
+          backgroundImage: `url(${homeImage})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
         <div className="hero-content">
           <h1>단골치과와 환자를 잇다</h1>
-          <p className="hero-subtitle">미소가 아름다운 건강한 삶을 위한 현명한 선택</p>
+          <p className="hero-subtitle">
+            미소가 아름다운 건강한 삶을 위한 현명한 선택
+          </p>
           <div className="hero-cta">
-            <button className="btn-primary" onClick={() => navigate('/signup')}>시작하기</button>
-            <button className="btn-secondary" onClick={() => {
-              document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
-            }}>더 알아보기</button>
+            <button className="btn-primary" onClick={() => navigate("/signup")}>
+              시작하기
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={() => {
+                document
+                  .getElementById("features")
+                  .scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              더 알아보기
+            </button>
           </div>
-        </div>
-        <div className="hero-graphic">
-          <div className="hero-shape"></div>
         </div>
       </section>
 
@@ -65,58 +102,76 @@ export const Home = () => {
           <h2>HomeDen의 특별한 기능</h2>
           <p>디지털 솔루션으로 치과 건강 관리의 새 시대를 열어갑니다</p>
         </div>
-        
+
         {/* 특징 1 */}
-        <div 
-          ref={featureRef1} 
-          className={`feature-card ${feature1InView ? 'slide-in-right' : ''}`}
+        <div
+          ref={featureRef1}
+          className={`feature-card ${feature1InView ? "slide-in-right" : ""}`}
         >
           <div className="feature-image">
-            <img 
-              src={`${process.env.PUBLIC_URL}/front_resource/background/intro2.jpeg`} 
-              alt="AI 구강검진" 
+            <img
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro2.jpeg`}
+              alt="AI 구강검진"
             />
           </div>
           <div className="feature-content">
             <h2>AI로 간편해진 비대면 구강검진</h2>
-            <p className="feature-highlight">한 번의 촬영으로 간편하고 정확하게.</p>
-            <p>홈덴의 AI 구강 검진과 치과 전문의 이중 검진으로 빠르고 신뢰할 수 있는 비대면 진료를 경험하세요.</p>
-            <p className="feature-note">(서비스: 국가구강검진 & 비대면 정기검진)</p>
+            <p className="feature-highlight">
+              한 번의 촬영으로 간편하고 정확하게.
+            </p>
+            <p>
+              홈덴의 AI 구강 검진과 치과 전문의 이중 검진으로 빠르고 신뢰할 수
+              있는 비대면 진료를 경험하세요.
+            </p>
+            <p className="feature-note">
+              (서비스: 국가구강검진 & 비대면 정기검진)
+            </p>
           </div>
         </div>
 
         {/* 특징 2 */}
-        <div 
-          ref={featureRef2} 
-          className={`feature-card reverse ${feature2InView ? 'slide-in-left' : ''}`}
+        <div
+          ref={featureRef2}
+          className={`feature-card reverse ${
+            feature2InView ? "slide-in-left" : ""
+          }`}
         >
           <div className="feature-content">
             <h2>공정하고 착한 치과 플랫폼</h2>
-            <p>홈덴은 과도한 홍보 경쟁 대신 <span className="feature-highlight">좋은 진료와 체계적인 관리</span>로 인정받는 동네치과를 공정하게 소개합니다.</p>
+            <p>
+              홈덴은 과도한 홍보 경쟁 대신{" "}
+              <span className="feature-highlight">
+                좋은 진료와 체계적인 관리
+              </span>
+              로 인정받는 동네치과를 공정하게 소개합니다.
+            </p>
             <p>단골 환자와의 신뢰를 쌓고, 지속 가능한 성장을 함께하세요.</p>
           </div>
           <div className="feature-image">
-            <img 
-              src={`${process.env.PUBLIC_URL}/front_resource/background/intro3.jpeg`} 
-              alt="공정한 치과 플랫폼" 
+            <img
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro3.jpeg`}
+              alt="공정한 치과 플랫폼"
             />
           </div>
         </div>
 
         {/* 특징 3 */}
-        <div 
-          ref={featureRef3} 
-          className={`feature-card ${feature3InView ? 'slide-in-right' : ''}`}
+        <div
+          ref={featureRef3}
+          className={`feature-card ${feature3InView ? "slide-in-right" : ""}`}
         >
           <div className="feature-image">
-            <img 
-              src={`${process.env.PUBLIC_URL}/front_resource/background/intro4.jpeg`} 
-              alt="디지털 소통" 
+            <img
+              src={`${process.env.PUBLIC_URL}/front_resource/background/intro4.jpeg`}
+              alt="디지털 소통"
             />
           </div>
           <div className="feature-content">
             <h2>디지털화로 편리한 소통과 관리</h2>
-            <p>검진부터 상담, 치료계획, 문서 발송까지 모든 과정을 디지털로 통합하여 병원 업무를 간소화하고 환자와의 실시간 소통을 지원합니다.</p>
+            <p>
+              검진부터 상담, 치료계획, 문서 발송까지 모든 과정을 디지털로
+              통합하여 병원 업무를 간소화하고 환자와의 실시간 소통을 지원합니다.
+            </p>
             <p>환자의 만족도를 높이고, 꾸준한 재방문을 유도할 수 있습니다.</p>
           </div>
         </div>
@@ -139,18 +194,21 @@ export const Home = () => {
           </div>
         </div>
       </section>
-      
+
       {/* CTA 섹션 */}
-      <section ref={ctaRef} className={`cta-section ${ctaInView ? 'fade-in' : ''}`}>
+      <section
+        ref={ctaRef}
+        className={`cta-section ${ctaInView ? "fade-in" : ""}`}
+      >
         <div className="cta-content">
           <h2>지금 HomeDen과 함께 시작하세요</h2>
           <p>더 나은 치과 경험을 위한 첫 걸음입니다</p>
-          <button className="btn-primary" onClick={() => navigate('/signup')}>
+          <button className="btn-primary" onClick={() => navigate("/signup")}>
             무료로 시작하기
           </button>
         </div>
       </section>
-      
+
       {/* 푸터 영역 */}
       <footer className="footer">
         <div className="footer-content">
@@ -191,7 +249,8 @@ export const Home = () => {
       <style jsx="true">{`
         /* 기본 스타일 및 리셋 */
         .home-container {
-          font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-family: "Pretendard", -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, sans-serif;
           color: #333;
           margin: 0;
           padding: 0;
@@ -221,7 +280,8 @@ export const Home = () => {
           gap: 1rem;
         }
 
-        .btn-login, .btn-signup {
+        .btn-login,
+        .btn-signup {
           border: none;
           padding: 0.6rem 1.2rem;
           border-radius: 0.5rem;
@@ -233,8 +293,8 @@ export const Home = () => {
 
         .btn-login {
           background-color: transparent;
-          color: #5B6DCD;
-          border: 1px solid #5B6DCD;
+          color: #5b6dcd;
+          border: 1px solid #5b6dcd;
         }
 
         .btn-login:hover {
@@ -242,31 +302,40 @@ export const Home = () => {
         }
 
         .btn-signup {
-          background-color: #5B6DCD;
+          background-color: #5b6dcd;
           color: white;
         }
 
         .btn-signup:hover {
-          background-color: #4A5BB8;
+          background-color: #4a5bb8;
         }
 
         /* 히어로 섹션 */
         .hero-section {
-          display: flex;
+          position: relative;
           height: calc(100vh - 4.5rem);
           min-height: 600px;
-          position: relative;
-          overflow: hidden;
-          padding: 0 5%;
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          padding: 0 10%;
+        }
+
+        .hero-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(255, 255, 255, 0.8);
+          backdrop-filter: blur(2px);
         }
 
         .hero-content {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          z-index: 2;
-          max-width: 600px;
+          position: relative;
+          z-index: 3;
+          text-align: left;
+          max-width: 1500px;
           opacity: 0;
           transform: translateY(20px);
           transition: opacity 1s ease, transform 1s ease;
@@ -281,9 +350,9 @@ export const Home = () => {
           font-size: 3.5rem;
           font-weight: 700;
           margin-bottom: 1.5rem;
-          color: #2D3142;
+          color: #2d3142;
           line-height: 1.2;
-          background: linear-gradient(135deg, #5B6DCD 0%, #56CCF2 100%);
+          background: linear-gradient(135deg, #5b6dcd 0%, #56ccf2 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -300,9 +369,11 @@ export const Home = () => {
         .hero-cta {
           display: flex;
           gap: 1rem;
+          justify-content: flex-start;
         }
 
-        .btn-primary, .btn-secondary {
+        .btn-primary,
+        .btn-secondary {
           padding: 0.8rem 1.8rem;
           border-radius: 0.5rem;
           font-weight: 600;
@@ -313,44 +384,25 @@ export const Home = () => {
         }
 
         .btn-primary {
-          background-color: #5B6DCD;
+          background-color: #5b6dcd;
           color: white;
         }
 
         .btn-primary:hover {
-          background-color: #4A5BB8;
+          background-color: #4a5bb8;
           transform: translateY(-2px);
           box-shadow: 0 5px 15px rgba(91, 109, 205, 0.2);
         }
 
         .btn-secondary {
           background-color: transparent;
-          color: #5B6DCD;
-          border: 1px solid #5B6DCD;
+          color: #5b6dcd;
+          border: 1px solid #5b6dcd;
         }
 
         .btn-secondary:hover {
           background-color: rgba(91, 109, 205, 0.05);
           transform: translateY(-2px);
-        }
-
-        .hero-graphic {
-          flex: 1;
-          position: relative;
-          display: flex;
-          justify-content: flex-end;
-          align-items: center;
-        }
-
-        .hero-shape {
-          position: absolute;
-          top: 0;
-          right: -10%;
-          width: 120%;
-          height: 120%;
-          background: linear-gradient(135deg, #5B6DCD 0%, #56CCF2 100%);
-          border-radius: 0 0 0 50%;
-          transform: translateY(-20%);
         }
 
         /* 특징 섹션 */
@@ -360,19 +412,19 @@ export const Home = () => {
           flex-direction: column;
           gap: 7rem;
         }
-        
+
         .section-title {
           text-align: center;
           margin-bottom: 3rem;
         }
-        
+
         .section-title h2 {
           font-size: 2.5rem;
           font-weight: 700;
-          color: #2D3142;
+          color: #2d3142;
           margin-bottom: 1rem;
         }
-        
+
         .section-title p {
           font-size: 1.2rem;
           color: #666;
@@ -432,7 +484,7 @@ export const Home = () => {
         }
 
         .feature-image::after {
-          content: '';
+          content: "";
           position: absolute;
           top: 20px;
           left: 20px;
@@ -463,11 +515,11 @@ export const Home = () => {
           font-size: 2.2rem;
           font-weight: 700;
           margin-bottom: 1.5rem;
-          color: #2D3142;
+          color: #2d3142;
         }
 
         .feature-highlight {
-          color: #5B6DCD;
+          color: #5b6dcd;
           font-weight: 600;
           font-size: 1.2rem;
           margin-bottom: 1rem;
@@ -476,7 +528,7 @@ export const Home = () => {
         .feature-content p {
           font-size: 1.1rem;
           line-height: 1.6;
-          color: #4F5D75;
+          color: #4f5d75;
           margin-bottom: 1rem;
         }
 
@@ -484,72 +536,76 @@ export const Home = () => {
           font-size: 0.9rem;
           color: #888;
         }
-        
+
         /* 통계 섹션 */
         .stats-section {
-          background-color: #F5F7FF;
+          background-color: #f5f7ff;
           padding: 4rem 5%;
         }
-        
+
         .stats-container {
           display: flex;
           justify-content: space-around;
           max-width: 1200px;
           margin: 0 auto;
         }
-        
+
         .stat-item {
           text-align: center;
         }
-        
+
         .stat-item h3 {
           font-size: 3rem;
           font-weight: 700;
-          color: #5B6DCD;
+          color: #5b6dcd;
           margin-bottom: 0.5rem;
         }
-        
+
         .stat-item p {
           font-size: 1.2rem;
-          color: #4F5D75;
+          color: #4f5d75;
         }
-        
+
         /* CTA 섹션 */
         .cta-section {
           padding: 6rem 5%;
           text-align: center;
-          background: linear-gradient(135deg, rgba(91, 109, 205, 0.1) 0%, rgba(86, 204, 242, 0.1) 100%);
+          background: linear-gradient(
+            135deg,
+            rgba(91, 109, 205, 0.1) 0%,
+            rgba(86, 204, 242, 0.1) 100%
+          );
           opacity: 0;
           transform: translateY(20px);
           transition: opacity 1s ease, transform 1s ease;
         }
-        
+
         .cta-section.fade-in {
           opacity: 1;
           transform: translateY(0);
         }
-        
+
         .cta-content {
           max-width: 600px;
           margin: 0 auto;
         }
-        
+
         .cta-content h2 {
           font-size: 2.5rem;
           font-weight: 700;
-          color: #2D3142;
+          color: #2d3142;
           margin-bottom: 1rem;
         }
-        
+
         .cta-content p {
           font-size: 1.2rem;
-          color: #4F5D75;
+          color: #4f5d75;
           margin-bottom: 2rem;
         }
 
         /* 푸터 */
         .footer {
-          background-color: #2D3142;
+          background-color: #2d3142;
           color: white;
           padding: 4rem 5% 2rem;
         }
@@ -566,25 +622,25 @@ export const Home = () => {
           height: 2rem;
           margin-bottom: 1rem;
         }
-        
+
         .footer-links {
           display: flex;
           gap: 3rem;
           flex-wrap: wrap;
         }
-        
+
         .footer-column h4 {
           font-size: 1.2rem;
           margin-bottom: 1.5rem;
           font-weight: 600;
         }
-        
+
         .footer-column ul {
           list-style: none;
           padding: 0;
           margin: 0;
         }
-        
+
         .footer-column li {
           margin-bottom: 0.8rem;
           font-size: 0.9rem;
@@ -592,11 +648,11 @@ export const Home = () => {
           cursor: pointer;
           transition: color 0.2s ease;
         }
-        
+
         .footer-column li:hover {
           color: white;
         }
-        
+
         .footer-bottom {
           border-top: 1px solid rgba(255, 255, 255, 0.1);
           padding-top: 2rem;
@@ -613,23 +669,23 @@ export const Home = () => {
           .hero-content h1 {
             font-size: 3rem;
           }
-          
+
           .hero-subtitle {
             font-size: 1.3rem;
           }
-          
+
           .feature-card {
             gap: 2rem;
           }
-          
+
           .feature-content h2 {
             font-size: 1.8rem;
           }
-          
+
           .section-title h2 {
             font-size: 2.2rem;
           }
-          
+
           .cta-content h2 {
             font-size: 2.2rem;
           }
@@ -637,53 +693,66 @@ export const Home = () => {
 
         @media (max-width: 768px) {
           .hero-section {
-            flex-direction: column;
-            height: auto;
-            padding-top: 3rem;
-            padding-bottom: 3rem;
+            height: 80vh;
+            min-height: 500px;
+            padding: 2rem 5%;
+            justify-content: flex-start;
           }
-          
+
           .hero-content {
             max-width: 100%;
-            text-align: center;
-            margin-bottom: 3rem;
+            text-align: left;
           }
-          
+
+          .hero-content h1 {
+            font-size: 2.5rem;
+          }
+
+          .hero-subtitle {
+            font-size: 1.2rem;
+          }
+
           .hero-cta {
-            justify-content: center;
+            justify-content: flex-start;
+            flex-direction: column;
+            gap: 0.8rem;
+            align-items: flex-start;
           }
-          
-          .hero-graphic {
-            display: none;
+
+          .btn-primary,
+          .btn-secondary {
+            width: auto;
+            min-width: 200px;
           }
-          
-          .feature-card, .feature-card.reverse {
+
+          .feature-card,
+          .feature-card.reverse {
             flex-direction: column;
             gap: 2rem;
           }
-          
+
           .feature-content {
             text-align: center;
           }
-          
+
           .feature-image img {
             max-width: 100%;
           }
-          
+
           .features-section {
             gap: 5rem;
           }
-          
+
           .stats-container {
             flex-direction: column;
             gap: 3rem;
           }
-          
+
           .footer-content {
             flex-direction: column;
             gap: 3rem;
           }
-          
+
           .footer-links {
             gap: 2rem;
           }
