@@ -426,7 +426,7 @@ function Questionnaire() {
             </span>
           )}
           <br></br>
-          {currentQuestion.type == "checkbox" && (
+          {currentQuestion.type === "checkbox" && (
             <span style={{ fontSize: 16 }}>(복수 선택 가능)</span>
           )}
         </div>
