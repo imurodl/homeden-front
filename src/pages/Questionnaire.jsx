@@ -13,16 +13,43 @@ function Questionnaire() {
   const [answers, setAnswers] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // 조건부 표시를 확인하는 함수 추가
+  const shouldShowQuestion = (question) => {
+    if (!question.conditions) return true;
+    
+    const { questionId, value } = question.conditions;
+    const answer = answers[questionId];
+    
+    console.log('Checking condition:', {
+      questionId,
+      expectedValue: value,
+      actualAnswer: answer,
+      question: question.id
+    });
+    
+    if (value === "not_empty") {
+      return answer !== undefined && answer !== "";
+    }
+    
+    // 타입 변환을 통한 비교
+    const normalizedAnswer = String(answer);
+    const normalizedValue = String(value);
+    
+    const shouldShow = normalizedAnswer === normalizedValue;
+    console.log('Should show:', shouldShow);
+    
+    return shouldShow;
+  };
+
   // 모든 문항을 flat하게 펼치기
   const getAllQuestions = (sections) => {
     if (!sections) return [];
-    return sections.reduce(
-      (acc, section) =>
-        acc.concat(
-          section.questions.map((q) => ({ ...q, sectionTitle: section.title }))
-        ),
-      []
-    );
+    return sections.reduce((acc, section) => {
+      const visibleQuestions = section.questions.filter(shouldShowQuestion);
+      return acc.concat(
+        visibleQuestions.map((q) => ({ ...q, sectionTitle: section.title }))
+      );
+    }, []);
   };
 
   useEffect(() => {
@@ -51,6 +78,18 @@ function Questionnaire() {
     if (hospitalId && questionnaireId) fetchTemplate();
   }, [hospitalId, questionnaireId]);
 
+  // useEffect 수정 - answers가 변경될 때마다 질문 목록 업데이트
+  useEffect(() => {
+    if (template) {
+      const questions = getAllQuestions(template.sections);
+      console.log('Updated questions:', questions);
+      // 현재 질문이 더 이상 표시되지 않아야 하는 경우, 이전 질문으로 이동
+      if (currentIndex >= questions.length) {
+        setCurrentIndex(Math.max(0, questions.length - 1));
+      }
+    }
+  }, [answers, template]);
+
   if (loading)
     return (
       <div style={{ textAlign: "center", padding: "40px" }}>로딩 중...</div>
@@ -69,6 +108,7 @@ function Questionnaire() {
 
   // 답변 핸들러
   const handleAnswer = (qid, value, type) => {
+    console.log('Answer changed:', { qid, value, type });
     let v = value;
     if (type === "date" && value instanceof Date) {
       const year = value.getFullYear();
@@ -76,7 +116,11 @@ function Questionnaire() {
       const day = String(value.getDate()).padStart(2, "0");
       v = `${year}-${month}-${day}`;
     }
-    setAnswers((prev) => ({ ...prev, [qid]: v }));
+    setAnswers((prev) => {
+      const newAnswers = { ...prev, [qid]: v };
+      console.log('New answers state:', newAnswers);
+      return newAnswers;
+    });
   };
 
   // 필수 문항 체크
