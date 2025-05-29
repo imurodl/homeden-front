@@ -1063,25 +1063,15 @@ export const Checkup3TopBar = (props) => {
         msg: "최종가격이 0원으로 설정되어 있습니다. 이대로 진행하시겠습니까?",
         isConfirm: true,
         onOk: () => {
-          // 저장되지 않은 변경사항이 있으면 저장 후 완료, 아니면 그냥 완료
-          if (hasUnsavedChanges) {
-            onSave();
-            setTimeout(() => {
-              if (reportData?.consultant_status === 1) {
-                updateCheckup3ConsultantStatus({
-                  url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
-                  body: { consultant_status: 2 },
-                });
-              }
-            }, 300);
-          } else {
+          onSave();
+          setTimeout(() => {
             if (reportData?.consultant_status === 1) {
               updateCheckup3ConsultantStatus({
                 url: `/v1/dentist/checkup3-report/report/consultant-status/${reportData?.id}`,
                 body: { consultant_status: 2 },
               });
             }
-          }
+          }, 300);
         },
       });
       return;
