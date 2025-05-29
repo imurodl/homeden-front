@@ -1344,11 +1344,7 @@ export const Checkup3TopBar = (props) => {
                 {reportData?.patient_name ?? ""}
               </span>
               <span className="patient-birth">
-                (
-                {reportData?.resident_number
-                  ? getBirthDate(reportData.resident_number)
-                  : "생년월일 없음"}
-                )
+                ({reportData?.birthday ? reportData.birthday : "생년월일 없음"})
               </span>
               <Button
                 className="questionnaire-button"
