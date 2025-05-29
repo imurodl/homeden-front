@@ -27,6 +27,7 @@ export default function ConfigProvider (props) {
 				if(location?.pathname !== '/' && 
 				   location?.pathname !== '/signin' && 
 				   location?.pathname !== '/signup' && 
+				   location?.pathname !== '/questionnaire/complete' &&
 				   !(location?.pathname.includes('/hospital/') && location?.pathname.includes('/questionnaire/'))) {
 					navigate('/signin');
 				}

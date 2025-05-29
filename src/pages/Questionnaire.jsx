@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@progress/kendo-react-buttons";
 import { DatePicker } from "@progress/kendo-react-dateinputs";
 import { RadioButton, Checkbox } from "@progress/kendo-react-inputs";
@@ -7,11 +7,22 @@ import { apiGet, apiPost } from "libs/apis/api";
 
 function Questionnaire() {
   const { hospitalId, questionnaireId } = useParams();
+  const navigate = useNavigate();
   const [template, setTemplate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [answers, setAnswers] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // label 텍스트를 개행 처리하는 함수 추가
+  const formatLabel = (text) => {
+    return text.split('\\n').map((line, i) => (
+      <React.Fragment key={i}>
+        {line}
+        {i < text.split('\\n').length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
 
   // 조건부 표시를 확인하는 함수 추가
   const shouldShowQuestion = (question) => {
@@ -110,12 +121,42 @@ function Questionnaire() {
   const handleAnswer = (qid, value, type) => {
     console.log('Answer changed:', { qid, value, type });
     let v = value;
-    if (type === "date" && value instanceof Date) {
+    
+    // q3(생년월일) 처리
+    if (qid === 'q3' && type === 'text') {
+      // 숫자만 추출
+      const numbers = value.replace(/[^0-9]/g, '');
+      
+      // 6자리 숫자인 경우 YYYY-MM-DD 형식으로 변환
+      if (numbers.length === 6) {
+        const year = numbers.substring(0, 2);
+        const month = numbers.substring(2, 4);
+        const day = numbers.substring(4, 6);
+        
+        // 현재 연도의 마지막 두 자리
+        const currentYear = new Date().getFullYear() % 100;
+        
+        // 연도 판단 로직
+        let fullYear;
+        if (parseInt(year) > currentYear) {
+          // 현재 연도보다 크면 1900년대로 판단
+          fullYear = `19${year}`;
+        } else {
+          // 현재 연도보다 작거나 같으면 2000년대로 판단
+          fullYear = `20${year}`;
+        }
+        
+        v = `${fullYear}-${month}-${day}`;
+      } else {
+        v = numbers; // 6자리가 아닌 경우 입력된 숫자만 저장
+      }
+    } else if (type === "date" && value instanceof Date) {
       const year = value.getFullYear();
       const month = String(value.getMonth() + 1).padStart(2, "0");
       const day = String(value.getDate()).padStart(2, "0");
       v = `${year}-${month}-${day}`;
     }
+    
     setAnswers((prev) => {
       const newAnswers = { ...prev, [qid]: v };
       console.log('New answers state:', newAnswers);
@@ -129,6 +170,14 @@ function Questionnaire() {
     const v = answers[currentQuestion.id];
     if (Array.isArray(v)) return v.length > 0;
     return v !== undefined && v !== "" && v !== null;
+  };
+
+  // q30번 문항 체크
+  const isQ30Valid = () => {
+    if (currentQuestion.id === 'q30') {
+      return answers['q30'] === '네';
+    }
+    return true;
   };
 
   // 다음 문항
@@ -153,6 +202,7 @@ function Questionnaire() {
       alert("필수 질문에 답변해주세요.");
       return;
     }
+
     try {
       // name, birth_day, phone_number, gender 추출
       const name = answers["q1"] || "";
@@ -195,10 +245,13 @@ function Questionnaire() {
       console.log("API 응답:", response);
 
       if (response.code === "0000") {
-        alert("답변이 성공적으로 제출되었습니다.");
-        // 입력값 초기화
-        setAnswers({});
-        setCurrentIndex(0);
+        // 완료 페이지로 이동
+        navigate('/questionnaire/complete', { 
+          state: { 
+            patientName: name,
+            hospitalName: template._hospitalName
+          }
+        });
       } else {
         throw new Error(response.message || "답변 제출에 실패했습니다.");
       }
@@ -273,9 +326,18 @@ function Questionnaire() {
               boxSizing: "border-box",
               fontWeight: 500,
             }}
-            placeholder={q.label}
+            placeholder={q.id === 'q3' ? "예: 931201" : q.label}
             value={answers[q.id] || ""}
-            onChange={(e) => handleAnswer(q.id, e.target.value, q.type)}
+            onChange={(e) => {
+              // q3인 경우 숫자만 입력 가능하도록
+              if (q.id === 'q3') {
+                const value = e.target.value.replace(/[^0-9]/g, '');
+                handleAnswer(q.id, value, q.type);
+              } else {
+                handleAnswer(q.id, e.target.value, q.type);
+              }
+            }}
+            maxLength={q.id === 'q3' ? 6 : undefined}
           />
         );
       case "phone":
@@ -452,29 +514,39 @@ function Questionnaire() {
             fontFamily:
               'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: 600,
-            fontSize: 23,
+            fontSize: currentQuestion.id === 'q30' ? 16 : 23,
             color: "#313E47",
             letterSpacing: "-0.02em",
-            lineHeight: 1.4,
+            lineHeight: 1.6,
             marginBottom: 16,
+            whiteSpace: 'pre-line',
+            textAlign: 'left',
           }}
         >
-          {/* {currentQuestion.required && (
-            <span style={{ color: "#FF5A5F", marginRight: 4 }}>*</span>
-          )} */}
-          {currentQuestion.label}
+          {formatLabel(currentQuestion.label)}
           {currentQuestion.required && (
             <span style={{ color: "#FF5A5F", marginRight: 4, fontSize: 20 }}>
               {"  "}
               (필수)
             </span>
           )}
-          <br></br>
+          <br />
           {currentQuestion.type === "checkbox" && (
             <span style={{ fontSize: 16 }}>(복수 선택 가능)</span>
           )}
         </div>
         {renderInput(currentQuestion)}
+        {currentQuestion.id === 'q30' && answers['q30'] === '아니요' && (
+          <div style={{
+            color: '#FF5A5F',
+            fontSize: 16,
+            marginTop: 12,
+            textAlign: 'center',
+            fontWeight: 500
+          }}>
+            문진을 제출하시려면 '네'를 선택해주세요.
+          </div>
+        )}
       </div>
       {/* 다음/제출 버튼 */}
       <div style={{ display: "flex", gap: 12 }}>
@@ -509,8 +581,8 @@ function Questionnaire() {
           style={{
             flex: 1,
             borderRadius: 12,
-            background: isValid() ? "#FF5A5F" : "#F2CFCF",
-            color: isValid() ? "#fff" : "#aaa",
+            background: isValid() && isQ30Valid() ? "#FF5A5F" : "#F2CFCF",
+            color: isValid() && isQ30Valid() ? "#fff" : "#aaa",
             fontWeight: 700,
             fontSize: 18,
             paddingTop: 16,
@@ -519,7 +591,7 @@ function Questionnaire() {
             outline: "none",
             border: "none",
           }}
-          disabled={!isValid()}
+          disabled={!isValid() || !isQ30Valid()}
           onClick={handleNext}
           onFocus={(e) => (e.target.style.boxShadow = "none")}
           onBlur={(e) => (e.target.style.boxShadow = "none")}

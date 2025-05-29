@@ -56,6 +56,7 @@ import {
   Test
 } from './pages';
 import Questionnaire from './pages/Questionnaire';
+import QuestionnaireComplete from './pages/QuestionnaireComplete';
 
 
 import ConfigProvider from './components/common/ConfigProvider.jsx'
@@ -91,6 +92,7 @@ const App = () => {
               <Route path="/signin" element={<SignIn/>}/>
               <Route path="/signup" element={<SignUp/>}/>
               <Route path="/hospital/:hospitalId/questionnaire/:questionnaireId" element={<Questionnaire/>}/>
+              <Route path="/questionnaire/complete" element={<QuestionnaireComplete/>}/>
                 
               <Route path="/main" element={<Main/>}>
                 <Route path="/main/profile" element={<Profile/>}/>
