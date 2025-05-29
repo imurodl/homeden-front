@@ -584,10 +584,6 @@ export const ConsultationDetail = () => {
                        'consultation-disagree';
               }}
             >
-              <GridColumn field="id" title="번호" width="70px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell text-center" 
-              />
               <GridColumn 
                 field="created" 
                 title="상담일자" 
