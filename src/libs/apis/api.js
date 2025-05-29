@@ -381,3 +381,16 @@ export const deleteConsultation = async (id) => {
 		throw new Error();
 	}
 };
+
+export const updateConsultation = async (id, data) => {
+	try {
+		const result = await apiPut({
+			url: `/v1/member/consultant/${id}`,
+			body: data
+		});
+		return result;
+	} catch (error) {
+		console.error('Error updating consultation:', error);
+		throw error;
+	}
+};
