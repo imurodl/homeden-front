@@ -180,7 +180,7 @@ function Questionnaire() {
           fontWeight: 600,
           fontSize: 17,
           minWidth: 48,
-          textAlign: "right",
+          textAlign: "center",
         }}
       >
         <span style={{ color: "#FF5A5F" }}>{currentIndex + 1}</span>
@@ -190,9 +190,9 @@ function Questionnaire() {
       <div
         style={{
           flex: 1,
-          height: 8,
+          height: 12,
           background: "#F2CFCF",
-          borderRadius: 4,
+          borderRadius: 12,
           overflow: "hidden",
         }}
       >
@@ -415,10 +415,20 @@ function Questionnaire() {
             marginBottom: 16,
           }}
         >
-          {currentQuestion.required && (
+          {/* {currentQuestion.required && (
             <span style={{ color: "#FF5A5F", marginRight: 4 }}>*</span>
-          )}
+          )} */}
           {currentQuestion.label}
+          {currentQuestion.required && (
+            <span style={{ color: "#FF5A5F", marginRight: 4, fontSize: 20 }}>
+              {"  "}
+              (필수)
+            </span>
+          )}
+          <br></br>
+          {currentQuestion.type == "checkbox" && (
+            <span style={{ fontSize: 16 }}>(복수 선택 가능)</span>
+          )}
         </div>
         {renderInput(currentQuestion)}
       </div>
