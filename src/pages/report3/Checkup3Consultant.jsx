@@ -460,6 +460,30 @@ export const Checkup3Consultant = () => {
           }));
       }
 
+      // 4. 최종가격 초기화 로직 추가
+      if (newReportData?.consultant_status !== 2) {
+        // 상담이 완료되지 않은 상태에서는 선택합계를 기준으로 초기화
+        const calculateSelectedPrice = (items) => {
+          if (items) {
+            return (
+              items.reduce(
+                (acc, item) =>
+                  acc + (item?.price || 0) * (Number(item?.select) || 0),
+                0
+              ) || 0
+            );
+          }
+          return 0;
+        };
+
+        const selectedTotalPrice = calculateSelectedPrice(newReportData?.treatment_plan_final);
+        
+        // 최종가격이 설정되지 않았거나 0인 경우 선택합계로 초기화
+        if (!newReportData?.treatment_plan_final_price || newReportData?.treatment_plan_final_price === 0) {
+          newReportData.treatment_plan_final_price = selectedTotalPrice;
+        }
+      }
+
       // 모든 처리가 완료된 후 한 번에 상태 업데이트
       setCheckup3Data(newReportData);
     }
@@ -677,26 +701,6 @@ export const Checkup3Consultant = () => {
           agreeStatusValue,
           agree_status_before: checkup3Data?.agree_status,
         });
-
-        // 선택합계가 0보다 크고 최종가격이 0인 경우에만 확인 대화상자 표시
-        // // 미동의 케이스(선택합계가 0)인 경우에는 최종가격이 0이어도 저장 가능
-        // if (selectedTotalPrice > 0 && (checkup3Data?.treatment_plan_final_price === 0 ||
-        //                               checkup3Data?.treatment_plan_final_price === null ||
-        //                               checkup3Data?.treatment_plan_final_price === undefined)) {
-        //   console.log('[디버깅] 저장 버튼 클릭 - 최종가격 확인 대화상자 표시');
-        //   setMsg({
-        //     visible: true,
-        //     title: "최종가격 확인",
-        //     msg: "최종가격이 0원으로 설정되어 있습니다. 진행하시겠습니까?",
-        //     isConfirm: true,
-        //     onOk: () => {
-        //       // 사용자가 확인하면 저장 진행
-        //       console.log('[디버깅] 최종가격 확인 - 확인 버튼 클릭');
-        //       saveData(0, agreeStatusValue); // 최종가격 0으로 저장
-        //     }
-        //   });
-        //   return;
-        // }
 
         // 그 외의 경우 바로 저장 진행
         console.log("[디버깅] 저장 버튼 클릭 - 바로 저장 진행");

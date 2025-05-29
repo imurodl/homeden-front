@@ -367,6 +367,7 @@ export const ConsultantEditPanel = React.memo((props) => {
   });
   const [isEditPrice, setIsEditPrice] = React.useState(false); // 가격 수정 모드 상태 추가
   const [hasChanges, setHasChanges] = React.useState(false); // 변경사항 감지 상태 추가
+  const [isManualPriceEdit, setIsManualPriceEdit] = React.useState(false); // 사용자 수동 가격 수정 추적 상태 추가
 
   // 반응형 디자인을 위한 상태 추가
   const [isMobile, setIsMobile] = React.useState(false);
@@ -623,6 +624,25 @@ export const ConsultantEditPanel = React.memo((props) => {
     return agreeContractValue;
   }, [checkup3Data?.treatment_plan_final, checkup3Data?.agree_contract]);
 
+  /* 선택합계 기반 자동 최종가격 업데이트 함수 추가 */
+  const updateFinalPriceFromSelectedTotal = React.useCallback(() => {
+    // 상담 완료 상태이거나 사용자가 수동으로 가격을 수정한 경우 자동 업데이트하지 않음
+    if (checkup3Data?.consultant_status === 2 || isManualPriceEdit) {
+      return;
+    }
+
+    const selectedPrice = getTypeSelectPrice(checkup3Data?.treatment_plan_final);
+    
+    // 현재 최종가격과 선택합계가 다른 경우에만 업데이트
+    if (checkup3Data?.treatment_plan_final_price !== selectedPrice) {
+      setCheckup3Data(prev => ({
+        ...prev,
+        treatment_plan_final_price: selectedPrice
+      }));
+      setHasChanges(true);
+    }
+  }, [checkup3Data?.treatment_plan_final, checkup3Data?.consultant_status, checkup3Data?.treatment_plan_final_price, isManualPriceEdit, getTypeSelectPrice, setCheckup3Data, setHasChanges]);
+
   /* 상담 메모 변경 */
   const handleTextChange = React.useCallback(
     (e) => {
@@ -752,15 +772,30 @@ export const ConsultantEditPanel = React.memo((props) => {
       // 변경사항 감지 상태 업데이트
       setHasChanges(true);
 
-      // 업데이트된 치료계획과 동의여부 상태 함께 업데이트
+      // 치료계획이 변경되면 수동 가격 수정 상태를 리셋하여 자동 업데이트 가능하도록 함
+      setIsManualPriceEdit(false);
+
+      // 최종가격 자동 업데이트 (상담 완료 상태가 아닌 경우)
+      let finalPrice = checkup3Data?.treatment_plan_final_price;
+      if (checkup3Data?.consultant_status !== 2) {
+        finalPrice = selectedPrice;
+      }
+
+      // 업데이트된 치료계획과 동의여부, 최종가격 상태 함께 업데이트
       setCheckup3Data({
         ...checkup3Data,
         treatment_plan_final: newTreatmentPlan,
         agree_contract: agreeContractValue,
+        treatment_plan_final_price: finalPrice,
       });
     },
-    [checkup3Data, setCheckup3Data, getTypePrice, getTypeSelectPrice]
+    [checkup3Data, setCheckup3Data, getTypePrice, getTypeSelectPrice, setIsManualPriceEdit]
   );
+
+  // 치료계획 변경 감지 및 자동 최종가격 업데이트
+  React.useEffect(() => {
+    updateFinalPriceFromSelectedTotal();
+  }, [updateFinalPriceFromSelectedTotal]);
 
   /* 검진데이터로 갱신 */
   const updateTreatmentPlanFromCheckupData = () => {
@@ -845,6 +880,9 @@ export const ConsultantEditPanel = React.memo((props) => {
 
   /* 최종가격 변경 */
   const changePrice = (e) => {
+    // 사용자 수동 가격 수정 상태로 설정
+    setIsManualPriceEdit(true);
+    
     // 가격이 입력된 경우 필수 입력 표시 스타일을 해제
     const priceValue = e.target.value;
     const priceInputElement = document.querySelector(
@@ -915,6 +953,11 @@ export const ConsultantEditPanel = React.memo((props) => {
         priceInputElement.focus();
         return;
       }
+    }
+
+    // 수정 모드로 진입할 때 사용자 수동 수정 상태로 설정
+    if (!isEditPrice) {
+      setIsManualPriceEdit(true);
     }
 
     setIsEditPrice(!isEditPrice);
