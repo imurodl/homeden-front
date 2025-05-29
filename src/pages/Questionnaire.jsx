@@ -178,7 +178,7 @@ function Questionnaire() {
       <span
         style={{
           fontWeight: 600,
-          fontSize: 15,
+          fontSize: 17,
           minWidth: 48,
           textAlign: "right",
         }}
@@ -222,7 +222,7 @@ function Questionnaire() {
               background: "#FAFAFA",
               borderRadius: 12,
               padding: "16px",
-              fontSize: 16,
+              fontSize: 18,
               marginBottom: 8,
               color: "#222",
               outline: "none",
@@ -244,7 +244,7 @@ function Questionnaire() {
               background: "#FAFAFA",
               borderRadius: 12,
               padding: "16px",
-              fontSize: 16,
+              fontSize: 18,
               marginBottom: 8,
               color: "#222",
               outline: "none",
@@ -274,7 +274,7 @@ function Questionnaire() {
               background: "#FAFAFA",
               borderRadius: 12,
               padding: "16px",
-              fontSize: 16,
+              fontSize: 18,
               marginBottom: 8,
               color: "#222",
               outline: "none",
@@ -301,7 +301,7 @@ function Questionnaire() {
                   padding: "16px 12px",
                   background: answers[q.id] === opt.value ? "#FFF0F0" : "#fff",
                   fontWeight: 500,
-                  fontSize: 16,
+                  fontSize: 18,
                   color: "#505966",
                   cursor: "pointer",
                   display: "flex",
@@ -341,7 +341,7 @@ function Questionnaire() {
                     ? "#FFF0F0"
                     : "#fff",
                   fontWeight: 500,
-                  fontSize: 16,
+                  fontSize: 18,
                   color: "#505966",
                   cursor: "pointer",
                 }}
@@ -374,7 +374,7 @@ function Questionnaire() {
         <div
           style={{
             fontWeight: 700,
-            fontSize: 20,
+            fontSize: 22,
             color: "#222",
             textAlign: "center",
             marginBottom: 4,
@@ -392,7 +392,7 @@ function Questionnaire() {
               display: "inline-block",
               background: "#F6F7F9",
               color: "#6B7684",
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: 500,
               padding: "6px 16px",
               borderRadius: 8,
@@ -408,7 +408,7 @@ function Questionnaire() {
             fontFamily:
               'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: 600,
-            fontSize: 21,
+            fontSize: 23,
             color: "#313E47",
             letterSpacing: "-0.02em",
             lineHeight: 1.4,
@@ -434,7 +434,7 @@ function Questionnaire() {
               background: "#F6F7F9",
               color: "#6B7684",
               fontWeight: 700,
-              fontSize: 16,
+              fontSize: 18,
               paddingTop: 16,
               paddingBottom: 16,
               boxShadow: "none",
@@ -458,7 +458,7 @@ function Questionnaire() {
             background: isValid() ? "#FF5A5F" : "#F2CFCF",
             color: isValid() ? "#fff" : "#aaa",
             fontWeight: 700,
-            fontSize: 16,
+            fontSize: 18,
             paddingTop: 16,
             paddingBottom: 16,
             boxShadow: "none",
