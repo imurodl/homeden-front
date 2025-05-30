@@ -294,7 +294,6 @@ export const Home = () => {
         .btn-login {
           background-color: transparent;
           color: #5b6dcd;
-          border: 1px solid #5b6dcd;
         }
 
         .btn-login:hover {
@@ -397,7 +396,6 @@ export const Home = () => {
         .btn-secondary {
           background-color: transparent;
           color: #5b6dcd;
-          border: 1px solid #5b6dcd;
         }
 
         .btn-secondary:hover {
@@ -674,6 +672,10 @@ export const Home = () => {
             font-size: 1.3rem;
           }
 
+          .hero-section {
+            background-position: center center;
+          }
+
           .feature-card {
             gap: 2rem;
           }
@@ -692,24 +694,51 @@ export const Home = () => {
         }
 
         @media (max-width: 768px) {
+          .navbar {
+            padding: 0.8rem 3%;
+          }
+
+          .navbar-logo img {
+            height: 2rem;
+          }
+
+          .navbar-links {
+            gap: 0.5rem;
+          }
+
+          .btn-login,
+          .btn-signup {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+          }
+
           .hero-section {
             height: 80vh;
             min-height: 500px;
-            padding: 2rem 5%;
+            padding: 2rem 3% 2rem 5%;
             justify-content: flex-start;
+            align-items: center;
+            background-size: cover !important;
+            background-position: 70% center !important;
+            background-repeat: no-repeat !important;
           }
 
           .hero-content {
-            max-width: 100%;
+            max-width: 50%;
             text-align: left;
+            padding: 0;
+            margin-right: auto;
+            z-index: 2;
           }
 
           .hero-content h1 {
-            font-size: 2.5rem;
+            font-size: 2rem;
+            margin-bottom: 1rem;
           }
 
           .hero-subtitle {
-            font-size: 1.2rem;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
           }
 
           .hero-cta {
@@ -722,7 +751,9 @@ export const Home = () => {
           .btn-primary,
           .btn-secondary {
             width: auto;
-            min-width: 200px;
+            min-width: 160px;
+            padding: 0.7rem 1.5rem;
+            font-size: 0.9rem;
           }
 
           .feature-card,
