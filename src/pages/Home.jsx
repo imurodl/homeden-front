@@ -721,24 +721,47 @@ export const Home = () => {
             background-size: cover !important;
             background-position: 70% center !important;
             background-repeat: no-repeat !important;
+            position: relative;
+          }
+
+          .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.7) 0%, transparent 60%);
+            z-index: 1;
           }
 
           .hero-content {
-            max-width: 50%;
+            max-width: 65%;
             text-align: left;
             padding: 0;
             margin-right: auto;
+            margin-top: 0;
             z-index: 2;
+            position: relative;
           }
 
           .hero-content h1 {
             font-size: 2rem;
             margin-bottom: 1rem;
+            background: linear-gradient(135deg, #5b6dcd 0%, #56ccf2 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            background-clip: text !important;
+            text-fill-color: transparent !important;
+            font-weight: 800;
           }
 
           .hero-subtitle {
             font-size: 1rem;
             margin-bottom: 1.5rem;
+            color: #2d3142 !important;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+            font-weight: 600;
           }
 
           .hero-cta {
@@ -786,6 +809,12 @@ export const Home = () => {
 
           .footer-links {
             gap: 2rem;
+          }
+
+          .btn-secondary:hover {
+            background-color: rgba(91, 109, 205, 0.1) !important;
+            color: #5b6dcd !important;
+            transform: translateY(-2px);
           }
         }
       `}</style>
