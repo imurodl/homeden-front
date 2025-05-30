@@ -182,15 +182,12 @@ export const EditorCustom2 = forwardRef((props, ref) => {
 			onMount={onMount}
 			tools={(!editable || hideToolBar)?[]
         :[
-				[Undo, Redo], 
-				[Pdf, Print],
 				[Bold, Italic, Underline, Strikethrough], 
-				[Subscript, Superscript], 
 				[AlignLeft, AlignCenter, AlignRight, AlignJustify], 
 				[Indent, Outdent], 
-				[OrderedList, UnorderedList], [NumberedList, BulletedList],
+				[OrderedList, UnorderedList],
 				FontSize, FontName, FormatBlock, 
-				[SelectAll],[Link, Unlink, InsertImage, ViewHtml], [InsertTable], [AddRowBefore, AddRowAfter, AddColumnBefore, AddColumnAfter], [DeleteRow, DeleteColumn, DeleteTable], [MergeCells, SplitCell]
+				[SelectAll],[Link, Unlink, ViewHtml], [InsertTable], [AddRowBefore, AddRowAfter, AddColumnBefore, AddColumnAfter], [DeleteRow, DeleteColumn, DeleteTable], [MergeCells, SplitCell]
 			]} 
       defaultContent={data}
 			resizable={resizable}

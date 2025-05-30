@@ -1,231 +1,284 @@
-import * as React from 'react';
-import { Window } from '@progress/kendo-react-dialogs';
-import { EditorUtils } from '@progress/kendo-react-editor';
+import * as React from "react";
+import { Window } from "@progress/kendo-react-dialogs";
+import { EditorUtils } from "@progress/kendo-react-editor";
 import {
   Card,
   CardHeader,
   CardTitle,
-	CardSubtitle,
+  CardSubtitle,
   CardBody,
-	CardActions
+  CardActions,
 } from "@progress/kendo-react-layout";
-import { InputPrefix, TextArea } from '@progress/kendo-react-inputs';
-import { SvgIcon } from '@progress/kendo-react-common';
-import { questionCircleIcon, starIcon, starOutlineIcon, imageIcon, xIcon } from '@progress/kendo-svg-icons';
-import { Button, ButtonGroup } from '@progress/kendo-react-buttons';
-import { Upload } from '@progress/kendo-react-upload';
-import { useQueryClient } from '@tanstack/react-query';
-import { useGet, usePut, getFormatDate, FullLoading } from 'libs';
-import { MessageDialog } from 'components/common/MessageDialog';
-import { Checkup2DrawBoard } from './Checkup2DrawBoard'
-import { EditorCustom2 } from 'components/common/EditorCustom2';
-import { getImageType,updateImage,resizeFile } from 'libs'; //추가
+import { InputPrefix, TextArea } from "@progress/kendo-react-inputs";
+import { SvgIcon } from "@progress/kendo-react-common";
+import {
+  questionCircleIcon,
+  starIcon,
+  starOutlineIcon,
+  imageIcon,
+  xIcon,
+} from "@progress/kendo-svg-icons";
+import { Button, ButtonGroup } from "@progress/kendo-react-buttons";
+import { Upload } from "@progress/kendo-react-upload";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGet, usePut, getFormatDate, FullLoading } from "libs";
+import { MessageDialog } from "components/common/MessageDialog";
+import { Checkup2DrawBoard } from "./Checkup2DrawBoard";
+import { EditorCustom2 } from "components/common/EditorCustom2";
+import { getImageType, updateImage, resizeFile } from "libs"; //추가
 
-
-
-import { report2StatusDef, memberTypeDef, emptyExtInfo, emptyImage, defaultAvatar  } from 'data/defineDatas'
-import '../../styles/common-components.scss';
+import {
+  report2StatusDef,
+  memberTypeDef,
+  emptyExtInfo,
+  emptyImage,
+  defaultAvatar,
+} from "data/defineDatas";
+import "../../styles/common-components.scss";
 
 const IMAGE_PANEL = [
-	{ size: '200px', collapsible: false, resizable: false},
+  { size: "200px", collapsible: false, resizable: false },
   {},
 ];
 const IMAGE_PANEL_HEIGHT = "500px";
 const THUMBNAIL_PANEL_HEIGHT = "120px";
 
 export const Checkup2EditPanel = (props) => {
-	const {reportId, data, setData} = props;
-	const queryClient = useQueryClient();
-	const [msg, setMsg] = React.useState({visible:false});  //에러 메시지 다이얼로그 상태
-	const [windowSize, setWindowSize ] = React.useState({width:window.innerWidth*0.8, height:window.innerHeight*0.9});
-	const [imageList, setImageList] = React.useState([]);		//환자 첨부 이미지
-	const [additionalImageList, setAdditionalImageList] = React.useState([]);	//추가 이미지
-	const [selectedImage, setSelectedImage] = React.useState(null);
-	const [answerImages, setAnswerImages] = React.useState([]);
-	const [screenWidth, setScreenWidth] = React.useState(window.innerWidth);
-	const editorRef = React.createRef();
-	const fileInputRef = React.createRef();
+  const { reportId, data, setData } = props;
+  const queryClient = useQueryClient();
+  const [msg, setMsg] = React.useState({ visible: false }); //에러 메시지 다이얼로그 상태
+  const [windowSize, setWindowSize] = React.useState({
+    width: window.innerWidth * 0.8,
+    height: window.innerHeight * 0.9,
+  });
+  const [imageList, setImageList] = React.useState([]); //환자 첨부 이미지
+  const [additionalImageList, setAdditionalImageList] = React.useState([]); //추가 이미지
+  const [selectedImage, setSelectedImage] = React.useState(null);
+  const [answerImages, setAnswerImages] = React.useState([]);
+  const [screenWidth, setScreenWidth] = React.useState(window.innerWidth);
+  const editorRef = React.createRef();
+  const fileInputRef = React.createRef();
 
-	// 화면이 작은지 여부 계산
-	const isSmallScreen = React.useMemo(() => screenWidth <= 992, [screenWidth]);
+  // 화면이 작은지 여부 계산
+  const isSmallScreen = React.useMemo(() => screenWidth <= 992, [screenWidth]);
 
-	/* 화면 크기 변경 감지 */
-	React.useEffect(() => {
-		const handleResize = () => {
-			setWindowSize({
-				width: window.innerWidth > 992 ? window.innerWidth*0.8 : window.innerWidth*0.95,
-				height: window.innerHeight*0.9
-			});
-			setScreenWidth(window.innerWidth);
-		};
+  /* 화면 크기 변경 감지 */
+  React.useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({
+        width:
+          window.innerWidth > 992
+            ? window.innerWidth * 0.8
+            : window.innerWidth * 0.95,
+        height: window.innerHeight * 0.9,
+      });
+      setScreenWidth(window.innerWidth);
+    };
 
-		window.addEventListener('resize', handleResize);
-		
-		// 컴포넌트 마운트 시 한 번 실행
-		handleResize();
-		
-		return () => {
-			window.removeEventListener('resize', handleResize);
-		};
-	}, []);
+    window.addEventListener("resize", handleResize);
 
-	/* 문의 데이터 조회 */
-	const { data: data1, isLoading, refetch } = useGet(`/v1/member/checkup-report2/detail/${reportId}`,
-	[`getCheckup2ReportDetail`,reportId],
-	0,
-	!!reportId && data?.visible, // visible일 때만 실행
-	false
-	);
-	const reportData = React.useMemo( 
-    () => {
-      if(!data1) {
-        return {};
+    // 컴포넌트 마운트 시 한 번 실행
+    handleResize();
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  /* 문의 데이터 조회 */
+  const {
+    data: data1,
+    isLoading,
+    refetch,
+  } = useGet(
+    `/v1/member/checkup-report2/detail/${reportId}`,
+    [`getCheckup2ReportDetail`, reportId],
+    0,
+    !!reportId && data?.visible, // visible일 때만 실행
+    false
+  );
+  const reportData = React.useMemo(() => {
+    if (!data1) {
+      return {};
+    }
+    if (data1?.success) {
+      console.log("data1", data1);
+      if (data1?.code === "0000" && data1?.data) {
+        const newData = {
+          ...data1?.data,
+          patient_name:
+            !data1?.data?.patient_name || data1?.data?.patient_name === ""
+              ? "미입력"
+              : data1?.data?.patient_name,
+          age:
+            !data1?.data?.age || data1?.data?.age === ""
+              ? "미입력"
+              : data1?.data?.age,
+          phone_number:
+            !data1?.data?.phone_number || data1?.data?.phone_number === ""
+              ? "미입력"
+              : data1?.data?.phone_number,
+          satisfaction: data1?.data?.satisfaction
+            ? data1?.data?.satisfaction
+            : 0,
+          status_text: report2StatusDef[data1?.data?.status],
+          updated: getFormatDate(data1?.data?.updated, "yyyy/MM/dd"),
+          created: getFormatDate(data1?.data?.created, "yyyy/MM/dd"),
+          checkup_image:
+            data1?.data?.checkup_image === "" || !data1?.data?.checkup_image
+              ? {}
+              : JSON.parse(data1?.data?.checkup_image),
+          additional_image:
+            data1?.data?.additional_image === "" ||
+            !data1?.data?.additional_image
+              ? []
+              : JSON.parse(data1?.data?.additional_image),
+          answer:
+            data1?.data?.answer === "" || !data1?.data?.answer
+              ? {}
+              : JSON.parse(data1?.data?.answer),
+        };
+        return { ...newData };
       }
-      if(data1?.success) {
-				console.log("data1",data1);
-        if(data1?.code === "0000" && data1?.data) {   
-             const newData = {
-							...data1?.data,
-							patient_name: (!data1?.data?.patient_name || data1?.data?.patient_name === "") ? "미입력" : data1?.data?.patient_name,
-							age: (!data1?.data?.age || data1?.data?.age === "") ? "미입력" : data1?.data?.age,
-							phone_number: (!data1?.data?.phone_number || data1?.data?.phone_number === "") ? "미입력" : data1?.data?.phone_number,
-							satisfaction: data1?.data?.satisfaction ? data1?.data?.satisfaction : 0,
-							status_text: report2StatusDef[data1?.data?.status], 
-							updated: getFormatDate(data1?.data?.updated,"yyyy/MM/dd"),
-							created:getFormatDate(data1?.data?.created,"yyyy/MM/dd"),
-							checkup_image: (data1?.data?.checkup_image === "" || !data1?.data?.checkup_image) ? {} : JSON.parse(data1?.data?.checkup_image),
-							additional_image: (data1?.data?.additional_image === "" || !data1?.data?.additional_image) ? [] : JSON.parse(data1?.data?.additional_image),
-							answer: (data1?.data?.answer === "" || !data1?.data?.answer) ? {} : JSON.parse(data1?.data?.answer) 
-							 }
-            return {...newData};
-        }
-      } else {
-        setMsg({visible: true,title:"검진 데이터 조회",msg:data?.message});
-      }
-      return {};         
+    } else {
+      setMsg({ visible: true, title: "검진 데이터 조회", msg: data?.message });
+    }
+    return {};
   }, [data1]);
 
+  console.log("reportData", reportData);
 
-console.log("reportData",reportData);
-
-	// 컴포넌트 mount 시 refetch
+  // 컴포넌트 mount 시 refetch
   React.useEffect(() => {
     if (reportId && data?.visible) {
       refetch();
     }
   }, [data?.visible, reportId, refetch]);
 
-	/* 검진 데이터 항목 수정  */
-	const { mutate: updateCheckup2Report} = usePut([`updateCheckup2Report`], [], 0, 
-		(data) => onSuccess(data), 
-		(error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
-	);
-	const onSuccess = (data) => {
-		if(data?.success) {
-			setMsg({visible: true,title:"검진 수정",msg:"검진 수정에 성공했습니다", isSuccess:true});
-			queryClient.invalidateQueries({ queryKey: [`Checkup2ReportList`] }); //요청 리스트 무효화하고 다시 조회
-			queryClient.invalidateQueries({ queryKey: [`getCheckup2ReportDetail`] }); //요청 리스트 무효화하고 다시 조회
+  /* 검진 데이터 항목 수정  */
+  const { mutate: updateCheckup2Report } = usePut(
+    [`updateCheckup2Report`],
+    [],
+    0,
+    (data) => onSuccess(data),
+    (error) =>
+      setMsg({
+        visible: true,
+        title: `항목 수정`,
+        msg: `항목 수정에 실패했습니다`,
+      })
+  );
+  const onSuccess = (data) => {
+    if (data?.success) {
+      setMsg({
+        visible: true,
+        title: "검진 수정",
+        msg: "검진 수정에 성공했습니다",
+        isSuccess: true,
+      });
+      queryClient.invalidateQueries({ queryKey: [`Checkup2ReportList`] }); //요청 리스트 무효화하고 다시 조회
+      queryClient.invalidateQueries({ queryKey: [`getCheckup2ReportDetail`] }); //요청 리스트 무효화하고 다시 조회
 
+      //setData({visible:false, data:null});//모달 닫기
+    } else {
+      setMsg({ visible: true, title: "항목 수정", msg: data?.message });
+      //setData({visible:false, data:null});//모달 닫기
+    }
+  };
 
-			//setData({visible:false, data:null});//모달 닫기
-		} else {
-			setMsg({visible: true,title:"항목 수정",msg:data?.message});
-			//setData({visible:false, data:null});//모달 닫기
-		}
-	}
+  /* 체크업 이미지 리스트 만들기 */
+  const convertCheckupImageList = (images) => {
+    const newImageList = Object.entries(images ?? {})
+      .filter(([_, value]) => value && Object.keys(value).length > 0)
+      .map(([key, value]) => ({
+        file_id: value?.file_id ?? 0,
+        filename: key,
+        size: value?.size ?? "",
+        file_url: value?.file_url ?? "",
+        image_type: "notEmpty",
+      }));
+    return newImageList;
+  };
 
-	/* 체크업 이미지 리스트 만들기 */
-	const convertCheckupImageList = (images) => {
-		const newImageList = Object.entries(images??{})
-			.filter(([_, value]) => value && Object.keys(value).length > 0)
-			.map(([key, value]) => ({
-				file_id: value?.file_id ?? 0,
-				filename: key,
-				size: value?.size ?? "",
-				file_url: value?.file_url ?? "",
-				image_type: "notEmpty"
-			}));
-		return newImageList;
-	}
+  /* 체크업 이미지 리스트 만들기 */
+  React.useEffect(() => {
+    const images = convertCheckupImageList(reportData?.checkup_image);
+    setImageList(images);
+    // 첫 번째 이미지를 기본 선택
+    if (images.length > 0 && !selectedImage) {
+      setSelectedImage(images[0]);
+    }
+  }, [reportData?.checkup_image]);
 
-	/* 체크업 이미지 리스트 만들기 */
-	React.useEffect(()=>{
-		const images = convertCheckupImageList(reportData?.checkup_image);
-		setImageList(images);
-		// 첫 번째 이미지를 기본 선택
-		if(images.length > 0 && !selectedImage) {
-			setSelectedImage(images[0]);
-		}
-	},[reportData?.checkup_image]);
+  /* 답변 이미지 삭제 핸들러 */
+  const handleAnswerImageDelete = (imageId) => {
+    setAnswerImages((prev) => prev.filter((img) => img.id !== imageId));
+  };
 
-	/* 답변 이미지 삭제 핸들러 */
-	const handleAnswerImageDelete = (imageId) => {
-		setAnswerImages(prev => prev.filter(img => img.id !== imageId));
-	}
+  /* 답변 이미지 업로드 핸들러 */
+  const handleAnswerImageUpload = (event) => {
+    const files = event.target.files;
+    if (files && files.length > 0) {
+      const newImages = Array.from(files).map((file) => ({
+        id: Math.random().toString(36).substr(2, 9),
+        file: file,
+        name: file.name,
+        preview: URL.createObjectURL(file),
+        size: (file.size / 1024).toFixed(2) + " KB",
+      }));
 
-	/* 답변 이미지 업로드 핸들러 */
-	const handleAnswerImageUpload = (event) => {
-		const files = event.target.files;
-		if (files && files.length > 0) {
-			const newImages = Array.from(files).map(file => ({
-				id: Math.random().toString(36).substr(2, 9),
-				file: file,
-				name: file.name,
-				preview: URL.createObjectURL(file),
-				size: (file.size / 1024).toFixed(2) + ' KB'
-			}));
-			
-			setAnswerImages(prev => [...prev, ...newImages]);
-		}
-	}
+      setAnswerImages((prev) => [...prev, ...newImages]);
+    }
+  };
 
-
-
-
-
-
-
-	/**
+  /**
 	 * 추가이미지는 S3에 저장하고 파일아이디를 받아서 추가
 	 * DB를 수정하고 다시 받아서 (S3URL) 랜더링
 	 * --------------------------------------------------------------------------/
 	
 	/* 에러 메시지 출력 */
-	const setError = (message) => {
-		alert(message);
-		return;	
-	}
-	/* 추가 이미지 리스트 만들기 (추가) */
-	React.useEffect(()=>{
-		if(reportData?.additional_image) {
-			setAdditionalImageList(reportData?.additional_image);
-		}
-	},[reportData?.additional_image]);
+  const setError = (message) => {
+    alert(message);
+    return;
+  };
+  /* 추가 이미지 리스트 만들기 (추가) */
+  React.useEffect(() => {
+    if (reportData?.additional_image) {
+      setAdditionalImageList(reportData?.additional_image);
+    }
+  }, [reportData?.additional_image]);
 
-	console.log("additionalImageList",additionalImageList);
+  console.log("additionalImageList", additionalImageList);
 
-	const onUploadImage = async (image,prefix) => {
-		//로컬에서 파일 변경한 경우만 업로드
-		if(getImageType(image?.file_url) === "base64url") {
-			const fileId = await updateImage(image?.file_url, image?.filename, prefix??"common", setError);//변경
-			console.log("fileId",fileId);
+  const onUploadImage = async (image, prefix) => {
+    //로컬에서 파일 변경한 경우만 업로드
+    if (getImageType(image?.file_url) === "base64url") {
+      const fileId = await updateImage(
+        image?.file_url,
+        image?.filename,
+        prefix ?? "common",
+        setError
+      ); //변경
+      console.log("fileId", fileId);
 
-			setAdditionalImageList(prev => [...prev, {...image, file_id:fileId}]);
-			//handleAdditionalImageAdd({file_id:fileId});//DB적용
-		} 
-	}
+      setAdditionalImageList((prev) => [
+        ...prev,
+        { ...image, file_id: fileId },
+      ]);
+      //handleAdditionalImageAdd({file_id:fileId});//DB적용
+    }
+  };
 
-	/* 추가 이미지 업로드 핸들러 */
-	const handleAddImageUpload = async (e) => {
-		
-			e.preventDefault();
-			const file = e.target.files?.[0];
-			if (!file) {
-				alert("파일이 없습니다.");
-				return;
-			}
+  /* 추가 이미지 업로드 핸들러 */
+  const handleAddImageUpload = async (e) => {
+    e.preventDefault();
+    const file = e.target.files?.[0];
+    if (!file) {
+      alert("파일이 없습니다.");
+      return;
+    }
 
-			/* 이미지 리사이즈 필요한 경우
+    /* 이미지 리사이즈 필요한 경우
 			const resizedFile = await resizeFile(file, resizeWidth, resizeHeight, resizeImageType, resizeImageQuality, resizeRotation, resizeOutputType);
 			const newImage = {
 				file: file,
@@ -234,55 +287,55 @@ console.log("reportData",reportData);
 				size: file.size
 			};
 			//S3 업로드 (/report2/additional_image 경로에)
-			onUploadImage(newImage,"/report2/additional_image");  */   
+			onUploadImage(newImage,"/report2/additional_image");  */
 
+    /* 이미지 리사이즈 필요 없는 경우 */
+    const fileReader = new FileReader();
+    fileReader.readAsDataURL(file);
+    fileReader.onload = () => {
+      const newImage = {
+        file: file,
+        filename: file.name,
+        file_url: fileReader.result, //base64url
+        size: file.size,
+      };
+      //S3 업로드 (/report2/additional_image 경로에)
+      onUploadImage(newImage, "/report2/additional_image");
+    };
+  };
 
-			/* 이미지 리사이즈 필요 없는 경우 */
-			const fileReader = new FileReader();
-				fileReader.readAsDataURL(file);
-				fileReader.onload = () => {   
-					const newImage = {
-						file: file,
-						filename: file.name,
-						file_url: fileReader.result, //base64url
-						size: file.size
-					}
-					//S3 업로드 (/report2/additional_image 경로에)
-					onUploadImage(newImage,"/report2/additional_image");      
-				};
+  /* 추가 이미지 삭제 핸들러 */
+  const handleAdditionalImageDelete = (imageId) => {
+    const newImageList = additionalImageList.filter(
+      (img) => img.file_id !== imageId
+    );
+    setAdditionalImageList(newImageList);
 
-	}
-
-
-/* 추가 이미지 삭제 핸들러 */
-const handleAdditionalImageDelete = (imageId) => {
-	const newImageList = additionalImageList.filter(img => img.file_id !== imageId);
-	setAdditionalImageList(newImageList);
-
-	/*const body = {
+    /*const body = {
 		answer: JSON.stringify(reportData?.answer),
 		additional_image: JSON.stringify(newImageList), //변경대상
 	}
 	updateCheckup2Report({url:`/v1/member/checkup-report2/answer/${reportData?.id}`,body:body});*/
-}
-		
-/* 추가 이미지 추가 핸들러 */
-const handleAdditionalImageAdd = (image) => {
+  };
 
-	const newImageList = [...additionalImageList, image];
-	console.log("newImageList",newImageList);
+  /* 추가 이미지 추가 핸들러 */
+  const handleAdditionalImageAdd = (image) => {
+    const newImageList = [...additionalImageList, image];
+    console.log("newImageList", newImageList);
 
+    const body = {
+      answer: JSON.stringify(reportData?.answer),
+      additional_image: JSON.stringify(newImageList), //변경대상
+    };
+    console.log("body", body);
 
-	const body = {
-		answer: JSON.stringify(reportData?.answer),
-		additional_image: JSON.stringify(newImageList), //변경대상
-	}
-	console.log("body",body);
+    updateCheckup2Report({
+      url: `/v1/member/checkup-report2/answer/${reportData?.id}`,
+      body: body,
+    });
+  };
 
-	updateCheckup2Report({url:`/v1/member/checkup-report2/answer/${reportData?.id}`,body:body});
-}
-
-/* --------------------------------------------------------------------------/
+  /* --------------------------------------------------------------------------/
 
 
 
@@ -293,387 +346,363 @@ const handleAdditionalImageAdd = (image) => {
 
 
 	/* 이미지 업로드 버튼 클릭 핸들러 */
-	const handleImageButtonClick = () => {
-		if (fileInputRef.current) {
-			fileInputRef.current.click();
-		}
-	}
+  const handleImageButtonClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
 
-	/* 컴포넌트 언마운트 시 생성된 URL 정리 */
-	React.useEffect(() => {
-		return () => {
-			answerImages.forEach(img => {
-				if (img.preview) {
-					URL.revokeObjectURL(img.preview);
-				}
-			});
-		};
-	}, [answerImages]);
+  /* 컴포넌트 언마운트 시 생성된 URL 정리 */
+  React.useEffect(() => {
+    return () => {
+      answerImages.forEach((img) => {
+        if (img.preview) {
+          URL.revokeObjectURL(img.preview);
+        }
+      });
+    };
+  }, [answerImages]);
 
-	/* 답변 저장 */
-	const saveAnswer = () => {
+  /* 답변 저장 */
+  const saveAnswer = () => {
     if (editorRef.current) {
       const view = editorRef.current.view;
       if (view) {
         const html = EditorUtils.getHtml(view.state);
-				//additionalImageList에서 file_id 항목만 남기고 나머지 제거
-				const newAdditionalImageList = additionalImageList.map(img => ({file_id:img.file_id}));
-				const body = {
-					answer: JSON.stringify({content:html}),
-					additional_image: JSON.stringify(newAdditionalImageList), //변경대상
-				}
+        //additionalImageList에서 file_id 항목만 남기고 나머지 제거
+        const newAdditionalImageList = additionalImageList.map((img) => ({
+          file_id: img.file_id,
+        }));
+        const body = {
+          answer: JSON.stringify({ content: html }),
+          additional_image: JSON.stringify(newAdditionalImageList), //변경대상
+        };
 
-				updateCheckup2Report({url:`/v1/member/checkup-report2/answer/${reportData?.id}`,body:body});
+        updateCheckup2Report({
+          url: `/v1/member/checkup-report2/answer/${reportData?.id}`,
+          body: body,
+        });
       }
     }
+  };
+
+  /* 에디터 데이터 안전하게 처리 */
+  const getEditorContent = () => {
+    try {
+      // reportData?.answer?.content의 타입 확인
+      console.log("Editor content type:", typeof reportData?.answer?.content);
+      console.log("Editor content value:", reportData?.answer?.content);
+
+      // null, undefined 체크
+      if (
+        reportData?.answer?.content === null ||
+        reportData?.answer?.content === undefined
+      ) {
+        return "";
+      }
+
+      // 문자열 타입 체크 및 변환
+      if (typeof reportData?.answer?.content === "string") {
+        return reportData.answer.content;
+      } else if (typeof reportData?.answer?.content === "object") {
+        // 객체인 경우 JSON 문자열로 변환 (필요한 경우)
+        return JSON.stringify(reportData.answer.content);
+      }
+
+      // 기타 타입은 빈 문자열 반환
+      return "";
+    } catch (e) {
+      console.error("Editor content processing error:", e);
+      return "";
+    }
+  };
+
+  /* 별점 렌더링 */
+  const renderStars = () => {
+    const stars = [];
+    for (let i = 0; i < 5; i++) {
+      if (i < reportData?.satisfaction) {
+        stars.push(
+          <SvgIcon icon={starIcon} style={{ color: "#ffce2a" }} key={i} />
+        );
+      } else {
+        stars.push(<SvgIcon icon={starOutlineIcon} key={i} />);
+      }
+    }
+    return stars;
+  };
+
+  /* 썸네일 이미지 선택 핸들러 */
+  const handleThumbnailClick = (image) => {
+    setSelectedImage(image);
+  };
+
+  if (isLoading) {
+    return <FullLoading />;
   }
 
+  return (
+    <>
+      <MessageDialog
+        msg={msg}
+        setMsg={setMsg}
+        onOk={() => setMsg({ visible: false })}
+      />
+      {data?.visible && (
+        <Window
+          className="modern-window checkup-panel-window"
+          draggable={true}
+          title={`치아 상담 문의 (${reportData?.status_text})`}
+          onClose={() => setData({ visible: false, data: null })}
+          width={windowSize.width}
+          height={windowSize.height}
+          resizable={true}
+          initialTop={(window.innerHeight - windowSize.height) / 2}
+          initialLeft={(window.innerWidth - windowSize.width) / 2}
+          minWidth={320}
+          minHeight={500}
+          onResize={(e) => {
+            setWindowSize({
+              width: e.target.width,
+              height: e.target.height,
+            });
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              flexDirection: isSmallScreen ? "column" : "row",
+              gap: "20px",
+              overflow: "hidden",
+            }}
+          >
+            {/* 왼쪽 섹션: 문의 내용 */}
+            <div
+              style={{
+                flex: "1 1 50%",
+                width: isSmallScreen ? "100%" : "50%",
+                overflowY: "auto",
+                paddingRight: isSmallScreen ? "0" : "10px",
+                maxHeight: isSmallScreen ? "50%" : "none",
+              }}
+            >
+              <div className="section-card modern-card">
+                <div className="section-header modern-card-header">
+                  <h3 className="mb-0">문의 내용</h3>
+                </div>
+                <div className="section-body">
+                  {/* 환자 정보 섹션 */}
+                  <div className="patient-info-section">
+                    <div className="patient-info-item">
+                      <span className="info-label">환자명</span>
+                      <span className="info-value">
+                        {reportData?.patient_name || "미입력"}
+                      </span>
+                    </div>
+                    <div className="patient-info-item">
+                      <span className="info-label">나이</span>
+                      <span className="info-value">
+                        {reportData?.age || "미입력"}
+                      </span>
+                    </div>
+                    <div className="patient-info-item">
+                      <span className="info-label">등록일</span>
+                      <span className="info-value">
+                        {reportData?.created || "미입력"}
+                      </span>
+                    </div>
+                  </div>
 
+                  {/* 제목 섹션 */}
+                  <div className="title-section">
+                    <div className="title-label">상담 제목</div>
+                    <h4 className="question-title">
+                      {reportData?.title || "미입력"}
+                    </h4>
+                  </div>
 
+                  {/* 상담 내용 섹션 */}
+                  <div className="content-section">
+                    <div className="content-label">상담 내용</div>
+                    <div className="content-text">{reportData?.question}</div>
+                  </div>
 
+                  {reportData?.review && reportData?.review !== "" && (
+                    <div className="review-container">
+                      <div className="review-label">
+                        리뷰
+                        <div className="stars-container">
+                          {renderStars()}{" "}
+                          <span className="satisfaction-score">
+                            {reportData?.satisfaction}/5
+                          </span>
+                        </div>
+                      </div>
+                      <div className="review-content">{reportData?.review}</div>
+                    </div>
+                  )}
 
-	
-	
-	/* 에디터 데이터 안전하게 처리 */
-	const getEditorContent = () => {
-		try {
-			// reportData?.answer?.content의 타입 확인
-			console.log("Editor content type:", typeof reportData?.answer?.content);
-			console.log("Editor content value:", reportData?.answer?.content);
-			
-			// null, undefined 체크
-			if (reportData?.answer?.content === null || reportData?.answer?.content === undefined) {
-				return "";
-			}
-			
-			// 문자열 타입 체크 및 변환
-			if (typeof reportData?.answer?.content === 'string') {
-				return reportData.answer.content;
-			} else if (typeof reportData?.answer?.content === 'object') {
-				// 객체인 경우 JSON 문자열로 변환 (필요한 경우)
-				return JSON.stringify(reportData.answer.content);
-			}
-			
-			// 기타 타입은 빈 문자열 반환
-			return "";
-		} catch (e) {
-			console.error("Editor content processing error:", e);
-			return "";
-		}
-	}
+                  {/* 메인 이미지 뷰어 */}
+                  {imageList.length > 0 && (
+                    <div className="image-section">
+                      <h4 className="image-title">첨부 사진</h4>
+                      <div className="main-image-container">
+                        {selectedImage && (
+                          <img
+                            src={selectedImage.file_url}
+                            alt={selectedImage.filename}
+                            className="main-image"
+                            style={{ borderRadius: "12px" }}
+                          />
+                        )}
+                      </div>
 
-	/* 별점 렌더링 */
-	const renderStars = () => {
-		const stars = [];
-		for (let i = 0; i < 5; i++) {
-			if(i < reportData?.satisfaction) {
-				stars.push(<SvgIcon icon={starIcon} style={{color: '#ffce2a'}} key={i} />);
-			} else {
-				stars.push(<SvgIcon icon={starOutlineIcon} key={i} />);
-			}
-		}	
-		return stars;	
-	}
+                      {/* 썸네일 갤러리 */}
+                      <div className="thumbnail-gallery">
+                        {imageList.map((image, index) => (
+                          <div
+                            key={index}
+                            className={`thumbnail-item ${
+                              selectedImage &&
+                              selectedImage.file_id === image.file_id
+                                ? "active"
+                                : ""
+                            }`}
+                            onClick={() => handleThumbnailClick(image)}
+                            style={{ borderRadius: "8px" }}
+                          >
+                            <img
+                              src={image.file_url}
+                              alt={image.filename}
+                              className="thumbnail-image"
+                              style={{ borderRadius: "8px" }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
 
-	/* 썸네일 이미지 선택 핸들러 */
-	const handleThumbnailClick = (image) => {
-		setSelectedImage(image);
-	}
+            {/* 오른쪽 섹션: 답변 */}
+            <div
+              style={{
+                flex: "1 1 50%",
+                width: isSmallScreen ? "100%" : "50%",
+                display: "flex",
+                flexDirection: "column",
+                overflow: isSmallScreen ? "auto" : "hidden",
+                maxHeight: isSmallScreen ? "50%" : "none",
+              }}
+            >
+              <div className="section-card modern-card">
+                <div className="section-header modern-card-header">
+                  <h3 className="mb-0">답변하기</h3>
+                </div>
+                <div className="section-body answer-editor">
+                  {/* 텍스트 에디터 */}
+                  <EditorCustom2
+                    ref={editorRef}
+                    data={getEditorContent()}
+                    editable={true}
+                    showSaveButton={false}
+                    onSave={saveAnswer}
+                    resizable={true}
+                  />
 
-	if(isLoading) {
-    return (
-      <FullLoading />
-    );
-  }
-
-	 return (
-		<>
-		<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-			{data?.visible && (
-				<Window 
-					className='modern-window checkup-panel-window'
-					draggable={true}
-					title={`치아 상담 문의 (${reportData?.status_text})`} 
-					onClose={()=>setData({visible:false, data:null})} 
-					width={windowSize.width} 
-					height={windowSize.height}
-					resizable={true}
-					initialTop={(window.innerHeight - windowSize.height) / 2}
-					initialLeft={(window.innerWidth - windowSize.width) / 2}
-					minWidth={320}
-					minHeight={500}
-					onResize={(e) => {
-						setWindowSize({
-							width: e.target.width,
-							height: e.target.height
-						});
-					}}
-				>
-					<div 
-						style={{
-							width: '100%',
-							height: '100%',
-							display: 'flex',
-							flexDirection: isSmallScreen ? 'column' : 'row',
-							gap: '20px',
-							overflow: 'hidden'
-						}}
-					>
-						{/* 왼쪽 섹션: 문의 내용 */}
-						<div 
-							style={{
-								flex: '1 1 50%',
-								width: isSmallScreen ? '100%' : '50%',
-								overflowY: 'auto',
-								paddingRight: isSmallScreen ? '0' : '10px',
-								maxHeight: isSmallScreen ? '50%' : 'none'
-							}}
-						>
-							<div className='section-card modern-card'>
-								<div className='section-header modern-card-header'>
-									<h3 className='mb-0'>문의 내용</h3>
-								</div>
-								<div className='section-body'> 
-									{/* 환자 정보 섹션 */}
-									<div className='patient-info-section'>
-										<div className='patient-info-item'>
-											<span className='info-label'>환자명</span>
-											<span className='info-value'>{reportData?.patient_name || '미입력'}</span>
-										</div>
-										<div className='patient-info-item'>
-											<span className='info-label'>나이</span>
-											<span className='info-value'>{reportData?.age || '미입력'}</span>
-										</div>
-										<div className='patient-info-item'>
-											<span className='info-label'>등록일</span>
-											<span className='info-value'>{reportData?.created || '미입력'}</span>
-										</div>
-									</div>
-
-									{/* 제목 섹션 */}
-									<div className='title-section'>
-										<h4 className='question-title'>{reportData?.title || '미입력'}</h4>
-									</div>
-									
-									<div className='question-container'>
-										<div className='question-label'>상담 내용</div>
-										<div className='question-content'>{reportData?.question}</div>
-									</div>
-									
-									{(reportData?.review && reportData?.review !== "") && (
-										<div className='review-container'>
-											<div className='review-label'>
-												리뷰
-												<div className="stars-container">
-													{renderStars()} <span className="satisfaction-score">{reportData?.satisfaction}/5</span>
-												</div>
-											</div>
-											<div className='review-content'>{reportData?.review}</div>
-										</div>
-									)}
-
-									{/* 메인 이미지 뷰어 */}
-									{imageList.length > 0 && (
-										<div className='image-section'>
-											<h4 className='image-title'>첨부 사진</h4>
-											<div className='main-image-container'>
-												{selectedImage && (
-													<img 
-														src={selectedImage.file_url} 
-														alt={selectedImage.filename}
-														className='main-image'
-														style={{ borderRadius: '12px' }}
-													/>
-												)}
-											</div>
-											
-											{/* 썸네일 갤러리 */}
-											<div className='thumbnail-gallery'>
-												{imageList.map((image, index) => (
-													<div 
-														key={index} 
-														className={`thumbnail-item ${selectedImage && selectedImage.file_id === image.file_id ? 'active' : ''}`}
-														onClick={() => handleThumbnailClick(image)}
-														style={{ borderRadius: '8px' }}
-													>
-														<img 
-															src={image.file_url} 
-															alt={image.filename}
-															className='thumbnail-image'
-															style={{ borderRadius: '8px' }}
-														/>
-													</div>
-												))}
-											</div>
-										</div>
-									)}
-								</div>
-							</div>
-						</div>
-
-						{/* 오른쪽 섹션: 답변 */}
-						<div 
-							style={{
-								flex: '1 1 50%',
-								width: isSmallScreen ? '100%' : '50%',
-								display: 'flex',
-								flexDirection: 'column',
-								overflow: isSmallScreen ? 'auto' : 'hidden',
-								maxHeight: isSmallScreen ? '50%' : 'none'
-							}}
-						>
-							<div className='section-card modern-card'>
-								<div className='section-header modern-card-header'>
-									<h3 className='mb-0'>답변하기</h3>
-								</div>
-								<div className='section-body answer-editor'> 
-									{/* 이미지 첨부 영역 기존 코드 */}
-									
-									<div className='image-upload-area'>
-										{/*<div className='image-upload-header'>
-											<h4 className='image-upload-title'>이미지 첨부</h4>
-											<Button 
-												className='image-upload-button' 
-												icon='image'
-												onClick={handleImageButtonClick}
-												themeColor="primary"
-												fillMode="flat"
-											>
-												이미지 추가
-											</Button>
-											<input 
-												type="file" 
-												ref={fileInputRef}
-												style={{ display: 'none' }} 
-												accept="image/*" 
-												multiple
-												onChange={handleAnswerImageUpload} 
-											/>
-										</div>
-										
-										{answerImages.length > 0 && (
-											<div className='uploaded-images-container'>
-												{answerImages.map(img => (
-													<div key={img.id} className='uploaded-image-item'>
-														<div className='uploaded-image-preview'>
-															<img src={img.preview} alt={img.name} />
-														</div>
-														<div className='uploaded-image-info'>
-															<span className='uploaded-image-name' title={img.name}>
-																{img.name.length > 15 ? img.name.substring(0, 12) + '...' : img.name}
-															</span>
-															<span className='uploaded-image-size'>{img.size}</span>
-														</div>
-														<Button 
-															className='uploaded-image-delete' 
-															themeColor="error" 
-															fillMode="flat"
-															size="small"
-															onClick={() => handleAnswerImageDelete(img.id)}
-														>
-															<SvgIcon icon={xIcon} />
-														</Button>
-													</div>
-												))}
-											</div>
-										)}
-										*/}
-
-										{/* 추가 이미지 첨부 영역 변경코드 */}
-										<div className='image-upload-header'>
-											<h4 className='image-upload-title'>이미지 첨부</h4>
-											<Button 
-												className='image-upload-button' 
-												icon='image'
-												onClick={handleImageButtonClick}
-												themeColor="primary"
-												fillMode="flat"
-											>
-												이미지 추가
-											</Button>
-											<input 
-												type="file" 
-												ref={fileInputRef}
-												style={{ display: 'none' }} 
-												accept="image/*" 
-												multiple
-												onChange={handleAddImageUpload} 
-											/>
-										</div>
-										{/* 추가한 이미지 미리보기 영역 */}
-										{additionalImageList.length > 0 && (
-											<div className='uploaded-images-container'>
-												{additionalImageList.map(img => (
-													<div key={img.id} className='uploaded-image-item'>
-														<div className='uploaded-image-preview'>
-															<img 
-																src={img.file_url} 
-																alt={img.filename} 
-																style={{ borderRadius: '8px' }}
-															/>
-														</div>
-														<div className='uploaded-image-info'>
-															<span className='uploaded-image-name' title={img.filename}>
-																{img.filename.length > 15 ? img.filename.substring(0, 12) + '...' : img.filename}
-															</span>
-															<span className='uploaded-image-size'>{img.size}</span>
-														</div>
-														<Button 
-															className='uploaded-image-delete' 
-															themeColor="error" 
-															fillMode="flat"
-															size="small"
-															onClick={() => handleAdditionalImageDelete(img.file_id)}
-														>
-															<SvgIcon icon={xIcon} />
-														</Button>
-													</div>
-												))}
-											</div>
-										)}
-
-
-
-									</div>
-
-
-									
-									<EditorCustom2 
-										ref={editorRef}
-										data={getEditorContent()} 
-										editable={true}
-										showSaveButton={false}
-										onSave={saveAnswer} 
-										resizable={true}
-									/> 
-								</div>
-								<div className='action-buttons'>
-									<Button 
-										type="button" 
-										className="primary-button" 
-										themeColor="primary" 
-										fillMode="solid" 
-										onClick={saveAnswer}
-									>
-										저장
-									</Button>
-									<Button 
-										type="button" 
-										className="secondary-button" 
-										themeColor="secondary" 
-										fillMode="solid" 
-										onClick={()=>setData({visible:false, data:null})}
-									>
-										취소
-									</Button>
-								</div>
-							</div>
-						</div>
-					</div>
-				</Window>
-			)}
-			<style>
-				{`
+                  {/* 이미지 첨부 영역 */}
+                  <div className="image-upload-area">
+                    {/* 추가 이미지 첨부 영역 변경코드 */}
+                    <div className="image-upload-header">
+                      <h4 className="image-upload-title">이미지 첨부</h4>
+                      <Button
+                        className="image-upload-button"
+                        icon="image"
+                        onClick={handleImageButtonClick}
+                        themeColor="primary"
+                        fillMode="flat"
+                      >
+                        이미지 추가
+                      </Button>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        style={{ display: "none" }}
+                        accept="image/*"
+                        multiple
+                        onChange={handleAddImageUpload}
+                      />
+                    </div>
+                    {/* 추가한 이미지 미리보기 영역 */}
+                    {additionalImageList.length > 0 && (
+                      <div className="uploaded-images-container">
+                        {additionalImageList.map((img) => (
+                          <div key={img.id} className="uploaded-image-item">
+                            <div className="uploaded-image-preview">
+                              <img
+                                src={img.file_url}
+                                alt={img.filename}
+                                style={{ borderRadius: "8px" }}
+                              />
+                            </div>
+                            <div className="uploaded-image-info">
+                              <span
+                                className="uploaded-image-name"
+                                title={img.filename}
+                              >
+                                {img.filename.length > 15
+                                  ? img.filename.substring(0, 12) + "..."
+                                  : img.filename}
+                              </span>
+                              <span className="uploaded-image-size">
+                                {img.size}
+                              </span>
+                            </div>
+                            <div
+                              className="uploaded-image-delete"
+                              onClick={() =>
+                                handleAdditionalImageDelete(img.file_id)
+                              }
+                            >
+                              ×
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="action-buttons">
+                  <Button
+                    type="button"
+                    className="primary-button"
+                    themeColor="primary"
+                    fillMode="solid"
+                    onClick={saveAnswer}
+                  >
+                    저장
+                  </Button>
+                  <Button
+                    type="button"
+                    className="secondary-button"
+                    themeColor="secondary"
+                    fillMode="solid"
+                    onClick={() => setData({ visible: false, data: null })}
+                  >
+                    취소
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Window>
+      )}
+      <style>
+        {`
 					.modern-window {
 						border-radius: 10px;
 						overflow: hidden;
@@ -861,7 +890,7 @@ const handleAdditionalImageAdd = (image) => {
 					.info-label {
 						font-family: 'Pretendard', sans-serif;
 						font-weight: 600;
-						color: #6366f1;
+						color: #374151;
 						font-size: 13px;
 						min-width: 50px;
 					}
@@ -880,7 +909,14 @@ const handleAdditionalImageAdd = (image) => {
 						background: #ffffff;
 						border-radius: 8px;
 						border: 2px solid #e5e7eb;
-						border-left: 4px solid #6366f1;
+					}
+					
+					.title-label {
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 600;
+						color: #374151;
+						font-size: 14px;
+						margin-bottom: 8px;
 					}
 					
 					.question-title {
@@ -916,7 +952,7 @@ const handleAdditionalImageAdd = (image) => {
 					.question-label, .review-label {
 						min-width: 120px;
 						padding: 20px;
-						background: #4f46e5;
+						background: #6b7280;
 						color: white;
 						font-weight: 600;
 						display: flex;
@@ -1006,6 +1042,7 @@ const handleAdditionalImageAdd = (image) => {
 					
 					.image-upload-area {
 						margin-bottom: 24px;
+						margin-top: 24px;
 						background: linear-gradient(135deg, #fafbff 0%, #f0f4ff 100%);
 						border-radius: 12px;
 						padding: 20px;
@@ -1082,24 +1119,42 @@ const handleAdditionalImageAdd = (image) => {
 					}
 					
 					.uploaded-image-delete {
-						position: absolute;
-						top: 4px;
-						right: 4px;
-						background-color: rgba(255, 255, 255, 0.7);
-						border-radius: 50%;
-						width: 24px;
-						height: 24px;
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						cursor: pointer;
-						opacity: 0.7;
-						transition: opacity 0.2s;
+						position: absolute !important;
+						top: 4px !important;
+						right: 4px !important;
+						background-color: #ef4444 !important;
+						color: white !important;
+						border: 2px solid white !important;
+						border-radius: 50% !important;
+						width: 22px !important;
+						height: 22px !important;
+						display: flex !important;
+						align-items: center !important;
+						justify-content: center !important;
+						cursor: pointer !important;
+						opacity: 1 !important;
+						transition: all 0.2s ease !important;
+						box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+						font-size: 14px !important;
+						font-weight: bold !important;
+						line-height: 1 !important;
+						text-align: center !important;
+						user-select: none !important;
+					}
+					
+					.uploaded-image-delete .k-icon {
+						font-size: 16px !important;
+						width: 16px !important;
+						height: 16px !important;
+						color: white !important;
+						font-weight: bold;
 					}
 					
 					.uploaded-image-delete:hover {
-						opacity: 1;
-						background-color: rgba(255, 255, 255, 0.9);
+						opacity: 1 !important;
+						background-color: #dc2626 !important;
+						transform: scale(1.1) !important;
+						box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
 					}
 					
 					.action-buttons {
@@ -1110,8 +1165,105 @@ const handleAdditionalImageAdd = (image) => {
 						background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 						border-top: 1px solid #e2e8f0;
 					}
+
+					/* 상담 내용 섹션 */
+					.content-section {
+						margin-bottom: 20px;
+						padding: 18px;
+						background: #ffffff;
+						border-radius: 8px;
+						border: 2px solid #e5e7eb;
+					}
+					
+					.content-label {
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 600;
+						color: #374151;
+						font-size: 14px;
+						margin-bottom: 8px;
+					}
+					
+					.content-text {
+						font-family: 'Pretendard', sans-serif;
+						color: #1f2937;
+						font-size: 16px;
+						line-height: 1.6;
+						margin: 0;
+					}
+
+					/* 에디터 툴바 버튼 크기 조정 */
+					.k-editor .k-toolbar .k-button {
+						min-height: 28px !important;
+						height: 28px !important;
+						padding: 4px 6px !important;
+						font-size: 12px !important;
+					}
+					
+					.k-editor .k-toolbar .k-button .k-icon {
+						font-size: 14px !important;
+						width: 14px !important;
+						height: 14px !important;
+					}
+					
+					.k-editor .k-toolbar .k-button-group .k-button {
+						min-height: 28px !important;
+						height: 28px !important;
+					}
+					
+					.k-editor .k-toolbar .k-dropdown {
+						min-height: 28px !important;
+						height: 28px !important;
+						font-size: 12px !important;
+					}
+					
+					.k-editor .k-toolbar {
+						padding: 6px !important;
+						min-height: auto !important;
+					}
+					
+					/* 드롭다운 요소들 (글꼴 크기, 글꼴 이름, heading) 크기 조정 */
+					.k-editor .k-toolbar .k-combobox,
+					.k-editor .k-toolbar .k-dropdownlist,
+					.k-editor .k-toolbar .k-fontsize,
+					.k-editor .k-toolbar .k-fontname,
+					.k-editor .k-toolbar .k-formatblock {
+						min-height: 28px !important;
+						height: 28px !important;
+						font-size: 12px !important;
+					}
+					
+					.k-editor .k-toolbar .k-combobox .k-input,
+					.k-editor .k-toolbar .k-dropdownlist .k-input,
+					.k-editor .k-toolbar .k-fontsize .k-input,
+					.k-editor .k-toolbar .k-fontname .k-input,
+					.k-editor .k-toolbar .k-formatblock .k-input {
+						min-height: 26px !important;
+						height: 26px !important;
+						line-height: 26px !important;
+						font-size: 12px !important;
+						padding: 2px 8px !important;
+					}
+					
+					.k-editor .k-toolbar .k-combobox .k-select,
+					.k-editor .k-toolbar .k-dropdownlist .k-select,
+					.k-editor .k-toolbar .k-fontsize .k-select,
+					.k-editor .k-toolbar .k-fontname .k-select,
+					.k-editor .k-toolbar .k-formatblock .k-select {
+						min-height: 26px !important;
+						height: 26px !important;
+						width: 24px !important;
+						padding: 0 !important;
+					}
+					
+					.k-editor .k-toolbar .k-combobox .k-select .k-icon,
+					.k-editor .k-toolbar .k-dropdownlist .k-select .k-icon,
+					.k-editor .k-toolbar .k-fontsize .k-select .k-icon,
+					.k-editor .k-toolbar .k-fontname .k-select .k-icon,
+					.k-editor .k-toolbar .k-formatblock .k-select .k-icon {
+						font-size: 12px !important;
+					}
 				`}
-			</style>
-		</>
-	 )
-  }
+      </style>
+    </>
+  );
+};
