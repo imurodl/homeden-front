@@ -76,7 +76,8 @@ export const Home = () => {
         <div className="hero-content">
           <h1>단골치과와 환자를 잇다</h1>
           <p className="hero-subtitle">
-            미소가 아름다운 건강한 삶을 위한 현명한 선택
+            미소가 아름다운 건강한 삶을 위한 <br className="mobile-break" />
+            현명한 선택
           </p>
           <div className="hero-cta">
             <button className="btn-primary" onClick={() => navigate("/signup")}>
@@ -363,6 +364,10 @@ export const Home = () => {
           color: #666;
           margin-bottom: 2.5rem;
           line-height: 1.5;
+        }
+
+        .mobile-break {
+          display: none;
         }
 
         .hero-cta {
@@ -717,7 +722,7 @@ export const Home = () => {
             min-height: 500px;
             padding: 2rem 3% 2rem 5%;
             justify-content: flex-start;
-            align-items: center;
+            align-items: flex-start;
             background-size: cover !important;
             background-position: 70% center !important;
             background-repeat: no-repeat !important;
@@ -725,30 +730,38 @@ export const Home = () => {
           }
 
           .hero-section::before {
-            content: '';
+            content: "";
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(45deg, rgba(255, 255, 255, 0.7) 0%, transparent 60%);
+            background: linear-gradient(
+              45deg,
+              rgba(255, 255, 255, 0.7) 0%,
+              transparent 60%
+            );
             z-index: 1;
           }
 
           .hero-content {
-            max-width: 65%;
+            max-width: 85%;
             text-align: left;
             padding: 0;
             margin-right: auto;
-            margin-top: 0;
+            margin-top: 2rem;
             z-index: 2;
             position: relative;
           }
 
           .hero-content h1 {
-            font-size: 2rem;
+            font-size: 2.6rem;
             margin-bottom: 1rem;
-            background: linear-gradient(135deg, #5b6dcd 0%, #56ccf2 100%) !important;
+            background: linear-gradient(
+              135deg,
+              #5b6dcd 0%,
+              #56ccf2 100%
+            ) !important;
             -webkit-background-clip: text !important;
             -webkit-text-fill-color: transparent !important;
             background-clip: text !important;
@@ -757,11 +770,15 @@ export const Home = () => {
           }
 
           .hero-subtitle {
-            font-size: 1rem;
+            font-size: 1.4rem;
             margin-bottom: 1.5rem;
             color: #2d3142 !important;
             text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
             font-weight: 600;
+          }
+
+          .mobile-break {
+            display: inline;
           }
 
           .hero-cta {
@@ -777,6 +794,19 @@ export const Home = () => {
             min-width: 160px;
             padding: 0.7rem 1.5rem;
             font-size: 0.9rem;
+          }
+
+          .btn-secondary {
+            background-color: #ffffff !important;
+            color: #5b6dcd !important;
+            border: 2px solid #5b6dcd !important;
+            font-weight: 600;
+          }
+
+          .btn-secondary:hover {
+            background-color: #f8f9ff !important;
+            color: #5b6dcd !important;
+            transform: translateY(-2px);
           }
 
           .feature-card,
@@ -809,12 +839,6 @@ export const Home = () => {
 
           .footer-links {
             gap: 2rem;
-          }
-
-          .btn-secondary:hover {
-            background-color: rgba(91, 109, 205, 0.1) !important;
-            color: #5b6dcd !important;
-            transform: translateY(-2px);
           }
         }
       `}</style>
