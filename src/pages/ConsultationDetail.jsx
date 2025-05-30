@@ -106,6 +106,318 @@ const formatCurrency = (amount) => {
   return new Intl.NumberFormat('ko-KR').format(amount) + '원';
 };
 
+// 스타일 상수 정의
+const styles = {
+  card: {
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+    border: 'none',
+    marginBottom: '24px',
+    overflow: 'hidden'
+  },
+  cardHeader: {
+    padding: '24px 28px',
+    borderBottom: '1px solid #f3f4f6',
+    backgroundColor: '#fafbfc',
+    borderRadius: '16px 16px 0 0'
+  },
+  cardTitle: {
+    fontSize: '1.25rem',
+    fontWeight: '700',
+    color: '#111827',
+    margin: 0,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    letterSpacing: '-0.025em'
+  },
+  cardBody: {
+    padding: '28px'
+  },
+  section: {
+    backgroundColor: '#f9fafb',
+    borderRadius: '12px',
+    padding: '24px',
+    marginBottom: '24px',
+    border: '1px solid #f3f4f6',
+    transition: 'all 0.3s ease',
+    '&:hover': {
+      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)'
+    }
+  },
+  sectionTitle: {
+    fontSize: '1.125rem',
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    letterSpacing: '-0.025em'
+  },
+  formLabel: {
+    fontSize: '0.875rem',
+    fontWeight: '600',
+    color: '#6b7280',
+    marginBottom: '8px',
+    letterSpacing: '-0.01em'
+  },
+  input: {
+    width: '100%',
+    border: '1px solid #e5e7eb',
+    borderRadius: '8px',
+    padding: '10px 14px',
+    fontSize: '0.875rem',
+    transition: 'all 0.2s ease',
+    backgroundColor: '#ffffff',
+    height: '42px',
+    '&:focus': {
+      borderColor: '#6366f1',
+      boxShadow: '0 0 0 3px rgba(99, 102, 241, 0.1)',
+      outline: 'none'
+    },
+    '&:hover': {
+      borderColor: '#d1d5db'
+    }
+  },
+  button: {
+    primary: {
+      backgroundColor: '#6366f1',
+      color: '#ffffff',
+      border: 'none',
+      borderRadius: '8px',
+      padding: '10px 20px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      transition: 'all 0.2s ease',
+      boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+      '&:hover': {
+        backgroundColor: '#4f46e5',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+      }
+    },
+    secondary: {
+      backgroundColor: '#ffffff',
+      color: '#374151',
+      border: '1px solid #e5e7eb',
+      borderRadius: '8px',
+      padding: '10px 20px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      transition: 'all 0.2s ease',
+      '&:hover': {
+        backgroundColor: '#f9fafb',
+        borderColor: '#d1d5db'
+      }
+    }
+  },
+  grid: {
+    header: {
+      backgroundColor: '#f9fafb',
+      color: '#374151',
+      fontWeight: '700',
+      fontSize: '0.875rem',
+      padding: '14px 20px',
+      borderBottom: '2px solid #e5e7eb',
+      letterSpacing: '-0.01em'
+    },
+    cell: {
+      padding: '14px 20px',
+      fontSize: '0.875rem',
+      color: '#111827'
+    },
+    row: {
+      transition: 'background-color 0.2s ease',
+      borderBottom: '1px solid #f3f4f6',
+      '&:hover': {
+        backgroundColor: '#f9fafb'
+      }
+    }
+  },
+  status: {
+    success: {
+      backgroundColor: '#d1fae5',
+      color: '#065f46',
+      padding: '4px 12px',
+      borderRadius: '6px',
+      fontSize: '0.75rem',
+      fontWeight: '600'
+    },
+    warning: {
+      backgroundColor: '#fed7aa',
+      color: '#92400e',
+      padding: '4px 12px',
+      borderRadius: '6px',
+      fontSize: '0.75rem',
+      fontWeight: '600'
+    },
+    error: {
+      backgroundColor: '#fee2e2',
+      color: '#991b1b',
+      padding: '4px 12px',
+      borderRadius: '6px',
+      fontSize: '0.75rem',
+      fontWeight: '600'
+    }
+  },
+  actionButton: {
+    base: {
+      padding: '8px 16px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      borderRadius: '8px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      transition: 'all 0.2s ease',
+      border: 'none',
+      cursor: 'pointer'
+    },
+    edit: {
+      backgroundColor: '#e0e7ff',
+      color: '#4f46e5',
+      '&:hover': {
+        backgroundColor: '#c7d2fe',
+        transform: 'translateY(-1px)'
+      }
+    },
+    delete: {
+      backgroundColor: '#fee2e2',
+      color: '#dc2626',
+      '&:hover': {
+        backgroundColor: '#fecaca',
+        transform: 'translateY(-1px)'
+      }
+    },
+    message: {
+      backgroundColor: '#d1fae5',
+      color: '#059669',
+      '&:hover': {
+        backgroundColor: '#a7f3d0',
+        transform: 'translateY(-1px)'
+      }
+    }
+  },
+  contactRecord: {
+    container: {
+      backgroundColor: '#ffffff',
+      borderRadius: '12px',
+      border: '1px solid #e5e7eb',
+      padding: '20px',
+      marginBottom: '16px',
+      transition: 'all 0.3s ease',
+      '&:hover': {
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+        borderColor: '#d1d5db'
+      }
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '20px',
+      paddingBottom: '16px',
+      borderBottom: '1px solid #f3f4f6'
+    },
+    title: {
+      fontSize: '1.125rem',
+      fontWeight: '700',
+      color: '#111827',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      letterSpacing: '-0.025em'
+    },
+    toggleButton: {
+      color: '#6366f1',
+      backgroundColor: 'transparent',
+      border: 'none',
+      padding: '6px 12px',
+      borderRadius: '6px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      '&:hover': {
+        backgroundColor: '#ede9fe',
+        color: '#4f46e5'
+      }
+    },
+    formGroup: {
+      marginBottom: '0',
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%'
+    },
+    label: {
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      color: '#6b7280',
+      marginBottom: '8px',
+      display: 'block',
+      letterSpacing: '-0.01em'
+    },
+    input: {
+      width: '100%',
+      padding: '10px 14px',
+      border: '1px solid #e5e7eb',
+      borderRadius: '8px',
+      fontSize: '0.875rem',
+      transition: 'all 0.2s ease',
+      backgroundColor: '#ffffff',
+      height: '42px',
+      display: 'flex',
+      alignItems: 'center',
+      '&:focus': {
+        borderColor: '#6366f1',
+        boxShadow: '0 0 0 3px rgba(99, 102, 241, 0.1)',
+        outline: 'none'
+      },
+      '&:hover': {
+        borderColor: '#d1d5db'
+      }
+    },
+    addButton: {
+      backgroundColor: '#ede9fe',
+      color: '#6366f1',
+      border: 'none',
+      padding: '10px 20px',
+      borderRadius: '8px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '8px',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      '&:hover': {
+        backgroundColor: '#ddd6fe',
+        color: '#4f46e5',
+        transform: 'translateY(-1px)'
+      }
+    },
+    removeButton: {
+      backgroundColor: '#fee2e2',
+      color: '#dc2626',
+      border: 'none',
+      padding: '8px 16px',
+      borderRadius: '8px',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontSize: '0.875rem',
+      fontWeight: '600',
+      '&:hover': {
+        backgroundColor: '#fecaca',
+        transform: 'translateY(-1px)'
+      }
+    }
+  }
+};
+
 export const ConsultationDetail = () => {
   const { questionnaireAnswerId } = useParams();
   const navigate = useNavigate();
@@ -541,94 +853,149 @@ export const ConsultationDetail = () => {
   }
 
   return (
-    <Card className="card-container">
+    <Card className="card-container" style={styles.card}>
       <PageHeader 
         hospitalName={selectHospital?.name} 
         pageTitle={`환자 상담 - ${patient?.name}`} 
       />
       
-      <CardBody className="d-flex flex-column align-items-start">
+      <CardBody style={styles.cardBody}>
         {/* 상담 기록 내역 섹션 */}
-        <Card style={{ width: '100%', marginBottom: '20px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' }}>
-          <CardTitle>
-            <div className="d-flex justify-content-between align-items-center p-3">
-              <h3 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: '#2c3e50', marginBottom: '0' }}>
-                <i className="k-icon k-i-table" style={{ marginRight: '8px', color: '#2980b9' }}></i>
+        <Card style={styles.card}>
+          <CardTitle style={styles.cardHeader}>
+            <div className="d-flex justify-content-between align-items-center">
+              <h3 style={styles.cardTitle}>
+                <i className="k-icon k-i-table" style={{ color: '#6366f1' }}></i>
                 상담 기록 내역
               </h3>
             </div>
           </CardTitle>
-          <CardBody style={{ padding: '0 20px 20px 20px' }}>
+          <CardBody style={styles.cardBody}>
             <Grid
               data={consultations}
               style={{ 
-                minHeight: '200px', 
-                border: 'none', 
-                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                borderRadius: '8px',
-                overflow: 'hidden'
+                minHeight: '200px',
+                border: 'none',
+                borderRadius: '12px',
+                overflow: 'hidden',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
               }}
-              rowHeight={46}
+              rowHeight={52}
               headerClassName="k-grid-header"
               rowClassName={(e) => {
                 return e.dataItem.result === '전체동의' ? 'consultation-full-agree' :
                        e.dataItem.result === '부분동의' ? 'consultation-partial-agree' :
                        'consultation-disagree';
               }}
+              noRecords={() => (
+                <div style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '40px 20px',
+                  backgroundColor: '#f9fafb',
+                  borderRadius: '12px',
+                  gap: '16px'
+                }}>
+                  <div style={{
+                    width: '64px',
+                    height: '64px',
+                    backgroundColor: '#e5e7eb',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <i className="k-icon k-i-table" style={{ fontSize: '32px', color: '#9ca3af' }}></i>
+                  </div>
+                  <div style={{
+                    fontSize: '1.125rem',
+                    fontWeight: '600',
+                    color: '#374151',
+                    textAlign: 'center'
+                  }}>
+                    아직 상담 기록이 없습니다
+                  </div>
+                  <div style={{
+                    fontSize: '0.875rem',
+                    color: '#6b7280',
+                    textAlign: 'center',
+                    maxWidth: '400px',
+                    lineHeight: '1.5'
+                  }}>
+                    하단의 '새 상담 기록' 섹션에서 첫 상담을 등록해보세요.
+                  </div>
+                </div>
+              )}
             >
               <GridColumn 
                 field="created" 
                 title="상담일자" 
-                width="120px"
+                width="150px"
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <i className="k-icon k-i-calendar" style={{ marginRight: '5px', color: '#3498db' }}></i>
+                  <td style={{ padding: '14px 20px' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'center',
+                      fontSize: '0.95rem',
+                      fontWeight: '500',
+                      color: '#374151'
+                    }}>
+                      <i className="k-icon k-i-calendar" style={{ marginRight: '8px', color: '#6366f1', fontSize: '16px' }}></i>
                       {formatDate(dataItem.created)}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="diagnosisDentistName" title="진단원장" width="100px" 
+              <GridColumn field="diagnosisDentistName" title="진단원장" width="130px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
-                  <td>
+                  <td style={{ padding: '14px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <i className="k-icon k-i-user" style={{ marginRight: '5px', color: '#2c3e50' }}></i>
+                      <i className="k-icon k-i-user" style={{ marginRight: '8px', color: '#374151', fontSize: '16px' }}></i>
                       {dataItem.diagnosisDentistName}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="consultantName" title="상담자" width="100px" 
+              <GridColumn field="consultantName" title="상담자" width="130px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
-                  <td>
+                  <td style={{ padding: '14px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <i className="k-icon k-i-user-female" style={{ marginRight: '5px', color: '#9b59b6' }}></i>
+                      <i className="k-icon k-i-user-female" style={{ marginRight: '8px', color: '#8b5cf6', fontSize: '16px' }}></i>
                       {dataItem.consultantName}
                     </div>
                   </td>
                 )}
               />
-              <GridColumn field="consultResult" title="상담결과" width="120px" 
+              <GridColumn field="consultResult" title="상담결과" width="130px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
-                  <td>
+                  <td style={{ padding: '14px 20px' }}>
                     <span style={{ 
-                      padding: '3px 8px', 
-                      borderRadius: '4px', 
-                      fontSize: '0.9rem',
+                      padding: '6px 12px', 
+                      borderRadius: '20px', 
+                      fontSize: '0.75rem',
+                      fontWeight: '600',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       color: 'white',
                       backgroundColor: 
-                        dataItem.consultResult === 1 ? '#27ae60' : 
-                        dataItem.consultResult === 2 ? '#f39c12' : '#e74c3c'
+                        dataItem.consultResult === 1 ? '#10b981' : 
+                        dataItem.consultResult === 2 ? '#f59e0b' : '#ef4444'
                     }}>
+                      <i className={`k-icon ${
+                        dataItem.consultResult === 1 ? 'k-i-check-circle' : 
+                        dataItem.consultResult === 2 ? 'k-i-warning-circle' : 'k-i-close-circle'
+                      }`} style={{ fontSize: '14px' }}></i>
                       {dataItem.consultResult === 1 ? '전체동의' : 
                        dataItem.consultResult === 2 ? '부분동의' : '미동의'}
                     </span>
@@ -638,11 +1005,11 @@ export const ConsultationDetail = () => {
               <GridColumn 
                 field="diagnosisAmount" 
                 title="진단금액" 
-                width="120px"
+                width="150px"
                 headerClassName="grid-header-cell"
                 className="grid-cell text-end" 
                 cell={({ dataItem }) => (
-                  <td style={{ textAlign: 'right', fontWeight: '500' }}>
+                  <td style={{ textAlign: 'right', fontWeight: '600', padding: '14px 20px' }}>
                     {formatCurrency(dataItem.diagnosisAmount)}
                   </td>
                 )}
@@ -650,20 +1017,20 @@ export const ConsultationDetail = () => {
               <GridColumn 
                 field="agreedAmount" 
                 title="상담금액" 
-                width="120px"
+                width="150px"
                 headerClassName="grid-header-cell"
                 className="grid-cell text-end" 
                 cell={({ dataItem }) => (
-                  <td style={{ textAlign: 'right', fontWeight: '500', color: '#2980b9' }}>
+                  <td style={{ textAlign: 'right', fontWeight: '600', color: '#6366f1', padding: '14px 20px' }}>
                     {formatCurrency(dataItem.agreedAmount)}
                   </td>
                 )}
               />
-              <GridColumn field="consultMemo" title="상담메모" width="150px" 
+              <GridColumn field="consultMemo" title="상담메모" width="300px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
-                  <td>
+                  <td style={{ padding: '14px 20px' }}>
                     {dataItem.consultMemo ? (
                       <div style={{ 
                         maxHeight: '40px', 
@@ -672,7 +1039,8 @@ export const ConsultationDetail = () => {
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
-                        lineHeight: '1.3'
+                        lineHeight: '1.3',
+                        fontSize: '0.95rem'
                       }}>
                         {dataItem.consultMemo}
                       </div>
@@ -684,7 +1052,7 @@ export const ConsultationDetail = () => {
               />
               <GridColumn 
                 title="액션" 
-                width="250px" 
+                width="280px" 
                 headerClassName="grid-header-cell"
                 className="grid-cell" 
                 cell={({ dataItem }) => (
@@ -695,7 +1063,10 @@ export const ConsultationDetail = () => {
                         size="small"
                         look="flat"
                         themeColor="info"
-                        style={{ padding: '4px 10px' }}
+                        style={{
+                          ...styles.actionButton.base,
+                          ...styles.actionButton.edit
+                        }}
                         onClick={() => handleEditConsultation(dataItem.id)}
                       >
                         수정
@@ -705,7 +1076,10 @@ export const ConsultationDetail = () => {
                         size="small"
                         look="flat"
                         themeColor="error"
-                        style={{ padding: '4px 10px' }}
+                        style={{
+                          ...styles.actionButton.base,
+                          ...styles.actionButton.delete
+                        }}
                         onClick={() => {
                           setSelectedConsultationId(dataItem.id);
                           setIsDeleteDialogOpen(true);
@@ -718,10 +1092,13 @@ export const ConsultationDetail = () => {
                         size="small"
                         look="flat"
                         themeColor="success"
-                        style={{ padding: '4px 10px' }}
+                        style={{
+                          ...styles.actionButton.base,
+                          ...styles.actionButton.message
+                        }}
                         onClick={() => handleCreateMessage(dataItem.id)}
                       >
-                        메시지 생성
+                        메시지
                       </Button>
                     </div>
                   </td>
@@ -729,54 +1106,19 @@ export const ConsultationDetail = () => {
               />
             </Grid>
           </CardBody>
-          <style>
-            {`
-              .k-grid-header th {
-                background-color: #f1f5f9;
-                color: #475569;
-                font-weight: 600;
-                font-size: 0.9rem;
-                padding: 10px 8px;
-              }
-              .k-grid tbody tr {
-                transition: background-color 0.2s;
-              }
-              .k-grid tbody tr:nth-child(even) {
-                background-color: #f8fafc;
-              }
-              .k-grid tbody tr:hover {
-                background-color: #e6f7ff;
-              }
-              .k-grid .text-center {
-                text-align: center;
-              }
-              .k-grid .text-end {
-                text-align: right;
-              }
-              .consultation-full-agree {
-                border-left: 3px solid #27ae60;
-              }
-              .consultation-partial-agree {
-                border-left: 3px solid #f39c12;
-              }
-              .consultation-disagree {
-                border-left: 3px solid #e74c3c;
-              }
-            `}
-          </style>
         </Card>
 
         {/* 환자 정보 섹션 */}
-        <Card style={{ width: '100%', marginBottom: '20px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' }}>
-          <CardTitle>
-            <div className="d-flex justify-content-between align-items-center m-3">
-              <h3 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: '#2c3e50', marginBottom: '0' }}>
-                <i className="k-icon k-i-user" style={{ marginRight: '8px', color: '#3498db' }}></i>
+        <Card style={styles.card}>
+          <CardTitle style={styles.cardHeader}>
+            <div className="d-flex justify-content-between align-items-center">
+              <h3 style={styles.cardTitle}>
+                <i className="k-icon k-i-user" style={{ color: '#4f46e5' }}></i>
                 환자 정보
               </h3>
             </div>
           </CardTitle>
-          <CardBody style={{ padding: '5px 20px 20px 20px' }}>
+          <CardBody style={styles.cardBody}>
             {/* 핵심 정보 섹션 - 이름, 성별, 나이, 전화번호 */}
             <div className="row py-2 mb-3" style={{ backgroundColor: '#ffffff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', padding: '10px', borderLeft: '3px solid #3498db' }}>
               <div className="col-md-3">
@@ -890,77 +1232,80 @@ export const ConsultationDetail = () => {
         </Card>
 
         {/* 새 상담 기록 섹션 */}
-        <Card style={{ width: '100%', marginBottom: '20px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' }}>
-          <CardTitle>
-            <div className="d-flex justify-content-between align-items-center m-3">
-              <h3 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: '#2c3e50', marginBottom: '0' }}>
-                <i className="k-icon k-i-plus-circle" style={{ marginRight: '8px', color: '#27ae60' }}></i>
+        <Card style={styles.card}>
+          <CardTitle style={styles.cardHeader}>
+            <div className="d-flex justify-content-between align-items-center">
+              <h3 style={styles.cardTitle}>
+                <i className="k-icon k-i-plus-circle" style={{ color: '#6366f1' }}></i>
                 새 상담 기록
               </h3>
             </div>
           </CardTitle>
-          <CardBody style={{ padding: '5px 20px 20px 20px' }}>
+          <CardBody style={styles.cardBody}>
             {/* 기본 정보 섹션 */}
-            <div className="p-3 mb-4" style={{ backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', borderTop: '3px solid #3498db' }}>
-              <h5 style={{ fontSize: '1.05rem', fontWeight: '600', color: '#2c3e50', marginBottom: '15px' }}>
-                <i className="k-icon k-i-info-circle" style={{ marginRight: '8px', color: '#3498db' }}></i>
+            <div className="p-3 mb-4" style={styles.section}>
+              <h5 style={styles.sectionTitle}>
+                <i className="k-icon k-i-info-circle" style={{ color: '#6366f1' }}></i>
                 기본 정보
               </h5>
               <div className="row mb-4">
                 <div className="col-md-4">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담 일자</label>
+                    <label className="form-label" style={styles.formLabel}>상담 일자</label>
                     <DatePicker
                       value={newConsultation.consultation_date}
                       onChange={(e) => handleDateChange('consultation_date', e.value)}
                       format="yyyy. MM. dd."
-                      style={{ 
-                        width: '100%', 
-                        minWidth: '220px',
-                        border: '1px solid #ddd', 
-                        borderRadius: '4px',
-                        padding: '6px 12px'
+                      style={{
+                        width: '100%',
+                        height: '42px',
+                        padding: '8px 12px',
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '8px',
+                        fontSize: '0.875rem',
+                        backgroundColor: '#ffffff',
+                        boxSizing: 'border-box'
                       }}
                     />
                   </div>
                 </div>
                 <div className="col-md-2">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>신환/구환</label>
+                    <label className="form-label" style={styles.formLabel}>신환/구환</label>
                     <DropDownList
                       data={patientTypeOptions}
                       textField="text"
                       dataItemKey="value"
                       value={formData.patientType}
                       onChange={(e) => handleInputChange({ target: { name: 'patientType', value: e.target.value } })}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
+                      style={styles.input}
                     />
                   </div>
                 </div>
                 <div className="col-md-3">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>진단원장</label>
+                    <label className="form-label" style={styles.formLabel}>진단원장</label>
                     <DropDownList
                       data={Array.isArray(dentists) ? dentists.map(d => ({ text: d.name, value: d.member_id })) : []}
                       textField="text"
                       dataItemKey="value"
                       value={formData.diagnosisDentistId}
                       onChange={(e) => handleDropDownChange('diagnosisDentistId', e.target.value)}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
+                      style={styles.input}
                       placeholder="선택하세요"
                     />
                   </div>
                 </div>
                 <div className="col-md-3">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담자</label>
+                    <label className="form-label" style={styles.formLabel}>상담자</label>
                     <DropDownList
                       data={Array.isArray(consultants) ? consultants.map(c => ({ text: c.name, value: c.member_id })) : []}
                       textField="text"
                       dataItemKey="value"
                       value={formData.consultantId}
                       onChange={(e) => handleInputChange({ target: { name: 'consultantId', value: e.target.value } })}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
+                      style={styles.input}
                       placeholder="선택하세요"
                     />
                   </div>
@@ -969,51 +1314,58 @@ export const ConsultationDetail = () => {
             </div>
 
             {/* 상담 결과 및 금액 섹션 */}
-            <div className="p-3 mb-4" style={{ backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', borderTop: '3px solid #f39c12' }}>
-              <h5 style={{ fontSize: '1.05rem', fontWeight: '600', color: '#2c3e50', marginBottom: '15px' }}>
-                <i className="k-icon k-i-dollar" style={{ marginRight: '8px', color: '#f39c12' }}></i>
+            <div className="p-3 mb-4" style={styles.section}>
+              <h5 style={styles.sectionTitle}>
+                <i className="k-icon k-i-dollar" style={{ color: '#6366f1' }}></i>
                 상담 결과 및 금액
               </h5>
               <div className="row mb-4">
                 <div className="col-md-4">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담결과</label>
+                    <label className="form-label" style={styles.formLabel}>상담결과</label>
                     <DropDownList
                       data={consultationResultOptions}
                       textField="text"
                       dataItemKey="value"
                       value={formData.consultResult}
                       onChange={(e) => handleInputChange({ target: { name: 'consultResult', value: e.target.value } })}
-                      style={{ 
-                        width: '100%', 
-                        border: '1px solid #ddd', 
-                        borderRadius: '4px', 
+                      style={{
+                        ...styles.input,
                         backgroundColor: 
-                          formData.consultResult === 1 ? '#e8f8f0' : 
-                          formData.consultResult === 2 ? '#fef5e7' : '#fdedec' 
+                          formData.consultResult?.value === 1 ? styles.status.success.backgroundColor : 
+                          formData.consultResult?.value === 2 ? styles.status.warning.backgroundColor : 
+                          formData.consultResult?.value === 3 ? styles.status.error.backgroundColor : '#ffffff',
+                        borderColor: 
+                          formData.consultResult?.value === 1 ? '#10b981' : 
+                          formData.consultResult?.value === 2 ? '#f59e0b' : 
+                          formData.consultResult?.value === 3 ? '#ef4444' : '#e5e7eb'
                       }}
                     />
                   </div>
                 </div>
                 <div className="col-md-4">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>진단 금액</label>
+                    <label className="form-label" style={styles.formLabel}>진단 금액</label>
                     <NumericTextBox
                       value={formData.diagnosisAmount}
                       onChange={(e) => handleInputChange({ target: { name: 'diagnosisAmount', value: e.target.value } })}
                       format="n0"
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
+                      style={styles.input}
                     />
                   </div>
                 </div>
                 <div className="col-md-4">
                   <div className="mb-3">
-                    <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>상담 동의금액</label>
+                    <label className="form-label" style={styles.formLabel}>상담 동의금액</label>
                     <NumericTextBox
                       value={formData.agreedAmount}
                       onChange={(e) => handleInputChange({ target: { name: 'agreedAmount', value: e.target.value } })}
                       format="n0"
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px', fontWeight: '500', color: '#2980b9' }}
+                      style={{
+                        ...styles.input,
+                        color: '#6366f1',
+                        fontWeight: '600'
+                      }}
                     />
                   </div>
                 </div>
@@ -1021,37 +1373,35 @@ export const ConsultationDetail = () => {
             </div>
 
             {/* 메모 및 상세 정보 섹션 */}
-            <div className="p-3 mb-4" style={{ backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', borderTop: '3px solid #9b59b6' }}>
-              <h5 style={{ fontSize: '1.05rem', fontWeight: '600', color: '#2c3e50', marginBottom: '15px' }}>
-                <i className="k-icon k-i-note" style={{ marginRight: '8px', color: '#9b59b6' }}></i>
+            <div className="p-3 mb-4" style={styles.section}>
+              <h5 style={styles.sectionTitle}>
+                <i className="k-icon k-i-note" style={{ color: '#6366f1' }}></i>
                 상세 정보 및 메모
               </h5>
-              {/* 한 줄에 치료 계획, 비동의 사유, 상담 메모 표시 */}
               <div className="row mb-4">
                 <div className="col-md-6">
-                  <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>치료 계획 및 상세 사항</label>
+                  <label className="form-label" style={styles.formLabel}>치료 계획 및 상세 사항</label>
                   <Input
                     name="treatmentPlan"
                     value={formData.treatmentPlan}
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
-                    style={{ 
-                      width: '100%', 
-                      border: '1px solid #ddd', 
-                      borderRadius: '4px',
-                      padding: '8px 12px',
-                      minHeight: '80px'
+                    style={{
+                      ...styles.input,
+                      minHeight: '100px',
+                      padding: '12px 14px',
+                      resize: 'vertical'
                     }}
                     placeholder="치료 계획이나 상세 내용을 입력하세요"
                   />
                 </div>
                 
                 <div className="col-md-6">
-                  <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>
-                    {formData.consultResult !== 1 ? (
-                      <span style={{ color: '#e74c3c', display: 'flex', alignItems: 'center' }}>
-                        <i className="k-icon k-i-warning" style={{ marginRight: '5px' }}></i>
+                  <label className="form-label" style={styles.formLabel}>
+                    {formData.consultResult?.value === 3 ? (
+                      <span style={{ color: styles.status.error.color, display: 'flex', alignItems: 'center' }}>
+                        <i className="k-icon k-i-warning" style={{ marginRight: '6px' }}></i>
                         비동의 사유
                       </span>
                     ) : '상담 메모'}
@@ -1062,37 +1412,30 @@ export const ConsultationDetail = () => {
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
-                    style={{ 
-                      width: '100%', 
-                      border: '1px solid #ddd', 
-                      borderRadius: '4px',
-                      padding: '8px 12px',
-                      minHeight: '80px',
-                      backgroundColor: formData.consultResult !== 1 ? '#fdedec' : 'white'
+                    style={{
+                      ...styles.input,
+                      minHeight: '100px',
+                      padding: '12px 14px',
+                      resize: 'vertical',
+                      backgroundColor: formData.consultResult?.value === 3 ? styles.status.error.backgroundColor : 'white'
                     }}
-                    placeholder={formData.consultResult !== 1 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
+                    placeholder={formData.consultResult?.value === 3 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
                   />
                 </div>
               </div>
             </div>
 
             {/* 연락 기록 섹션 */}
-            <div className="mb-4 mt-4" style={{ 
-              border: '1px solid #e0e0e0', 
-              borderRadius: '8px', 
-              padding: '15px', 
-              backgroundColor: '#f9f9f9',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-            }}>
-              <div className="d-flex justify-content-between align-items-center">
-                <h5 style={{ fontSize: '1.05rem', fontWeight: '600', color: '#2c3e50', marginBottom: '15px' }}>
-                  <i className="k-icon k-i-phone" style={{ marginRight: '8px', color: '#16a085' }}></i>
+            <div className="mb-4 mt-4" style={styles.section}>
+              <div style={styles.contactRecord.header}>
+                <h5 style={styles.contactRecord.title}>
+                  <i className="k-icon k-i-phone" style={{ color: '#6366f1' }}></i>
                   연락 기록
                 </h5>
                 <Button 
                   look="flat"
                   onClick={() => toggleSection('contactHistory')}
-                  style={{ color: '#16a085' }}
+                  style={styles.contactRecord.toggleButton}
                 >
                   {expandedSection.contactHistory ? '접기 ▲' : '펼치기 ▼'}
                 </Button>
@@ -1101,178 +1444,239 @@ export const ConsultationDetail = () => {
               {expandedSection.contactHistory && (
                 <div className="mb-3">
                   <div className="row mb-3">
-                    {/* 1차 연락 (기본적으로 항상 표시) */}
+                    {/* 1차 연락 */}
                     <div className="col-md-12">
-                      <div className="d-flex mb-3 p-2" style={{ backgroundColor: 'white', borderRadius: '6px', border: '1px solid #e9ecef' }}>
-                        <div className="col-2 me-2">
-                          <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>1차 연락일</label>
-                          <DatePicker
-                            value={formData.firstContactDate}
-                            onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
-                            format="yyyy. MM. dd."
-                            style={{ 
-                              width: '100%',
-                              minWidth: '200px',
-                              padding: '6px 12px'
-                            }}
-                          />
-                        </div>
-                        <div className="col-2 me-2">
-                          <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>1차 연락방법</label>
-                          <DropDownList
-                            data={contactMethodOptions}
-                            textField="text"
-                            dataItemKey="value"
-                            value={formData.firstContactMethod}
-                            onChange={(e) => handleInputChange({ target: { name: 'firstContactMethod', value: e.target.value } })}
-                            style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                          />
-                        </div>
-                        <div className="col-5 me-2">
-                          <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
-                          <Input
-                            name="firstContactMemo"
-                            value={formData.firstContactMemo}
-                            onChange={handleInputChange}
-                            style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                            placeholder="연락 내용을 간략히 입력하세요"
-                          />
-                        </div>
-                        <div className="col-1 d-flex align-items-end mb-2">
-                          <Button
-                            icon="x"
-                            look="flat"
-                            rounded="full"
-                            size="small"
-                            themeColor="error"
-                            onClick={() => handleRemoveContact(0)}
-                            title="1차 연락 삭제"
-                          />
+                      <div style={styles.contactRecord.container}>
+                        <div className="row align-items-end">
+                          <div className="col-md-3">
+                            <div style={styles.contactRecord.formGroup}>
+                              <label style={styles.contactRecord.label}>1차 연락일</label>
+                              <DatePicker
+                                value={formData.firstContactDate}
+                                onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
+                                format="yyyy. MM. dd."
+                                style={{
+                                  width: '100%',
+                                  height: '42px',
+                                  padding: '8px 12px',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '8px',
+                                  fontSize: '0.875rem',
+                                  backgroundColor: '#ffffff',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div className="col-md-3">
+                            <div style={styles.contactRecord.formGroup}>
+                              <label style={styles.contactRecord.label}>1차 연락방법</label>
+                              <DropDownList
+                                data={contactMethodOptions}
+                                textField="text"
+                                dataItemKey="value"
+                                value={formData.firstContactMethod}
+                                onChange={(e) => handleInputChange({ target: { name: 'firstContactMethod', value: e.target.value } })}
+                                style={{
+                                  ...styles.contactRecord.input,
+                                  minHeight: '42px'
+                                }}
+                                className="k-dropdown"
+                              />
+                            </div>
+                          </div>
+                          <div className="col-md-6">
+                            <div style={styles.contactRecord.formGroup}>
+                              <label style={styles.contactRecord.label}>메모</label>
+                              <Input
+                                name="firstContactMemo"
+                                value={formData.firstContactMemo}
+                                onChange={handleInputChange}
+                                style={{
+                                  ...styles.contactRecord.input,
+                                  minHeight: '42px',
+                                  display: 'block'
+                                }}
+                                placeholder="연락 내용을 간략히 입력하세요"
+                                className="k-textbox"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
                     
-                    {/* 2차 연락 (추가 버튼 클릭 시 표시) */}
+                    {/* 2차 연락 */}
                     {contactCount >= 2 && (
                       <div className="col-md-12">
-                        <div className="d-flex mb-3 p-2" style={{ backgroundColor: 'white', borderRadius: '6px', border: '1px solid #e9ecef' }}>
-                          <div className="col-2 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>2차 연락일</label>
-                            <DatePicker
-                              value={formData.secondContactDate}
-                              onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
-                              format="yyyy. MM. dd."
-                              style={{ 
-                                width: '100%',
-                                minWidth: '200px',
-                                padding: '6px 12px'
-                              }}
-                            />
-                          </div>
-                          <div className="col-2 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>2차 연락방법</label>
-                            <DropDownList
-                              data={contactMethodOptions}
-                              textField="text"
-                              dataItemKey="value"
-                              value={formData.secondContactMethod}
-                              onChange={(e) => handleInputChange({ target: { name: 'secondContactMethod', value: e.target.value } })}
-                              style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                            />
-                          </div>
-                          <div className="col-5 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
-                            <Input
-                              name="secondContactMemo"
-                              value={formData.secondContactMemo}
-                              onChange={handleInputChange}
-                              style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                              placeholder="연락 내용을 간략히 입력하세요"
-                            />
-                          </div>
-                          <div className="col-1 d-flex align-items-end mb-2">
-                            <Button
-                              icon="x"
-                              look="flat"
-                              rounded="full"
-                              size="small"
-                              themeColor="error"
-                              onClick={() => handleRemoveContact(1)}
-                              title="2차 연락 삭제"
-                            />
+                        <div style={styles.contactRecord.container}>
+                          <div className="row align-items-end">
+                            <div className="col-md-3">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>2차 연락일</label>
+                                <DatePicker
+                                  value={formData.secondContactDate}
+                                  onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
+                                  format="yyyy. MM. dd."
+                                  style={{
+                                    width: '100%',
+                                    height: '42px',
+                                    padding: '8px 12px',
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: '8px',
+                                    fontSize: '0.875rem',
+                                    backgroundColor: '#ffffff',
+                                    boxSizing: 'border-box'
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-3">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>2차 연락방법</label>
+                                <DropDownList
+                                  data={contactMethodOptions}
+                                  textField="text"
+                                  dataItemKey="value"
+                                  value={formData.secondContactMethod}
+                                  onChange={(e) => handleInputChange({ target: { name: 'secondContactMethod', value: e.target.value } })}
+                                  style={{
+                                    ...styles.contactRecord.input,
+                                    minHeight: '42px'
+                                  }}
+                                  className="k-dropdown"
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-5">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>메모</label>
+                                <Input
+                                  name="secondContactMemo"
+                                  value={formData.secondContactMemo}
+                                  onChange={handleInputChange}
+                                  style={{
+                                    ...styles.contactRecord.input,
+                                    minHeight: '42px',
+                                    display: 'block'
+                                  }}
+                                  placeholder="연락 내용을 간략히 입력하세요"
+                                  className="k-textbox"
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-1 d-flex align-items-center justify-content-end" style={{ paddingBottom: '0' }}>
+                              <Button
+                                icon="trash"
+                                look="flat"
+                                size="small"
+                                onClick={() => handleRemoveContact(1)}
+                                style={{
+                                  ...styles.contactRecord.removeButton,
+                                  marginBottom: '0'
+                                }}
+                                title="2차 연락 삭제"
+                              >
+                                삭제
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       </div>
                     )}
                     
-                    {/* 3차 연락 (추가 버튼 두 번 클릭 시 표시) */}
+                    {/* 3차 연락 */}
                     {contactCount >= 3 && (
                       <div className="col-md-12">
-                        <div className="d-flex mb-3 p-2" style={{ backgroundColor: 'white', borderRadius: '6px', border: '1px solid #e9ecef' }}>
-                          <div className="col-2 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>3차 연락일</label>
-                            <DatePicker
-                              value={formData.thirdContactDate}
-                              onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
-                              format="yyyy. MM. dd."
-                              style={{ 
-                                width: '100%',
-                                minWidth: '200px',
-                                padding: '6px 12px'
-                              }}
-                            />
-                          </div>
-                          <div className="col-2 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>3차 연락방법</label>
-                            <DropDownList
-                              data={contactMethodOptions}
-                              textField="text"
-                              dataItemKey="value"
-                              value={formData.thirdContactMethod}
-                              onChange={(e) => handleInputChange({ target: { name: 'thirdContactMethod', value: e.target.value } })}
-                              style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                            />
-                          </div>
-                          <div className="col-5 me-2">
-                            <label className="form-label" style={{ fontSize: '0.9rem', color: '#555', fontWeight: '500' }}>메모</label>
-                            <Input
-                              name="thirdContactMemo"
-                              value={formData.thirdContactMemo}
-                              onChange={handleInputChange}
-                              style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
-                              placeholder="연락 내용을 간략히 입력하세요"
-                            />
-                          </div>
-                          <div className="col-1 d-flex align-items-end mb-2">
-                            <Button
-                              icon="x"
-                              look="flat"
-                              rounded="full"
-                              size="small"
-                              themeColor="error"
-                              onClick={() => handleRemoveContact(2)}
-                              title="3차 연락 삭제"
-                            />
+                        <div style={styles.contactRecord.container}>
+                          <div className="row align-items-end">
+                            <div className="col-md-3">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>3차 연락일</label>
+                                <DatePicker
+                                  value={formData.thirdContactDate}
+                                  onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
+                                  format="yyyy. MM. dd."
+                                  style={{
+                                    width: '100%',
+                                    height: '42px',
+                                    padding: '8px 12px',
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: '8px',
+                                    fontSize: '0.875rem',
+                                    backgroundColor: '#ffffff',
+                                    boxSizing: 'border-box'
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-3">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>3차 연락방법</label>
+                                <DropDownList
+                                  data={contactMethodOptions}
+                                  textField="text"
+                                  dataItemKey="value"
+                                  value={formData.thirdContactMethod}
+                                  onChange={(e) => handleInputChange({ target: { name: 'thirdContactMethod', value: e.target.value } })}
+                                  style={{
+                                    ...styles.contactRecord.input,
+                                    minHeight: '42px'
+                                  }}
+                                  className="k-dropdown"
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-5">
+                              <div style={styles.contactRecord.formGroup}>
+                                <label style={styles.contactRecord.label}>메모</label>
+                                <Input
+                                  name="thirdContactMemo"
+                                  value={formData.thirdContactMemo}
+                                  onChange={handleInputChange}
+                                  style={{
+                                    ...styles.contactRecord.input,
+                                    minHeight: '42px',
+                                    display: 'block'
+                                  }}
+                                  placeholder="연락 내용을 간략히 입력하세요"
+                                  className="k-textbox"
+                                />
+                              </div>
+                            </div>
+                            <div className="col-md-1 d-flex align-items-center justify-content-end" style={{ paddingBottom: '0' }}>
+                              <Button
+                                icon="trash"
+                                look="flat"
+                                size="small"
+                                onClick={() => handleRemoveContact(2)}
+                                style={{
+                                  ...styles.contactRecord.removeButton,
+                                  marginBottom: '0'
+                                }}
+                                title="3차 연락 삭제"
+                              >
+                                삭제
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       </div>
                     )}
                   </div>
                   
-                  {/* 버튼 그룹 */}
-                  <div className="d-flex justify-content-between mt-3">
-                    <div>
-                      {contactCount < 3 && (
-                        <Button
-                          look="outline"
-                          icon="plus"
-                          onClick={handleAddContact}
-                          style={{ borderColor: '#16a085', color: '#16a085' }}
-                        >
-                          연락 추가
-                        </Button>
-                      )}
-                    </div>
+                  {/* 연락 추가 버튼 */}
+                  <div className="d-flex justify-content-start mt-3">
+                    {contactCount < 3 && (
+                      <Button
+                        look="outline"
+                        icon="plus"
+                        onClick={handleAddContact}
+                        style={styles.contactRecord.addButton}
+                      >
+                        연락 추가
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}
@@ -1284,14 +1688,10 @@ export const ConsultationDetail = () => {
                 themeColor="primary"
                 icon="save"
                 onClick={handleSave}
-                style={{ 
-                  fontSize: '1rem', 
-                  padding: '10px 24px', 
-                  fontWeight: 'bold',
-                  backgroundColor: '#16a085', 
-                  borderColor: '#16a085',
-                  borderRadius: '4px',
-                  boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
+                style={{
+                  ...styles.button.primary,
+                  padding: '12px 24px',
+                  fontSize: '0.875rem'
                 }}
               >
                 상담 기록 저장
@@ -1303,75 +1703,116 @@ export const ConsultationDetail = () => {
 
       {/* 삭제 확인 다이얼로그 */}
       {isDeleteDialogOpen && (
-        <Dialog title="상담 기록 삭제" onClose={() => setIsDeleteDialogOpen(false)}>
-          <p>이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</p>
-          <div className="k-dialog-actions">
-            <Button onClick={() => setIsDeleteDialogOpen(false)}>취소</Button>
-            <Button themeColor="primary" onClick={handleDeleteConsultation}>삭제</Button>
+        <Dialog 
+          title="상담 기록 삭제" 
+          onClose={() => setIsDeleteDialogOpen(false)}
+          style={{
+            borderRadius: '16px',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}
+        >
+          <div style={{ padding: '24px' }}>
+            <p style={{ fontSize: '1rem', color: '#374151', marginBottom: '24px', lineHeight: '1.6' }}>
+              <i className="k-icon k-i-warning" style={{ color: '#ef4444', marginRight: '8px', fontSize: '20px' }}></i>
+              이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+            </p>
+            <div className="k-dialog-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <Button 
+                onClick={() => setIsDeleteDialogOpen(false)}
+                style={styles.button.secondary}
+              >
+                취소
+              </Button>
+              <Button 
+                themeColor="primary" 
+                onClick={handleDeleteConsultation}
+                style={{
+                  ...styles.button.primary,
+                  backgroundColor: '#ef4444',
+                  '&:hover': {
+                    backgroundColor: '#dc2626'
+                  }
+                }}
+              >
+                삭제
+              </Button>
+            </div>
           </div>
         </Dialog>
       )}
 
       {/* 수정 다이얼로그 */}
       {isEditDialogOpen && (
-        <Dialog title="상담 기록 수정" onClose={() => setIsEditDialogOpen(false)}>
-          <div className="p-3">
+        <Dialog 
+          title="상담 기록 수정" 
+          onClose={() => setIsEditDialogOpen(false)}
+          style={{
+            borderRadius: '16px',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}
+        >
+          <div style={{ padding: '24px' }}>
             {/* 기본 정보 섹션 */}
             <div className="mb-4">
-              <h6 className="mb-3" style={{ color: '#3498db', fontWeight: '600' }}>
-                <i className="k-icon k-i-info-circle" style={{ marginRight: '8px' }}></i>
+              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
+                <i className="k-icon k-i-info-circle" style={{ color: '#6366f1' }}></i>
                 기본 정보
               </h6>
               <div className="row mb-3">
                 <div className="col-md-4">
-                  <label className="form-label">상담 일자</label>
+                  <label className="form-label" style={styles.formLabel}>상담 일자</label>
                   <DatePicker
                     value={formData.consultDate}
                     onChange={(e) => handleInputChange({ target: { name: 'consultDate', value: e.value } })}
                     format="yyyy. MM. dd."
-                    style={{ 
+                    style={{
                       width: '100%',
-                      minWidth: '200px',
-                      padding: '6px 12px'
+                      height: '42px',
+                      padding: '8px 12px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      fontSize: '0.875rem',
+                      backgroundColor: '#ffffff',
+                      boxSizing: 'border-box'
                     }}
                   />
                 </div>
                 <div className="col-md-2">
                   <div className="mb-3">
-                    <label className="form-label">신환/구환</label>
+                    <label className="form-label" style={styles.formLabel}>신환/구환</label>
                     <DropDownList
                       data={patientTypeOptions}
                       textField="text"
                       dataItemKey="value"
                       value={formData.patientType}
                       onChange={(e) => handleInputChange({ target: { name: 'patientType', value: e.target.value } })}
-                      style={{ width: '100%', border: '1px solid #ddd', borderRadius: '4px' }}
+                      style={styles.input}
                     />
                   </div>
                 </div>
                 <div className="col-md-3">
                   <div className="mb-3">
-                    <label className="form-label">진단원장</label>
+                    <label className="form-label" style={styles.formLabel}>진단원장</label>
                     <DropDownList
                       data={Array.isArray(dentists) ? dentists.map(d => ({ text: d.name, value: d.member_id })) : []}
                       textField="text"
                       dataItemKey="value"
                       value={formData.diagnosisDentistId}
                       onChange={(e) => handleInputChange({ target: { name: 'diagnosisDentistId', value: e.target.value } })}
-                      style={{ width: '100%' }}
+                      style={styles.input}
                     />
                   </div>
                 </div>
                 <div className="col-md-3">
                   <div className="mb-3">
-                    <label className="form-label">상담자</label>
+                    <label className="form-label" style={styles.formLabel}>상담자</label>
                     <DropDownList
                       data={Array.isArray(consultants) ? consultants.map(c => ({ text: c.name, value: c.member_id })) : []}
                       textField="text"
                       dataItemKey="value"
                       value={formData.consultantId}
                       onChange={(e) => handleInputChange({ target: { name: 'consultantId', value: e.target.value } })}
-                      style={{ width: '100%' }}
+                      style={styles.input}
                     />
                   </div>
                 </div>
@@ -1380,13 +1821,13 @@ export const ConsultationDetail = () => {
 
             {/* 상담 결과 및 금액 섹션 */}
             <div className="mb-4">
-              <h6 className="mb-3" style={{ color: '#f39c12', fontWeight: '600' }}>
-                <i className="k-icon k-i-dollar" style={{ marginRight: '8px' }}></i>
+              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
+                <i className="k-icon k-i-dollar" style={{ color: '#6366f1' }}></i>
                 상담 결과 및 금액
               </h6>
               <div className="row mb-3">
                 <div className="col-md-4">
-                  <label className="form-label">상담결과</label>
+                  <label className="form-label" style={styles.formLabel}>상담결과</label>
                   <DropDownList
                     data={consultationResultOptions}
                     textField="text"
@@ -1397,21 +1838,25 @@ export const ConsultationDetail = () => {
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">진단 금액</label>
+                  <label className="form-label" style={styles.formLabel}>진단 금액</label>
                   <NumericTextBox
                     value={formData.diagnosisAmount}
                     onChange={(e) => handleInputChange({ target: { name: 'diagnosisAmount', value: e.target.value } })}
                     format="n0"
-                    style={{ width: '100%' }}
+                    style={styles.input}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">상담 동의금액</label>
+                  <label className="form-label" style={styles.formLabel}>상담 동의금액</label>
                   <NumericTextBox
                     value={formData.agreedAmount}
                     onChange={(e) => handleInputChange({ target: { name: 'agreedAmount', value: e.target.value } })}
                     format="n0"
-                    style={{ width: '100%' }}
+                    style={{
+                      ...styles.input,
+                      color: '#6366f1',
+                      fontWeight: '600'
+                    }}
                   />
                 </div>
               </div>
@@ -1419,27 +1864,34 @@ export const ConsultationDetail = () => {
 
             {/* 상세 정보 및 메모 섹션 */}
             <div className="mb-4">
-              <h6 className="mb-3" style={{ color: '#9b59b6', fontWeight: '600' }}>
-                <i className="k-icon k-i-note" style={{ marginRight: '8px' }}></i>
+              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
+                <i className="k-icon k-i-note" style={{ color: '#6366f1' }}></i>
                 상세 정보 및 메모
               </h6>
               <div className="row mb-3">
                 <div className="col-md-6">
-                  <label className="form-label">치료 계획 및 상세 사항</label>
+                  <label className="form-label" style={styles.formLabel}>치료 계획 및 상세 사항</label>
                   <Input
                     name="treatmentPlan"
                     value={formData.treatmentPlan}
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
-                    style={{ width: '100%' }}
+                    style={{
+                      ...styles.input,
+                      minHeight: '80px',
+                      padding: '12px 14px',
+                      resize: 'vertical'
+                    }}
+                    placeholder="치료 계획이나 상세 내용을 입력하세요"
                   />
                 </div>
+                
                 <div className="col-md-6">
-                  <label className="form-label">
-                    {formData.consultResult?.value !== 1 ? (
-                      <span style={{ color: '#e74c3c', display: 'flex', alignItems: 'center' }}>
-                        <i className="k-icon k-i-warning" style={{ marginRight: '5px' }}></i>
+                  <label className="form-label" style={styles.formLabel}>
+                    {formData.consultResult?.value === 3 ? (
+                      <span style={{ color: styles.status.error.color, display: 'flex', alignItems: 'center' }}>
+                        <i className="k-icon k-i-warning" style={{ marginRight: '6px' }}></i>
                         비동의 사유
                       </span>
                     ) : '상담 메모'}
@@ -1450,7 +1902,14 @@ export const ConsultationDetail = () => {
                     onChange={handleInputChange}
                     multiline={true}
                     rows={3}
-                    style={{ width: '100%' }}
+                    style={{
+                      ...styles.input,
+                      minHeight: '80px',
+                      padding: '12px 14px',
+                      resize: 'vertical',
+                      backgroundColor: formData.consultResult?.value === 3 ? styles.status.error.backgroundColor : 'white'
+                    }}
+                    placeholder={formData.consultResult?.value === 3 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
                   />
                 </div>
               </div>
@@ -1458,122 +1917,166 @@ export const ConsultationDetail = () => {
 
             {/* 연락 기록 섹션 */}
             <div className="mb-4">
-              <h6 className="mb-3" style={{ color: '#16a085', fontWeight: '600' }}>
-                <i className="k-icon k-i-phone" style={{ marginRight: '8px' }}></i>
+              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
+                <i className="k-icon k-i-phone" style={{ color: '#6366f1' }}></i>
                 연락 기록
               </h6>
-              <div className="row mb-2">
+              <div className="row mb-2 align-items-end">
                 <div className="col-md-4">
-                  <label className="form-label">1차 연락일</label>
+                  <label className="form-label" style={styles.formLabel}>1차 연락일</label>
                   <DatePicker
                     value={formData.firstContactDate}
                     onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
                     format="yyyy. MM. dd."
-                    style={{ 
+                    style={{
                       width: '100%',
-                      minWidth: '200px',
-                      padding: '6px 12px'
+                      height: '42px',
+                      padding: '8px 12px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      fontSize: '0.875rem',
+                      backgroundColor: '#ffffff',
+                      boxSizing: 'border-box'
                     }}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">1차 연락방법</label>
+                  <label className="form-label" style={styles.formLabel}>1차 연락방법</label>
                   <DropDownList
                     data={contactMethodOptions}
                     textField="text"
                     dataItemKey="value"
                     value={formData.firstContactMethod}
                     onChange={(e) => handleInputChange({ target: { name: 'firstContactMethod', value: e.target.value } })}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label">1차 메모</label>
-                  <Input
-                    name="firstContactMemo"
-                    value={formData.firstContactMemo}
-                    onChange={handleInputChange}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-              </div>
-
-              <div className="row mb-2">
-                <div className="col-md-4">
-                  <label className="form-label">2차 연락일</label>
-                  <DatePicker
-                    value={formData.secondContactDate}
-                    onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
-                    format="yyyy. MM. dd."
-                    style={{ 
-                      width: '100%',
-                      minWidth: '200px',
-                      padding: '6px 12px'
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
                     }}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">2차 연락방법</label>
+                  <label className="form-label" style={styles.formLabel}>1차 메모</label>
+                  <Input
+                    name="firstContactMemo"
+                    value={formData.firstContactMemo}
+                    onChange={handleInputChange}
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="row mb-2 align-items-end">
+                <div className="col-md-4">
+                  <label className="form-label" style={styles.formLabel}>2차 연락일</label>
+                  <DatePicker
+                    value={formData.secondContactDate}
+                    onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
+                    format="yyyy. MM. dd."
+                    style={{
+                      width: '100%',
+                      height: '42px',
+                      padding: '8px 12px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      fontSize: '0.875rem',
+                      backgroundColor: '#ffffff',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label" style={styles.formLabel}>2차 연락방법</label>
                   <DropDownList
                     data={contactMethodOptions}
                     textField="text"
                     dataItemKey="value"
                     value={formData.secondContactMethod}
                     onChange={(e) => handleInputChange({ target: { name: 'secondContactMethod', value: e.target.value } })}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-                <div className="col-md-4">
-                  <label className="form-label">2차 메모</label>
-                  <Input
-                    name="secondContactMemo"
-                    value={formData.secondContactMemo}
-                    onChange={handleInputChange}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-              </div>
-
-              <div className="row">
-                <div className="col-md-4">
-                  <label className="form-label">3차 연락일</label>
-                  <DatePicker
-                    value={formData.thirdContactDate}
-                    onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
-                    format="yyyy. MM. dd."
-                    style={{ 
-                      width: '100%',
-                      minWidth: '200px',
-                      padding: '6px 12px'
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
                     }}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">3차 연락방법</label>
+                  <label className="form-label" style={styles.formLabel}>2차 메모</label>
+                  <Input
+                    name="secondContactMemo"
+                    value={formData.secondContactMemo}
+                    onChange={handleInputChange}
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="row align-items-end">
+                <div className="col-md-4">
+                  <label className="form-label" style={styles.formLabel}>3차 연락일</label>
+                  <DatePicker
+                    value={formData.thirdContactDate}
+                    onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
+                    format="yyyy. MM. dd."
+                    style={{
+                      width: '100%',
+                      height: '42px',
+                      padding: '8px 12px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      fontSize: '0.875rem',
+                      backgroundColor: '#ffffff',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label" style={styles.formLabel}>3차 연락방법</label>
                   <DropDownList
                     data={contactMethodOptions}
                     textField="text"
                     dataItemKey="value"
                     value={formData.thirdContactMethod}
                     onChange={(e) => handleInputChange({ target: { name: 'thirdContactMethod', value: e.target.value } })}
-                    style={{ width: '100%' }}
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
+                    }}
                   />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label">3차 메모</label>
+                  <label className="form-label" style={styles.formLabel}>3차 메모</label>
                   <Input
                     name="thirdContactMemo"
                     value={formData.thirdContactMemo}
                     onChange={handleInputChange}
-                    style={{ width: '100%' }}
+                    style={{
+                      ...styles.input,
+                      minHeight: '42px'
+                    }}
                   />
                 </div>
               </div>
             </div>
           </div>
-          <div className="k-dialog-actions">
-            <Button onClick={() => setIsEditDialogOpen(false)}>취소</Button>
-            <Button themeColor="primary" onClick={handleUpdateConsultation}>저장</Button>
+          <div className="k-dialog-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', padding: '24px', borderTop: '1px solid #f3f4f6' }}>
+            <Button 
+              onClick={() => setIsEditDialogOpen(false)}
+              style={styles.button.secondary}
+            >
+              취소
+            </Button>
+            <Button 
+              themeColor="primary" 
+              onClick={handleUpdateConsultation}
+              style={styles.button.primary}
+            >
+              저장
+            </Button>
           </div>
         </Dialog>
       )}
