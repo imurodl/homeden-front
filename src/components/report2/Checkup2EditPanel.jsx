@@ -86,9 +86,9 @@ export const Checkup2EditPanel = (props) => {
         if(data1?.code === "0000" && data1?.data) {   
              const newData = {
 							...data1?.data,
-							patient_name: (!data1?.data?.patient_name || data1?.data?.patient_name === "") ? "____ " : data1?.data?.patient_name,
-							age: (!data1?.data?.age || data1?.data?.age === "") ? "____ " : data1?.data?.age,
-							phone_number: (!data1?.data?.phone_number || data1?.data?.phone_number === "") ? "____" : data1?.data?.phone_number,
+							patient_name: (!data1?.data?.patient_name || data1?.data?.patient_name === "") ? "미입력" : data1?.data?.patient_name,
+							age: (!data1?.data?.age || data1?.data?.age === "") ? "미입력" : data1?.data?.age,
+							phone_number: (!data1?.data?.phone_number || data1?.data?.phone_number === "") ? "미입력" : data1?.data?.phone_number,
 							satisfaction: data1?.data?.satisfaction ? data1?.data?.satisfaction : 0,
 							status_text: report2StatusDef[data1?.data?.status], 
 							updated: getFormatDate(data1?.data?.updated,"yyyy/MM/dd"),
@@ -431,23 +431,30 @@ const handleAdditionalImageAdd = (image) => {
 						>
 							<div className='section-card modern-card'>
 								<div className='section-header modern-card-header'>
-									<h3 className='mb-0'>{reportData?.title}</h3>
-									<div className='patient-info'>
-										<span>
-											<i className="ri-user-line mr-1"></i> 
-											{reportData?.patient_name} ({reportData?.age}세)
-										</span>
-										<span>
-											<i className="ri-phone-line mr-1"></i> 
-											{reportData?.phone_number}
-										</span>
-										<span>
-											<i className="ri-calendar-line mr-1"></i> 
-											{reportData?.created}
-										</span>
-									</div>
+									<h3 className='mb-0'>문의 내용</h3>
 								</div>
 								<div className='section-body'> 
+									{/* 환자 정보 섹션 */}
+									<div className='patient-info-section'>
+										<div className='patient-info-item'>
+											<span className='info-label'>환자명</span>
+											<span className='info-value'>{reportData?.patient_name || '미입력'}</span>
+										</div>
+										<div className='patient-info-item'>
+											<span className='info-label'>나이</span>
+											<span className='info-value'>{reportData?.age || '미입력'}</span>
+										</div>
+										<div className='patient-info-item'>
+											<span className='info-label'>등록일</span>
+											<span className='info-value'>{reportData?.created || '미입력'}</span>
+										</div>
+									</div>
+
+									{/* 제목 섹션 */}
+									<div className='title-section'>
+										<h4 className='question-title'>{reportData?.title || '미입력'}</h4>
+									</div>
+									
 									<div className='question-container'>
 										<div className='question-label'>상담 내용</div>
 										<div className='question-content'>{reportData?.question}</div>
@@ -468,13 +475,14 @@ const handleAdditionalImageAdd = (image) => {
 									{/* 메인 이미지 뷰어 */}
 									{imageList.length > 0 && (
 										<div className='image-section'>
-											<h4 className='image-title'>사진</h4>
+											<h4 className='image-title'>첨부 사진</h4>
 											<div className='main-image-container'>
 												{selectedImage && (
 													<img 
 														src={selectedImage.file_url} 
 														alt={selectedImage.filename}
 														className='main-image'
+														style={{ borderRadius: '12px' }}
 													/>
 												)}
 											</div>
@@ -486,11 +494,13 @@ const handleAdditionalImageAdd = (image) => {
 														key={index} 
 														className={`thumbnail-item ${selectedImage && selectedImage.file_id === image.file_id ? 'active' : ''}`}
 														onClick={() => handleThumbnailClick(image)}
+														style={{ borderRadius: '8px' }}
 													>
 														<img 
 															src={image.file_url} 
 															alt={image.filename}
 															className='thumbnail-image'
+															style={{ borderRadius: '8px' }}
 														/>
 													</div>
 												))}
@@ -596,7 +606,11 @@ const handleAdditionalImageAdd = (image) => {
 												{additionalImageList.map(img => (
 													<div key={img.id} className='uploaded-image-item'>
 														<div className='uploaded-image-preview'>
-															<img src={img.file_url} alt={img.filename} />
+															<img 
+																src={img.file_url} 
+																alt={img.filename} 
+																style={{ borderRadius: '8px' }}
+															/>
 														</div>
 														<div className='uploaded-image-info'>
 															<span className='uploaded-image-name' title={img.filename}>
@@ -784,31 +798,35 @@ const handleAdditionalImageAdd = (image) => {
 					
 					.section-card {
 						background: white;
-						border-radius: 12px;
-						box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+						border-radius: 16px;
+						box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 						overflow: hidden;
 						height: 100%;
 						display: flex;
 						flex-direction: column;
+						border: 1px solid #e2e8f0;
 					}
 					
 					.section-header {
-						padding: 16px 20px;
-						border-bottom: 1px solid #edf2f7;
-						background-color: #f8fafc;
+						padding: 20px 24px;
+						border-bottom: 1px solid #e2e8f0;
+						background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+						color: white;
 					}
 					
 					.section-header h3 {
 						font-family: 'Pretendard', sans-serif;
-						font-weight: 600;
-						color: #2c3e50;
+						font-weight: 700;
+						color: white;
 						font-size: 18px;
 						letter-spacing: 0.5px;
+						margin: 0;
 					}
 					
 					.section-body {
-						padding: 20px;
+						padding: 24px;
 						overflow-y: auto;
+						flex: 1;
 					}
 					
 					.answer-editor {
@@ -816,85 +834,132 @@ const handleAdditionalImageAdd = (image) => {
 						overflow: auto;
 					}
 					
+					/* 환자 정보 섹션 */
+					.patient-info-section {
+						display: flex;
+						flex-wrap: wrap;
+						gap: 20px;
+						padding: 18px;
+						background: #f8fafc;
+						border-radius: 8px;
+						margin-bottom: 20px;
+						border: 1px solid #e2e8f0;
+					}
+					
+					.patient-info-item {
+						display: flex;
+						align-items: center;
+						gap: 6px;
+						min-width: 120px;
+						padding: 8px 12px;
+						background: white;
+						border-radius: 6px;
+						border: 1px solid #e5e7eb;
+						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+					}
+					
+					.info-label {
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 600;
+						color: #6366f1;
+						font-size: 13px;
+						min-width: 50px;
+					}
+					
+					.info-value {
+						font-family: 'Pretendard', sans-serif;
+						color: #374151;
+						font-size: 13px;
+						font-weight: 500;
+					}
+					
+					/* 제목 섹션 */
+					.title-section {
+						margin-bottom: 20px;
+						padding: 18px;
+						background: #ffffff;
+						border-radius: 8px;
+						border: 2px solid #e5e7eb;
+						border-left: 4px solid #6366f1;
+					}
+					
+					.question-title {
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 700;
+						color: #1f2937;
+						font-size: 18px;
+						margin: 0;
+						line-height: 1.4;
+					}
+					
 					.patient-info {
 						display: flex;
 						flex-wrap: wrap;
-						gap: 16px;
-						margin-top: 8px;
+						gap: 20px;
+						margin-top: 12px;
 						font-size: 14px;
-						color: #64748b;
+						color: rgba(255, 255, 255, 0.9);
 						font-family: 'Pretendard', sans-serif;
 					}
 					
 					.question-container, .review-container {
 						display: flex;
-						margin-bottom: 20px;
-						background-color: #f8f9fa;
+						margin-bottom: 24px;
+						background: white;
 						border-radius: 8px;
 						overflow: hidden;
-						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+						box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 						font-family: 'Pretendard', sans-serif;
+						border: 2px solid #e5e7eb;
 					}
 					
 					.question-label, .review-label {
-						min-width: 110px;
-						padding: 15px;
-						background-color: #eef2ff;
-						color: #4f46e5;
+						min-width: 120px;
+						padding: 20px;
+						background: #4f46e5;
+						color: white;
 						font-weight: 600;
 						display: flex;
 						flex-direction: column;
 						justify-content: center;
 						font-family: 'Pretendard', sans-serif;
-					}
-					
-					.review-label {
-						background-color: #ecfdf5;
-						color: #059669;
+						font-size: 14px;
 					}
 					
 					.question-content, .review-content {
 						flex: 1;
-						padding: 15px;
-						min-height: 80px;
-						font-family: 'Pretendard', sans-serif;
-					}
-					
-					.stars-container {
-						margin-top: 8px;
-						display: flex;
-						align-items: center;
-					}
-					
-					.satisfaction-score {
-						margin-left: 8px;
-						font-size: 14px;
-						color: #059669;
+						padding: 20px;
+						color: #1f2937;
+						line-height: 1.6;
 						font-family: 'Pretendard', sans-serif;
 					}
 					
 					.image-section {
-						margin-top: 20px;
+						margin-top: 24px;
+						padding: 20px;
+						background: linear-gradient(135deg, #fefefe 0%, #f8fafc 100%);
+						border-radius: 12px;
+						border: 1px solid #e2e8f0;
 					}
 					
 					.image-title {
-						font-size: 16px;
-						margin-bottom: 10px;
-						color: #334155;
 						font-family: 'Pretendard', sans-serif;
 						font-weight: 600;
+						color: #374151;
+						font-size: 16px;
+						margin-bottom: 16px;
+						padding-bottom: 8px;
+						border-bottom: 2px solid #e5e7eb;
 					}
 					
 					.main-image-container {
-						width: 100%;
-						height: 350px;
-						display: flex;
-						justify-content: center;
-						align-items: center;
-						background-color: #f8f9fa;
-						border-radius: 8px;
-						margin-bottom: 15px;
-						overflow: hidden;
+						text-align: center;
+						margin-bottom: 16px;
+						background: white;
+						border-radius: 16px;
+						padding: 16px;
+						box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+						border: 1px solid #f1f5f9;
 					}
 					
 					.main-image {
@@ -905,24 +970,32 @@ const handleAdditionalImageAdd = (image) => {
 					
 					.thumbnail-gallery {
 						display: flex;
-						gap: 10px;
+						gap: 12px;
 						overflow-x: auto;
-						padding: 5px 0;
-						margin-bottom: 10px;
+						padding: 8px 0;
+						margin-bottom: 12px;
 					}
 					
 					.thumbnail-item {
 						width: 80px;
 						height: 80px;
-						border-radius: 6px;
+						border-radius: 12px;
 						overflow: hidden;
 						cursor: pointer;
-						border: 2px solid transparent;
-						transition: all 0.2s;
+						border: 3px solid transparent;
+						transition: all 0.3s ease;
+						box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 					}
 					
 					.thumbnail-item.active {
-						border-color: #2c3e50;
+						border-color: #4f46e5;
+						transform: scale(1.05);
+						box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+					}
+					
+					.thumbnail-item:hover {
+						transform: scale(1.02);
+						box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 					}
 					
 					.thumbnail-image {
@@ -931,129 +1004,54 @@ const handleAdditionalImageAdd = (image) => {
 						object-fit: cover;
 					}
 					
-					.action-buttons {
-						display: flex;
-						justify-content: flex-end;
-						gap: 10px;
-						padding: 16px 20px;
-						background-color: #f8f9fa;
-						border-top: 1px solid #edf2f7;
-					}
-					
-					@media (max-width: 576px) {
-						.action-buttons {
-							flex-direction: column;
-						}
-						
-						.primary-button, .secondary-button {
-							width: 100%;
-						}
-						
-						.uploaded-images-container {
-							justify-content: center;
-						}
-					}
-					
-					.primary-button, .secondary-button {
-						border-radius: 6px;
-						padding: 10px 20px;
-						font-weight: 500;
-						transition: all 0.2s;
-						font-family: 'Pretendard', sans-serif;
-					}
-					
-					.primary-button {
-						background-color: #2c3e50;
-						border-color: #2c3e50;
-					}
-					
-					.primary-button:hover {
-						background-color: #1e2a36;
-						border-color: #1e2a36;
-					}
-					
-					.secondary-button {
-						background-color: #e2e8f0;
-						border-color: #e2e8f0;
-						color: #475569;
-					}
-					
-					.secondary-button:hover {
-						background-color: #cbd5e1;
-						border-color: #cbd5e1;
-					}
-					
-					/* 이미지 업로드 영역 스타일 */
 					.image-upload-area {
-						margin-bottom: 20px;
-						background-color: #f8f9fa;
-						border-radius: 8px;
-						padding: 15px;
-						border: 1px dashed #cbd5e1;
+						margin-bottom: 24px;
+						background: linear-gradient(135deg, #fafbff 0%, #f0f4ff 100%);
+						border-radius: 12px;
+						padding: 20px;
+						border: 2px dashed #c7d2fe;
 					}
 					
 					.image-upload-header {
 						display: flex;
 						justify-content: space-between;
 						align-items: center;
-						margin-bottom: 10px;
-					}
-					
-					@media (max-width: 576px) {
-						.image-upload-header {
-							flex-direction: column;
-							align-items: flex-start;
-							gap: 10px;
-						}
-						
-						.image-upload-button {
-							width: 100%;
-						}
+						margin-bottom: 16px;
 					}
 					
 					.image-upload-title {
-						margin: 0;
-						font-size: 16px;
-						color: #2c3e50;
 						font-family: 'Pretendard', sans-serif;
 						font-weight: 600;
-					}
-					
-					.image-upload-button {
-						font-size: 14px;
-						font-family: 'Pretendard', sans-serif;
+						color: #374151;
+						font-size: 16px;
+						margin: 0;
 					}
 					
 					.uploaded-images-container {
 						display: flex;
 						flex-wrap: wrap;
 						gap: 12px;
-						margin-top: 10px;
+						margin-top: 16px;
 					}
 					
 					.uploaded-image-item {
-						width: 120px;
-						background-color: white;
-						border-radius: 6px;
-						overflow: hidden;
-						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						background: white;
+						border-radius: 12px;
+						padding: 12px;
+						box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+						border: 1px solid #e5e7eb;
 						position: relative;
-						transition: all 0.2s;
-					}
-					
-					.uploaded-image-item:hover {
-						box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-						transform: translateY(-2px);
 					}
 					
 					.uploaded-image-preview {
-						width: 100%;
+						width: 80px;
 						height: 80px;
+						border-radius: 8px;
 						overflow: hidden;
-						background-color: #f1f5f9;
-						display: flex;
-						align-items: center;
-						justify-content: center;
+						margin-bottom: 8px;
 					}
 					
 					.uploaded-image-preview img {
@@ -1102,6 +1100,15 @@ const handleAdditionalImageAdd = (image) => {
 					.uploaded-image-delete:hover {
 						opacity: 1;
 						background-color: rgba(255, 255, 255, 0.9);
+					}
+					
+					.action-buttons {
+						display: flex;
+						justify-content: flex-end;
+						gap: 12px;
+						padding: 20px 24px;
+						background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+						border-top: 1px solid #e2e8f0;
 					}
 				`}
 			</style>

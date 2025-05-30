@@ -306,31 +306,6 @@ export const OnlineCheckup = () => {
                 },
                 {
                   type: "text",
-                  field: "phone_number",
-                  title: `전화번호`,
-                  width: "130px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => onSelectionChange(props.dataItem)}
-                      >
-                        {props.dataItem.phone_number}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
                   field: "age",
                   title: `나이`,
                   width: "80px",
