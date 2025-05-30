@@ -562,23 +562,23 @@ export const Checkup2EditPanel = (props) => {
                       {/* 썸네일 갤러리 */}
                       <div className="thumbnail-gallery">
                         {imageList.map((image, index) => (
-                          <div
-                            key={index}
-                            className={`thumbnail-item ${
-                              selectedImage &&
-                              selectedImage.file_id === image.file_id
-                                ? "active"
-                                : ""
-                            }`}
+                          <div 
+                            key={index} 
+                            className={`thumbnail-item ${selectedImage && selectedImage.file_id === image.file_id ? 'active' : ''}`}
                             onClick={() => handleThumbnailClick(image)}
-                            style={{ borderRadius: "8px" }}
+                            style={{ borderRadius: '8px' }}
                           >
-                            <img
-                              src={image.file_url}
+                            <img 
+                              src={image.file_url} 
                               alt={image.filename}
-                              className="thumbnail-image"
-                              style={{ borderRadius: "8px" }}
+                              className='thumbnail-image'
+                              style={{ borderRadius: '8px' }}
                             />
+                            {selectedImage && selectedImage.file_id === image.file_id && (
+                              <div className="thumbnail-overlay">
+                                <div className="check-icon">✓</div>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -887,10 +887,13 @@ export const Checkup2EditPanel = (props) => {
 					
 					.info-label {
 						font-family: 'Pretendard', sans-serif;
-						font-weight: 600;
-						color: #374151;
-						font-size: 13px;
+						font-weight: 700;
+						color: #1f2937;
+						font-size: 14px;
 						min-width: 50px;
+						background: #f3f4f6;
+						padding: 4px 8px;
+						border-radius: 4px;
 					}
 					
 					.info-value {
@@ -911,10 +914,14 @@ export const Checkup2EditPanel = (props) => {
 					
 					.title-label {
 						font-family: 'Pretendard', sans-serif;
-						font-weight: 600;
-						color: #374151;
-						font-size: 14px;
-						margin-bottom: 8px;
+						font-weight: 700;
+						color: #1f2937;
+						font-size: 16px;
+						margin-bottom: 10px;
+						padding: 6px 12px;
+						background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+						border-radius: 6px;
+						border-left: 4px solid #3b82f6;
 					}
 					
 					.question-title {
@@ -978,12 +985,14 @@ export const Checkup2EditPanel = (props) => {
 					
 					.image-title {
 						font-family: 'Pretendard', sans-serif;
-						font-weight: 600;
-						color: #374151;
+						font-weight: 700;
+						color: #1f2937;
 						font-size: 16px;
 						margin-bottom: 16px;
-						padding-bottom: 8px;
-						border-bottom: 2px solid #e5e7eb;
+						padding: 6px 12px;
+						background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+						border-radius: 6px;
+						border-left: 4px solid #f59e0b;
 					}
 					
 					.main-image-container {
@@ -1016,15 +1025,15 @@ export const Checkup2EditPanel = (props) => {
 						border-radius: 12px;
 						overflow: hidden;
 						cursor: pointer;
-						border: 3px solid transparent;
+						border: 2px solid transparent;
 						transition: all 0.3s ease;
 						box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+						position: relative;
 					}
 					
 					.thumbnail-item.active {
-						border-color: #4f46e5;
 						transform: scale(1.05);
-						box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+						box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 					}
 					
 					.thumbnail-item:hover {
@@ -1036,6 +1045,26 @@ export const Checkup2EditPanel = (props) => {
 						width: 100%;
 						height: 100%;
 						object-fit: cover;
+					}
+					
+					.thumbnail-overlay {
+						position: absolute;
+						top: 0;
+						left: 0;
+						right: 0;
+						bottom: 0;
+						background: rgba(0, 0, 0, 0.4);
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						border-radius: 8px;
+					}
+					
+					.check-icon {
+						color: white;
+						font-size: 24px;
+						font-weight: bold;
+						text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 					}
 					
 					.image-upload-area {
@@ -1175,10 +1204,14 @@ export const Checkup2EditPanel = (props) => {
 					
 					.content-label {
 						font-family: 'Pretendard', sans-serif;
-						font-weight: 600;
-						color: #374151;
-						font-size: 14px;
-						margin-bottom: 8px;
+						font-weight: 700;
+						color: #1f2937;
+						font-size: 16px;
+						margin-bottom: 10px;
+						padding: 6px 12px;
+						background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+						border-radius: 6px;
+						border-left: 4px solid #10b981;
 					}
 					
 					.content-text {
