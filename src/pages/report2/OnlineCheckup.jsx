@@ -92,8 +92,8 @@ export const OnlineCheckup = () => {
             ...data,
             satisfaction: data?.satisfaction ? data?.satisfaction : 0,
             status_text: report2StatusDef[data?.status],
-            updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
-            created: getFormatDate(data?.created, "yyyy/MM/dd"),
+            updated: getFormatDate(data?.updated, "yy/MM/dd"),
+            created: getFormatDate(data?.created, "yy/MM/dd"),
             checkup_image:
               data?.checkup_image === "" || !data?.checkup_image
                 ? {}
@@ -214,17 +214,30 @@ export const OnlineCheckup = () => {
                   type: "date",
                   field: "created",
                   title: `등록일`,
-                  width: "120px",
+                  width: "100px",
                   editable: false,
                   filterable: true,
                   sortable: true,
                   columnMenu: false,
+                  cells: {
+                    data: (props) => (
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        {props.dataItem.created}
+                      </td>
+                    ),
+                  },
                 },
                 {
                   type: "text",
                   field: "is_regular",
                   title: "단골여부",
-                  width: "120px",
+                  width: "90px",
                   editable: false,
                   filterable: true,
                   sortable: true,
@@ -266,7 +279,24 @@ export const OnlineCheckup = () => {
                   columnMenu: false,
                   cells: {
                     data: (props) => (
-                      <HighlightCell {...props} fontcolor={"blue"} />
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: "blue",
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            display: "block",
+                          }}
+                        >
+                          {props.dataItem.patient_name}
+                        </span>
+                      </td>
                     ),
                   },
                 },
@@ -279,6 +309,19 @@ export const OnlineCheckup = () => {
                   filterable: true,
                   sortable: true,
                   columnMenu: false,
+                  cells: {
+                    data: (props) => (
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        {props.dataItem.phone_number}
+                      </td>
+                    ),
+                  },
                 },
                 {
                   type: "text",
@@ -289,6 +332,19 @@ export const OnlineCheckup = () => {
                   filterable: true,
                   sortable: true,
                   columnMenu: false,
+                  cells: {
+                    data: (props) => (
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        {props.dataItem.age}
+                      </td>
+                    ),
+                  },
                 },
                 {
                   type: "text",
@@ -352,7 +408,15 @@ export const OnlineCheckup = () => {
                   columnMenu: false,
                   cells: {
                     data: (props) => (
-                      <ReviewRankCell {...props} totalCount={5} />
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        <ReviewRankCell {...props} totalCount={5} />
+                      </td>
                     ),
                   },
                 },
@@ -360,11 +424,24 @@ export const OnlineCheckup = () => {
                   type: "date",
                   field: "updated",
                   title: `수정일`,
-                  width: "120px",
+                  width: "100px",
                   editable: false,
                   filterable: true,
                   sortable: true,
                   columnMenu: false,
+                  cells: {
+                    data: (props) => (
+                      <td
+                        style={{
+                          textAlign: "center !important",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                        }}
+                      >
+                        {props.dataItem.updated}
+                      </td>
+                    ),
+                  },
                 },
                 {
                   type: "text",
@@ -420,6 +497,43 @@ export const OnlineCheckup = () => {
 
       <style>
         {`
+          /* 그리드 헤더 중앙정렬 - 더 구체적인 셀렉터 */
+          .modern-table.checkup-grid .k-grid-header .k-header,
+          .modern-table.checkup-grid .k-grid-header th,
+          .modern-table.checkup-grid .k-grid-header .k-grid-header-table th,
+          .checkup-grid .k-grid-header-table .k-header,
+          .k-grid .k-grid-header .k-header,
+          .k-grid-header th {
+            text-align: center !important;
+          }
+          
+          /* 헤더 텍스트 컨테이너도 중앙정렬 */
+          .checkup-grid .k-grid-header .k-header .k-link,
+          .checkup-grid .k-grid-header .k-header span {
+            text-align: center !important;
+            justify-content: center !important;
+          }
+          
+          /* 환자명 컬럼 중앙정렬 - HighlightCell 컴포넌트 포함 */
+          .checkup-grid .k-grid-content td[data-field="patient_name"],
+          .checkup-grid .k-grid-content td[data-field="patient_name"] *,
+          .checkup-grid td[data-field="patient_name"],
+          .checkup-grid td[data-field="patient_name"] * {
+            text-align: center !important;
+          }
+          
+          /* 나이 컬럼 중앙정렬 */
+          .checkup-grid .k-grid-content td[data-field="age"],
+          .checkup-grid td[data-field="age"] {
+            text-align: center !important;
+          }
+          
+          /* 단골여부 컬럼 중앙정렬 (이미 인라인 스타일로 적용되어 있지만 추가) */
+          .checkup-grid .k-grid-content td[data-field="is_regular"],
+          .checkup-grid td[data-field="is_regular"] {
+            text-align: center !important;
+          }
+          
           /* 메모 열을 확장하여 남은 공간을 모두 차지하도록 설정 */
           .checkup-grid .k-grid-header th[data-field="consultant_memo"],
           .checkup-grid .k-grid-content td[data-field="consultant_memo"] {

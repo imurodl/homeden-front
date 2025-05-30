@@ -1046,7 +1046,7 @@ export const ReviewRankCell = (props) => {
   return (
     <td {...props.tdProps} colSpan={1} >
         <span className="reviews">
-          {renderStars()} <span className="text-info">{satisfaction}/{totalCount}</span>
+          {renderStars()}
         </span>
     </td>
   )

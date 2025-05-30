@@ -142,6 +142,9 @@ export const OnlineCheckup = () => {
 
 <style>
   {`
+    .k-grid th {
+      text-align: center !important;
+    }
     .k-grid th[data-field="is_regular"] {
       text-align: center !important;
     }
