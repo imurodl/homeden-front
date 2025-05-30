@@ -76,8 +76,7 @@ export const Home = () => {
         <div className="hero-content">
           <h1>단골치과와 환자를 잇다</h1>
           <p className="hero-subtitle">
-            미소가 아름다운 건강한 삶을 위한 <br className="mobile-break" />
-            현명한 선택
+            미소가 아름다운 건강한 삶을 위한 현명한 선택
           </p>
           <div className="hero-cta">
             <button className="btn-primary" onClick={() => navigate("/signup")}>
@@ -722,7 +721,7 @@ export const Home = () => {
             min-height: 500px;
             padding: 2rem 3% 2rem 5%;
             justify-content: flex-start;
-            align-items: flex-start;
+            align-items: flex-end;
             background-size: cover !important;
             background-position: 70% center !important;
             background-repeat: no-repeat !important;
@@ -745,11 +744,12 @@ export const Home = () => {
           }
 
           .hero-content {
-            max-width: 85%;
+            max-width: 95%;
             text-align: left;
             padding: 0;
             margin-right: auto;
-            margin-top: 2rem;
+            margin-top: 0;
+            margin-bottom: 3rem;
             z-index: 2;
             position: relative;
           }
@@ -772,7 +772,7 @@ export const Home = () => {
           .hero-subtitle {
             font-size: 1.4rem;
             margin-bottom: 1.5rem;
-            color: #2d3142 !important;
+            color: #6b7280 !important;
             text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
             font-weight: 600;
           }
