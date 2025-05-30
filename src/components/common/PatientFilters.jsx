@@ -104,19 +104,6 @@ export const PatientFilters = ({
           </div>
         </div>
         
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 'bold' }}>치료진행상태</label>
-          <div className="treatment-status-filter" style={{ width: '140px' }}>
-            <DropDownList
-              data={treatmentStatusOptions}
-              textField="text"
-              dataItemKey="value"
-              value={treatmentStatusOptions.find(option => option.value === filterOptions.treatmentStatusFilter)}
-              onChange={(e) => handleFilterChange('treatmentStatusFilter', e.target.value?.value || '')}
-              placeholder="치료진행상태"
-            />
-          </div>
-        </div>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginLeft: 'auto' }}>
           <label style={{ fontSize: '12px', fontWeight: 'bold', opacity: 0 }}>버튼</label>
