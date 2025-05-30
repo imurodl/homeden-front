@@ -755,7 +755,7 @@ export const Home = () => {
           }
 
           .hero-content h1 {
-            font-size: 2.6rem;
+            font-size: 2.225rem;
             margin-bottom: 1rem;
             background: linear-gradient(
               135deg,
@@ -770,7 +770,7 @@ export const Home = () => {
           }
 
           .hero-subtitle {
-            font-size: 1.4rem;
+            font-size: 1.025rem;
             margin-bottom: 1.5rem;
             color: #6b7280 !important;
             text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
