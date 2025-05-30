@@ -204,9 +204,11 @@ export const Checkup2EditPanel = (props) => {
   React.useEffect(() => {
     const images = convertCheckupImageList(reportData?.checkup_image);
     setImageList(images);
-    // 첫 번째 이미지를 기본 선택
-    if (images.length > 0 && !selectedImage) {
+    // 해당 상담 데이터의 첫 번째 이미지를 기본 선택 (매번 새로 설정)
+    if (images.length > 0) {
       setSelectedImage(images[0]);
+    } else {
+      setSelectedImage(null);
     }
   }, [reportData?.checkup_image]);
 
@@ -531,15 +533,7 @@ export const Checkup2EditPanel = (props) => {
 
                   {reportData?.review && reportData?.review !== "" && (
                     <div className="review-container">
-                      <div className="review-label">
-                        리뷰
-                        <div className="stars-container">
-                          {renderStars()}{" "}
-                          <span className="satisfaction-score">
-                            {reportData?.satisfaction}/5
-                          </span>
-                        </div>
-                      </div>
+                      <div className="review-label">리뷰</div>
                       <div className="review-content">{reportData?.review}</div>
                     </div>
                   )}
@@ -562,23 +556,29 @@ export const Checkup2EditPanel = (props) => {
                       {/* 썸네일 갤러리 */}
                       <div className="thumbnail-gallery">
                         {imageList.map((image, index) => (
-                          <div 
-                            key={index} 
-                            className={`thumbnail-item ${selectedImage && selectedImage.file_id === image.file_id ? 'active' : ''}`}
+                          <div
+                            key={index}
+                            className={`thumbnail-item ${
+                              selectedImage &&
+                              selectedImage.file_id === image.file_id
+                                ? "active"
+                                : ""
+                            }`}
                             onClick={() => handleThumbnailClick(image)}
-                            style={{ borderRadius: '8px' }}
+                            style={{ borderRadius: "8px" }}
                           >
-                            <img 
-                              src={image.file_url} 
+                            <img
+                              src={image.file_url}
                               alt={image.filename}
-                              className='thumbnail-image'
-                              style={{ borderRadius: '8px' }}
+                              className="thumbnail-image"
+                              style={{ borderRadius: "8px" }}
                             />
-                            {selectedImage && selectedImage.file_id === image.file_id && (
-                              <div className="thumbnail-overlay">
-                                <div className="check-icon">✓</div>
-                              </div>
-                            )}
+                            {selectedImage &&
+                              selectedImage.file_id === image.file_id && (
+                                <div className="thumbnail-overlay">
+                                  <div className="check-icon">✓</div>
+                                </div>
+                              )}
                           </div>
                         ))}
                       </div>
@@ -618,33 +618,33 @@ export const Checkup2EditPanel = (props) => {
                   <div className="image-upload-area">
                     <div className="image-upload-header">
                       <h4 className="image-upload-title">이미지 첨부</h4>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         ref={fileInputRef}
-                        style={{ display: "none" }} 
-                        accept="image/*" 
+                        style={{ display: "none" }}
+                        accept="image/*"
                         multiple
-                        onChange={handleAddImageUpload} 
+                        onChange={handleAddImageUpload}
                       />
                     </div>
                     {/* 이미지 컨테이너 */}
                     <div className="uploaded-images-container">
                       {/* 이미지 추가 버튼 */}
-                      <div 
+                      <div
                         className="uploaded-image-add-button"
                         onClick={handleImageButtonClick}
                       >
                         <div className="add-icon">+</div>
                         <div className="add-text">이미지 업로드</div>
                       </div>
-                      
+
                       {/* 기존 업로드된 이미지들 */}
                       {additionalImageList.map((img) => (
                         <div key={img.id} className="uploaded-image-item">
                           <div className="uploaded-image-preview">
-                            <img 
-                              src={img.file_url} 
-                              alt={img.filename} 
+                            <img
+                              src={img.file_url}
+                              alt={img.filename}
                               style={{ borderRadius: "8px" }}
                             />
                           </div>
@@ -1215,6 +1215,35 @@ export const Checkup2EditPanel = (props) => {
 					}
 					
 					.content-text {
+						font-family: 'Pretendard', sans-serif;
+						color: #1f2937;
+						font-size: 16px;
+						line-height: 1.6;
+						margin: 0;
+					}
+
+					/* 만족도 섹션 */
+					.satisfaction-section {
+						margin-bottom: 20px;
+						padding: 18px;
+						background: #ffffff;
+						border-radius: 8px;
+						border: 2px solid #e5e7eb;
+					}
+					
+					.satisfaction-label {
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 700;
+						color: #1f2937;
+						font-size: 16px;
+						margin-bottom: 10px;
+						padding: 6px 12px;
+						background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+						border-radius: 6px;
+						border-left: 4px solid #8b5cf6;
+					}
+					
+					.satisfaction-content {
 						font-family: 'Pretendard', sans-serif;
 						color: #1f2937;
 						font-size: 16px;

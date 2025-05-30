@@ -306,34 +306,10 @@ export const OnlineCheckup = () => {
                 },
                 {
                   type: "text",
-                  field: "age",
-                  title: `나이`,
-                  width: "80px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => onSelectionChange(props.dataItem)}
-                      >
-                        {props.dataItem.age}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
                   field: "title",
                   title: `제목`,
-                  width: "200px",
+                  width: "auto",
+                  flex: 1,
                   editable: false,
                   filterable: true,
                   sortable: true,
@@ -372,13 +348,28 @@ export const OnlineCheckup = () => {
                 },
                 {
                   type: "text",
-                  field: "review",
-                  title: `리뷰`,
-                  width: "180px",
+                  field: "age",
+                  title: `나이`,
+                  width: "80px",
                   editable: false,
                   filterable: true,
                   sortable: true,
                   columnMenu: false,
+                  cells: {
+                    data: (props) => (
+                      <td
+                        style={{
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          padding: "8px",
+                          cursor: "pointer",
+                        }}
+                        onClick={() => onSelectionChange(props.dataItem)}
+                      >
+                        {props.dataItem.age}
+                      </td>
+                    ),
+                  },
                 },
                 {
                   type: "text",
@@ -398,7 +389,11 @@ export const OnlineCheckup = () => {
                           padding: "8px",
                         }}
                       >
-                        <ReviewRankCell {...props} totalCount={5} />
+                        {props.dataItem.satisfaction && props.dataItem.satisfaction > 0 ? (
+                          <ReviewRankCell {...props} totalCount={5} />
+                        ) : (
+                          "-"
+                        )}
                       </td>
                     ),
                   },
@@ -428,8 +423,8 @@ export const OnlineCheckup = () => {
                 },
                 {
                   type: "text",
-                  field: "consultant_memo",
-                  title: `메모`,
+                  field: "review",
+                  title: `리뷰`,
                   width: "auto",
                   flex: 1,
                   editable: false,
