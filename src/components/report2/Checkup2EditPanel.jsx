@@ -616,64 +616,62 @@ export const Checkup2EditPanel = (props) => {
 
                   {/* 이미지 첨부 영역 */}
                   <div className="image-upload-area">
-                    {/* 추가 이미지 첨부 영역 변경코드 */}
                     <div className="image-upload-header">
                       <h4 className="image-upload-title">이미지 첨부</h4>
-                      <Button
-                        className="image-upload-button"
-                        icon="image"
-                        onClick={handleImageButtonClick}
-                        themeColor="primary"
-                        fillMode="flat"
-                      >
-                        이미지 추가
-                      </Button>
-                      <input
-                        type="file"
+                      <input 
+                        type="file" 
                         ref={fileInputRef}
-                        style={{ display: "none" }}
-                        accept="image/*"
+                        style={{ display: "none" }} 
+                        accept="image/*" 
                         multiple
-                        onChange={handleAddImageUpload}
+                        onChange={handleAddImageUpload} 
                       />
                     </div>
-                    {/* 추가한 이미지 미리보기 영역 */}
-                    {additionalImageList.length > 0 && (
-                      <div className="uploaded-images-container">
-                        {additionalImageList.map((img) => (
-                          <div key={img.id} className="uploaded-image-item">
-                            <div className="uploaded-image-preview">
-                              <img
-                                src={img.file_url}
-                                alt={img.filename}
-                                style={{ borderRadius: "8px" }}
-                              />
-                            </div>
-                            <div className="uploaded-image-info">
-                              <span
-                                className="uploaded-image-name"
-                                title={img.filename}
-                              >
-                                {img.filename.length > 15
-                                  ? img.filename.substring(0, 12) + "..."
-                                  : img.filename}
-                              </span>
-                              <span className="uploaded-image-size">
-                                {img.size}
-                              </span>
-                            </div>
-                            <div
-                              className="uploaded-image-delete"
-                              onClick={() =>
-                                handleAdditionalImageDelete(img.file_id)
-                              }
-                            >
-                              ×
-                            </div>
-                          </div>
-                        ))}
+                    {/* 이미지 컨테이너 */}
+                    <div className="uploaded-images-container">
+                      {/* 이미지 추가 버튼 */}
+                      <div 
+                        className="uploaded-image-add-button"
+                        onClick={handleImageButtonClick}
+                      >
+                        <div className="add-icon">+</div>
+                        <div className="add-text">이미지 업로드</div>
                       </div>
-                    )}
+                      
+                      {/* 기존 업로드된 이미지들 */}
+                      {additionalImageList.map((img) => (
+                        <div key={img.id} className="uploaded-image-item">
+                          <div className="uploaded-image-preview">
+                            <img 
+                              src={img.file_url} 
+                              alt={img.filename} 
+                              style={{ borderRadius: "8px" }}
+                            />
+                          </div>
+                          <div className="uploaded-image-info">
+                            <span
+                              className="uploaded-image-name"
+                              title={img.filename}
+                            >
+                              {img.filename.length > 15
+                                ? img.filename.substring(0, 12) + "..."
+                                : img.filename}
+                            </span>
+                            <span className="uploaded-image-size">
+                              {img.size}
+                            </span>
+                          </div>
+                          <div
+                            className="uploaded-image-delete"
+                            onClick={() =>
+                              handleAdditionalImageDelete(img.file_id)
+                            }
+                          >
+                            ×
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div className="action-buttons">
@@ -1261,6 +1259,58 @@ export const Checkup2EditPanel = (props) => {
 					.k-editor .k-toolbar .k-fontname .k-select .k-icon,
 					.k-editor .k-toolbar .k-formatblock .k-select .k-icon {
 						font-size: 12px !important;
+					}
+					
+					.uploaded-image-item {
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						background: white;
+						border-radius: 12px;
+						padding: 12px;
+						box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+						border: 1px solid #e5e7eb;
+						position: relative;
+					}
+					
+					.uploaded-image-add-button {
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						justify-content: center;
+						background: white;
+						border-radius: 12px;
+						padding: 12px;
+						border: 2px dashed #d1d5db;
+						cursor: pointer;
+						transition: all 0.2s ease;
+						height: 165px;
+						width: 104px;
+						box-sizing: border-box;
+					}
+					
+					.uploaded-image-add-button:hover {
+						border-color: #6366f1;
+						background: #f8faff;
+					}
+					
+					.add-icon {
+						font-size: 24px;
+						color: #6b7280;
+						margin-bottom: 4px;
+						font-weight: 300;
+					}
+					
+					.add-text {
+						font-size: 12px;
+						color: #6b7280;
+						font-family: 'Pretendard', sans-serif;
+						font-weight: 500;
+					}
+					
+					.uploaded-image-add-button:hover .add-icon,
+					.uploaded-image-add-button:hover .add-text {
+						color: #6366f1;
 					}
 				`}
       </style>
