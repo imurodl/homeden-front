@@ -248,7 +248,9 @@ export const OnlineCheckup = () => {
                           textAlign: "center",
                           verticalAlign: "middle",
                           padding: "8px",
+                          cursor: "pointer",
                         }}
+                        onClick={() => onSelectionChange(props.dataItem)}
                       >
                         <span
                           style={{
@@ -284,12 +286,14 @@ export const OnlineCheckup = () => {
                           textAlign: "center",
                           verticalAlign: "middle",
                           padding: "8px",
+                          cursor: "pointer",
                         }}
+                        onClick={() => onSelectionChange(props.dataItem)}
                       >
                         <span
                           style={{
-                            color: "blue",
-                            fontWeight: "bold",
+                            color: "black",
+                            fontWeight: "normal",
                             textAlign: "center",
                             display: "block",
                           }}
@@ -316,7 +320,9 @@ export const OnlineCheckup = () => {
                           textAlign: "center",
                           verticalAlign: "middle",
                           padding: "8px",
+                          cursor: "pointer",
                         }}
+                        onClick={() => onSelectionChange(props.dataItem)}
                       >
                         {props.dataItem.phone_number}
                       </td>
@@ -339,7 +345,9 @@ export const OnlineCheckup = () => {
                           textAlign: "center",
                           verticalAlign: "middle",
                           padding: "8px",
+                          cursor: "pointer",
                         }}
+                        onClick={() => onSelectionChange(props.dataItem)}
                       >
                         {props.dataItem.age}
                       </td>
