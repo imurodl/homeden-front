@@ -2,6 +2,11 @@ import React from 'react';
 import { EditItem } from 'components/management/EditItem';
 
 export const IntroContentEditor = ({ data, onUpdate }) => {
+  const handleUpdate = (content) => {
+    console.log('[IntroContentEditor] EditItem에서 받은 content:', content);
+    onUpdate(content);
+  };
+
   return (
     <div className="intro-editor-section">
       <h4 className="section-title">병원 소개 내용</h4>
@@ -9,7 +14,8 @@ export const IntroContentEditor = ({ data, onUpdate }) => {
         <EditItem 
           title="" 
           data={data} 
-          onUpdate={onUpdate} 
+          onUpdate={handleUpdate}
+          showSaveButton={false}
         />
       </div>
       <div className="section-guidelines">

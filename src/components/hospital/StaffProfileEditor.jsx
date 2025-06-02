@@ -1,17 +1,72 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardBody } from "@progress/kendo-react-layout";
 import { Button } from "@progress/kendo-react-buttons";
 import { Input, TextArea } from "@progress/kendo-react-inputs";
 import { DropDownList } from "@progress/kendo-react-dropdowns";
-import { ImageUpload } from 'components/common/ImageUpload';
+import { ImageUploader } from 'components/common/ImageUploader';
+import { 
+  usePut,
+  useGet,
+  useDelete,
+  useSelectHospitalStore,
+  updateImage,
+} from 'libs';
+import { MessageDialog } from 'components/common/MessageDialog';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const StaffProfileEditor = ({ data, onUpdate }) => {
   const initialStaff = data?.staff || [];
   const [staffList, setStaffList] = useState(initialStaff);
   const [currentStaff, setCurrentStaff] = useState(null);
+  const [originalStaff, setOriginalStaff] = useState(null); // 원본 데이터 추적
+  const [saveState, setSaveState] = useState({ status: 'idle', message: '' }); // 저장 상태
+  const [msg, setMsg] = useState({visible: false});
+  const {selectHospital} = useSelectHospitalStore();
+  const queryClient = useQueryClient();
   
   const positions = ["원장", "전문의", "일반의", "치위생사", "간호사", "코디네이터", "행정직원"];
   
+  /* 의료진 정보 조회 */
+  const { data: staffData, isLoading, error } = useGet(
+    `/v1/member/staff/${selectHospital?.id}`,
+    [`getStaffProfiles`, selectHospital?.id],
+    0,
+    !!selectHospital?.id,
+    false
+  );
+
+  /* 조회된 의료진 정보를 상태에 반영 */
+  React.useEffect(() => {
+    console.log('[StaffProfileEditor] 의료진 조회 결과:', staffData);
+    
+    if (staffData?.data && Array.isArray(staffData.data)) {
+      const convertedStaff = staffData.data.map(staff => ({
+        id: staff.id,
+        name: staff.name || "",
+        position: staff.position || "",
+        specialties: staff.specialty || "", // specialty -> specialties
+        education: staff.education || "",
+        introduction: staff.introduction || "",
+        photo: (staff.profile_image_id && staff.profile_image_url) ? {
+          file_id: staff.profile_image_id,
+          file_url: staff.profile_image_url, // ImageUploader가 기대하는 형태
+          filename: `profile_${staff.id}.jpg`,
+          size: 0
+        } : null
+      }));
+      
+      console.log('[StaffProfileEditor] 변환된 의료진 데이터:', convertedStaff);
+      setStaffList(convertedStaff);
+    }
+  }, [staffData]);
+
+  // 변경사항 확인 함수
+  const hasChanges = useCallback(() => {
+    if (!currentStaff || !originalStaff) return false;
+    
+    return JSON.stringify(currentStaff) !== JSON.stringify(originalStaff);
+  }, [currentStaff, originalStaff]);
+
   const handleAddStaff = () => {
     const newStaff = {
       id: Date.now(),
@@ -19,24 +74,26 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
       position: "원장",
       specialties: "",
       education: "",
-      experience: "",
       introduction: "",
-      photo: null
+      photo: {
+        file_id: 0,
+        filename: "",
+        size: "",
+        file_url: `${process.env.PUBLIC_URL}/front_resource/static/emptyImage2.png`
+      }
     };
     
     setStaffList([...staffList, newStaff]);
     setCurrentStaff(newStaff);
+    setOriginalStaff(JSON.parse(JSON.stringify(newStaff))); // 원본 데이터 설정
+    setSaveState({ status: 'idle', message: '' });
   };
   
   const handleEditStaff = (staff) => {
-    setCurrentStaff({...staff});
-  };
-  
-  const handleRemoveStaff = (staffId) => {
-    setStaffList(staffList.filter(s => s.id !== staffId));
-    if (currentStaff && currentStaff.id === staffId) {
-      setCurrentStaff(null);
-    }
+    const staffCopy = {...staff};
+    setCurrentStaff(staffCopy);
+    setOriginalStaff(JSON.parse(JSON.stringify(staffCopy))); // 원본 데이터 설정
+    setSaveState({ status: 'idle', message: '' });
   };
   
   const handleFieldChange = (field, value) => {
@@ -46,23 +103,217 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
     });
   };
   
-  const handlePhotoUpdate = (images) => {
-    if (images && images.length > 0) {
-      handleFieldChange('photo', images[0]);
+  /* 에러 메시지 출력 */
+  const setError = (message) => {
+    setMsg({visible: true, title: "이미지 업로드", msg: message});
+  };
+
+  /* 의료진 정보 저장 API */
+  const { mutate: saveStaffProfiles } = usePut(
+    [`saveStaffProfiles`, selectHospital?.id], 
+    [], 
+    0, 
+    (data) => onSaveSuccess(data), 
+    (error) => {
+      setSaveState({ status: 'error', message: '저장 실패' });
+      setMsg({visible: true, title: `의료진 저장`, msg: `의료진 정보 저장에 실패했습니다`});
+    }
+  );
+
+  /* 의료진 삭제 API */
+  const { mutate: deleteStaffProfile } = useDelete(
+    [`deleteStaffProfile`], 
+    [], 
+    0, 
+    (data) => onDeleteSuccess(data), 
+    (error) => {
+      console.error('[StaffProfileEditor] 삭제 API 에러:', error);
+      setSaveState({ status: 'error', message: '삭제 실패' });
+      setMsg({
+        visible: true, 
+        title: `의료진 삭제`, 
+        msg: `의료진 삭제에 실패했습니다.\n에러: ${error?.message || '알 수 없는 오류'}`
+      });
+    }
+  );
+
+  const onSaveSuccess = (data) => {
+    if(data?.success) {
+      setSaveState({ status: 'success', message: '저장 완료' });
+      
+      // 저장 API 응답에서 업데이트된 의료진 정보가 있는지 확인
+      let updatedStaffData = { ...currentStaff };
+      
+      if (data.data && data.data.length > 0) {
+        const savedStaff = data.data[0];
+        updatedStaffData = {
+          ...currentStaff,
+          id: savedStaff.id || currentStaff.id,
+          // 이미지 정보가 응답에 포함되어 있다면 업데이트
+          ...(savedStaff.profile_image_id && savedStaff.profile_image_url && {
+            photo: {
+              file_id: savedStaff.profile_image_id,
+              file_url: savedStaff.profile_image_url,
+              filename: `profile_${savedStaff.id}.jpg`,
+              size: 0
+            }
+          })
+        };
+      }
+      
+      // 원본 데이터를 업데이트된 데이터로 교체 (변경사항 초기화)
+      setOriginalStaff(JSON.parse(JSON.stringify(updatedStaffData)));
+      setCurrentStaff(updatedStaffData);
+      
+      // 로컬 상태에서 해당 의료진 정보 업데이트
+      const updatedStaffList = staffList.map(staff => 
+        staff.id === currentStaff.id ? updatedStaffData : staff
+      );
+      setStaffList(updatedStaffList);
+      
+      // onUpdate 호출 제거 - 중복 API 요청 방지
+      // if (onUpdate) {
+      //   onUpdate(updatedStaffList);
+      // }
+      
+      // 3초 후 상태 메시지 제거
+      setTimeout(() => {
+        setSaveState({ status: 'idle', message: '' });
+      }, 3000);
     } else {
-      handleFieldChange('photo', null);
+      setSaveState({ status: 'error', message: '저장 실패' });
+      setMsg({visible: true, title: "의료진 저장", msg: data?.message});
     }
   };
-  
-  const handleSave = () => {
-    const updatedList = staffList.map(staff => 
-      staff.id === currentStaff.id ? currentStaff : staff
-    );
-    setStaffList(updatedList);
-    
-    if (onUpdate) {
-      onUpdate(updatedList);
+
+  const onDeleteSuccess = (data) => {
+    if(data?.success) {
+      setSaveState({ status: 'success', message: '삭제 완료' });
+      
+      // 로컬 상태에서 해당 의료진 제거
+      const updatedStaffList = staffList.filter(staff => staff.id !== currentStaff.id);
+      setStaffList(updatedStaffList);
+      
+      // 편집 모드 종료
+      setCurrentStaff(null);
+      setOriginalStaff(null);
+      
+      // onUpdate 호출 제거 - 중복 API 요청 방지
+      // if (onUpdate) {
+      //   onUpdate(updatedStaffList);
+      // }
+      
+      setMsg({visible: true, title: "의료진 삭제", msg: "의료진이 성공적으로 삭제되었습니다", isSuccess: true});
+      
+      // 3초 후 상태 메시지 제거
+      setTimeout(() => {
+        setSaveState({ status: 'idle', message: '' });
+      }, 3000);
+    } else {
+      setSaveState({ status: 'error', message: '삭제 실패' });
+      setMsg({visible: true, title: "의료진 삭제", msg: data?.message || "의료진 삭제에 실패했습니다"});
     }
+  };
+
+  const handleDeleteStaff = (staffId, staffName) => {
+    console.log('[StaffProfileEditor] 삭제 시도:', {
+      staffId,
+      staffName,
+      selectHospital,
+      hospitalId: selectHospital?.id
+    });
+
+    if (!selectHospital?.id) {
+      setMsg({visible: true, title: "삭제 실패", msg: "병원 정보를 찾을 수 없습니다."});
+      return;
+    }
+
+    const confirmed = window.confirm(`정말로 "${staffName || '이름 미입력'}" 의료진을 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`);
+    if (!confirmed) return;
+
+    setSaveState({ status: 'saving', message: '삭제 중...' });
+    
+    const deleteUrl = `/v1/member/staff/${selectHospital.id}/${staffId}`;
+    console.log('[StaffProfileEditor] 삭제 API 호출:', deleteUrl);
+    
+    // API 호출 - URL 문자열만 전달 (useDelete 훅의 올바른 사용법)
+    deleteStaffProfile(deleteUrl);
+  };
+
+  // 새로 추가된 의료진인지 확인하는 함수
+  const isNewStaff = (staffId) => {
+    return typeof staffId !== 'number' || 
+           staffId > 9000000000000000 || // Date.now() 범위
+           String(staffId).length > 10; // 일반적인 DB ID보다 긴 경우
+  };
+
+  // 새로 추가된 의료진 취소 (로컬에서만 제거)
+  const handleCancelNewStaff = () => {
+    if (hasChanges()) {
+      const confirmed = window.confirm('작성 중인 내용이 있습니다. 정말 취소하시겠습니까?');
+      if (!confirmed) return;
+    }
+
+    // 로컬 상태에서 제거
+    const updatedStaffList = staffList.filter(staff => staff.id !== currentStaff.id);
+    setStaffList(updatedStaffList);
+    
+    // 편집 모드 종료
+    setCurrentStaff(null);
+    setOriginalStaff(null);
+    setSaveState({ status: 'idle', message: '' });
+  };
+
+  const handlePhotoUpdate = async (fileId) => {
+    if (fileId) {
+      handleFieldChange('photo', {
+        file_id: fileId
+      });
+    }
+  };
+
+  const handleSave = async (isAutoSave = false) => {
+    if (!isAutoSave) {
+      setSaveState({ status: 'saving', message: '저장 중...' });
+    }
+    
+    // 프로필 이미지 업로드 처리
+    let profileImageId = null;
+    if (currentStaff.photo && currentStaff.photo.file_id) {
+      profileImageId = currentStaff.photo.file_id;
+    }
+    
+    // 새로운 의료진인지 확인 (Date.now()로 생성된 임시 ID인지 체크)
+    const isNewStaff = typeof currentStaff.id !== 'number' || 
+                       currentStaff.id > 9000000000000000 || // Date.now() 범위
+                       String(currentStaff.id).length > 10; // 일반적인 DB ID보다 긴 경우
+    
+    const apiData = [{
+      id: isNewStaff ? null : currentStaff.id,
+      hospitalId: selectHospital?.id,
+      name: currentStaff.name || "",
+      position: currentStaff.position || "",
+      specialty: currentStaff.specialties || "",
+      education: currentStaff.education || "",
+      introduction: currentStaff.introduction || "",
+      profileImageId: profileImageId
+    }];
+
+    console.log('[StaffProfileEditor] 저장 요청 데이터:', apiData);
+
+    // API 호출
+    saveStaffProfiles({url: `/v1/member/staff`, body: apiData});
+  };
+
+  const handleCancel = () => {
+    if (hasChanges()) {
+      const confirmed = window.confirm('변경사항이 있습니다. 정말 취소하시겠습니까?');
+      if (!confirmed) return;
+    }
+    
+    setCurrentStaff(null);
+    setOriginalStaff(null);
+    setSaveState({ status: 'idle', message: '' });
   };
 
   return (
@@ -81,21 +332,18 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
               {staffList.map(staff => (
                 <div 
                   key={staff.id} 
-                  className={`staff-list-item ${currentStaff && currentStaff.id === staff.id ? 'active' : ''}`}
+                  className={`staff-list-item ${currentStaff && currentStaff.id === staff.id ? 'active' : ''} ${currentStaff && currentStaff.id === staff.id && hasChanges() ? 'has-changes' : ''}`}
                   onClick={() => handleEditStaff(staff)}
                 >
                   <div className="staff-item-info">
-                    <div className="staff-item-name">{staff.name || '이름 미입력'}</div>
+                    <div className="staff-item-name">
+                      {staff.name || '이름 미입력'}
+                      {currentStaff && currentStaff.id === staff.id && hasChanges() && (
+                        <span className="changes-indicator"> •</span>
+                      )}
+                    </div>
                     <div className="staff-item-position">{staff.position}</div>
                   </div>
-                  <Button 
-                    look="flat" 
-                    icon="trash"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveStaff(staff.id);
-                    }}
-                  />
                 </div>
               ))}
               
@@ -109,16 +357,39 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
           
           {currentStaff && (
             <div className="staff-edit-panel">
-              <h4>의료진 정보 편집</h4>
+              <div className="staff-edit-header">
+                <h4>의료진 정보 편집</h4>
+                {saveState.status !== 'idle' && (
+                  <div className={`save-status ${saveState.status}`}>
+                    {saveState.status === 'saving' && <span className="saving-spinner">⟳</span>}
+                    {saveState.message}
+                  </div>
+                )}
+              </div>
               
               <div className="staff-edit-form">
                 <div className="staff-photo-section">
                   <label>프로필 사진</label>
-                  <ImageUpload 
-                    images={currentStaff.photo ? [currentStaff.photo] : []} 
-                    onUpdate={handlePhotoUpdate}
-                    maxImages={1} 
+                  <ImageUploader 
+                    key={`staff-photo-${currentStaff.id}`}
+                    data={currentStaff.photo} 
+                    width="200px" 
+                    height="200px" 
+                    prefix="hospital/staff" 
+                    onChangeFileId={handlePhotoUpdate}
+                    isResize={true}
+                    resizeWidth={400}
+                    resizeHeight={400}
+                    resizeImageType="PNG"
+                    resizeImageQuality={100}
+                    resizeRotation={0}
+                    resizeOutputType="base64"
                   />
+                  <div className="photo-guidelines">
+                    권장 크기: 400x400px<br/>
+                    최대 파일 크기: 5MB<br/>
+                    지원 형식: JPG, PNG
+                  </div>
                 </div>
                 
                 <div className="staff-info-section">
@@ -128,6 +399,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                       <Input 
                         value={currentStaff.name} 
                         onChange={e => handleFieldChange('name', e.value)} 
+                        placeholder="의료진 이름을 입력하세요"
                       />
                     </div>
                     <div className="form-group">
@@ -170,8 +442,56 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                   </div>
                   
                   <div className="form-actions">
-                    <Button look="outline" onClick={() => setCurrentStaff(null)}>취소</Button>
-                    <Button themeColor="primary" onClick={handleSave}>저장</Button>
+                    <div className="form-actions-left">
+                      {currentStaff.id && !isNewStaff(currentStaff.id) && (
+                        <Button 
+                          look="outline" 
+                          themeColor="error"
+                          onClick={() => handleDeleteStaff(currentStaff.id, currentStaff.name)}
+                          disabled={saveState.status === 'saving'}
+                        >
+                          삭제
+                        </Button>
+                      )}
+                    </div>
+                    <div className="form-actions-right">
+                      {isNewStaff(currentStaff.id) ? (
+                        // 새로 추가된 의료진: 취소 + 저장
+                        <>
+                          <Button 
+                            look="outline" 
+                            onClick={handleCancelNewStaff}
+                            disabled={saveState.status === 'saving'}
+                          >
+                            취소
+                          </Button>
+                          <Button 
+                            themeColor="primary" 
+                            onClick={() => handleSave(false)}
+                            disabled={saveState.status === 'saving'}
+                          >
+                            {saveState.status === 'saving' ? '저장 중...' : '추가'}
+                          </Button>
+                        </>
+                      ) : (
+                        // 기존 의료진: 취소 + 저장
+                        <>
+                          <Button 
+                            look="outline" 
+                            onClick={handleCancel}
+                          >
+                            취소
+                          </Button>
+                          <Button 
+                            themeColor="primary" 
+                            onClick={() => handleSave(false)}
+                            disabled={!hasChanges() || saveState.status === 'saving'}
+                          >
+                            {saveState.status === 'saving' ? '저장 중...' : '저장'}
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -180,6 +500,8 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
         </div>
       </CardBody>
       
+      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
+
       <style>{`
         .staff-editor-layout {
           display: flex;
@@ -210,6 +532,56 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
           font-weight: 600;
         }
         
+        .staff-edit-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 16px;
+        }
+        
+        .staff-edit-header h4 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+        }
+        
+        .save-status {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 12px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+        
+        .save-status.saving {
+          background-color: #fff3cd;
+          color: #856404;
+          border: 1px solid #ffeaa7;
+        }
+        
+        .save-status.success {
+          background-color: #d4edda;
+          color: #155724;
+          border: 1px solid #c3e6cb;
+        }
+        
+        .save-status.error {
+          background-color: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+        }
+        
+        .saving-spinner {
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        
         .staff-list {
           display: flex;
           flex-direction: column;
@@ -227,6 +599,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
           background-color: #f8faff;
           cursor: pointer;
           transition: all 0.2s;
+          position: relative;
         }
         
         .staff-list-item:hover {
@@ -238,9 +611,26 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
           border-left: 3px solid #4263eb;
         }
         
+        .staff-list-item.has-changes {
+          border-left: 3px solid #f59e0b;
+          background-color: #fef3c7;
+        }
+        
+        .staff-list-item.has-changes:hover {
+          background-color: #fde68a;
+        }
+        
         .staff-item-name {
           font-weight: 500;
           margin-bottom: 4px;
+          display: flex;
+          align-items: center;
+        }
+        
+        .changes-indicator {
+          color: #f59e0b;
+          font-size: 16px;
+          margin-left: 4px;
         }
         
         .staff-item-position {
@@ -292,11 +682,29 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
           color: #333;
         }
         
+        .photo-guidelines {
+          margin-top: 8px;
+          font-size: 12px;
+          color: #666;
+          line-height: 1.5;
+        }
+        
         .form-actions {
           display: flex;
-          justify-content: flex-end;
+          justify-content: space-between;
+          align-items: center;
           gap: 8px;
           margin-top: 24px;
+        }
+        
+        .form-actions-left {
+          display: flex;
+          gap: 8px;
+        }
+        
+        .form-actions-right {
+          display: flex;
+          gap: 8px;
         }
         
         @media (max-width: 992px) {

@@ -27,13 +27,14 @@ export const LogoUploader = ({ logoImage, onUpdate }) => {
           flex: 4;
           background: #ffffff;
           border-radius: 12px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
           padding: 24px;
           transition: all 0.3s ease;
+          border: 1px solid #e6effd;
         }
         
         .logo-section:hover {
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         
         .section-title {
@@ -56,12 +57,20 @@ export const LogoUploader = ({ logoImage, onUpdate }) => {
           border-radius: 4px;
         }
         
+        .image-upload-wrapper {
+          background: #f8faff;
+          border-radius: 8px;
+          padding: 8px;
+          border: 1px solid #e3f2fd;
+        }
+        
         .image-guidelines {
           margin-top: 16px;
-          padding: 12px;
+          padding: 16px;
           background-color: #f0f7ff;
           border-radius: 8px;
           font-size: 13px;
+          border: 1px solid #e3f2fd;
         }
         
         .image-guidelines ul {
@@ -71,17 +80,60 @@ export const LogoUploader = ({ logoImage, onUpdate }) => {
         }
         
         .image-guidelines li {
-          margin-bottom: 4px;
+          margin-bottom: 6px;
+          line-height: 1.5;
         }
         
         .image-upload-wrapper :global(.k-card) {
           box-shadow: none !important;
           border: none !important;
           margin: 0 !important;
+          border-radius: 8px !important;
         }
         
         .image-upload-wrapper :global(.k-card-header) {
           display: none;
+        }
+        
+        .image-upload-wrapper :global(.drag-drop-zone) {
+          background: #ffffff !important;
+          border: 2px dashed #90caf9 !important;
+          border-radius: 8px !important;
+          transition: all 0.3s ease !important;
+        }
+        
+        .image-upload-wrapper :global(.drag-drop-zone:hover) {
+          border-color: #42a5f5 !important;
+          background: #f8faff !important;
+        }
+        
+        .image-upload-wrapper :global(.drag-drop-zone.dragging) {
+          border-color: #1976d2 !important;
+          background: #e3f2fd !important;
+        }
+        
+        .image-upload-wrapper :global(.k-button) {
+          background: #1976d2 !important;
+          border: none !important;
+          border-radius: 6px !important;
+          padding: 10px 20px !important;
+          font-weight: 500 !important;
+          transition: all 0.3s ease !important;
+        }
+        
+        .image-upload-wrapper :global(.k-button:hover) {
+          background: #1565c0 !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .image-upload-wrapper :global(.preview-image) {
+          border-radius: 8px !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+          transition: all 0.3s ease !important;
+        }
+        
+        .image-upload-wrapper :global(.preview-image:hover) {
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
         }
       `}</style>
     </div>

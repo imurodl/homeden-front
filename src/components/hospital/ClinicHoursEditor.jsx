@@ -3,21 +3,78 @@ import { Card, CardHeader, CardTitle, CardBody } from "@progress/kendo-react-lay
 import { TimePicker } from "@progress/kendo-react-dateinputs";
 import { Button } from "@progress/kendo-react-buttons";
 import { Checkbox } from "@progress/kendo-react-inputs";
+import { useGet } from 'libs';
 
-export const ClinicHoursEditor = ({ data, onUpdate }) => {
+export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
   const defaultHours = {
-    monday: { isOpen: true, start: "09:00", end: "18:00" },
-    tuesday: { isOpen: true, start: "09:00", end: "18:00" },
-    wednesday: { isOpen: true, start: "09:00", end: "18:00" },
-    thursday: { isOpen: true, start: "09:00", end: "18:00" },
-    friday: { isOpen: true, start: "09:00", end: "18:00" },
-    saturday: { isOpen: true, start: "09:00", end: "13:00" },
-    sunday: { isOpen: false, start: "09:00", end: "13:00" },
-    holiday: { isOpen: false, start: "09:00", end: "13:00" }
+    monday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
+    tuesday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
+    wednesday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
+    thursday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
+    friday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
+    saturday: { isOpen: true, start: "09:00", end: "13:00", breakStart: "", breakEnd: "" },
+    sunday: { isOpen: false, start: "09:00", end: "13:00", breakStart: "", breakEnd: "" }
   };
 
-  const [hours, setHours] = useState(data?.clinic_hours || defaultHours);
-  
+  const [hours, setHours] = useState(defaultHours);
+  const [dataLoaded, setDataLoaded] = useState(false);
+
+  // hospitalId가 있을 때만 API 호출
+  const { data: operationHoursData, isLoading } = useGet(
+    hospitalId ? `/v1/member/operation-hours/${hospitalId}` : null,
+    hospitalId ? [`getOperationHours`, hospitalId] : null,
+    0,
+    !!hospitalId,
+    false
+  );
+
+  useEffect(() => {
+    
+    if (!hospitalId) {
+      // hospitalId가 없으면 기본값 사용
+      setHours(defaultHours);
+      setDataLoaded(true);
+      return;
+    }
+
+    if (!isLoading && !dataLoaded) {
+      if (operationHoursData?.success && operationHoursData?.data && operationHoursData.data.length > 0) {
+        const formattedHours = { ...defaultHours }; // 기본값으로 시작
+        
+        operationHoursData.data.forEach(hour => {
+          const dayKey = getDayKey(hour.day_of_week);
+          if (dayKey) {
+            formattedHours[dayKey] = {
+              isOpen: !hour.is_closed,
+              start: hour.open_time || "09:00",
+              end: hour.close_time || "18:00",
+              breakStart: hour.break_start_time || "",
+              breakEnd: hour.break_end_time || ""
+            };
+          }
+        });
+        
+        setHours(formattedHours);
+      } else {
+        setHours(defaultHours);
+      }
+      setDataLoaded(true);
+    }
+  }, [operationHoursData, isLoading, hospitalId, dataLoaded]);
+
+  const getDayKey = (dayOfWeek) => {
+    const dayMap = {
+      1: 'monday',
+      2: 'tuesday', 
+      3: 'wednesday',
+      4: 'thursday',
+      5: 'friday',
+      6: 'saturday',
+      7: 'sunday'
+    };
+    return dayMap[dayOfWeek];
+  };
+
   const handleChange = (day, field, value) => {
     setHours({
       ...hours,
@@ -29,8 +86,20 @@ export const ClinicHoursEditor = ({ data, onUpdate }) => {
   };
   
   const handleSave = () => {
+    // 휴진일 때는 모든 시간을 null로 처리
+    const formattedHours = Object.entries(hours).reduce((acc, [day, data]) => {
+      acc[day] = {
+        ...data,
+        start: data.isOpen ? data.start : null,
+        end: data.isOpen ? data.end : null,
+        breakStart: data.isOpen ? (data.breakStart || null) : null,
+        breakEnd: data.isOpen ? (data.breakEnd || null) : null
+      };
+      return acc;
+    }, {});
+
     if (onUpdate) {
-      onUpdate(hours);
+      onUpdate(formattedHours);
     }
   };
   
@@ -41,8 +110,7 @@ export const ClinicHoursEditor = ({ data, onUpdate }) => {
     thursday: "목요일",
     friday: "금요일",
     saturday: "토요일",
-    sunday: "일요일",
-    holiday: "공휴일"
+    sunday: "일요일"
   };
 
   return (
@@ -51,53 +119,83 @@ export const ClinicHoursEditor = ({ data, onUpdate }) => {
         <CardTitle>진료 시간 관리</CardTitle>
       </CardHeader>
       <CardBody>
-        <div className="clinic-hours-table modern-table checkup-grid">
-          <div className="table-header">
-            <div className="header-cell day-header">요일</div>
-            <div className="header-cell status-header">운영 여부</div>
-            <div className="header-cell time-header">진료 시간</div>
+        {isLoading && hospitalId ? (
+          <div style={{ textAlign: 'center', padding: '20px' }}>
+            진료 시간 정보를 불러오는 중입니다...
           </div>
-          
-          <div className="table-body">
-            {Object.keys(hours).map((day, index) => (
-              <div key={day} className={`table-row ${index % 2 === 1 ? 'row-alternate' : ''}`}>
-                <div className="cell day-cell">{dayLabels[day]}</div>
-                <div className="cell status-cell">
-                  <Checkbox 
-                    checked={hours[day].isOpen} 
-                    onChange={e => handleChange(day, 'isOpen', e.value)}
-                    label={hours[day].isOpen ? "진료" : "휴진"}
-                  />
-                </div>
-                <div className="cell time-cell">
-                  <div className="time-pickers">
-                    <TimePicker 
-                      className="time-picker-input"
-                      value={new Date(`2022-01-01T${hours[day].start}`)}
-                      onChange={e => handleChange(day, 'start', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                      disabled={!hours[day].isOpen}
-                      format="HH:mm"
-                      placeholder="시작 시간"
-                    />
-                    <span className="time-separator">~</span>
-                    <TimePicker 
-                      className="time-picker-input"
-                      value={new Date(`2022-01-01T${hours[day].end}`)}
-                      onChange={e => handleChange(day, 'end', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                      disabled={!hours[day].isOpen}
-                      format="HH:mm"
-                      placeholder="종료 시간"
-                    />
-                  </div>
-                </div>
+        ) : (
+          <>
+            <div className="clinic-hours-table modern-table checkup-grid">
+              <div className="table-header">
+                <div className="header-cell day-header">요일</div>
+                <div className="header-cell status-header">운영 여부</div>
+                <div className="header-cell time-header">진료 시간</div>
+                <div className="header-cell break-header">휴게 시간</div>
               </div>
-            ))}
-          </div>
-        </div>
-        
-        <div className="clinic-hours-actions">
-          <Button themeColor="primary" onClick={handleSave} className="save-button">저장</Button>
-        </div>
+              
+              <div className="table-body">
+                {Object.keys(hours).map((day, index) => (
+                  <div key={day} className={`table-row ${index % 2 === 1 ? 'row-alternate' : ''}`}>
+                    <div className="cell day-cell">{dayLabels[day]}</div>
+                    <div className="cell status-cell">
+                      <Checkbox 
+                        checked={hours[day].isOpen} 
+                        onChange={e => handleChange(day, 'isOpen', e.value)}
+                        label={hours[day].isOpen ? "진료" : "휴진"}
+                      />
+                    </div>
+                    <div className="cell time-cell">
+                      <div className="time-pickers">
+                        <TimePicker 
+                          className="time-picker-input"
+                          value={new Date(`2022-01-01T${hours[day].start}`)}
+                          onChange={e => handleChange(day, 'start', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                          disabled={!hours[day].isOpen}
+                          format="HH:mm"
+                          placeholder="시작 시간"
+                        />
+                        <span className="time-separator">~</span>
+                        <TimePicker 
+                          className="time-picker-input"
+                          value={new Date(`2022-01-01T${hours[day].end}`)}
+                          onChange={e => handleChange(day, 'end', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                          disabled={!hours[day].isOpen}
+                          format="HH:mm"
+                          placeholder="종료 시간"
+                        />
+                      </div>
+                    </div>
+                    <div className="cell break-cell">
+                      <div className="time-pickers">
+                        <TimePicker 
+                          className="time-picker-input"
+                          value={hours[day].breakStart ? new Date(`2022-01-01T${hours[day].breakStart}`) : null}
+                          onChange={e => handleChange(day, 'breakStart', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                          disabled={!hours[day].isOpen}
+                          format="HH:mm"
+                          placeholder="휴게 시작"
+                        />
+                        <span className="time-separator">~</span>
+                        <TimePicker 
+                          className="time-picker-input"
+                          value={hours[day].breakEnd ? new Date(`2022-01-01T${hours[day].breakEnd}`) : null}
+                          onChange={e => handleChange(day, 'breakEnd', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                          disabled={!hours[day].isOpen}
+                          format="HH:mm"
+                          placeholder="휴게 종료"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="clinic-hours-actions">
+              <Button themeColor="primary" onClick={handleSave} className="save-button">저장</Button>
+            </div>
+          </>
+        )}
       </CardBody>
       
       <style>{`
@@ -145,6 +243,10 @@ export const ClinicHoursEditor = ({ data, onUpdate }) => {
         }
         
         .time-header {
+          flex: 2;
+        }
+
+        .break-header {
           flex: 2;
         }
         
@@ -196,7 +298,7 @@ export const ClinicHoursEditor = ({ data, onUpdate }) => {
           justify-content: center;
         }
         
-        .time-cell {
+        .time-cell, .break-cell {
           flex: 2;
         }
         

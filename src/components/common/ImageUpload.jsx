@@ -7,13 +7,11 @@
  */
 import React, { useState, useRef } from 'react';
 import { Button } from '@progress/kendo-react-buttons';
-import { Upload } from '@progress/kendo-react-upload';
 import {
   Card,
   CardHeader,
   CardTitle,
   CardBody,
-  CardActions,
 } from "@progress/kendo-react-layout";
 
 export const ImageUpload = ({ title, images = [], onUpdate, maxImages = 10 }) => {
@@ -23,10 +21,15 @@ export const ImageUpload = ({ title, images = [], onUpdate, maxImages = 10 }) =>
   const uploadRef = useRef(null);
   const dropZoneRef = useRef(null);
 
-  const handleFilesChange = (event) => {
-    const files = event.newState?.map(f => f.getRawFile()) || [];
-    processFiles(files);
-  };
+  /* images prop이 변경될 때 상태 업데이트 */
+  React.useEffect(() => {
+    console.log('[ImageUpload] images prop 변경됨:', images);
+    setSelectedImages(images);
+    setPreviewImages(images.map(img => {
+      console.log('[ImageUpload] 이미지 객체:', img);
+      return img.url || img;
+    }));
+  }, [images]);
 
   const processFiles = (files) => {
     const newPreviewUrls = [];
@@ -60,11 +63,6 @@ export const ImageUpload = ({ title, images = [], onUpdate, maxImages = 10 }) =>
     // 변경사항 부모 컴포넌트에 전달
     if (onUpdate && newImageData.length > 0) {
       onUpdate([...selectedImages, ...newImageData]);
-    }
-    
-    // Upload 컴포넌트 초기화
-    if (uploadRef.current) {
-      uploadRef.current.reset();
     }
   };
 
@@ -127,18 +125,9 @@ export const ImageUpload = ({ title, images = [], onUpdate, maxImages = 10 }) =>
 
   // 파일 선택 버튼 클릭 핸들러
   const handleButtonClick = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.accept = '.jpg, .jpeg, .png, .gif';
-    
-    input.onchange = (e) => {
-      if (e.target.files.length > 0) {
-        processFiles([...e.target.files]);
-      }
-    };
-    
-    input.click();
+    if (uploadRef.current) {
+      uploadRef.current.click();
+    }
   };
 
   return (
@@ -187,95 +176,69 @@ export const ImageUpload = ({ title, images = [], onUpdate, maxImages = 10 }) =>
               또는 아래 버튼을 클릭하여 파일을 선택하세요
             </p>
             
-            {/* 3D 스타일 파일 선택 버튼 */}
-            <button
+            {/* 파일 선택 버튼 */}
+            <Button
+              themeColor="primary"
               onClick={handleButtonClick}
-              className="file-upload-3d-button"
               style={{
-                padding: '12px 24px',
-                fontSize: '1rem',
-                fontWeight: 'bold',
-                color: '#fff',
-                backgroundColor: '#4299e1',
-                border: 'none',
+                padding: '10px 20px',
                 borderRadius: '8px',
-                cursor: 'pointer',
-                position: 'relative',
-                overflow: 'hidden',
-                transition: 'all 0.2s ease',
-                transform: 'translateY(-4px)',
-                boxShadow: '0 4px 0 #2b6cb0, 0 8px 16px rgba(66, 153, 225, 0.5)',
-              }}
-              onMouseDown={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 2px 0 #2b6cb0, 0 4px 8px rgba(66, 153, 225, 0.5)';
-              }}
-              onMouseUp={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = '0 4px 0 #2b6cb0, 0 8px 16px rgba(66, 153, 225, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = '0 4px 0 #2b6cb0, 0 8px 16px rgba(66, 153, 225, 0.5)';
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                transition: 'all 0.2s ease'
               }}
             >
-              파일 선택하기
-            </button>
+              파일 선택
+            </Button>
           </div>
           
-          {/* 히든 업로드 컴포넌트 (기존 기능 유지용) */}
-          <div style={{ display: 'none' }}>
-            <Upload
-              ref={uploadRef}
-              autoUpload={false}
-              multiple={true}
-              restrictions={{
-                allowedExtensions: ['.jpg', '.jpeg', '.png', '.gif'],
-                maxFileSize: 5242880 // 5MB
-              }}
-              onAdd={handleFilesChange}
-              saveField="files"
-              accept=".jpg, .jpeg, .png, .gif"
-            />
-          </div>
-          
-          
+          {/* 숨겨진 파일 입력 */}
+          <input
+            type="file"
+            accept="image/*"
+            multiple={maxImages > 1}
+            onChange={(e) => {
+              if (e.target.files.length > 0) {
+                processFiles([...e.target.files]);
+                e.target.value = ''; // 입력 초기화
+              }
+            }}
+            style={{ display: 'none' }}
+            ref={uploadRef}
+          />
           
           {previewImages.length > 0 && (
             <div className="image-preview-container mt-3">
               <h5 className="mb-3">등록된 이미지 ({previewImages.length})</h5>
               <div className="d-flex flex-wrap">
                 {previewImages.map((preview, index) => (
-                  <div key={index} className="image-preview-item m-2">
-                    <div className="position-relative">
-                      <img 
-                        src={preview} 
-                        alt={`Preview ${index + 1}`} 
-                        className="preview-image"
-                        style={{
-                          width: '150px',
-                          height: '150px',
-                          objectFit: 'cover',
-                          borderRadius: '4px',
-                          border: '1px solid #e0e0e0'
-                        }}
-                      />
-                      <Button 
-                        icon="x" 
-                        themeColor="error" 
-                        size="small"
-                        rounded="full"
-                        className="position-absolute"
-                        style={{
-                          top: '5px',
-                          right: '5px',
-                          width: '24px',
-                          height: '24px',
-                          padding: '0'
-                        }}
-                        onClick={() => handleRemoveImage(index)}
-                      />
-                    </div>
+                  <div key={index} className="position-relative me-3 mb-3">
+                    <img 
+                      src={preview} 
+                      alt={`Preview ${index + 1}`} 
+                      className="preview-image"
+                      style={{
+                        width: '150px',
+                        height: '150px',
+                        objectFit: 'cover',
+                        borderRadius: '4px',
+                        border: '1px solid #e0e0e0'
+                      }}
+                    />
+                    <Button 
+                      icon="x" 
+                      themeColor="error" 
+                      size="small"
+                      rounded="full"
+                      className="position-absolute"
+                      style={{
+                        top: '5px',
+                        right: '5px',
+                        width: '24px',
+                        height: '24px',
+                        padding: '0'
+                      }}
+                      onClick={() => handleRemoveImage(index)}
+                    />
                     <p className="image-name small text-center mt-1 text-truncate" style={{ maxWidth: '150px' }}>
                       {selectedImages[index]?.name || `이미지 ${index + 1}`}
                     </p>
