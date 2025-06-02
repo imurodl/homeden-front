@@ -162,7 +162,20 @@ export const HospitalIntroManage = () => {
     if (images && images.length > 0) {
       const image = images[0];
       
-      // ImageUpload에서 온 파일을 base64로 변환
+      // 기존 이미지인지 확인 (file_id가 있으면 기존 이미지)
+      if (image.file_id) {
+        // 기존 이미지는 그대로 유지
+        setConfig(prevConfig => ({
+          ...prevConfig,
+          introduction: {
+            ...prevConfig?.introduction,
+            logo: image
+          }
+        }));
+        return;
+      }
+      
+      // 새로운 파일인 경우에만 업로드
       let imageData;
       let imageName = image.name || image.filename || `logo_${Date.now()}`;
       
@@ -196,50 +209,75 @@ export const HospitalIntroManage = () => {
           }
         }));
       }
+    } else {
+      // 이미지가 삭제된 경우 (빈 배열)
+      setConfig(prevConfig => ({
+        ...prevConfig,
+        introduction: {
+          ...prevConfig?.introduction,
+          logo: null
+        }
+      }));
     }
   }
 
   /* 병원 소개 이미지 수정 */
   const updateIntroImages = async (images) => {
-    const processedImages = await Promise.all(images.map(async (image, index) => {
-      // ImageUpload에서 온 파일을 base64로 변환
-      let imageData;
-      let imageName = image.name || image.filename || `intro_${Date.now()}_${index}`;
-      
-      if (image.file) {
-        // ImageUpload에서 온 새 파일인 경우 - base64로 변환
-        imageData = await new Promise((resolve) => {
-          const fileReader = new FileReader();
-          fileReader.onload = () => resolve(fileReader.result);
-          fileReader.readAsDataURL(image.file);
-        });
-      } else {
-        // 기존 이미지인 경우
-        imageData = image.url || image.file_url || image;
-      }
-      
-      const fileId = await updateImage(imageData, imageName, 'hospital/intro', setError);
-      
-      if (fileId) {
-        return {
-          file_id: fileId,
-          url: image.url || imageData, // url 속성 추가
-          filename: imageName,
-          size: image.size || 0,
-          type: image.type || '',
-          name: imageName // ImageUpload가 기대하는 name 속성
-        };
-      }
-      return null;
-    }));
+    if (images && images.length > 0) {
+      const processedImages = await Promise.all(images.map(async (image, index) => {
+        // 기존 이미지인지 확인 (file_id가 있으면 기존 이미지)
+        if (image.file_id) {
+          // 기존 이미지는 그대로 반환
+          return image;
+        }
+        
+        // 새로운 파일인 경우에만 업로드
+        let imageData;
+        let imageName = image.name || image.filename || `intro_${Date.now()}_${index}`;
+        
+        if (image.file) {
+          // ImageUpload에서 온 새 파일인 경우 - base64로 변환
+          imageData = await new Promise((resolve) => {
+            const fileReader = new FileReader();
+            fileReader.onload = () => resolve(fileReader.result);
+            fileReader.readAsDataURL(image.file);
+          });
+        } else {
+          // 기존 이미지인 경우
+          imageData = image.url || image.file_url || image;
+        }
+        
+        const fileId = await updateImage(imageData, imageName, 'hospital/intro', setError);
+        
+        if (fileId) {
+          return {
+            file_id: fileId,
+            url: image.url || imageData, // url 속성 추가
+            filename: imageName,
+            size: image.size || 0,
+            type: image.type || '',
+            name: imageName // ImageUpload가 기대하는 name 속성
+          };
+        }
+        return null;
+      }));
 
-    const validImages = processedImages.filter(img => img !== null);
-    if (validImages.length > 0) {
+      const validImages = processedImages.filter(img => img !== null);
+      
       setConfig(prevConfig => ({
         ...prevConfig,
         introduction: {
           ...prevConfig?.introduction,
           images: validImages
+        }
+      }));
+    } else {
+      // 이미지가 모두 삭제된 경우 (빈 배열)
+      setConfig(prevConfig => ({
+        ...prevConfig,
+        introduction: {
+          ...prevConfig?.introduction,
+          images: []
         }
       }));
     }
