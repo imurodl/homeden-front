@@ -7,13 +7,13 @@ import { useGet } from 'libs';
 
 export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
   const defaultHours = {
-    monday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
-    tuesday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
-    wednesday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
-    thursday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
-    friday: { isOpen: true, start: "09:00", end: "18:00", breakStart: "", breakEnd: "" },
-    saturday: { isOpen: true, start: "09:00", end: "13:00", breakStart: "", breakEnd: "" },
-    sunday: { isOpen: false, start: "09:00", end: "13:00", breakStart: "", breakEnd: "" }
+    monday: { isOpen: true, start: "09:00", end: "18:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    tuesday: { isOpen: true, start: "09:00", end: "18:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    wednesday: { isOpen: true, start: "09:00", end: "18:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    thursday: { isOpen: true, start: "09:00", end: "18:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    friday: { isOpen: true, start: "09:00", end: "18:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    saturday: { isOpen: true, start: "09:00", end: "13:00", hasBreak: false, breakStart: "", breakEnd: "" },
+    sunday: { isOpen: false, start: "09:00", end: "13:00", hasBreak: false, breakStart: "", breakEnd: "" }
   };
 
   const [hours, setHours] = useState(defaultHours);
@@ -48,6 +48,7 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
               isOpen: !hour.is_closed,
               start: hour.open_time || "09:00",
               end: hour.close_time || "18:00",
+              hasBreak: !!(hour.break_start_time && hour.break_end_time),
               breakStart: hour.break_start_time || "",
               breakEnd: hour.break_end_time || ""
             };
@@ -76,24 +77,39 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
   };
 
   const handleChange = (day, field, value) => {
+    const updatedDay = {
+      ...hours[day],
+      [field]: value
+    };
+
+    // 휴게시간 체크박스가 해제되면 휴게시간 데이터 초기화
+    if (field === 'hasBreak' && !value) {
+      updatedDay.breakStart = "";
+      updatedDay.breakEnd = "";
+    }
+
+    // 휴진일로 설정되면 휴게시간도 함께 초기화
+    if (field === 'isOpen' && !value) {
+      updatedDay.hasBreak = false;
+      updatedDay.breakStart = "";
+      updatedDay.breakEnd = "";
+    }
+
     setHours({
       ...hours,
-      [day]: {
-        ...hours[day],
-        [field]: value
-      }
+      [day]: updatedDay
     });
   };
   
   const handleSave = () => {
-    // 휴진일 때는 모든 시간을 null로 처리
+    // 휴진일 때는 모든 시간을 null로 처리, hasBreak이 false일 때도 휴게시간을 null로 처리
     const formattedHours = Object.entries(hours).reduce((acc, [day, data]) => {
       acc[day] = {
         ...data,
         start: data.isOpen ? data.start : null,
         end: data.isOpen ? data.end : null,
-        breakStart: data.isOpen ? (data.breakStart || null) : null,
-        breakEnd: data.isOpen ? (data.breakEnd || null) : null
+        breakStart: data.isOpen && data.hasBreak ? (data.breakStart || null) : null,
+        breakEnd: data.isOpen && data.hasBreak ? (data.breakEnd || null) : null
       };
       return acc;
     }, {});
@@ -145,46 +161,66 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
                       />
                     </div>
                     <div className="cell time-cell">
-                      <div className="time-pickers">
-                        <TimePicker 
-                          className="time-picker-input"
-                          value={new Date(`2022-01-01T${hours[day].start}`)}
-                          onChange={e => handleChange(day, 'start', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                          disabled={!hours[day].isOpen}
-                          format="HH:mm"
-                          placeholder="시작 시간"
-                        />
-                        <span className="time-separator">~</span>
-                        <TimePicker 
-                          className="time-picker-input"
-                          value={new Date(`2022-01-01T${hours[day].end}`)}
-                          onChange={e => handleChange(day, 'end', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                          disabled={!hours[day].isOpen}
-                          format="HH:mm"
-                          placeholder="종료 시간"
-                        />
-                      </div>
+                      {hours[day].isOpen ? (
+                        <div className="time-pickers">
+                          <TimePicker 
+                            className="time-picker-input"
+                            value={new Date(`2022-01-01T${hours[day].start}`)}
+                            onChange={e => handleChange(day, 'start', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                            disabled={!hours[day].isOpen}
+                            format="HH:mm"
+                            placeholder="시작 시간"
+                          />
+                          <span className="time-separator">~</span>
+                          <TimePicker 
+                            className="time-picker-input"
+                            value={new Date(`2022-01-01T${hours[day].end}`)}
+                            onChange={e => handleChange(day, 'end', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
+                            disabled={!hours[day].isOpen}
+                            format="HH:mm"
+                            placeholder="종료 시간"
+                          />
+                        </div>
+                      ) : (
+                        <div className="closed-message">-</div>
+                      )}
                     </div>
                     <div className="cell break-cell">
-                      <div className="time-pickers">
-                        <TimePicker 
-                          className="time-picker-input"
-                          value={hours[day].breakStart ? new Date(`2022-01-01T${hours[day].breakStart}`) : null}
-                          onChange={e => handleChange(day, 'breakStart', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                          disabled={!hours[day].isOpen}
-                          format="HH:mm"
-                          placeholder="휴게 시작"
-                        />
-                        <span className="time-separator">~</span>
-                        <TimePicker 
-                          className="time-picker-input"
-                          value={hours[day].breakEnd ? new Date(`2022-01-01T${hours[day].breakEnd}`) : null}
-                          onChange={e => handleChange(day, 'breakEnd', e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}))}
-                          disabled={!hours[day].isOpen}
-                          format="HH:mm"
-                          placeholder="휴게 종료"
-                        />
-                      </div>
+                      {hours[day].isOpen ? (
+                        <div className="break-controls-horizontal">
+                          <div className="break-checkbox-wrapper">
+                            <Checkbox 
+                              checked={hours[day].hasBreak} 
+                              onChange={e => handleChange(day, 'hasBreak', e.value)}
+                              label={hours[day].hasBreak ? "" : "휴게시간 설정"}
+                              disabled={!hours[day].isOpen}
+                            />
+                          </div>
+                          {hours[day].hasBreak && hours[day].isOpen && (
+                            <div className="time-pickers-inline">
+                              <TimePicker 
+                                className="time-picker-input-small"
+                                value={hours[day].breakStart ? new Date(`2022-01-01T${hours[day].breakStart}`) : null}
+                                onChange={e => handleChange(day, 'breakStart', e.value ? e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}) : "")}
+                                disabled={!hours[day].isOpen || !hours[day].hasBreak}
+                                format="HH:mm"
+                                placeholder="시작"
+                              />
+                              <span className="time-separator">~</span>
+                              <TimePicker 
+                                className="time-picker-input-small"
+                                value={hours[day].breakEnd ? new Date(`2022-01-01T${hours[day].breakEnd}`) : null}
+                                onChange={e => handleChange(day, 'breakEnd', e.value ? e.value.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit', hour12: false}) : "")}
+                                disabled={!hours[day].isOpen || !hours[day].hasBreak}
+                                format="HH:mm"
+                                placeholder="종료"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="closed-message">-</div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -233,13 +269,14 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
         }
         
         .day-header {
-          flex: 1;
-          min-width: 100px;
+          flex: 0.5;
+          min-width: 60px;
+          text-align: center;
         }
         
         .status-header {
-          flex: 1;
-          min-width: 120px;
+          flex: 0.8;
+          min-width: 100px;
         }
         
         .time-header {
@@ -247,7 +284,8 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
         }
 
         .break-header {
-          flex: 2;
+          flex: 3;
+          min-width: 320px;
         }
         
         .table-body {
@@ -284,15 +322,16 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
         }
         
         .day-cell {
-          flex: 1;
-          min-width: 100px;
+          flex: 0.5;
+          min-width: 60px;
           font-weight: 500;
           color: #333;
+          text-align: center;
         }
         
         .status-cell {
-          flex: 1;
-          min-width: 120px;
+          flex: 0.8;
+          min-width: 100px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -302,6 +341,12 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
           flex: 2;
         }
         
+        .break-cell {
+          flex: 3;
+          min-width: 320px;
+          width: 320px;
+        }
+        
         .time-pickers {
           display: flex;
           align-items: center;
@@ -309,13 +354,57 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
           gap: 8px;
         }
         
+        .time-pickers-inline {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          width: 220px;
+          justify-content: flex-start;
+        }
+        
+        .break-controls {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+        }
+        
+        .break-controls-horizontal {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          min-height: 40px;
+        }
+        
+        .break-checkbox-wrapper {
+          display: flex;
+          justify-content: flex-start;
+          min-width: 90px;
+        }
+        
         .time-picker-input {
-          min-width: 110px;
+          min-width: 150px;
+        }
+        
+        .time-picker-input-small {
+          min-width: 150px;
         }
         
         .time-separator {
           color: #555;
           margin: 0 4px;
+          font-weight: 500;
+        }
+        
+        .closed-message {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 40px;
+          color: #999;
+          font-size: 18px;
           font-weight: 500;
         }
         
