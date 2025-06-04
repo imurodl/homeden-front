@@ -24,7 +24,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
   const {selectHospital} = useSelectHospitalStore();
   const queryClient = useQueryClient();
   
-  const positions = ["원장", "전문의", "일반의", "치위생사", "간호사", "코디네이터", "행정직원"];
+  const positions = ["대표원장", "원장", "전문의", "일반의", "치위생사", "간호사", "코디네이터", "행정직원"];
   
   /* 의료진 정보 조회 */
   const { data: staffData, isLoading, error } = useGet(
