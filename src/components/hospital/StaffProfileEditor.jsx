@@ -24,7 +24,19 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
   const {selectHospital} = useSelectHospitalStore();
   const queryClient = useQueryClient();
   
-  const positions = ["대표원장", "원장", "전문의", "일반의", "치위생사", "간호사", "코디네이터", "행정직원"];
+  const positions = ["대표원장", "원장", "치위생사", "간호사", "코디네이터", "행정직원"];
+  
+  const specialties = [
+    "통합치의학과 전문의",
+    "구강악안면외과 전문의", 
+    "소아치과 전문의",
+    "치과교정과 전문의",
+    "치과보철과 전문의",
+    "치과보존과 전문의",
+    "치주과 전문의",
+    "구강내과 전문의",
+    "기타"
+  ];
   
   /* 의료진 정보 조회 */
   const { data: staffData, isLoading, error } = useGet(
@@ -40,20 +52,37 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
     console.log('[StaffProfileEditor] 의료진 조회 결과:', staffData);
     
     if (staffData?.data && Array.isArray(staffData.data)) {
-      const convertedStaff = staffData.data.map(staff => ({
-        id: staff.id,
-        name: staff.name || "",
-        position: staff.position || "",
-        specialties: staff.specialty || "", // specialty -> specialties
-        education: staff.education || "",
-        introduction: staff.introduction || "",
-        photo: (staff.profile_image_id && staff.profile_image_url) ? {
-          file_id: staff.profile_image_id,
-          file_url: staff.profile_image_url, // ImageUploader가 기대하는 형태
-          filename: `profile_${staff.id}.jpg`,
-          size: 0
-        } : null
-      }));
+      const convertedStaff = staffData.data.map(staff => {
+        const originalSpecialty = staff.specialty || "";
+        let selectedSpecialty = "";
+        let customSpecialty = "";
+        
+        // 기존 specialty 값이 드롭다운 옵션에 있는지 확인
+        if (originalSpecialty && specialties.includes(originalSpecialty)) {
+          selectedSpecialty = originalSpecialty;
+          customSpecialty = "";
+        } else if (originalSpecialty) {
+          // 드롭다운 옵션에 없는 값이면 "기타"로 설정하고 customSpecialty에 저장
+          selectedSpecialty = "기타";
+          customSpecialty = originalSpecialty;
+        }
+        
+        return {
+          id: staff.id,
+          name: staff.name || "",
+          position: staff.position || "",
+          specialties: selectedSpecialty,
+          customSpecialty: customSpecialty,
+          education: staff.education || "",
+          introduction: staff.introduction || "", 
+          photo: (staff.profile_image_id && staff.profile_image_url) ? {
+            file_id: staff.profile_image_id,
+            file_url: staff.profile_image_url, // ImageUploader가 기대하는 형태
+            filename: `profile_${staff.id}.jpg`,
+            size: 0
+          } : null
+        };
+      });
       
       console.log('[StaffProfileEditor] 변환된 의료진 데이터:', convertedStaff);
       setStaffList(convertedStaff);
@@ -73,6 +102,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
       name: "",
       position: "원장",
       specialties: "",
+      customSpecialty: "", // 기타 선택시 입력값
       education: "",
       introduction: "",
       photo: {
@@ -97,10 +127,18 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
   };
   
   const handleFieldChange = (field, value) => {
-    setCurrentStaff({
-      ...currentStaff,
+    setCurrentStaff(prev => ({
+      ...prev,
       [field]: value
-    });
+    }));
+  };
+  
+  // 여러 필드를 동시에 업데이트하는 함수
+  const handleMultipleFieldChange = (updates) => {
+    setCurrentStaff(prev => ({
+      ...prev,
+      ...updates
+    }));
   };
   
   /* 에러 메시지 출력 */
@@ -277,6 +315,21 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
       setSaveState({ status: 'saving', message: '저장 중...' });
     }
     
+    // 대표원장, 원장일 때 전문분야 필수 체크
+    const requiresSpecialty = currentStaff.position === "대표원장" || currentStaff.position === "원장";
+    if (requiresSpecialty && !currentStaff.specialties) {
+      setSaveState({ status: 'error', message: '전문분야는 필수입니다' });
+      setMsg({visible: true, title: "저장 실패", msg: "대표원장과 원장은 전문분야를 선택해야 합니다."});
+      return;
+    }
+    
+    // 기타 선택시 customSpecialty 값 체크
+    if (requiresSpecialty && currentStaff.specialties === "기타" && !currentStaff.customSpecialty) {
+      setSaveState({ status: 'error', message: '전문분야를 입력해주세요' });
+      setMsg({visible: true, title: "저장 실패", msg: "기타를 선택한 경우 전문분야를 직접 입력해야 합니다."});
+      return;
+    }
+    
     // 프로필 이미지 업로드 처리
     let profileImageId = null;
     if (currentStaff.photo && currentStaff.photo.file_id) {
@@ -288,12 +341,22 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                        currentStaff.id > 9000000000000000 || // Date.now() 범위
                        String(currentStaff.id).length > 10; // 일반적인 DB ID보다 긴 경우
     
+    // 전문분야 값 결정
+    let specialtyValue = "";
+    if (requiresSpecialty) {
+      if (currentStaff.specialties === "기타") {
+        specialtyValue = currentStaff.customSpecialty || "";
+      } else {
+        specialtyValue = currentStaff.specialties || "";
+      }
+    }
+    
     const apiData = [{
       id: isNewStaff ? null : currentStaff.id,
       hospitalId: selectHospital?.id,
       name: currentStaff.name || "",
       position: currentStaff.position || "",
-      specialty: currentStaff.specialties || "",
+      specialty: specialtyValue,
       education: currentStaff.education || "",
       introduction: currentStaff.introduction || "",
       profileImageId: profileImageId
@@ -407,19 +470,59 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                       <DropDownList 
                         data={positions} 
                         value={currentStaff.position}
-                        onChange={e => handleFieldChange('position', e.value)}
+                        onChange={e => {
+                          console.log('[StaffProfileEditor] 직책 변경:', e.value);
+                          // 직책 변경시 전문분야도 함께 초기화
+                          if (e.value !== "대표원장" && e.value !== "원장") {
+                            handleMultipleFieldChange({
+                              position: e.value,
+                              specialties: '',
+                              customSpecialty: ''
+                            });
+                          } else {
+                            handleFieldChange('position', e.value);
+                          }
+                        }}
                       />
                     </div>
                   </div>
                   
-                  <div className="form-group">
-                    <label>전문 분야</label>
-                    <Input 
-                      value={currentStaff.specialties} 
-                      onChange={e => handleFieldChange('specialties', e.value)} 
-                      placeholder="예: 임플란트, 교정, 보철, 심미치료"
-                    />
-                  </div>
+                  {/* 전문분야는 대표원장, 원장일 때만 표시 */}
+                  {(currentStaff.position === "대표원장" || currentStaff.position === "원장") && (
+                    <div className="form-group">
+                      <label>전문 분야 <span style={{color: 'red'}}>*</span></label>
+                      <DropDownList 
+                        data={specialties}
+                        value={currentStaff.specialties || null}
+                        onChange={e => {
+                          console.log('[StaffProfileEditor] 전문분야 변경:', e.value, '현재값:', currentStaff.specialties);
+                          // 기타가 아닌 값 선택시 customSpecialty도 함께 초기화
+                          if (e.value !== "기타") {
+                            console.log('[StaffProfileEditor] 기타가 아닌 값 선택, customSpecialty 초기화');
+                            handleMultipleFieldChange({
+                              specialties: e.value,
+                              customSpecialty: ''
+                            });
+                          } else {
+                            handleFieldChange('specialties', e.value);
+                          }
+                        }}
+                        placeholder="전문 분야를 선택하세요"
+                      />
+                      {/* 기타 선택시 입력창 표시 */}
+                      {currentStaff.specialties === "기타" && (
+                        <Input 
+                          value={currentStaff.customSpecialty || ''} 
+                          onChange={e => {
+                            console.log('[StaffProfileEditor] customSpecialty 변경:', e.value);
+                            handleFieldChange('customSpecialty', e.value);
+                          }} 
+                          placeholder="전문 분야를 직접 입력하세요"
+                          style={{marginTop: '8px'}}
+                        />
+                      )}
+                    </div>
+                  )}
                   
                   <div className="form-group">
                     <label>학력 및 경력</label>
@@ -733,4 +836,4 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
       `}</style>
     </Card>
   );
-} 
+}
