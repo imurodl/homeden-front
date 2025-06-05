@@ -223,17 +223,6 @@ const CommandCell = props => {
     (error) => setMsg({visible: true, title:`상태 변경`,msg:`상태 변경에 실패했습니다`})
   );
   /* 상담 상태 수정  */
-  const { mutate: updateCheckup3ConsultantStatus} = usePut([`updateCheckup3ConsultantStatus`], [], 0, 
-    (data) => {
-      if(data?.success && data?.code === "0000") {
-        navigate(`/main/Checkup3Consultant/${dataItem?.id}`);
-      } else {
-        setMsg({visible: true,title:"상태 변경",msg:data?.message});
-      }  
-    }, 
-    (error) => setMsg({visible: true, title:`상태 변경`,msg:`상태 변경에 실패했습니다`})
-  );
-  /* 상담 데이터 수정  */
   const { mutate: updateCheckup3Consultant} = usePut([`updateCheckup3Consultant`], [], 0, 
     (data) => {
       if(data?.success && data?.code === "0000") {

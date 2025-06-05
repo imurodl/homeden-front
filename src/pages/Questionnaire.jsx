@@ -4,15 +4,30 @@ import { Button } from "@progress/kendo-react-buttons";
 import { DatePicker } from "@progress/kendo-react-dateinputs";
 import { RadioButton, Checkbox } from "@progress/kendo-react-inputs";
 import { apiGet, apiPost } from "libs/apis/api";
+import { decryptHospitalId } from "utils/encryption";
 
 function Questionnaire() {
-  const { hospitalId, questionnaireId } = useParams();
+  const { encryptedHospitalId, questionnaireId } = useParams();
   const navigate = useNavigate();
   const [template, setTemplate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [answers, setAnswers] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [hospitalId, setHospitalId] = useState(null);
+
+  // 암호화된 hospital_id를 복호화
+  useEffect(() => {
+    if (encryptedHospitalId) {
+      const decryptedId = decryptHospitalId(encryptedHospitalId);
+      if (decryptedId) {
+        setHospitalId(decryptedId);
+      } else {
+        setError('유효하지 않거나 만료된 링크입니다.');
+        setLoading(false);
+      }
+    }
+  }, [encryptedHospitalId]);
 
   // label 텍스트를 개행 처리하는 함수 추가
   const formatLabel = (text) => {

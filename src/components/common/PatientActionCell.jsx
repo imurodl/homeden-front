@@ -19,15 +19,18 @@ export const ActionCell = (props) => {
   
   return (
     <td className="k-command-cell">
-      <div onClick={handleConsultClick} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-        {dataItem.has_consultation ? (
-          <>
-            <span className="click-text">{dataItem.consultant}</span>
-            {dataItem.treatment_status && getTreatmentStatusBadge(dataItem.treatment_status)}
-          </>
-        ) : (
-          <span className="click-text">상담하기</span>
-        )}
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+        {/* 상담 버튼/정보 */}
+        <div onClick={handleConsultClick} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+          {dataItem.has_consultation ? (
+            <>
+              <span className="click-text">{dataItem.consultant}</span>
+              {dataItem.treatment_status && getTreatmentStatusBadge(dataItem.treatment_status)}
+            </>
+          ) : (
+            <span className="click-text">상담하기</span>
+          )}
+        </div>
       </div>
     </td>
   );

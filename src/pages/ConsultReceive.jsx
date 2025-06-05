@@ -55,6 +55,10 @@ import {
 // 구환등록 모달 컴포넌트 import
 import PatientRegistrationModal from 'components/patient/PatientRegistrationModal';
 
+// QR 코드 모달 및 암호화 유틸리티 import
+import QRCodeModal from 'components/common/QRCodeModal';
+import { generateQuestionnaireLink } from 'utils/encryption';
+
 export const ConsultReceive = () => {
   const navigate = useNavigate();
   const { loginInfo } = useLoginInfoStore();
@@ -71,6 +75,11 @@ export const ConsultReceive = () => {
   
   // 구환등록 모달 상태 추가
   const [isPatientRegistrationModalOpen, setIsPatientRegistrationModalOpen] = useState(false);
+  
+  // QR 코드 모달 상태 추가
+  const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
+  const [currentQuestionnaireLink, setCurrentQuestionnaireLink] = useState('');
+  const [selectedPatientForQR, setSelectedPatientForQR] = useState(null);
   
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [gridData, setGridData] = useState({ data: [], total: 0 });
@@ -408,6 +417,19 @@ export const ConsultReceive = () => {
     });
   };
 
+  // 문진표 링크 생성 핸들러
+  const handleGenerateQuestionnaireLink = (patient) => {
+    if (!selectHospitalId) {
+      alert('병원이 선택되지 않았습니다.');
+      return;
+    }
+    
+    const link = generateQuestionnaireLink(selectHospitalId, 1);
+    setCurrentQuestionnaireLink(link);
+    setSelectedPatientForQR(patient);
+    setIsQRCodeModalOpen(true);
+  };
+
   if (isLoading) {
     return <FullLoading />;
   }
@@ -516,7 +538,14 @@ export const ConsultReceive = () => {
                     <div>
                       총 <strong>{gridData.total}</strong>명의 환자
                     </div>
-                    <div>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <Button 
+                        icon="hyperlink-open" 
+                        themeColor="success"
+                        onClick={handleGenerateQuestionnaireLink}
+                      >
+                        문진표 링크 생성
+                      </Button>
                       <Button 
                         icon="user-add" 
                         themeColor="primary" 
@@ -546,8 +575,12 @@ export const ConsultReceive = () => {
                 <GridColumn field="has_insurance" title="보험유무(기간)" width="120px" cell={InsuranceCell} />
                 <GridColumn field="caution" title="주의" width="100px" cell={CautionCell} />
                 <GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
-                <GridColumn title="상담" width="150px" cell={(props) => 
-                  <ActionCell {...props} setSelectedPatient={setSelectedPatient} navigate={navigate} />
+                <GridColumn title="상담" width="180px" cell={(props) => 
+                  <ActionCell 
+                    {...props} 
+                    setSelectedPatient={setSelectedPatient} 
+                    navigate={navigate}
+                  />
                 } />
                 <GridColumn field="consultation_result" title="상담결과" width="120px" cell={ConsultResultCell} />
               </Grid>
@@ -689,6 +722,15 @@ export const ConsultReceive = () => {
         isOpen={isPatientRegistrationModalOpen} 
         onClose={() => setIsPatientRegistrationModalOpen(false)}
         onSave={handlePatientRegistrationSave}
+      />
+
+      {/* QR 코드 모달 */}
+      <QRCodeModal 
+        isOpen={isQRCodeModalOpen}
+        onClose={() => setIsQRCodeModalOpen(false)}
+        questionnaireLink={currentQuestionnaireLink}
+        hospitalName={selectHospital?.name}
+        patientName={selectedPatientForQR?.name}
       />
     </>
   );
