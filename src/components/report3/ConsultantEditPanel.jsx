@@ -204,9 +204,15 @@ export const TreatmentPlanItems = (props) => {
   /* 옵션 리스트 조회 */
   React.useEffect(() => {
     if (treatmentOptionList && selItem) {
-      const filteredOptions = treatmentOptionList.filter(
+      let filteredOptions = treatmentOptionList.filter(
         (option) => option.item_code === selItem.code
       );
+      
+      // 임플란트 항목에서는 0원 옵션 숨기기
+      if (selItem.name?.includes('임플란트')) {
+        filteredOptions = filteredOptions.filter(option => option.price > 0);
+      }
+      
       setOptionList(filteredOptions);
     }
   }, [treatmentOptionList, selItem]);
