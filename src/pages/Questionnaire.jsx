@@ -325,18 +325,18 @@ function Questionnaire() {
   const EXCLUSIVE_FIRST_OPTION_QUESTIONS = ['q10', 'q13', 'q14', 'q15'];
 
   // 첫 번째 옵션 선택 여부 확인 함수
-  const isFirstOptionSelected = (questionId, answers) => {
+  const isFirstOptionSelected = (questionId, answers, options) => {
     if (!EXCLUSIVE_FIRST_OPTION_QUESTIONS.includes(questionId)) return false;
     const selectedValues = answers[questionId] || [];
-    return selectedValues.length > 0 && selectedValues.includes(q.options[0].value);
+    return selectedValues.length > 0 && selectedValues.includes(options[0].value);
   };
 
   // 옵션별 비활성화 상태 결정
-  const isOptionDisabled = (questionId, optionIndex, answers) => {
+  const isOptionDisabled = (questionId, optionIndex, answers, options) => {
     if (!EXCLUSIVE_FIRST_OPTION_QUESTIONS.includes(questionId)) return false;
     
     const selectedValues = answers[questionId] || [];
-    const firstOptionValue = q.options[0].value;
+    const firstOptionValue = options[0].value;
     
     // 첫 번째 옵션이 선택된 경우
     if (selectedValues.includes(firstOptionValue)) {
@@ -471,7 +471,7 @@ function Questionnaire() {
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {q.options.map((opt, index) => {
-              const disabled = isOptionDisabled(q.id, index, answers);
+              const disabled = isOptionDisabled(q.id, index, answers, q.options);
               return (
                 <label
                   key={opt.value}
