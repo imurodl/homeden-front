@@ -321,13 +321,38 @@ function Questionnaire() {
     </div>
   );
 
+  // 첫 번째 옵션 선택 시 나머지 비활성화할 문항들
+  const EXCLUSIVE_FIRST_OPTION_QUESTIONS = ['q10', 'q13', 'q14', 'q15'];
+
+  // 첫 번째 옵션 선택 여부 확인 함수
+  const isFirstOptionSelected = (questionId, answers) => {
+    if (!EXCLUSIVE_FIRST_OPTION_QUESTIONS.includes(questionId)) return false;
+    const selectedValues = answers[questionId] || [];
+    return selectedValues.length > 0 && selectedValues.includes(q.options[0].value);
+  };
+
+  // 옵션별 비활성화 상태 결정
+  const isOptionDisabled = (questionId, optionIndex, answers) => {
+    if (!EXCLUSIVE_FIRST_OPTION_QUESTIONS.includes(questionId)) return false;
+    
+    const selectedValues = answers[questionId] || [];
+    const firstOptionValue = q.options[0].value;
+    
+    // 첫 번째 옵션이 선택된 경우
+    if (selectedValues.includes(firstOptionValue)) {
+      return optionIndex !== 0; // 첫 번째가 아닌 모든 옵션 비활성화
+    }
+    
+    return false;
+  };
+
   // 문항별 입력/선택 렌더링
   function renderInput(q) {
     switch (q.type) {
       case "text":
         return (
           <input
-            type="text"
+            type={q.id === 'q3' ? "tel" : "text"}
             style={{
               width: "100%",
               border: "1.5px solid #E0E0E0",
@@ -445,42 +470,69 @@ function Questionnaire() {
       case "checkbox":
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {q.options.map((opt) => (
-              <label
-                key={opt.value}
-                style={{
-                  display: "flex",
-                  flexDirection: "row",
-                  alignItems: "center",
-                  border: "1.5px solid",
-                  borderColor: (answers[q.id] || []).includes(opt.value)
-                    ? "#FF5A5F"
-                    : "#eee",
-                  borderRadius: 12,
-                  padding: "16px 12px",
-                  background: (answers[q.id] || []).includes(opt.value)
-                    ? "#FFF0F0"
-                    : "#fff",
-                  fontWeight: 500,
-                  fontSize: 18,
-                  color: "#505966",
-                  cursor: "pointer",
-                }}
-              >
-                <Checkbox
-                  checked={(answers[q.id] || []).includes(opt.value)}
-                  onChange={(e) => {
-                    const arr = answers[q.id] || [];
-                    const next = e.value
-                      ? [...arr, opt.value]
-                      : arr.filter((v) => v !== opt.value);
-                    handleAnswer(q.id, next, q.type);
+            {q.options.map((opt, index) => {
+              const disabled = isOptionDisabled(q.id, index, answers);
+              return (
+                <label
+                  key={opt.value}
+                  style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    border: "1.5px solid",
+                    borderColor: (answers[q.id] || []).includes(opt.value)
+                      ? "#FF5A5F"
+                      : "#eee",
+                    borderRadius: 12,
+                    padding: "16px 12px",
+                    background: (answers[q.id] || []).includes(opt.value)
+                      ? "#FFF0F0"
+                      : "#fff",
+                    fontWeight: 500,
+                    fontSize: 18,
+                    color: disabled ? "#ccc" : "#505966",
+                    cursor: disabled ? "not-allowed" : "pointer",
+                    opacity: disabled ? 0.6 : 1,
                   }}
-                  style={{ marginRight: 8 }}
-                />
-                {opt.label}
-              </label>
-            ))}
+                >
+                  <Checkbox
+                    checked={(answers[q.id] || []).includes(opt.value)}
+                    disabled={disabled}
+                    onChange={(e) => {
+                      const arr = answers[q.id] || [];
+                      let next;
+                      
+                      if (EXCLUSIVE_FIRST_OPTION_QUESTIONS.includes(q.id)) {
+                        const firstOptionValue = q.options[0].value;
+                        
+                        if (opt.value === firstOptionValue) {
+                          // 첫 번째 옵션 클릭 시
+                          next = e.value ? [firstOptionValue] : [];
+                        } else {
+                          // 다른 옵션 클릭 시 - 첫 번째 옵션 제거하고 추가/제거
+                          const filteredArr = arr.filter(v => v !== firstOptionValue);
+                          next = e.value 
+                            ? [...filteredArr, opt.value]
+                            : filteredArr.filter(v => v !== opt.value);
+                        }
+                      } else {
+                        // 기존 로직
+                        next = e.value
+                          ? [...arr, opt.value]
+                          : arr.filter((v) => v !== opt.value);
+                      }
+                      
+                      handleAnswer(q.id, next, q.type);
+                    }}
+                    style={{ 
+                      marginRight: 8,
+                      opacity: disabled ? 0.5 : 1
+                    }}
+                  />
+                  {opt.label}
+                </label>
+              );
+            })}
           </div>
         );
       default:
