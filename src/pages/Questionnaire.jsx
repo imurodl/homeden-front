@@ -137,35 +137,7 @@ function Questionnaire() {
     console.log('Answer changed:', { qid, value, type });
     let v = value;
     
-    // q3(생년월일) 처리
-    if (qid === 'q3' && type === 'text') {
-      // 숫자만 추출
-      const numbers = value.replace(/[^0-9]/g, '');
-      
-      // 6자리 숫자인 경우 YYYY-MM-DD 형식으로 변환
-      if (numbers.length === 6) {
-        const year = numbers.substring(0, 2);
-        const month = numbers.substring(2, 4);
-        const day = numbers.substring(4, 6);
-        
-        // 현재 연도의 마지막 두 자리
-        const currentYear = new Date().getFullYear() % 100;
-        
-        // 연도 판단 로직
-        let fullYear;
-        if (parseInt(year) > currentYear) {
-          // 현재 연도보다 크면 1900년대로 판단
-          fullYear = `19${year}`;
-        } else {
-          // 현재 연도보다 작거나 같으면 2000년대로 판단
-          fullYear = `20${year}`;
-        }
-        
-        v = `${fullYear}-${month}-${day}`;
-      } else {
-        v = numbers; // 6자리가 아닌 경우 입력된 숫자만 저장
-      }
-    } else if (type === "date" && value instanceof Date) {
+    if (type === "date" && value instanceof Date) {
       const year = value.getFullYear();
       const month = String(value.getMonth() + 1).padStart(2, "0");
       const day = String(value.getDate()).padStart(2, "0");
@@ -222,8 +194,31 @@ function Questionnaire() {
       // name, birth_day, phone_number, gender 추출
       const name = answers["q1"] || "";
       const phone_number = answers["q2"] || "";
-      const birth_day = answers["q3"] || "";
+      let birth_day = answers["q3"] || "";
       const gender = answers["q4"] || "";
+
+      // 생년월일을 YYYY-MM-DD 형식으로 변환
+      if (birth_day.length === 6) {
+        const year = birth_day.substring(0, 2);
+        const month = birth_day.substring(2, 4);
+        const day = birth_day.substring(4, 6);
+        
+        // 현재 연도의 마지막 두 자리
+        const currentYear = new Date().getFullYear() % 100;
+        
+        // 연도 판단 로직
+        let fullYear;
+        if (parseInt(year) > currentYear) {
+          // 현재 연도보다 크면 1900년대로 판단
+          fullYear = `19${year}`;
+        } else {
+          // 현재 연도보다 작거나 같으면 2000년대로 판단
+          fullYear = `20${year}`;
+        }
+        
+        birth_day = `${fullYear}-${month}-${day}`;
+      }
+
       // 나머지 답변만 answers에 포함
       const filteredAnswers = { ...answers };
       delete filteredAnswers["q1"];
@@ -322,7 +317,7 @@ function Questionnaire() {
   );
 
   // 첫 번째 옵션 선택 시 나머지 비활성화할 문항들
-  const EXCLUSIVE_FIRST_OPTION_QUESTIONS = ['q10', 'q13', 'q14', 'q15'];
+  const EXCLUSIVE_FIRST_OPTION_QUESTIONS = ['q10', 'q12', 'q13', 'q14', 'q15', 'q18', 'q19', 'q20'];
 
   // 첫 번째 옵션 선택 여부 확인 함수
   const isFirstOptionSelected = (questionId, answers, options) => {
@@ -353,6 +348,8 @@ function Questionnaire() {
         return (
           <input
             type={q.id === 'q3' ? "tel" : "text"}
+            inputMode={q.id === 'q3' ? "numeric" : "text"}
+            pattern={q.id === 'q3' ? "[0-9]*" : undefined}
             style={{
               width: "100%",
               border: "1.5px solid #E0E0E0",
@@ -372,6 +369,11 @@ function Questionnaire() {
               // q3인 경우 숫자만 입력 가능하도록
               if (q.id === 'q3') {
                 const value = e.target.value.replace(/[^0-9]/g, '');
+                // 6자리까지만 입력 가능하도록 제한
+                handleAnswer(q.id, value.slice(0, 6), q.type);
+              } else if (q.id === 'q2') {
+                // 연락처는 숫자만 입력 가능
+                const value = e.target.value.replace(/[^0-9]/g, '');
                 handleAnswer(q.id, value, q.type);
               } else {
                 handleAnswer(q.id, e.target.value, q.type);
@@ -384,6 +386,8 @@ function Questionnaire() {
         return (
           <input
             type="tel"
+            inputMode="numeric"
+            pattern="[0-9]*"
             style={{
               width: "100%",
               border: "1.5px solid #E0E0E0",
@@ -399,7 +403,10 @@ function Questionnaire() {
             }}
             placeholder={q.label}
             value={answers[q.id] || ""}
-            onChange={(e) => handleAnswer(q.id, e.target.value, q.type)}
+            onChange={(e) => {
+              const value = e.target.value.replace(/[^0-9]/g, '');
+              handleAnswer(q.id, value, q.type);
+            }}
           />
         );
       case "date":
