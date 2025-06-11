@@ -266,7 +266,8 @@ export const TreatmentItemManage = () => {
             border: none;
           }
           
-          .section-content .k-card-header {
+          /* 왼쪽 컬럼에서만 카드 헤더 숨김 (TreatmentInfo 제외) */
+          .column-left .section-content .k-card-header {
             display: none;
           }
           

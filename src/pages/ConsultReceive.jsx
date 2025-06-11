@@ -546,13 +546,13 @@ export const ConsultReceive = () => {
                       >
                         문진표 링크 생성
                       </Button>
-                      <Button 
+                      {/* <Button 
                         icon="user-add" 
                         themeColor="primary" 
                         onClick={() => setIsPatientRegistrationModalOpen(true)}
                       >
                         구환 등록
-                      </Button>
+                      </Button> */}
                     </div>
                   </div>
                 </GridToolbar>

@@ -254,7 +254,8 @@ const updateContractualPrecautions = (data) => {
             border: none;
           }
           
-          .section-content .k-card-header {
+          /* ListBoxItem에서만 헤더 숨김 (EditItem 제외) */
+          .column-left .section-content .k-card-header {
             display: none;
           }
           

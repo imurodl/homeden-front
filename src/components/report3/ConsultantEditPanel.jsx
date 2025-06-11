@@ -399,7 +399,13 @@ export const ConsultantEditPanel = React.memo((props) => {
   /* config 초기화 */
   React.useEffect(() => {
     if (selectHospital?.config) {
-      setConfig(JSON.parse(selectHospital?.config));
+      try {
+        const parsedConfig = JSON.parse(selectHospital?.config);
+        setConfig(parsedConfig);
+      } catch (error) {
+        console.error('[ConsultantEditPanel] config 파싱 오류:', error);
+        setConfig({});
+      }
     } else {
       setConfig({});
     }
@@ -462,11 +468,16 @@ export const ConsultantEditPanel = React.memo((props) => {
       checkup3Data?.contractual_precautions?.content !== ""
     ) {
       return checkup3Data?.contractual_precautions?.content;
-    } else if (config?.contractual_precautions?.content) {
-      return config?.contractual_precautions?.content;
-    } else {
-      return "";
-    }
+    } else if (config?.contractual_precautions) {
+      // config?.contractual_precautions가 string인 경우와 object인 경우 모두 지원
+      if (typeof config?.contractual_precautions === 'string') {
+        return config?.contractual_precautions;
+      } else if (config?.contractual_precautions?.content) {
+        return config?.contractual_precautions?.content;
+      }
+    } 
+    
+    return "";
   }, [checkup3Data?.contractual_precautions, config?.contractual_precautions]);
 
   /* 원본 데이터 변경에 따른 치료계획 타입 변경 */

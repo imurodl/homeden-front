@@ -28,7 +28,7 @@ export const leftSideItems = [
 	{ name: 'a', text: '치아 상담', type: 'image', image: 'ic_2.png', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
 	{ name: 'b', text: '스마트검진', type: 'image', image: 'ic_exam.png', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
 	//{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
-	{ name: 'patientCRM', text: '구환 CRM', type: 'image', image: 'ic_3.png', route: '/main/patientcrm',  selected: false, auth:["A","O","D","S"] },
+	// { name: 'patientCRM', text: '구환 CRM', type: 'image', image: 'ic_3.png', route: '/main/patientcrm',  selected: false, auth:["A","O","D","S"] },
 	{ name: 'management', text: '관리', type: 'image', image: 'ic_5.png', route: '/main/hpmanagement',  selected: false, auth:["D","S"] },
 	{ separator: true},
 	{ name: 'patients', text: '환자목록(A)', type: 'image', image: 'patients list_icon.svg', route: '/main/patients',  selected: false, auth:["A","O"] },
