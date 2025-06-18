@@ -10,7 +10,7 @@ export const userSideItems = [
 	{ name: '', text: '내 프로필', type: 'profile', image: 'profile_icon.svg', route: '', selected: false},
 	{ separator: true},
 	{ name: 'myProfile', text: '내 프로필', type: 'image', image: 'profile_icon.svg', route: '/main/profile',  selected: false},
-	{ name: 'changePassword', text: '비빌번호 변경', type: 'image', image: 'password_icon.svg', route: '/main/changePasspord',  selected: false},
+	{ name: 'changePassword', text: '비밀번호 변경', type: 'image', image: 'password_icon.svg', route: '/main/changePasspord',  selected: false},
 	{ separator: true},
 	{ name: 'createHospital',text: '의료기관', type: 'image', image: "hospital2_icon.svg", route: '/main/hospital',  selected: false, auth:["A","O","D","S"] },
 	{ separator: true},
