@@ -19,12 +19,14 @@ import { MemberManage } from 'components/management/MemberManage';
 import { TreatmentItemManage } from 'components/management/TreatmentItemManage';
 import { HospitalConfigManage } from 'components/management/HospitalConfigManage';
 import { HospitalIntroManage } from 'components/management/HospitalIntroManage';
+import { InviteLinkManage } from 'components/management/InviteLinkManage';
 
 const INI_TAB_ITEMS = [
   { id: 0, title: `소속 멤버 관리`, content:<MemberManage />, auth:["A","O","D","S"]},
   { id: 1, title: `병원 소개 관리`, content:<HospitalIntroManage />, auth:["A","O","D","S"]},
 	{ id: 2, title: `치료 항목 및 옵션 관리`, content: <TreatmentItemManage />, auth:["A","O","D","S"]},
   { id: 3, title: `의료기관 설정 관리`, content: <HospitalConfigManage />, auth:["A","O","D","S"]},
+  { id: 4, title: `초대 링크 생성`, content: <InviteLinkManage />, auth:["A","O","D","S"]},
 ];
 
 export const HospitalManagement = () => {
