@@ -289,6 +289,31 @@ export const Checkup3Consultant = () => {
     }
   );
 
+  /* 검진 데이터 수정 API */
+  const { mutate: updateCheckupData } = usePut(
+    [`updateCheckupData`],
+    [],
+    0,
+    (data) => {
+      console.log("[디버깅] updateCheckupData 응답", {
+        success: data?.success,
+        code: data?.code,
+        message: data?.message,
+        timestamp: new Date().toISOString(),
+      });
+
+      if (data?.success && data?.code === "0000") {
+        // 검진 데이터 업데이트 성공
+        queryClient.invalidateQueries({ queryKey: [`getcheckup3Report`] });
+      } else {
+        console.error("[디버깅] 검진 데이터 업데이트 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("[디버깅] 검진 데이터 업데이트 오류:", error?.message);
+    }
+  );
+
   /* 치료 항목 조회 */
   const { data: data1, isLoading: isLoading1 } = useGet(
     `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
@@ -549,8 +574,28 @@ export const Checkup3Consultant = () => {
         body: { agree_status: agreeStatusValue },
       });
 
+      // 검진 결과 데이터가 수정된 경우 저장
+      if (checkup3Data?.checkup_result && !isEmptyObject(checkup3Data?.checkup_result)) {
+        const checkupBody = {
+          checkup_result: JSON.stringify(checkup3Data?.checkup_result),
+          additional_image: isEmptyObject(checkup3Data?.additional_image) ? null : JSON.stringify(checkup3Data?.additional_image),
+          consultant_messages: isEmptyObject(checkup3Data?.consultant_messages) ? null : JSON.stringify(checkup3Data?.consultant_messages),
+          treatment_plan: isEmptyObject(checkup3Data?.treatment_plan) ? null : JSON.stringify(checkup3Data?.treatment_plan),
+          checkup_status: checkup3Data?.checkup_status === 0 ? 1 : checkup3Data?.checkup_status,
+        };
+        
+        updateCheckupData({
+          url: `/v1/dentist/checkup3-report/report/checkup/${checkup3Data?.id}`,
+          body: checkupBody,
+        });
+      }
+
       const body = {
-        // agree_contract는 더 이상 웹에서 업데이트하지 않음
+        // ⚠️ 중요: agree_contract 필드는 절대 추가하지 마세요! ⚠️
+        // agree_contract는 환자 앱에서만 업데이트되는 읽기 전용 필드입니다.
+        // 병원 웹에서 이 필드를 전송하면 백엔드에서 "Unrecognized field" 에러가 발생합니다.
+        // ❌ 절대 추가하면 안 됨: agree_contract: 0 또는 agree_contract: checkup3Data?.agree_contract
+        
         consultant_memo: checkup3Data?.consultant_memo ?? "",
         contractual_precautions: isEmptyObject(
           checkup3Data?.contractual_precautions
@@ -570,11 +615,6 @@ export const Checkup3Consultant = () => {
         treatment_plan_final: isEmptyObject(checkup3Data?.treatment_plan_final)
           ? null
           : JSON.stringify(checkup3Data?.treatment_plan_final),
-        // 상담사 정보 추가 (현재 로그인한 사용자)
-        consultant_id: loginInfo?.id || checkup3Data?.consultant_id,
-        consultant_name: loginInfo?.name || checkup3Data?.consultant_name,
-        // 백엔드에서도 처리하지만 명시적으로 agree_status 정보 포함
-        agree_status: agreeStatusValue,
       };
 
       console.log("[디버깅] saveData - API 요청 body", body);
@@ -781,16 +821,17 @@ export const Checkup3Consultant = () => {
                         <Checkup3DrawBoard
                           panes={IMAGE_PANE}
                           panelOrientation={"vertical"}
-                          drawEditMode={false}
+                          drawEditMode={true}
                           imageListEditMode={false}
                           showZoomEnable={false}
                           images={imageList}
-                          data={reportData?.checkup_result ?? {}}
+                          data={checkup3Data?.checkup_result ?? {}}
                           boardWidth={"100%"}
                           boardHeight={isTablet ? "500px" : "400px"}
                           imageSizeHeightBase={true}
                           drawDataMode={true}
                           pageType="consultant"
+                          updateData={updateCheckup3Consultant}
                         />
                       </div>
                     </div>
@@ -816,16 +857,17 @@ export const Checkup3Consultant = () => {
                       <Checkup3DrawBoard
                         panes={IMAGE_PANE}
                         panelOrientation={"vertical"}
-                        drawEditMode={false}
+                        drawEditMode={true}
                         imageListEditMode={false}
                         showZoomEnable={false}
                         images={imageList}
-                        data={reportData?.checkup_result ?? {}}
+                        data={checkup3Data?.checkup_result ?? {}}
                         boardWidth={"100%"}
                         boardHeight={IMAGE_PANEL_HEIGHT}
                         imageSizeHeightBase={true} //높이기준
                         drawDataMode={true}
                         pageType="consultant"
+                        updateData={updateCheckup3Consultant}
                       />
                     </div>
                   </div>

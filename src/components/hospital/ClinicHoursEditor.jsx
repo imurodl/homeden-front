@@ -17,10 +17,9 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
   };
 
   const [hours, setHours] = useState(defaultHours);
-  const [dataLoaded, setDataLoaded] = useState(false);
 
   // hospitalId가 있을 때만 API 호출
-  const { data: operationHoursData, isLoading } = useGet(
+  const { data: operationHoursData, isLoading, refetch } = useGet(
     hospitalId ? `/v1/member/operation-hours/${hospitalId}` : null,
     hospitalId ? [`getOperationHours`, hospitalId] : null,
     0,
@@ -29,15 +28,13 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
   );
 
   useEffect(() => {
-    
     if (!hospitalId) {
       // hospitalId가 없으면 기본값 사용
       setHours(defaultHours);
-      setDataLoaded(true);
       return;
     }
 
-    if (!isLoading && !dataLoaded) {
+    if (!isLoading && operationHoursData) {
       if (operationHoursData?.success && operationHoursData?.data && operationHoursData.data.length > 0) {
         const formattedHours = { ...defaultHours }; // 기본값으로 시작
         
@@ -59,9 +56,8 @@ export const ClinicHoursEditor = ({ hospitalId, onUpdate }) => {
       } else {
         setHours(defaultHours);
       }
-      setDataLoaded(true);
     }
-  }, [operationHoursData, isLoading, hospitalId, dataLoaded]);
+  }, [operationHoursData, isLoading, hospitalId]);
 
   const getDayKey = (dayOfWeek) => {
     const dayMap = {

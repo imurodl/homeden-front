@@ -7,16 +7,17 @@
 import React from 'react';
 import { AppBar, AppBarSection, AppBarSpacer, Avatar } from '@progress/kendo-react-layout';
 import { Badge, BadgeContainer } from '@progress/kendo-react-indicators';
-import { bellIcon, menuIcon } from '@progress/kendo-svg-icons';
 import { Button } from '@progress/kendo-react-buttons';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
 	useLoginInfoStore, useLinkedHospitalStore,
 	getLocalStorageItem, useSelectHospitalIdStore,
 	useGet
 } from 'libs';
 import { defaultAvatar } from 'data/defineDatas';
+import logoIcon from 'assets/logo.png';
+import logoImage from 'assets/homeden_logo_letter.png';
 
 export const TopBar = (props) => {
 	const { onLeftClick, onRightClick } = props;
@@ -68,6 +69,31 @@ export const TopBar = (props) => {
       });
 		}
 	}, [location.pathname]);
+
+	// 드롭다운 스타일 강제 적용
+	React.useEffect(() => {
+		const applyDropdownStyles = () => {
+			const dropdownElements = document.querySelectorAll('.hospital-dropdown, .hospital-dropdown .k-dropdown-wrap, .hospital-dropdown .k-input-inner');
+			dropdownElements.forEach(el => {
+				if (el) {
+					el.style.backgroundColor = '#ffffff';
+					el.style.backgroundImage = 'none';
+				}
+			});
+		};
+		
+		// 초기 적용
+		applyDropdownStyles();
+		
+		// DOM 변경 감지
+		const observer = new MutationObserver(applyDropdownStyles);
+		const dropdownContainer = document.querySelector('.hospital-section');
+		if (dropdownContainer) {
+			observer.observe(dropdownContainer, { childList: true, subtree: true });
+		}
+		
+		return () => observer.disconnect();
+	}, [linkedHospitals]);
 
 	// 선택된 환자의 상태 정보 가져오기
 	const { data: patientApiData } = useGet(
@@ -226,6 +252,12 @@ export const TopBar = (props) => {
 			return;
 		}
 		
+		// 상담 상태가 1 이상(상담중 또는 상담완료)인 경우 검진하기와 치료계획 페이지로 이동 차단
+		if (patientStatus.consultant_status >= 1 && (item.id === 'checkup' || item.id === 'treatment')) {
+			alert('상담이 시작된 후에는 상담하기 페이지에서 모든 수정을 진행해주세요.');
+			return;
+		}
+		
     // "treatment" 메뉴에 대한 특별 처리
     if (item.id === 'treatment' && !isTreatmentMenuEnabled()) {
       alert('검진 데이터 저장 후 치료계획을 설정할 수 있습니다. 먼저 검진 내용을 저장해주세요.');
@@ -263,22 +295,25 @@ export const TopBar = (props) => {
 		if (item.needsPatient && !selectedPatientId) {
 			isDisabled = true;
 		} else {
-      // "treatment" 메뉴에 대한 특별 처리
-      if (item.id === 'treatment') {
-        isDisabled = !isTreatmentMenuEnabled();
-      } else if (item.activeStatus) {
-        // 다른 메뉴들의 상태 조건 확인
-        const meetsStatusCondition = Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
-          return patientStatus[statusKey] !== null && 
-                patientStatus[statusKey] !== undefined && 
-                validValues.includes(patientStatus[statusKey]);
-        });
-        
-        if (!meetsStatusCondition) {
-          isDisabled = true;
-        }
-      }
-    }
+			// 상담 상태가 1 이상인 경우 검진하기와 치료계획 메뉴 비활성화
+			if (patientStatus.consultant_status >= 1 && (item.id === 'checkup' || item.id === 'treatment')) {
+				isDisabled = true;
+			} else if (item.id === 'treatment') {
+				// "treatment" 메뉴에 대한 특별 처리
+				isDisabled = !isTreatmentMenuEnabled();
+			} else if (item.activeStatus) {
+				// 다른 메뉴들의 상태 조건 확인
+				const meetsStatusCondition = Object.entries(item.activeStatus).every(([statusKey, validValues]) => {
+					return patientStatus[statusKey] !== null && 
+						patientStatus[statusKey] !== undefined && 
+						validValues.includes(patientStatus[statusKey]);
+				});
+				
+				if (!meetsStatusCondition) {
+					isDisabled = true;
+				}
+			}
+		}
 
 		return {
 			className: `menu-button ${isCurrentPage && !isDisabled ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`,
@@ -295,6 +330,11 @@ export const TopBar = (props) => {
     
     // 환자 없으면 시각적으로도 비활성
     if (!selectedPatientId && item.needsPatient) return false;
+
+    // 상담 시작 후 검진하기와 치료계획은 시각적으로 비활성
+    if (patientStatus.consultant_status >= 1 && (item.id === 'checkup' || item.id === 'treatment')) {
+      return false;
+    }
 
     // 현재 경로에 해당하면 추가 조건 확인
     if (isPathMatching(item.path)) {
@@ -321,12 +361,27 @@ export const TopBar = (props) => {
 		<AppBar themeColor={`inherit`} positionMode={`static`}>
 			{/* 메뉴아이콘, 타이틀 */}
 			<AppBarSection>
-				<Button type="button" fillMode="flat" svgIcon={menuIcon} onClick={onLeftClick}/>
+				<Button type="button" fillMode="flat" onClick={onLeftClick} className="menu-btn">
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M3 7H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+						<path d="M3 12H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+						<path d="M3 17H21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+					</svg>
+				</Button>
 			</AppBarSection>
 			<AppBarSpacer style={{width: 4}} />
 
-			<AppBarSection>
-				<h1 className="title">HomeDen Connect</h1>
+			<AppBarSection className="logo-section">
+				<img 
+					src={logoIcon} 
+					alt="HomeDen" 
+					className="logo-icon"
+				/>
+				<img 
+					src={logoImage} 
+					alt="HomeDen Connect" 
+					className="logo-image"
+				/>
 			</AppBarSection>	
 
 			
@@ -358,13 +413,20 @@ export const TopBar = (props) => {
 			{	
 				(loginInfo?.member_type === "A" || loginInfo?.member_type === "D" || loginInfo?.member_type === "S") ?
 				<AppBarSection className="hospital-section">
-					<span style={{marginRight:`var(--kendo-spacing-2)`}}>소속 의료 기관</span>
+					<span className="hospital-label">소속 의료 기관</span>
 					<DropDownList
+						className="hospital-dropdown"
 						textField={'name'}
 						dataItemKey={'id'}
 						data={linkedHospitals??[]}
 						value={selHp}
 						onChange={setSelectHospital}
+						fillMode="outline"
+						rounded="medium"
+						style={{
+							backgroundColor: '#ffffff',
+							border: '1px solid #e2e8f0'
+						}}
 					/>				
 				</AppBarSection>
 				: null					
@@ -372,9 +434,14 @@ export const TopBar = (props) => {
 
 			{/* 알림, 아바타 */}
 			<AppBarSection className="actions">
-				<Button type="button" fillMode="flat" svgIcon={bellIcon}>
+				<Button type="button" fillMode="flat" className="notification-btn">
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M12.02 2.91003C8.71003 2.91003 6.02003 5.60003 6.02003 8.91003V11.8C6.02003 12.41 5.76003 13.34 5.45003 13.86L4.30003 15.77C3.59003 16.95 4.08003 18.26 5.38003 18.7C9.69003 20.14 14.34 20.14 18.65 18.7C19.86 18.3 20.39 16.87 19.73 15.77L18.58 13.86C18.28 13.34 18.02 12.41 18.02 11.8V8.91003C18.02 5.61003 15.32 2.91003 12.02 2.91003Z" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round"/>
+						<path d="M13.87 3.19994C13.56 3.10994 13.24 3.03994 12.91 2.99994C11.95 2.87994 11.03 2.94994 10.17 3.19994C10.46 2.45994 11.18 1.93994 12.02 1.93994C12.86 1.93994 13.58 2.45994 13.87 3.19994Z" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round"/>
+						<path d="M15.02 19.0601C15.02 20.7101 13.67 22.0601 12.02 22.0601C11.2 22.0601 10.44 21.7201 9.90002 21.1801C9.36002 20.6401 9.02002 19.8801 9.02002 19.0601" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10"/>
+					</svg>
 					<BadgeContainer>
-						<Badge rounded="full" themeColor="info" size="small" position="inside" />
+						<Badge rounded="full" themeColor="error" size="small" position="edge" align={{horizontal: "end", vertical: "top"}} />
 					</BadgeContainer>
 				</Button>
 			</AppBarSection>		
@@ -385,8 +452,8 @@ export const TopBar = (props) => {
 
 
 			<AppBarSection className="avatar-section">
-				<Avatar type="image" border={true} fillMode={'outline'}>
-					<img src={defaultAvatar} alt=""  onClick={onRightClick}/>
+				<Avatar type="image" size="medium" shape="circle" className="user-avatar">
+					<img src={defaultAvatar} alt="User Profile" onClick={onRightClick}/>
 				</Avatar>
 			</AppBarSection>
 
@@ -394,9 +461,50 @@ export const TopBar = (props) => {
 
 		<style>
 		{`
+			/* Kendo 기본 테마 스타일 오버라이드 */
+			.k-appbar .hospital-dropdown.k-dropdownlist,
+			.k-appbar .hospital-dropdown.k-dropdown,
+			.k-appbar .hospital-dropdown .k-dropdown-wrap,
+			.k-appbar .hospital-dropdown .k-dropdown-wrap.k-input,
+			.k-appbar .hospital-dropdown .k-input-inner {
+				background: #ffffff !important;
+				background-color: #ffffff !important;
+				background-image: none !important;
+			}
+			
+			/* 모든 가능한 Kendo 클래스 조합 */
+			.hospital-section .k-dropdownlist,
+			.hospital-section .k-dropdown,
+			.hospital-section .k-widget.k-dropdown,
+			.hospital-section .k-widget.k-dropdownlist,
+			.hospital-section .k-dropdown-wrap,
+			.hospital-section .k-input,
+			.hospital-section .k-input-md,
+			.hospital-section .k-rounded-md,
+			.hospital-section .k-input-solid {
+				background: #ffffff !important;
+				background-color: #ffffff !important;
+				background-image: none !important;
+			}
+			
 			.title {
 				font-size: 18px;
 				margin: 0;
+			}
+			.logo-section {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.logo-icon {
+				height: 32px;
+				width: auto;
+				display: block;
+			}
+			.logo-image {
+				height: 19.6px;
+				width: auto;
+				display: block;
 			}
 			.center-menu {
 				display: flex;
@@ -438,6 +546,241 @@ export const TopBar = (props) => {
 				background-color: var(--kendo-color-primary);
 			}
 			
+			/* 우측 섹션 스타일 개선 */
+			.hospital-section {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+			
+			.hospital-label {
+				font-size: 14px;
+				font-weight: 500;
+				color: #64748b;
+				white-space: nowrap;
+			}
+			
+			.hospital-dropdown {
+				min-width: 180px;
+			}
+			
+			.hospital-dropdown.k-dropdown {
+				background-color: #ffffff !important;
+				border: 1px solid #e2e8f0 !important;
+				border-radius: 10px !important;
+				transition: all 0.2s ease;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+			}
+			
+			.hospital-dropdown.k-dropdown:hover {
+				border-color: #cbd5e1 !important;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+			}
+			
+			.hospital-dropdown.k-dropdown.k-focus,
+			.hospital-dropdown.k-dropdown.k-state-focused {
+				border-color: var(--kendo-color-primary) !important;
+				box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+			}
+			
+			.hospital-dropdown .k-dropdown-wrap {
+				background-color: transparent !important;
+				border: none !important;
+				padding: 8px 12px !important;
+				border-radius: 10px !important;
+			}
+			
+			.hospital-dropdown .k-dropdown-wrap .k-input-inner {
+				background-color: transparent !important;
+			}
+			
+			.hospital-dropdown .k-select {
+				background-color: transparent !important;
+				border-left: 1px solid #e2e8f0 !important;
+				padding-left: 8px !important;
+				margin-left: 8px !important;
+			}
+			
+			.hospital-dropdown .k-input {
+				font-weight: 500 !important;
+				color: #1e293b !important;
+				background-color: transparent !important;
+			}
+			
+			.hospital-dropdown .k-input-solid {
+				background-color: transparent !important;
+			}
+			
+			.hospital-dropdown .k-input-solid.k-focus,
+			.hospital-dropdown .k-input-solid:focus {
+				background-color: transparent !important;
+			}
+			
+			/* fillMode="outline" 스타일 오버라이드 */
+			.hospital-dropdown.k-input-outline,
+			.hospital-dropdown .k-input-outline {
+				background-color: #ffffff !important;
+				background-image: none !important;
+			}
+			
+			/* Kendo DropDown 회색 배경 완전 제거 - 더 구체적인 선택자 */
+			body .k-appbar .hospital-section .hospital-dropdown,
+			body .k-appbar .hospital-section .hospital-dropdown.k-dropdown,
+			body .k-appbar .hospital-section .hospital-dropdown .k-dropdown-wrap,
+			body .k-appbar .hospital-section .hospital-dropdown .k-dropdown-wrap.k-state-default,
+			body .k-appbar .hospital-section .hospital-dropdown .k-dropdown-wrap.k-state-hover,
+			body .k-appbar .hospital-section .hospital-dropdown .k-dropdown-wrap.k-state-focused,
+			body .k-appbar .hospital-section .hospital-dropdown .k-dropdown-wrap.k-input-outline {
+				background-color: #ffffff !important;
+				background-image: none !important;
+				-webkit-appearance: none !important;
+			}
+			
+			.hospital-dropdown .k-dropdown-wrap.k-readonly,
+			.hospital-dropdown .k-dropdown-wrap.k-state-disabled {
+				background-color: #f9fafb !important;
+			}
+			
+			/* 드롭다운 아이콘 스타일 */
+			.hospital-dropdown .k-icon,
+			.hospital-dropdown .k-svg-icon {
+				color: #6b7280 !important;
+			}
+			
+			/* 드롭다운 리스트 스타일 */
+			.k-animation-container .k-list-container {
+				border-radius: 10px !important;
+				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+				border: 1px solid #e2e8f0 !important;
+			}
+			
+			.k-animation-container .k-list {
+				background-color: #ffffff !important;
+			}
+			
+			.k-animation-container .k-list-item {
+				padding: 10px 16px !important;
+				transition: all 0.2s ease;
+				background-color: #ffffff !important;
+			}
+			
+			.k-animation-container .k-list-item:hover {
+				background-color: #f8fafc !important;
+			}
+			
+			.k-animation-container .k-list-item.k-state-selected {
+				background-color: #eff6ff !important;
+				color: var(--kendo-color-primary) !important;
+			}
+			
+			/* 메뉴 버튼 스타일 */
+			.menu-btn {
+				width: 40px;
+				height: 40px;
+				border-radius: 8px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				transition: all 0.2s ease;
+			}
+			
+			.menu-btn:hover {
+				background-color: #f1f5f9;
+			}
+			
+			.menu-btn svg {
+				width: 24px;
+				height: 24px;
+				color: #475569;
+			}
+			
+			/* 알림 버튼 스타일 */
+			.actions {
+				display: flex;
+				align-items: center;
+			}
+			
+			.notification-btn {
+				position: relative;
+				width: 40px;
+				height: 40px;
+				border-radius: 50%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background-color: #f8fafc;
+				border: 1px solid #e2e8f0;
+				transition: all 0.2s ease;
+				padding: 0;
+			}
+			
+			.notification-btn:hover {
+				background-color: #f1f5f9;
+				border-color: #cbd5e1;
+				transform: scale(1.05);
+			}
+			
+			.notification-btn:active {
+				transform: scale(0.95);
+			}
+			
+			.notification-btn svg {
+				width: 20px;
+				height: 20px;
+				color: #64748b;
+			}
+			
+			.notification-btn:hover svg {
+				color: #475569;
+			}
+			
+			/* 배지 위치 조정 */
+			.notification-btn .k-badge-container {
+				position: absolute;
+				top: -2px;
+				right: -2px;
+			}
+			
+			.notification-btn .k-badge {
+				width: 8px;
+				height: 8px;
+				min-width: 8px;
+				padding: 0;
+			}
+			
+			/* 구분선 스타일 */
+			.separator-section .k-appbar-separator {
+				height: 32px;
+				width: 1px;
+				background-color: #e2e8f0;
+				margin: 0 16px;
+			}
+			
+			/* 아바타 스타일 */
+			.avatar-section {
+				display: flex;
+				align-items: center;
+			}
+			
+			.user-avatar {
+				width: 40px;
+				height: 40px;
+				border: 2px solid #e2e8f0;
+				cursor: pointer;
+				transition: all 0.2s ease;
+			}
+			
+			.user-avatar:hover {
+				border-color: var(--kendo-color-primary);
+				transform: scale(1.05);
+			}
+			
+			.user-avatar img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+			
 			/* 태블릿 반응형 스타일 */
 			@media (max-width: 1024px) and (min-width: 769px) {
 				.k-appbar {
@@ -464,6 +807,14 @@ export const TopBar = (props) => {
 					font-size: 16px;
 				}
 				
+				.logo-icon {
+					height: 28px;
+				}
+				
+				.logo-image {
+					height: 16.8px;
+				}
+				
 				/* 우측 요소들을 끝으로 이동 */
 				.k-appbar > .k-appbar-section:last-child,
 				.k-appbar > .k-appbar-section:nth-last-child(2),
@@ -474,6 +825,21 @@ export const TopBar = (props) => {
 				
 				.actions {
 					margin-left: 0 !important;
+				}
+				
+				.notification-btn {
+					width: 38px;
+					height: 38px;
+				}
+				
+				.user-avatar {
+					width: 38px;
+					height: 38px;
+				}
+				
+				.separator-section .k-appbar-separator {
+					height: 24px;
+					margin: 0 12px;
 				}
 			}
 			
@@ -508,6 +874,18 @@ export const TopBar = (props) => {
 					font-size: 14px;
 				}
 				
+				.logo-icon {
+					height: 24px;
+				}
+				
+				.logo-image {
+					height: 14px;
+				}
+				
+				.logo-section {
+					gap: 6px;
+				}
+				
 				/* 의료기관 선택 섹션 */
 				.hospital-section {
 					display: flex !important;
@@ -516,13 +894,16 @@ export const TopBar = (props) => {
 				}
 				
 				/* 의료기관 선택 텍스트만 숨김 */
-				.hospital-section > span:first-child {
+				.hospital-label {
 					display: none !important;
 				}
 				
-				.hospital-section .k-dropdown {
-					min-width: 100px;
-					display: block !important;
+				.hospital-dropdown {
+					min-width: 120px !important;
+				}
+				
+				.hospital-dropdown.k-dropdown {
+					font-size: 14px;
 				}
 				
 				/* 알림 섹션 */
@@ -532,8 +913,24 @@ export const TopBar = (props) => {
 					order: 2;
 				}
 				
-				.actions .k-button {
-					padding: 0.25rem;
+				.notification-btn {
+					width: 36px;
+					height: 36px;
+				}
+				
+				.notification-btn svg {
+					width: 18px;
+					height: 18px;
+				}
+				
+				.menu-btn {
+					width: 36px;
+					height: 36px;
+				}
+				
+				.menu-btn svg {
+					width: 20px;
+					height: 20px;
 				}
 				
 				/* 구분선 숨김 */
@@ -548,14 +945,9 @@ export const TopBar = (props) => {
 					order: 2;
 				}
 				
-				.k-avatar {
-					width: 32px;
-					height: 32px;
-				}
-				
-				.k-avatar img {
-					width: 100%;
-					height: 100%;
+				.user-avatar {
+					width: 36px;
+					height: 36px;
 				}
 				
 				/* AppBarSpacer 숨김 */

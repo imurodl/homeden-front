@@ -6,15 +6,16 @@
  */
 import React, { forwardRef } from 'react';
 import { Stage, Layer, Image, Group, Rect, Text } from 'react-konva';
-import { cancelIcon, paperclipAltIcon, pencilIcon, downloadIcon,saveIcon,eraserOutlineIcon, eyeIcon, eyeSlashIcon, arrowRotateCcwIcon } from '@progress/kendo-svg-icons';
+import { cancelIcon, paperclipAltIcon, pencilIcon, downloadIcon,saveIcon,eraserOutlineIcon, eyeIcon, eyeSlashIcon, arrowRotateCcwIcon, shapesIcon } from '@progress/kendo-svg-icons';
 import * as clipboard from "clipboard-polyfill";
 import { 
 	Toolbar, 
-	Button
+	Button,
+	DropDownButton
 } from '@progress/kendo-react-buttons';
 import { ColorPicker } from '@progress/kendo-react-inputs';
 import { DrawShape } from './DrawShape';
-import { drawItems } from 'data/defineDatas';
+import { drawItems, DRAW_INFO_ITEMS } from 'data/defineDatas';
 import { isEmptyObject } from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
@@ -77,6 +78,34 @@ const [isDrawing, setIsDrawing] = React.useState(false);
 const [currentDrawColor, setCurrentDrawColor] = React.useState(defaultColor);
 const [showShapes, setShowShapes] = React.useState(true);
 const [msg, setMsg] = React.useState({ visible: false });
+const [selectedDrawItem, setSelectedDrawItem] = React.useState(null);
+
+// 검출 항목 선택 핸들러를 먼저 정의
+const handleDrawItemSelect = (item) => {
+	console.log('Selected draw item:', item);
+	setSelectedDrawItem(item);
+	// 선택된 객체 초기화
+	setSelectShapeData(null);
+	// 선택된 항목으로 새 박스 그리기 모드 설정
+	setAddNewReportItem({ key: item, type: 'rect' });
+	// 펜 모드 해제
+	setIsDrawing(false);
+	if(drawDataMode) {
+		setDrawWorkData({
+			...drawWorkData,
+			isDrawing: false,
+		});
+	}
+};
+
+// 검출 항목 드롭다운 메뉴 아이템
+const drawItemsMenu = DRAW_INFO_ITEMS.map(item => ({
+	text: item === 'resin' ? '레진' : 
+		  item === 'inlay' ? '인레이' : 
+		  item === 'crown' ? '크라운' : 
+		  item === 'implant' ? '임플란트' : item,
+	value: item
+}));
 
 
 
@@ -105,9 +134,11 @@ const stageClick = (e) => {
 /* 마우스 이벤트 처리 DOWN*/
 const handleMouseDown = React.useCallback(
 	(e) => {
+		console.log('Mouse down - addNewReportItem:', addNewReportItem, 'isDrawing:', isDrawing, 'selectShapeData:', selectShapeData);
 
 		/* 선택된 객체가 있으면 처리 안함 */
 		if(selectShapeData) {
+			console.log('Shape already selected, returning');
 			return;
 		}
 		
@@ -145,8 +176,9 @@ const handleMouseDown = React.useCallback(
 
 		} else {
 			/* 펜모드 아닐 경우 추가 */
-			let shape = {};
 			if(addNewReportItem) {
+				console.log('Adding new item:', addNewReportItem);
+				let shape = {};
 				const { x, y, width, height } = getCurrentPosition(e,origin,backImageScale?.scale );
 				if(addNewReportItem?.type === "rect") {
 					shape = {
@@ -177,12 +209,28 @@ const handleMouseDown = React.useCallback(
 					}
 				}
 
-				let shapes = selectData[addNewReportItem?.key].slice();
-				shapes.push(shape);
-				changeItemData(shapes,addNewReportItem?.key,'shape' );		
+				// drawDataMode에 따라 다르게 처리
+				if (drawDataMode) {
+					// drawDataMode가 true일 때
+					let newDrawData = {...(drawData || {})};
+					if (!newDrawData[addNewReportItem?.key]) {
+						newDrawData[addNewReportItem?.key] = [];
+					}
+					newDrawData[addNewReportItem?.key] = [...newDrawData[addNewReportItem?.key], shape];
+					setDrawData(newDrawData);
+					changeItemData(newDrawData[addNewReportItem?.key], addNewReportItem?.key, 'shape');
+				} else {
+					// drawDataMode가 false일 때
+					let newDrawData = {...(drawData || {})};
+					if (!newDrawData[addNewReportItem?.key]) {
+						newDrawData[addNewReportItem?.key] = [];
+					}
+					newDrawData[addNewReportItem?.key] = [...newDrawData[addNewReportItem?.key], shape];
+					setDrawData(newDrawData);
+				}
 			}
 		}
-},[drawData, addNewReportItem, backImageScale,origin,isDrawing,currentDrawColor,selectShapeData]);
+},[drawData, addNewReportItem, backImageScale,origin,isDrawing,currentDrawColor,selectShapeData,selectData]);
 
 
 /* 마우스 이벤트 처리 MOVE */
@@ -219,14 +267,27 @@ const handleContextMenu = (e) => {
 const changeItemData = (value,key,type) => {	
 	if(drawDataMode) {
 		let newData = {...drawData, [key]: value};
-		let newCheckup3Data = {
-			...checkup3Data,
-			[currentSelectReportType]: {
-				...checkup3Data[currentSelectReportType],
-				[selectImage?.filename]: newData
-			}
-		};
-		setCheckup3Data(newCheckup3Data);
+		// pageType이 consultant인 경우 checkup_result에 직접 저장
+		if (pageType === 'consultant') {
+			let newCheckup3Data = {
+				...checkup3Data,
+				checkup_result: {
+					...checkup3Data?.checkup_result,
+					[selectImage?.filename]: newData
+				}
+			};
+			setCheckup3Data(newCheckup3Data);
+		} else if (currentSelectReportType) {
+			// 기존 로직 (checkup 페이지)
+			let newCheckup3Data = {
+				...checkup3Data,
+				[currentSelectReportType]: {
+					...checkup3Data[currentSelectReportType],
+					[selectImage?.filename]: newData
+				}
+			};
+			setCheckup3Data(newCheckup3Data);
+		}
 	}
 }
 
@@ -329,6 +390,7 @@ const resetToAIResult = () => {
 	}
 }
 
+
 let toolbarStyle = {
 	width: `auto`,
 	position:"absolute", 
@@ -361,10 +423,46 @@ const getToolbarStyle = () => {
 	}
 }
 
+// 검출추가 버튼 전용 스타일
+const getDetectionButtonStyle = () => {
+	if(selectImage?.filename === "mandible") {
+		/* 하악 - 좌측 하단 */
+		return {
+			position:"absolute", 
+			zIndex: 2,
+			left: `16px`,
+			bottom: `4px`,
+		};
+	} else {
+		/* 상악 - 좌측 상단 */
+		return {
+			position:"absolute", 
+			zIndex: 2,
+			left: `16px`,
+			top: `4px`,
+		};
+	}
+}
+
 return (
 	<div className='imageDraw' style={{position: "relative", width: "100%", height: "auto", minHeight: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", overflow: "hidden"}}>
 		{/* 메시지 다이얼로그 */}
 		<MessageDialog msg={msg} setMsg={setMsg} onOk={() => setMsg({ visible: false })} />
+		
+		{/* 검출 항목 추가 드롭다운 - drawDataMode가 true일 때만 표시 (구강 이미지에만 표시, 엑스레이 제외) */}
+		{drawDataMode && ((pageType === 'consultant' && editMode) || pageType === 'checkup') ? (
+			<div style={{...getDetectionButtonStyle()}}>
+				<DropDownButton
+					size="medium"
+					className="k-toolbar-button detection-button"
+					svgIcon={shapesIcon}
+					text="검출 추가"
+					items={drawItemsMenu}
+					title="새로운 검출 박스 추가"
+					onItemClick={(e) => handleDrawItemSelect(e.item.value)}
+				/>
+			</div>
+		) : null}
 		
 		{/* 드로잉 툴바 */}
 		<Toolbar 
@@ -386,6 +484,8 @@ return (
 							});
 						}
 						setIsDrawing(!isDrawing);
+						// 검출 추가 모드 해제
+						setAddNewReportItem(null);
 					}}
 				/>
 				<ColorPicker 
@@ -408,7 +508,11 @@ return (
 					className="k-toolbar-button"
 					svgIcon={eraserOutlineIcon}
 					title="드로잉 삭제"
-					onClick={eraseDrawingData}
+					onClick={() => {
+						eraseDrawingData();
+						// 검출 추가 모드 해제
+						setAddNewReportItem(null);
+					}}
 				/>
 				<Button
 					size="medium"
@@ -417,7 +521,11 @@ return (
 					title={showShapes ? "박스 숨기기" : "박스 표시하기"}
 					togglable={true}
 					selected={!showShapes}
-					onClick={() => setShowShapes(!showShapes)}
+					onClick={() => {
+						setShowShapes(!showShapes);
+						// 검출 추가 모드 해제
+						setAddNewReportItem(null);
+					}}
 				/>
 				{/* 초기화 버튼은 pageType이 'checkup'인 경우에만 표시 */}
 				{pageType === 'checkup' && (
@@ -460,8 +568,8 @@ return (
 			onClick={stageClick}
 			onTouchStart={stageClick}
 			onMouseDown={handleMouseDown}
-			onMousemove={handleMouseMove}
-			onMouseup={handleMouseUp}
+			onMouseMove={handleMouseMove}
+			onMouseUp={handleMouseUp}
 			onContextMenu={handleContextMenu}
 		>
 			<Layer>
@@ -525,6 +633,15 @@ return (
 				.imageDraw{
 					.k-fab-icon { 
 						padding: 0 !important;
+					}
+					
+					.detection-button {
+						background-color: white !important;
+						border: 1px solid #e0e0e0 !important;
+						box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+						&:hover {
+							background-color: #f5f5f5 !important;
+						}
 					}
 				}
 			`}

@@ -43,7 +43,7 @@ export const HospitalIntroManage = () => {
   const {selectHospitalIsAdmin} = useSelectHospitalIsAdminStore();            //선택 작업 의료기관의 관리 권한 여부
 
   /* 기본 소개 정보 조회 */
-  const { data: profileData, isLoading, error } = useGet(
+  const { data: profileData, isLoading, error, refetch: refetchProfile } = useGet(
     `/v1/member/profile/${selectHospital?.id}`,
     [`getHospitalProfile`, selectHospital?.id],
     0,
@@ -52,7 +52,7 @@ export const HospitalIntroManage = () => {
   );
 
   /* 위치 및 교통 정보 조회 */
-  const { data: directionData } = useGet(
+  const { data: directionData, refetch: refetchDirection } = useGet(
     `/v1/member/direction-guide/${selectHospital?.id}`,
     [`getDirectionGuide`, selectHospital?.id],
     0,
@@ -63,6 +63,8 @@ export const HospitalIntroManage = () => {
   /* 기본 소개 정보 조회 응답 처리 */
   React.useEffect(() => {
     if (profileData?.success && profileData?.data) {
+      console.log('프로필 데이터 업데이트:', profileData.data);
+      console.log('서버에서 받은 introduction_text:', profileData.data.introduction_text);
       const newConfig = {
         introduction: {
           content: profileData.data.introduction_text || "",
@@ -70,6 +72,7 @@ export const HospitalIntroManage = () => {
             const mappedImg = {
               file_id: img.file_id,
               url: img.image_url || img.url, // API 응답에 따라 유연하게 처리
+              image_url: img.image_url || img.url, // ImageUpload가 찾는 필드 추가
               filename: img.filename || "",
               size: img.size || 0,
               type: img.type || "",
@@ -80,6 +83,7 @@ export const HospitalIntroManage = () => {
           logo: (profileData.data.logo_file_id && profileData.data.logo_image_url) ? {
             file_id: profileData.data.logo_file_id,
             url: profileData.data.logo_image_url,
+            image_url: profileData.data.logo_image_url, // ImageUpload가 찾는 필드 추가
             filename: "logo",
             size: 0,
             type: "",
@@ -89,6 +93,8 @@ export const HospitalIntroManage = () => {
       };
       
       setConfig(prevConfig => {
+        console.log('이전 config:', prevConfig);
+        console.log('새 config:', newConfig);
         return newConfig;
       });
     }
@@ -123,30 +129,63 @@ export const HospitalIntroManage = () => {
 
   /* 병원 config 수정 수정 */
   const { mutate: updateHospitalConfig} = usePut([`updateHospitalConfig`,selectHospital?.id], [], 0, 
-    (data) => onSuccess(data), 
-    (error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
+    (data, variables) => onSuccess(data, variables), 
+    (error) => {
+      console.error('업데이트 에러:', error);
+      const errorMessage = error?.response?.data?.message || error?.message || `항목 수정에 실패했습니다`;
+      setMsg({visible: true, title:`항목 수정`,msg:errorMessage});
+    }
   );
-  const onSuccess = (data) => {
+  const onSuccess = (data, variables) => {
+    console.log('onSuccess 호출됨, data:', data);
+    console.log('variables:', variables);
     if(data?.success) {
-      setMsg({visible: true,title:"수정",msg:"수정에 성공했습니다",isSuccess:true});
-      queryClient.invalidateQueries({ queryKey: [`my-manage-hospital-list`] }); //요청 리스트 무효화하고 다시 조회
-      queryClient.invalidateQueries({ queryKey: [`my-linked-hospital-list`] }); //요청 리스트 무효화하고 다시 조회 (선택 의료기관 결정 요소)
+      // variables.url로 어떤 API가 호출되었는지 확인하여 적절한 메시지 표시
+      const currentUrl = variables?.url;
+      let successMessage = "수정에 성공했습니다";
+      
+      if(currentUrl?.includes('/v1/member/profile')) {
+        // 프로필 API는 body 내용으로 구분
+        if(variables?.body?.logoFileId !== undefined || 
+           (variables?.body?.introductionImageIds && !variables?.body?.introductionText)) {
+          successMessage = "이미지가 자동 저장되었습니다";
+        } else if(variables?.body?.introductionText !== undefined) {
+          successMessage = "소개 내용이 저장되었습니다";
+        }
+        // 프로필 데이터 즉시 재조회
+        queryClient.invalidateQueries({ queryKey: [`getHospitalProfile`, selectHospital?.id] });
+        refetchProfile();
+      } else if(currentUrl?.includes('/v1/member/direction-guide')) {
+        successMessage = "위치 정보가 저장되었습니다";
+        // 위치 정보 즉시 재조회
+        queryClient.invalidateQueries({ queryKey: [`getDirectionGuide`, selectHospital?.id] });
+        refetchDirection();
+      } else if(currentUrl?.includes('/v1/member/operation-hours')) {
+        successMessage = "진료 시간이 저장되었습니다";
+        // 진료시간은 ClinicHoursEditor 내부에서 재조회
+        queryClient.invalidateQueries({ queryKey: [`getOperationHours`, selectHospital?.id] });
+      } else if(currentUrl?.includes('/v1/member/staff')) {
+        successMessage = "의료진 정보가 저장되었습니다";
+      }
+      
+      setMsg({visible: true,title:"저장 완료",msg:successMessage,isSuccess:true});
      } else {
-      setMsg({visible: true,title:"소개 수정",msg:data?.message});
+      setMsg({visible: true,title:"수정",msg:data?.message || "수정에 실패했습니다"});
     }
   } 
 
   /* 텍스트 소개 컨텐츠 수정 */
   const updateContent = (content) => {
+    console.log('[updateContent] 새로운 content:', content);
     setConfig(prev => {
       const newConfig = {
         ...prev,
         introduction: {
-          content: content,
-          images: prev?.introduction?.images || [],
-          logo: prev?.introduction?.logo || null
+          ...prev?.introduction,
+          content: content
         }
       };
+      console.log('[updateContent] 업데이트된 config:', newConfig);
       return newConfig;
     });
   }
@@ -165,11 +204,16 @@ export const HospitalIntroManage = () => {
       // 기존 이미지인지 확인 (file_id가 있으면 기존 이미지)
       if (image.file_id) {
         // 기존 이미지는 그대로 유지
+        const existingImage = {
+          ...image,
+          url: image.url || image.image_url, // url 필드 보장
+          image_url: image.image_url || image.url // image_url 필드 보장
+        };
         setConfig(prevConfig => ({
           ...prevConfig,
           introduction: {
             ...prevConfig?.introduction,
-            logo: image
+            logo: existingImage
           }
         }));
         return;
@@ -194,30 +238,59 @@ export const HospitalIntroManage = () => {
       const fileId = await updateImage(imageData, imageName, 'hospital/logo', setError);
       
       if (fileId) {
-        setConfig(prevConfig => ({
-          ...prevConfig,
-          introduction: {
-            ...prevConfig?.introduction,
-            logo: {
-              file_id: fileId,
-              url: image.url || imageData, // url 속성 추가
-              filename: imageName,
-              size: image.size || 0,
-              type: image.type || '',
-              name: imageName // ImageUpload가 기대하는 name 속성
+        const newLogo = {
+          file_id: fileId,
+          url: image.url || imageData, // url 속성 추가
+          image_url: image.url || imageData, // image_url도 추가
+          filename: imageName,
+          size: image.size || 0,
+          type: image.type || '',
+          name: imageName // ImageUpload가 기대하는 name 속성
+        };
+        
+        setConfig(prevConfig => {
+          const newConfig = {
+            ...prevConfig,
+            introduction: {
+              ...prevConfig?.introduction,
+              logo: newLogo
             }
-          }
-        }));
+          };
+          
+          // 로고 변경 후 자동 저장
+          const body = {
+            hospitalId: selectHospital?.id,
+            introductionImageIds: prevConfig?.introduction?.images?.map(img => img.file_id) || [],
+            introductionText: prevConfig?.introduction?.content || "",
+            logoFileId: fileId
+          };
+          updateHospitalConfig({url:`/v1/member/profile`,body:body});
+          
+          return newConfig;
+        });
       }
     } else {
       // 이미지가 삭제된 경우 (빈 배열)
-      setConfig(prevConfig => ({
-        ...prevConfig,
-        introduction: {
-          ...prevConfig?.introduction,
-          logo: null
-        }
-      }));
+      setConfig(prevConfig => {
+        const newConfig = {
+          ...prevConfig,
+          introduction: {
+            ...prevConfig?.introduction,
+            logo: null
+          }
+        };
+        
+        // 로고 삭제 후 자동 저장
+        const body = {
+          hospitalId: selectHospital?.id,
+          introductionImageIds: prevConfig?.introduction?.images?.map(img => img.file_id) || [],
+          introductionText: prevConfig?.introduction?.content || "",
+          logoFileId: null
+        };
+        updateHospitalConfig({url:`/v1/member/profile`,body:body});
+        
+        return newConfig;
+      });
     }
   }
 
@@ -227,8 +300,12 @@ export const HospitalIntroManage = () => {
       const processedImages = await Promise.all(images.map(async (image, index) => {
         // 기존 이미지인지 확인 (file_id가 있으면 기존 이미지)
         if (image.file_id) {
-          // 기존 이미지는 그대로 반환
-          return image;
+          // 기존 이미지는 url 필드를 보장하고 반환
+          return {
+            ...image,
+            url: image.url || image.image_url,
+            image_url: image.image_url || image.url
+          };
         }
         
         // 새로운 파일인 경우에만 업로드
@@ -264,22 +341,48 @@ export const HospitalIntroManage = () => {
 
       const validImages = processedImages.filter(img => img !== null);
       
-      setConfig(prevConfig => ({
-        ...prevConfig,
-        introduction: {
-          ...prevConfig?.introduction,
-          images: validImages
-        }
-      }));
+      setConfig(prevConfig => {
+        const newConfig = {
+          ...prevConfig,
+          introduction: {
+            ...prevConfig?.introduction,
+            images: validImages
+          }
+        };
+        
+        // 소개 이미지 변경 후 자동 저장
+        const body = {
+          hospitalId: selectHospital?.id,
+          introductionImageIds: validImages.map(img => img.file_id),
+          introductionText: prevConfig?.introduction?.content || "",
+          logoFileId: prevConfig?.introduction?.logo?.file_id || null
+        };
+        updateHospitalConfig({url:`/v1/member/profile`,body:body});
+        
+        return newConfig;
+      });
     } else {
       // 이미지가 모두 삭제된 경우 (빈 배열)
-      setConfig(prevConfig => ({
-        ...prevConfig,
-        introduction: {
-          ...prevConfig?.introduction,
-          images: []
-        }
-      }));
+      setConfig(prevConfig => {
+        const newConfig = {
+          ...prevConfig,
+          introduction: {
+            ...prevConfig?.introduction,
+            images: []
+          }
+        };
+        
+        // 소개 이미지 모두 삭제 후 자동 저장
+        const body = {
+          hospitalId: selectHospital?.id,
+          introductionImageIds: [],
+          introductionText: prevConfig?.introduction?.content || "",
+          logoFileId: prevConfig?.introduction?.logo?.file_id || null
+        };
+        updateHospitalConfig({url:`/v1/member/profile`,body:body});
+        
+        return newConfig;
+      });
     }
   }
   
@@ -363,13 +466,23 @@ export const HospitalIntroManage = () => {
 
   /* 기본 소개 섹션 저장 */
   const saveBasicInfo = () => {
+    console.log('saveBasicInfo 함수 호출됨');
+    console.log('selectHospital:', selectHospital);
+    console.log('config.introduction:', config?.introduction);
+    
     const body = {
       hospitalId: selectHospital?.id,
       introductionImageIds: config?.introduction?.images?.map(img => img.file_id) || [],
       introductionText: config?.introduction?.content || "",
       logoFileId: config?.introduction?.logo?.file_id || null
     };
+    
+    console.log('저장할 body 데이터:', body);
+    console.log('updateHospitalConfig 호출 직전');
+    
     updateHospitalConfig({url:`/v1/member/profile`,body:body});
+    
+    console.log('updateHospitalConfig 호출 완료');
   };
 
   return (
@@ -382,9 +495,9 @@ export const HospitalIntroManage = () => {
         <CardBody className="hospital-intro-body">
           <div className="intro-overview">
             <div className="overview-content">
-              <h3 className="overview-title">병원 소개 페이지 관리</h3>
+          
               <p className="overview-description">
-                환자들에게 보여질 병원 소개 페이지의 모든 콘텐츠를 관리할 수 있습니다. 
+                홈덴 앱에서 단골치과 소개페이지에 보여지는 병원정보를 등록해주세요. 환자들에게 보여질 병원 소개 페이지의 모든 콘텐츠를 관리할 수 있습니다. 
                 전문적이고 신뢰감을 주는 내용으로 병원의 브랜드 가치를 높여보세요.
               </p>
             </div>
@@ -442,7 +555,7 @@ export const HospitalIntroManage = () => {
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{marginRight: '8px'}}>
                       <path d="M19 21H5C3.89 21 3 20.1 3 19V5C3 3.9 3.89 3 5 3H16L21 8V19C21 20.1 20.1 21 19 21ZM17 21V12H7V21H17ZM17 10V7H5V19H5V10H17Z" fill="currentColor"/>
                     </svg>
-                    기본 소개 저장
+                    소개 내용 저장
                   </Button>
                 </div>
               </div>

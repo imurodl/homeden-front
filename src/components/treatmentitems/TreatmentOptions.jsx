@@ -104,7 +104,17 @@ export const TreatmentOptions = (props) => {
       setMsg({visible: true,title:"항목 추가",msg:"항목 이름을 입력해주세요."});
       return;
     }
-    insertOption({url:`/v1/admin/checkup-report3/treatment-option`,body:data});
+    
+    const body = {
+      item_code: data?.item_code,
+      name: data?.name,
+      price: data?.price,
+      image_info: data?.image_info,
+      info: data?.info,
+      video_info: data?.video_info,
+    };
+    
+    insertOption({url:`/v1/admin/checkup-report3/treatment-option`,body:body});
   }
 
   // 항목 삭제 (api 호출)
@@ -130,7 +140,6 @@ export const TreatmentOptions = (props) => {
     } else {
       const body = {
         hospital_id: selectHospitalId, 
-        item_code: data?.item_code, 
         name: data?.name,
         option_code: data?.code,
         price: data?.price,

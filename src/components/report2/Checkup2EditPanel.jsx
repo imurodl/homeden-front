@@ -48,8 +48,8 @@ export const Checkup2EditPanel = (props) => {
   const queryClient = useQueryClient();
   const [msg, setMsg] = React.useState({ visible: false }); //에러 메시지 다이얼로그 상태
   const [windowSize, setWindowSize] = React.useState({
-    width: window.innerWidth * 0.8,
-    height: window.innerHeight * 0.9,
+    width: Math.min(1400, window.innerWidth * 0.95),
+    height: Math.min(900, window.innerHeight * 0.95),
   });
   const [imageList, setImageList] = React.useState([]); //환자 첨부 이미지
   const [additionalImageList, setAdditionalImageList] = React.useState([]); //추가 이미지
@@ -172,17 +172,19 @@ export const Checkup2EditPanel = (props) => {
     if (data?.success) {
       setMsg({
         visible: true,
-        title: "검진 수정",
-        msg: "검진 수정에 성공했습니다",
+        title: "답변 저장",
+        msg: reportData?.status === 0 ? "답변이 완료되었습니다" : "답변이 수정되었습니다",
         isSuccess: true,
       });
       queryClient.invalidateQueries({ queryKey: [`Checkup2ReportList`] }); //요청 리스트 무효화하고 다시 조회
       queryClient.invalidateQueries({ queryKey: [`getCheckup2ReportDetail`] }); //요청 리스트 무효화하고 다시 조회
 
-      //setData({visible:false, data:null});//모달 닫기
+      // 저장 성공 시 모달 닫기
+      setTimeout(() => {
+        setData({visible:false, data:null});
+      }, 1000);
     } else {
-      setMsg({ visible: true, title: "항목 수정", msg: data?.message });
-      //setData({visible:false, data:null});//모달 닫기
+      setMsg({ visible: true, title: "답변 저장 실패", msg: data?.message });
     }
   };
 
@@ -459,10 +461,10 @@ export const Checkup2EditPanel = (props) => {
           width={windowSize.width}
           height={windowSize.height}
           resizable={true}
-          initialTop={(window.innerHeight - windowSize.height) / 2}
+          initialTop={Math.max(50, (window.innerHeight - windowSize.height) / 2 + window.scrollY)}
           initialLeft={(window.innerWidth - windowSize.width) / 2}
-          minWidth={320}
-          minHeight={500}
+          minWidth={800}
+          minHeight={600}
           onResize={(e) => {
             setWindowSize({
               width: e.target.width,
@@ -682,7 +684,7 @@ export const Checkup2EditPanel = (props) => {
                     fillMode="solid"
                     onClick={saveAnswer}
                   >
-                    저장
+                    {reportData?.status === 0 ? '답변완료' : '저장'}
                   </Button>
                   <Button
                     type="button"

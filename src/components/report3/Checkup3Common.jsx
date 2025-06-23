@@ -645,6 +645,15 @@ export const TopBottomAreaImage = (props) => {
 	const getAreaStyle = (part) => {
 		const item = datas.find(item => item.part === part);
 		const isSelected = item && item.select !== 0; // select가 0이 아니면 선택된 것으로 간주
+		const hasInsurance = item && item.option_name && !item.option_name.includes('비보험') && item.option_name.includes('보험');
+		
+		// 배경색 결정: 보험 옵션이면 노란색, 일반이면 파란색
+		let backgroundColor = 'transparent';
+		if (isSelected) {
+			backgroundColor = hasInsurance 
+				? 'rgba(255, 235, 59, 0.6)'  // 노란색 (보험)
+				: 'rgba(230, 240, 255, 0.5)'; // 파란색 (일반)
+		}
 		
 		return {
 			flex: 1,
@@ -654,7 +663,7 @@ export const TopBottomAreaImage = (props) => {
 			fontSize: isSelected ? '16px' : '14px',
 			fontWeight: isSelected ? '700' : '500',
 			color: getTextColor(part),
-			backgroundColor: isSelected ? 'rgba(230, 240, 255, 0.5)' : 'transparent',
+			backgroundColor: backgroundColor,
 			textShadow: isSelected ? '0 0 1px rgba(0, 102, 204, 0.3)' : 'none',
 		};
 	};
@@ -719,6 +728,15 @@ export const TotalAreaImage = (props) => {
 	const getAreaStyle = (part) => {
 		const item = datas.find(item => item.part === part);
 		const isSelected = item && item.select !== 0; // select가 0이 아니면 선택된 것으로 간주
+		const hasInsurance = item && item.option_name && !item.option_name.includes('비보험') && item.option_name.includes('보험');
+		
+		// 배경색 결정: 보험 옵션이면 노란색, 일반이면 파란색
+		let backgroundColor = 'transparent';
+		if (isSelected) {
+			backgroundColor = hasInsurance 
+				? 'rgba(255, 235, 59, 0.6)'  // 노란색 (보험)
+				: 'rgba(230, 240, 255, 0.5)'; // 파란색 (일반)
+		}
 		
 		return {
 			flex: 1,
@@ -728,7 +746,7 @@ export const TotalAreaImage = (props) => {
 			fontSize: isSelected ? '18px' : '16px',
 			fontWeight: isSelected ? '700' : '500',
 			color: getTextColor(part),
-			backgroundColor: isSelected ? 'rgba(230, 240, 255, 0.5)' : 'transparent',
+			backgroundColor: backgroundColor,
 			textShadow: isSelected ? '0 0 1px rgba(0, 102, 204, 0.3)' : 'none',
 		};
 	};
@@ -789,33 +807,34 @@ export const ToothImage = (props) => {
 			const partNum = Number(item.part);
 			const position = Number(String(partNum).charAt(1)) - 1;
 			
-			// select 상태 저장
-			selectStatus[partNum] = item.select;
+			// select 상태와 보험 여부 저장
+			const hasInsurance = item.option_name && !item.option_name.includes('비보험') && item.option_name.includes('보험');
+			selectStatus[partNum] = { select: item.select, hasInsurance: hasInsurance };
 			
 			// 유치 번호 변환 (50~80번대)
 			if (partNum >= 51 && partNum <= 55) {
 				// 상단 우측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['1'][12 - position] = { name: toothLetter, select: item.select };
+				groups['1'][12 - position] = { name: toothLetter, select: item.select, hasInsurance: hasInsurance };
 			} else if (partNum >= 61 && partNum <= 65) {
 				// 상단 좌측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['2'][12 - position] = { name: toothLetter, select: item.select };
+				groups['2'][12 - position] = { name: toothLetter, select: item.select, hasInsurance: hasInsurance };
 			} else if (partNum >= 71 && partNum <= 75) {
 				// 하단 좌측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['3'][12 - position] = { name: toothLetter, select: item.select };
+				groups['3'][12 - position] = { name: toothLetter, select: item.select, hasInsurance: hasInsurance };
 			} else if (partNum >= 81 && partNum <= 85) {
 				// 하단 우측 유치 (중앙에서 바깥쪽으로)
 				const toothLetter = String.fromCharCode(97 + position);
-				groups['4'][12 - position] = { name: toothLetter, select: item.select };
+				groups['4'][12 - position] = { name: toothLetter, select: item.select, hasInsurance: hasInsurance };
 			} else {
 				const group = String(partNum).charAt(0);
 				if (group >= '1' && group <= '4') {
 					const toothInfo = tooth_item.find(t => t.number === partNum);
 					if (toothInfo) {
 						// 성인치도 중앙에서 바깥쪽으로 표시되도록 수정
-						groups[group][12 - position] = { name: toothInfo.name, select: item.select };
+						groups[group][12 - position] = { name: toothInfo.name, select: item.select, hasInsurance: hasInsurance };
 					}
 				}
 			}
@@ -844,6 +863,15 @@ export const ToothImage = (props) => {
 		}
 
 		const isSelected = tooth.select !== 0; // select가 0이 아니면 선택된 것으로 간주
+		const hasInsurance = tooth.hasInsurance;
+
+		// 배경색 결정: 보험 옵션이면 노란색, 일반이면 파란색
+		let backgroundColor = 'transparent';
+		if (isSelected) {
+			backgroundColor = hasInsurance 
+				? 'rgba(255, 235, 59, 0.6)'  // 노란색 (보험)
+				: 'rgba(230, 240, 255, 0.5)'; // 파란색 (일반)
+		}
 
 		return {
 			flex: 1,
@@ -854,7 +882,7 @@ export const ToothImage = (props) => {
 			fontWeight: isSelected ? '700' : '400',
 			color: getTextColor(tooth.select),
 			textShadow: isSelected ? '0 0 1px rgba(0, 102, 204, 0.3)' : 'none',
-			backgroundColor: isSelected ? 'rgba(230, 240, 255, 0.5)' : 'transparent',
+			backgroundColor: backgroundColor,
 			borderRadius: '4px',
 			padding: '2px'
 		};

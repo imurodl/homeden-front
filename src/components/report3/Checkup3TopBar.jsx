@@ -482,7 +482,11 @@ export const Checkup3TopBar = (props) => {
     ) {
       /* 상담 데이터 추가(빈항목) */
       const body = {
-        agree_contract: 0,
+        // ⚠️ 중요: agree_contract 필드는 절대 추가하지 마세요! ⚠️
+        // agree_contract는 환자 앱에서만 업데이트되는 읽기 전용 필드입니다.
+        // 병원 웹에서 이 필드를 전송하면 백엔드에서 "Unrecognized field" 에러가 발생합니다.
+        // ❌ 절대 추가하면 안 됨: agree_contract: 0 또는 agree_contract: checkup3Data?.agree_contract
+        
         consultant_memo: "",
         contractual_precautions: "",
         documents: null,
@@ -1351,29 +1355,35 @@ export const Checkup3TopBar = (props) => {
               <span className="report-id">ID:{reportData?.id}</span>
               {renderStatusBadge()}
               <div className="meta-info">
-                <div className="checkup-date">
+                <div className="meta-item checkup-date">
                   <span className="meta-label">검진일</span>
                   <span className="meta-value">
                     {getFormatDate(reportData?.checkup_date, "yyyy.MM.dd")}
                   </span>
                 </div>
-                <div className="staff-person">
+                <div className="meta-item staff-person">
                   <div className="custom-avatar dentist">
                     <img
                       src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/dentist_avatar.svg`}
                       alt="담당의사"
                     />
                   </div>
-                  <span>{reportData?.dentist_name ?? ""}</span>
+                  <div className="staff-info">
+                    <span className="staff-label">담당의사</span>
+                    <span className="staff-name">{reportData?.dentist_name ?? ""}</span>
+                  </div>
                 </div>
-                <div className="staff-person">
+                <div className="meta-item staff-person">
                   <div className="custom-avatar consultant">
                     <img
                       src={`${process.env.PUBLIC_URL}/front_resource/svg-icons/staff_avatar.svg`}
                       alt="상담자"
                     />
                   </div>
-                  <span>{reportData?.consultant_name ?? ""}</span>
+                  <div className="staff-info">
+                    <span className="staff-label">상담자</span>
+                    <span className="staff-name">{reportData?.consultant_name ?? ""}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1537,21 +1547,6 @@ export const Checkup3TopBar = (props) => {
 
               {step === "consultant" && reportData?.consultant_status === 2 && (
                 <div className="status-selectors">
-                  <Button
-                    className={`action-button save-button ${
-                      hasMissingToothSelection ? "disabled-button" : ""
-                    }`}
-                    icon={saveIcon}
-                    onClick={() => handleSave(false)}
-                    title={
-                      hasMissingToothSelection
-                        ? "치료부위 설정을 완료해주세요"
-                        : ""
-                    }
-                  >
-                    저장
-                  </Button>
-
                   <div className="status-selector" data-label="치료상태">
                     <span className="selector-label" title="치료상태">
                       치료상태
@@ -1593,6 +1588,21 @@ export const Checkup3TopBar = (props) => {
                   >
                     계약서 전송
                   </Button>
+
+                  <Button
+                    className={`action-button save-button ${
+                      hasMissingToothSelection ? "disabled-button" : ""
+                    }`}
+                    icon={saveIcon}
+                    onClick={() => handleSave(false)}
+                    title={
+                      hasMissingToothSelection
+                        ? "치료부위 설정을 완료해주세요"
+                        : ""
+                    }
+                  >
+                    저장
+                  </Button>
                 </div>
               )}
             </div>
@@ -1601,23 +1611,29 @@ export const Checkup3TopBar = (props) => {
       </AppBar>
 
       <style>{`
+        /* Modern TopBar Styles */
         .topbar {
-          background-color: #ffffff;
-          border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-          box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+          background: linear-gradient(to bottom, #ffffff, #fafbfc);
+          border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
           padding: 0;
           height: auto;
+          backdrop-filter: blur(10px);
+          position: relative;
+          z-index: 100;
         }
         
         .topbar-inner {
           display: flex;
           width: 100%;
-          padding: 8px 16px;
+          padding: 12px 24px;
           justify-content: space-between;
           align-items: center;
+          max-width: 1920px;
+          margin: 0 auto;
         }
         
-        /* 왼쪽 섹션 */
+        /* 왼쪽 섹션 - Modern Layout */
         .topbar-left {
           display: flex;
           align-items: center;
@@ -1627,121 +1643,225 @@ export const Checkup3TopBar = (props) => {
         .patient-info {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 16px;
           flex-wrap: wrap;
         }
         
         .patient-name {
-          font-size: 22px;
-          font-weight: 700;
-          color: #2d3748;
-          margin-right: 5px;
+          font-size: 24px;
+          font-weight: 800;
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          letter-spacing: -0.5px;
+          line-height: 1.2;
         }
         
         .patient-birth {
-          font-size: 17px;
-          color: #4a5568;
+          font-size: 16px;
+          color: #64748b;
           font-weight: 500;
-          padding-left: 3px;
+          padding: 4px 12px;
+          background: rgba(100, 116, 139, 0.08);
+          border-radius: 20px;
+          letter-spacing: -0.2px;
         }
         
         .patient-chart-number {
-          font-size: 14px;
-          color: #718096;
+          font-size: 13px;
+          color: #94a3b8;
+          font-weight: 600;
+          letter-spacing: 0.5px;
         }
         
         .questionnaire-button {
-          margin-left: 10px;
-          padding: 4px 12px;
+          position: relative;
+          padding: 6px 16px;
           font-size: 14px;
-          font-weight: 500;
-          color: #2b6cb0;
-          background-color: #ebf8ff;
-          border: 1px solid #bee3f8;
-          border-radius: 4px;
+          font-weight: 700;
+          color: #1e40af;
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+          border: 1px solid rgba(37, 99, 235, 0.3);
+          border-radius: 10px;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+          color: white;
+          box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
+        }
+        
+        .questionnaire-button::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255, 255, 255, 0.2);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
         }
         
         .questionnaire-button:hover {
-          background-color: #e6f6ff;
-          border-color: #90cdf4;
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+          border-color: rgba(29, 78, 216, 0.4);
+          transform: translateY(-1px);
+          box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+        }
+        
+        .questionnaire-button:hover::before {
+          width: 300px;
+          height: 300px;
+        }
+        
+        .questionnaire-button:active {
+          transform: translateY(0);
+          box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
         }
         
         .report-id {
-          font-size: 14px;
-          font-weight: 600;
-          color: #718096;
-          background-color: #f7fafc;
-          padding: 2px 6px;
-          border-radius: 4px;
-          border: 1px solid #e2e8f0;
+          font-size: 12px;
+          font-weight: 700;
+          color: #94a3b8;
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          padding: 4px 10px;
+          border-radius: 8px;
+          border: 1px solid rgba(148, 163, 184, 0.2);
+          letter-spacing: 0.5px;
         }
         
         .meta-info {
           display: flex;
           align-items: center;
-          gap: 16px;
-          margin-left: 16px;
-          border-left: 1px solid rgba(226, 232, 240, 0.6);
-          padding-left: 16px;
+          gap: 20px;
+          margin-left: 24px;
+          padding-left: 24px;
+          position: relative;
+          flex-wrap: nowrap;
+          white-space: nowrap;
+        }
+        
+        .meta-info::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 1px;
+          height: 32px;
+          background: linear-gradient(to bottom, transparent, #e2e8f0, transparent);
+        }
+        
+        .meta-item {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
         }
         
         .checkup-date {
           display: flex;
-          align-items: center;
-          gap: 6px;
+          flex-direction: column;
+          gap: 2px;
         }
         
         .meta-label {
-          font-size: 14px;
-          color: #718096;
+          font-size: 11px;
+          color: #94a3b8;
+          font-weight: 600;
+          letter-spacing: 0.3px;
+          text-transform: uppercase;
         }
         
         .meta-value {
-          font-size: 15px;
-          font-weight: 600;
-          color: #2d3748;
+          font-size: 14px;
+          font-weight: 700;
+          color: #1e293b;
+          letter-spacing: -0.2px;
         }
         
         .staff-person {
           display: flex;
           align-items: center;
           gap: 8px;
-          font-size: 16px;
-          font-weight: 500;
-          color: #4a5568;
+          padding: 4px 8px;
+          border-radius: 10px;
+          transition: all 0.2s ease;
+        }
+        
+        .staff-person:hover {
+          background: rgba(0, 0, 0, 0.02);
+        }
+        
+        .staff-info {
+          display: flex;
+          flex-direction: column;
+          gap: 1px;
+        }
+        
+        .staff-label {
+          font-size: 11px;
+          color: #94a3b8;
+          font-weight: 600;
+          letter-spacing: 0.3px;
+          text-transform: uppercase;
+        }
+        
+        .staff-name {
+          font-size: 14px;
+          font-weight: 700;
+          color: #1e293b;
+          letter-spacing: -0.2px;
+          white-space: nowrap;
         }
         
         .custom-avatar {
-          width: 30px;
-          height: 30px;
-          border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          border-radius: 12px;
           overflow: hidden;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 3px;
-          border: 1px solid rgba(226, 232, 240, 0.6);
+          padding: 4px;
+          position: relative;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          transition: all 0.3s ease;
+        }
+        
+        .custom-avatar::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: 12px;
+          background: linear-gradient(135deg, transparent 30%, rgba(255, 255, 255, 0.3));
+          pointer-events: none;
         }
         
         .custom-avatar img {
           width: 100%;
           height: 100%;
           object-fit: contain;
+          position: relative;
+          z-index: 1;
         }
         
         .custom-avatar.dentist {
-          background-color: rgba(235, 244, 255, 0.8);
-          border-color: rgba(180, 209, 255, 0.6);
+          background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+          border: 2px solid rgba(59, 130, 246, 0.2);
         }
         
         .custom-avatar.consultant {
-          background-color: rgba(250, 240, 255, 0.8);
-          border-color: rgba(225, 200, 255, 0.6);
+          background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+          border: 2px solid rgba(147, 51, 234, 0.2);
         }
         
-        /* 오른쪽 섹션 */
+        .staff-person:hover .custom-avatar {
+          transform: scale(1.05);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 오른쪽 섹션 - Modern Actions */
         .topbar-right {
           flex: 1;
           display: flex;
@@ -1752,62 +1872,89 @@ export const Checkup3TopBar = (props) => {
         .action-buttons {
           display: flex;
           justify-content: flex-end;
-          gap: 8px;
+          gap: 12px;
           align-items: center;
         }
         
         .action-button {
-          padding: 6px 14px;
-          border-radius: 6px;
-          font-size: 14px;
-          font-weight: 500;
-          transition: all 0.2s ease;
-          background-color: #f7fafc;
-          color: #2d3748;
-          border: 1px solid rgba(226, 232, 240, 0.6);
+          position: relative;
+          padding: 8px 20px !important;
+          border-radius: 10px;
+          font-size: 14px !important;
+          font-weight: 600;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          border: none;
           display: flex;
           align-items: center;
-          gap: 4px;
-          min-height: 32px;
+          gap: 6px;
+          min-height: 40px;
+          overflow: hidden;
+          letter-spacing: -0.2px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+          width: auto !important; /* 너비 자동 조정 */
+          min-width: fit-content !important; /* 최소 너비를 콘텐츠에 맞춤 */
+        }
+        
+        .action-button::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255, 255, 255, 0.2);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
         }
         
         .action-button:hover {
-          background-color: #edf2f7;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
         }
         
+        .action-button:hover::before {
+          width: 300px;
+          height: 300px;
+        }
+        
+        .action-button:active {
+          transform: translateY(0);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Button Variants */
         .save-button {
-          background-color: #ebf8ff;
-          border-color: #bee3f8;
-          color: #2b6cb0;
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+          color: white;
         }
         
         .save-button:hover {
-          background-color: #e6f6ff;
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         }
         
         .next-button, .complete-button {
-          background-color: #f0fff4;
-          border-color: #c6f6d5;
-          color: #276749;
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          color: white;
         }
         
         .next-button:hover, .complete-button:hover {
-          background-color: #e6ffea;
+          background: linear-gradient(135deg, #059669 0%, #047857 100%);
         }
         
         .contract-button {
-          background-color: #fff5f5;
-          border-color: #fed7d7;
-          color: #c53030;
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+          color: white;
         }
         
         .contract-button:hover {
-          background-color: #ffeaea;
+          background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
         }
         
+        /* Status Selectors - Modern Design */
         .status-selectors {
           display: flex;
-          gap: 12px;
+          gap: 16px;
           align-items: center;
           flex-wrap: nowrap;
         }
@@ -1815,59 +1962,147 @@ export const Checkup3TopBar = (props) => {
         .status-selector {
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: 8px;
           white-space: nowrap;
           min-width: 0;
+          padding: 6px 12px;
+          background: rgba(0, 0, 0, 0.02);
+          border-radius: 10px;
+          transition: all 0.2s ease;
+        }
+        
+        .status-selector:hover {
+          background: rgba(0, 0, 0, 0.04);
         }
         
         .selector-label {
-          font-size: 14px;
-          color: #718096;
+          font-size: 13px;
+          color: #64748b;
           white-space: nowrap;
           flex-shrink: 0;
+          font-weight: 600;
+          letter-spacing: 0.2px;
         }
         
         .selector-dropdown {
-          width: 120px;
+          width: 130px;
           font-size: 14px;
-          border-radius: 6px;
+          border-radius: 8px;
+          border: 2px solid rgba(203, 213, 225, 0.5);
+          background: white;
+          font-weight: 600;
+          padding: 6px 12px;
+          transition: all 0.2s ease;
         }
         
-        /* 반응형 디자인 */
+        .selector-dropdown:hover {
+          border-color: rgba(59, 130, 246, 0.3);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        
+        .selector-dropdown:focus {
+          outline: none;
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Modern Badge Styles */
+        .k-badge {
+          padding: 4px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.3px;
+          text-transform: uppercase;
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+          transition: all 0.2s ease;
+        }
+        
+        .k-badge:hover {
+          transform: scale(1.05);
+        }
+        
+        /* Animations */
+        @keyframes ripple {
+          0% {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(4);
+            opacity: 0;
+          }
+        }
+        
+        @keyframes slideInFromTop {
+          from {
+            transform: translateY(-10px);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
+        }
+        
+        .topbar {
+          animation: slideInFromTop 0.3s ease;
+        }
+        
+        /* Kendo Button 기본 스타일 오버라이드 - 버튼 너비 자동 조정 */
+        .action-button.k-button {
+          width: auto !important;
+          min-width: fit-content !important;
+          max-width: none !important;
+        }
+        
+        .action-button .k-button-text {
+          white-space: nowrap;
+        }
+        
+        /* 반응형 디자인 - Modern Approach */
         @media (max-width: 1280px) {
+          .topbar-inner {
+            padding: 10px 20px;
+          }
+          
           .meta-info {
-            margin-left: 0;
-            border-left: none;
-            padding-left: 0;
-            margin-top: 8px;
-            width: 100%;
+            margin-left: 20px;
+            padding-left: 20px;
+            gap: 16px;
           }
           
           .selector-dropdown {
-            width: 110px;
+            width: 120px;
           }
         }
         
         @media (max-width: 1080px) {
           .status-selectors {
-            gap: 8px;
+            gap: 12px;
           }
           
           .selector-dropdown {
-            width: 100px;
+            width: 110px;
           }
           
           .action-button {
-            padding: 6px 10px;
+            padding: 7px 16px;
             font-size: 13px;
+            min-height: 36px;
           }
         }
         
         @media (max-width: 992px) {
           .topbar-inner {
             flex-direction: column;
-            align-items: flex-start;
-            gap: 12px;
+            align-items: stretch;
+            gap: 16px;
+            padding: 16px;
+          }
+          
+          .topbar-left {
+            width: 100%;
           }
           
           .topbar-right {
@@ -1876,10 +2111,28 @@ export const Checkup3TopBar = (props) => {
           
           .patient-info {
             flex-wrap: wrap;
+            gap: 12px;
+          }
+          
+          .meta-info {
+            margin-top: 12px;
+            margin-left: 0;
+            padding-left: 0;
+            border-left: none;
+            width: 100%;
+            padding-top: 12px;
+            border-top: 1px solid rgba(226, 232, 240, 0.3);
+          }
+          
+          .meta-info::before {
+            display: none;
           }
           
           .action-buttons {
             width: 100%;
+            justify-content: flex-start;
+            overflow-x: auto;
+            padding-bottom: 4px;
           }
           
           .status-selectors {
@@ -1889,84 +2142,81 @@ export const Checkup3TopBar = (props) => {
           }
           
           .status-selector {
-            flex-basis: auto;
-            flex-shrink: 0;
-          }
-          
-          .selector-dropdown {
-            width: 110px;
+            flex: 1;
+            min-width: 160px;
+            padding: 4px 8px;
           }
         }
         
         @media (max-width: 768px) {
+          .topbar {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+          }
+          
+          .patient-name {
+            font-size: 20px;
+          }
+          
+          .patient-birth {
+            font-size: 14px;
+            padding: 3px 10px;
+          }
+          
           .meta-info {
-            flex-direction: row;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: nowrap;
+            gap: 16px;
+            padding-top: 8px;
             overflow-x: auto;
-            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+          }
+          
+          .meta-info::-webkit-scrollbar {
+            display: none;
+          }
+          
+          .meta-item {
+            flex-shrink: 0;
           }
           
           .staff-person {
-            flex-shrink: 0;
-            font-size: 14px;
+            padding: 2px 6px;
           }
           
-          .checkup-date {
-            flex-shrink: 0;
+          .custom-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
           }
           
+          .staff-label,
           .meta-label {
-            font-size: 12px;
+            font-size: 10px;
           }
           
+          .staff-name,
           .meta-value {
             font-size: 13px;
           }
           
-          .custom-avatar {
-            width: 24px;
-            height: 24px;
-          }
-          
-          .action-buttons {
-            flex-wrap: nowrap;
-            gap: 8px;
-            overflow-x: auto;
-          }
-          
           .action-button {
             flex-shrink: 0;
-            padding: 6px 10px;
+            padding: 6px 14px;
             font-size: 13px;
+            min-height: 34px;
             white-space: nowrap;
-          }
-          
-          .status-selector {
-            flex-basis: auto;
-            min-width: 0;
-          }
-          
-          .selector-label {
-            width: 60px;
-            font-size: 13px;
           }
           
           .selector-dropdown {
             width: 100px;
-            min-width: 0;
-          }
-          
-          .contract-button {
-            margin-top: 4px;
-            width: 100%;
+            font-size: 13px;
+            padding: 4px 8px;
           }
         }
         
         @media (max-width: 576px) {
           .topbar-inner {
-            padding: 8px;
+            padding: 12px;
           }
           
           .patient-info {
@@ -1978,110 +2228,133 @@ export const Checkup3TopBar = (props) => {
           }
           
           .patient-birth {
-            font-size: 14px;
+            font-size: 13px;
+            padding: 2px 8px;
           }
           
           .questionnaire-button {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+          }
+          
+          .report-id {
+            font-size: 11px;
             padding: 3px 8px;
-            font-size: 12px;
-            margin-left: 6px;
           }
           
           .meta-info {
-            gap: 10px;
-            margin-left: 12px;
-            padding-left: 12px;
-          }
-          
-          .staff-person {
-            font-size: 13px;
-            gap: 6px;
-          }
-          
-          .custom-avatar {
-            width: 20px;
-            height: 20px;
-          }
-          
-          .action-button {
-            padding: 5px 8px;
-            font-size: 12px;
-            min-height: 28px;
-          }
-          
-          .status-selectors {
-            flex-direction: row;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-          }
-          
-          .status-selector {
-            flex-grow: 1;
-            min-width: 0;
-            max-width: calc(50% - 4px);
-          }
-          
-          .selector-label {
-            width: auto;
-            font-size: 12px;
-          }
-          
-          .selector-dropdown {
-            flex-grow: 1;
-            width: auto;
-            font-size: 13px;
-          }
-          
-          .contract-button {
-            width: 100%;
-            margin-top: 4px;
+            gap: 12px;
             margin-left: 0;
-          }
-        }
-        
-        @media (max-width: 480px) {
-          .patient-name {
-            font-size: 16px;
-          }
-          
-          .patient-birth {
-            font-size: 13px;
+            padding-left: 0;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(226, 232, 240, 0.3);
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
           }
           
-          .questionnaire-button {
-            padding: 2px 6px;
-            font-size: 11px;
-          }
-          
-          .meta-info {
-            gap: 8px;
-            margin-left: 8px;
-            padding-left: 8px;
+          .meta-info::before {
+            display: none;
           }
           
           .staff-person {
-            font-size: 12px;
-            gap: 4px;
+            gap: 6px;
+            padding: 0;
           }
           
           .custom-avatar {
-            width: 18px;
-            height: 18px;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
           }
           
+          .staff-label,
           .meta-label {
-            font-size: 11px;
+            font-size: 9px;
           }
           
+          .staff-name,
           .meta-value {
             font-size: 12px;
           }
           
           .action-button {
+            padding: 5px 12px;
+            font-size: 12px;
+            min-height: 32px;
+            border-radius: 8px;
+          }
+          
+          .status-selectors {
+            gap: 8px;
+          }
+          
+          .status-selector {
+            flex: 1 1 calc(50% - 4px);
+            min-width: 0;
             padding: 4px 6px;
+          }
+          
+          .selector-label {
+            font-size: 12px;
+          }
+          
+          .selector-dropdown {
+            width: 100%;
+            font-size: 12px;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .topbar-inner {
+            padding: 10px;
+          }
+          
+          .patient-name {
+            font-size: 16px;
+          }
+          
+          .patient-birth {
+            font-size: 12px;
+          }
+          
+          .questionnaire-button {
+            padding: 3px 8px;
             font-size: 11px;
-            min-height: 26px;
+          }
+          
+          .meta-info {
+            gap: 10px;
+          }
+          
+          .staff-label,
+          .meta-label {
+            font-size: 9px;
+            display: block;
+          }
+          
+          .staff-name,
+          .meta-value {
+            font-size: 11px;
+          }
+          
+          .custom-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+          }
+          
+          .action-button {
+            padding: 4px 10px;
+            font-size: 11px;
+            min-height: 28px;
+            gap: 4px;
+          }
+          
+          .action-button .k-icon {
+            font-size: 14px;
           }
           
           .selector-label {
@@ -2090,73 +2363,205 @@ export const Checkup3TopBar = (props) => {
           
           .status-selector {
             position: relative;
+            padding-top: 16px;
           }
           
           .status-selector::before {
             content: attr(data-label);
             position: absolute;
-            top: -18px;
-            left: 2px;
-            font-size: 11px;
-            color: #718096;
-          }
-          
-          .selector-dropdown {
-            width: 100%;
+            top: 0;
+            left: 6px;
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+            letter-spacing: 0.3px;
           }
         }
         
-        /* 대화상자 스타일 */
+        /* Modern Dialog Styles */
+        .k-dialog {
+          border-radius: 16px;
+          overflow: hidden;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+        
+        .k-dialog-titlebar {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+          padding: 16px 20px;
+        }
+        
+        .k-dialog-title {
+          font-size: 16px;
+          font-weight: 700;
+          color: #1e293b;
+          letter-spacing: -0.2px;
+        }
+        
         .confirm-dialog-content {
-          padding: 10px;
+          padding: 24px;
           min-width: 400px;
+        }
+        
+        .confirm-dialog-content p {
+          font-size: 15px;
+          color: #475569;
+          line-height: 1.6;
+          margin: 0;
         }
         
         .confirm-dialog-actions {
           display: flex;
           justify-content: flex-end;
-          gap: 10px;
-          margin-top: 20px;
+          gap: 12px;
+          margin-top: 28px;
         }
         
         .dialog-button {
-          padding: 8px 16px;
-          border-radius: 4px;
+          position: relative;
+          padding: 10px 20px;
+          border-radius: 10px;
           font-size: 14px;
-          font-weight: 500;
+          font-weight: 600;
+          border: none;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+          letter-spacing: -0.2px;
+        }
+        
+        .dialog-button::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255, 255, 255, 0.2);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
+        }
+        
+        .dialog-button:hover::before {
+          width: 300px;
+          height: 300px;
         }
         
         .cancel-button {
-          background-color: #f7fafc;
-          border-color: #e2e8f0;
-          color: #4a5568;
+          background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+          color: #475569;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        
+        .cancel-button:hover {
+          background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
         
         .continue-button {
-          background-color: #fff5f7;
-          border-color: #fed7e2;
-          color: #b83280;
+          background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+          color: white;
+          box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+        }
+        
+        .continue-button:hover {
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
         }
         
         .save-continue-button {
-          background-color: #ebf8ff;
-          border-color: #bee3f8;
-          color: #2b6cb0;
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+          color: white;
+          box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
+        }
+        
+        .save-continue-button:hover {
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
         }
         
         .disabled-button {
-          opacity: 0.6;
+          opacity: 0.5;
           cursor: not-allowed;
-          background-color: #e2e8f0 !important;
-          border-color: #cbd5e0 !important;
-          color: #718096 !important;
+          background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%) !important;
+          color: #94a3b8 !important;
           box-shadow: none !important;
+          pointer-events: none;
         }
         
         .disabled-button:hover {
-          background-color: #e2e8f0 !important;
           transform: none !important;
-          box-shadow: none !important;
+        }
+        
+        /* Icon Animations */
+        .action-button .k-icon {
+          transition: transform 0.3s ease;
+        }
+        
+        .action-button:hover .k-icon {
+          transform: scale(1.1);
+        }
+        
+        .next-button:hover .k-icon,
+        .contract-button:hover .k-icon {
+          transform: translateX(2px);
+        }
+        
+        .save-button:hover .k-icon {
+          transform: rotate(10deg) scale(1.1);
+        }
+        
+        .complete-button:hover .k-icon {
+          transform: scale(1.2);
+        }
+        
+        /* Loading State */
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+        
+        .loading {
+          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Tooltips */
+        [title] {
+          position: relative;
+        }
+        
+        [title]:hover::after {
+          content: attr(title);
+          position: absolute;
+          bottom: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 6px 12px;
+          background: rgba(30, 41, 59, 0.95);
+          color: white;
+          font-size: 12px;
+          font-weight: 500;
+          border-radius: 6px;
+          white-space: nowrap;
+          pointer-events: none;
+          opacity: 0;
+          animation: fadeIn 0.2s ease forwards;
+          z-index: 1000;
+          margin-bottom: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        @keyframes fadeIn {
+          to {
+            opacity: 1;
+          }
         }
       `}</style>
     </>

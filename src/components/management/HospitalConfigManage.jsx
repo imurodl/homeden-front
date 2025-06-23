@@ -91,8 +91,18 @@ export const HospitalConfigManage = () => {
 
   /* 상담 전달 체크 항목 수정 */
   const updateMessage  = (data) => {
+    // 백엔드가 인식하는 필드만 추출
     const body = {
-      ...selectHospital,
+      address1: selectHospital?.address1 || "",
+      address2: selectHospital?.address2 || "",
+      email: selectHospital?.email || "",
+      facility_number: selectHospital?.facility_number || "",
+      name: selectHospital?.name || "",
+      phone_number: selectHospital?.phone_number || "",
+      registration_file_id: selectHospital?.registration_file_id || null,
+      registration_number: selectHospital?.registration_number || "",
+      type: selectHospital?.type || 0,
+      zip_code: selectHospital?.zip_code || "",
       config: 
       JSON.stringify(
         {
@@ -106,8 +116,18 @@ export const HospitalConfigManage = () => {
 
  /* 상담 전달 상용구 항목 수정 */
  const updateBoilerPlateMssage  = (data) => {
+  // 백엔드가 인식하는 필드만 추출
   const body = {
-    ...selectHospital,
+    address1: selectHospital?.address1 || "",
+    address2: selectHospital?.address2 || "",
+    email: selectHospital?.email || "",
+    facility_number: selectHospital?.facility_number || "",
+    name: selectHospital?.name || "",
+    phone_number: selectHospital?.phone_number || "",
+    registration_file_id: selectHospital?.registration_file_id || null,
+    registration_number: selectHospital?.registration_number || "",
+    type: selectHospital?.type || 0,
+    zip_code: selectHospital?.zip_code || "",
     config: 
     JSON.stringify(
       {
@@ -121,8 +141,18 @@ export const HospitalConfigManage = () => {
 
 /* 계약상 주의사항 관리 */
 const updateContractualPrecautions = (data) => {
+  // 백엔드가 인식하는 필드만 추출
   const body = {
-    ...selectHospital,
+    address1: selectHospital?.address1 || "",
+    address2: selectHospital?.address2 || "",
+    email: selectHospital?.email || "",
+    facility_number: selectHospital?.facility_number || "",
+    name: selectHospital?.name || "",
+    phone_number: selectHospital?.phone_number || "",
+    registration_file_id: selectHospital?.registration_file_id || null,
+    registration_number: selectHospital?.registration_number || "",
+    type: selectHospital?.type || 0,
+    zip_code: selectHospital?.zip_code || "",
     config: 
     JSON.stringify(
       {

@@ -171,8 +171,10 @@ const ShapeEl = React.memo((props) => {
 	/* 선택된 shape에 대한 kind 표시 설정 */
 	const getKindTextShape = () => {
 		let textHeight = shapeProps.height/5;
-		let textWidth = shapeProps.width/5;
-		const text = kind.charAt(0).toUpperCase(); //첫글자만 대문자로
+		// implant는 IM으로 표시, 나머지는 첫글자만 대문자로
+		const text = kind === 'implant' ? 'IM' : kind.charAt(0).toUpperCase();
+		// IM은 두 글자이므로 더 넓은 공간 필요
+		let textWidth = kind === 'implant' ? shapeProps.width/3 : shapeProps.width/5;
 
 		// 도형의 중앙 좌표 계산
 		let centerX, centerY;

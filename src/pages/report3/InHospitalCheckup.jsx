@@ -68,8 +68,8 @@ const STATUS_DEF = {
 }
 
 
-/* 상태 표시 Cell */
-const StatusCustomCell = props => {
+/* 상태 표시 Cell - Grid 전용 */
+const StatusCustomCellGrid = props => {
   const {dataItem} = props;
   const getBadgeStyle = (status) => {
     switch(status) {
@@ -152,8 +152,90 @@ const StatusCustomCell = props => {
   );
 };
 
-/* 상담동의 상태 표시 Cell */
-const AgreeStatusCustomCell = props => {
+/* 상태 표시 Component - 카드뷰 전용 */
+const StatusCustomCell = props => {
+  const {dataItem} = props;
+  const getBadgeStyle = (status) => {
+    switch(status) {
+      case 0: //검진신청
+        return { 
+          backgroundColor: '#e8f5e9', 
+          color: '#388e3c',
+          boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
+          border: '1px solid #c8e6c9'
+        };
+      case 1: //검진중
+        return { 
+          backgroundColor: '#ffeae5', 
+          color: '#c72600',
+          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
+          border: '1px solid #ffccbc'
+        };
+      case 2: //검진완료
+        return { 
+          backgroundColor: '#f5f5f5', 
+          color: '#5a5a5a',
+          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
+          border: '1px solid #e0e0e0'
+        };
+      case 12: //상담중
+        return { 
+          backgroundColor: '#f8e8f9', 
+          color: '#600071',
+          boxShadow: '0 2px 4px rgba(96, 0, 113, 0.15)',
+          border: '1px solid #e1bee7'
+        };
+      case 22: //상담완료
+        return { 
+          backgroundColor: '#f5f5f5', 
+          color: '#5a5a5a',
+          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
+          border: '1px solid #e0e0e0'
+        };
+      case 122: //치료중
+        return { 
+          backgroundColor: '#e3f2fd', 
+          color: '#353535',
+          boxShadow: '0 2px 4px rgba(53, 53, 53, 0.1)',
+          border: '1px solid #bbdefb'
+        };  
+      case 222: //치료완료
+        return { 
+          backgroundColor: '#e0f7fa', 
+          color: '#222730',
+          boxShadow: '0 2px 4px rgba(34, 39, 48, 0.1)',
+          border: '1px solid #b2ebf2'
+        };
+      case 322: //치료중단
+        return { 
+          backgroundColor: '#ffeae5', 
+          color: '#c72600',
+          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
+          border: '1px solid #ffccbc'
+        };
+      case 422: //환불
+        return { 
+          backgroundColor: '#b70000', 
+          color: 'white',
+          boxShadow: '0 2px 4px rgba(183, 0, 0, 0.25)',
+          border: '1px solid #8d0000'
+        };
+      default:
+        return { 
+          backgroundColor: '#e0e0e0', 
+          color: '#4f4e4f',
+          boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
+          border: '1px solid #c5c5c5'
+        };
+    }
+  };
+  return (
+    <BadgeSpan colorStyle={getBadgeStyle(dataItem?.total_status)} text={STATUS_DEF[dataItem?.total_status]} />
+  );
+};
+
+/* 상담동의 상태 표시 Cell - Grid 전용 */
+const AgreeStatusCustomCellGrid = props => {
   const {dataItem} = props;
   const getBadgeStyle = (status) => {
     switch(status) {
@@ -191,6 +273,46 @@ const AgreeStatusCustomCell = props => {
     <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
       <BadgeSpan colorStyle={getBadgeStyle(dataItem?.agree_status)} text={dataItem?.agree_status_name || '미동의'} />
     </td>
+  );
+};
+
+/* 상담동의 상태 표시 Component - 카드뷰 전용 */
+const AgreeStatusCustomCell = props => {
+  const {dataItem} = props;
+  const getBadgeStyle = (status) => {
+    switch(status) {
+      case 0: // 미동의
+        return { 
+          backgroundColor: '#ffeae5', 
+          color: '#c72600',
+          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
+          border: '1px solid #ffccbc'
+        };
+      case 1: // 부분동의
+        return { 
+          backgroundColor: '#fff8e5', 
+          color: '#975a00',
+          boxShadow: '0 2px 4px rgba(151, 90, 0, 0.15)',
+          border: '1px solid #ffe5b2'
+        };
+      case 2: // 전체동의
+        return { 
+          backgroundColor: '#e8f5e9', 
+          color: '#388e3c',
+          boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
+          border: '1px solid #c8e6c9'
+        };
+      default:
+        return { 
+          backgroundColor: '#e0e0e0', 
+          color: '#4f4e4f',
+          boxShadow: '0 2px 4px rgba(79, 78, 79, 0.1)',
+          border: '1px solid #c5c5c5'
+        };
+    }
+  };
+  return (
+    <BadgeSpan colorStyle={getBadgeStyle(dataItem?.agree_status)} text={dataItem?.agree_status_name || '미동의'} />
   );
 };
 
@@ -249,7 +371,6 @@ const CommandCell = props => {
     if(dataItem?.checkup_status === 2 && (!dataItem?.consultant_status || dataItem?.consultant_status === 0)) {
       /* 상담 데이터 추가(빈항목) */
       const body = {
-        agree_contract: 0,
         consultant_memo: '',
         contractual_precautions: '',
         documents: null,
@@ -269,19 +390,36 @@ const CommandCell = props => {
   }
 
   return (
-  <td className="k-command-cell">
+  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
     <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-    <div className="command-buttons-container">
     {
       <>
       {(dataItem?.checkup_status === 0 && dataItem?.consultant_status === 0) && (
-        <Button onClick={goCheckup3Report} className="action-button checkup-button">
-          <span className="button-icon">🔍</span> 검진하기
+        <Button 
+          onClick={goCheckup3Report} 
+          themeColor="success"
+          size="small"
+          style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}
+        >
+          <span>🔍</span> 검진하기
         </Button>
       )}
       {(dataItem?.checkup_status > 0 && dataItem?.consultant_status === 0) && (
-        <Button onClick={goCheckup3Report} className="action-button edit-button">
-          <span className="button-icon">✏️</span> 검진수정
+        <Button 
+          onClick={goCheckup3Report} 
+          themeColor="primary"
+          size="small"
+          style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}
+        >
+          <span>✏️</span> 검진수정
         </Button>
       )}  
       </>    
@@ -289,19 +427,39 @@ const CommandCell = props => {
     {
       <>
       {(dataItem?.checkup_status === 2 && dataItem?.consultant_status < 2) && (
-        <Button onClick={goCheckup3Consultant} className="action-button consult-button">
-          <span className="button-icon">💬</span> 상담하기
+        <Button 
+          onClick={goCheckup3Consultant} 
+          themeColor="tertiary"
+          size="small"
+          style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            backgroundColor: '#8b5cf6',
+            borderColor: '#8b5cf6',
+            color: 'white'
+          }}
+        >
+          <span>💬</span> 상담하기
         </Button>
       )}
       {(dataItem?.consultant_status === 2) && (
-        <Button onClick={goCheckup3Consultant} className="action-button plan-button">
-          <span className="button-icon">📋</span> 치료계획
+        <Button 
+          onClick={goCheckup3Consultant} 
+          themeColor="warning"
+          size="small"
+          style={{ 
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}
+        >
+          <span>📋</span> 상담수정
         </Button>
       )}      
       </>    
     }
-    </div>
-  </td>
+  </div>
   );
 };
 
@@ -309,7 +467,7 @@ const CommandCell = props => {
 const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, consultantOptions }) => {
   // 기간 옵션 정의
   const periodOptions = [
-    { text: '전체', value: 'all' },
+    { text: '전체 기간', value: 'all' },
     { text: '오늘', value: 'today' },
     { text: '이번주', value: 'thisWeek' },
     { text: '이번달', value: 'thisMonth' },
@@ -317,95 +475,152 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, cons
   ];
   
   return (
-    <div className="filter-panel">
-      <div className="filter-content">
-        <div className="filter-row">
-          <div className="filter-item">
-            <span className="filter-label">환자명:</span>
+    <Card style={{ 
+      backgroundColor: '#f9fafb',
+      border: 'none',
+      marginBottom: '20px',
+      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
+    }}>
+      <CardBody style={{ padding: '12px' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+          {/* 검색 입력 */}
+          <div style={{ position: 'relative', minWidth: '180px', flexShrink: 0 }}>
+            <span style={{ 
+              position: 'absolute', 
+              left: '10px', 
+              top: '50%', 
+              transform: 'translateY(-50%)', 
+              color: '#9ca3af',
+              fontSize: '14px'
+            }}>🔍</span>
             <Input 
               value={filters.patientName} 
               onChange={(e) => setFilters({ ...filters, patientName: e.target.value })}
-              placeholder="환자 이름 검색" 
-              size="small"
-              className="compact-input"
+              placeholder="환자명 검색" 
+              style={{ 
+                paddingLeft: '32px',
+                height: '36px',
+                backgroundColor: 'white',
+                border: '1px solid #e5e7eb',
+                borderRadius: '6px',
+                fontSize: '13px',
+                width: '100%'
+              }}
             />
           </div>
-          <div className="filter-item">
-            <span className="filter-label">기간:</span>
-            <DropDownList 
-              data={periodOptions} 
-              textField="text"
-              dataItemKey="value"
-              value={periodOptions.find(p => p.value === filters.period) || periodOptions[0]}
-              onChange={(e) => setFilters({ ...filters, period: e.target.value.value })}
-              placeholder="기간 선택"
-              className="compact-dropdown"
-            />
-          </div>
-          <div className="filter-item">
-            <span className="filter-label">검진상태:</span>
-            <DropDownList 
-              data={[
-                { text: '전체', value: '' },
-                ...Object.entries(STATUS_DEF).map(([key, value]) => ({ text: value, value: key }))
-              ]} 
-              textField="text"
-              dataItemKey="value"
-              value={filters.status ? { text: STATUS_DEF[filters.status], value: filters.status } : { text: '전체', value: '' }}
-              onChange={(e) => setFilters({ ...filters, status: e.target.value.value })}
-              placeholder="검진상태 선택"
-              className="compact-dropdown"
-            />
-          </div>
-          <div className="filter-item">
-            <span className="filter-label">상담동의:</span>
-            <DropDownList 
-              data={[
-                { text: '전체', value: '' },
-                ...Object.entries(agreeStatusDef).map(([key, value]) => ({ text: value, value: key }))
-              ]} 
-              textField="text"
-              dataItemKey="value"
-              value={filters.agreeStatus ? { text: agreeStatusDef[filters.agreeStatus], value: filters.agreeStatus } : { text: '전체', value: '' }}
-              onChange={(e) => setFilters({ ...filters, agreeStatus: e.target.value.value })}
-              placeholder="상담동의 선택"
-              className="compact-dropdown"
-            />
-          </div>
-          <div className="filter-item">
-            <span className="filter-label">계약동의:</span>
-            <DropDownList 
-              data={[
-                { text: '전체', value: '' },
-                ...Object.entries(agreeContractStatusDef).map(([key, value]) => ({ text: value, value: key }))
-              ]} 
-              textField="text"
-              dataItemKey="value"
-              value={filters.agreeContract ? { text: agreeContractStatusDef[filters.agreeContract], value: filters.agreeContract } : { text: '전체', value: '' }}
-              onChange={(e) => setFilters({ ...filters, agreeContract: e.target.value.value })}
-              placeholder="계약동의 선택"
-              className="compact-dropdown"
-            />
-          </div>
-          <div className="filter-item">
-            <span className="filter-label">상담사:</span>
-            <DropDownList 
-              data={consultantOptions.map(consultant => ({ text: consultant, value: consultant === '전체' ? '' : consultant }))}
-              textField="text"
-              dataItemKey="value"
-              value={{ text: filters.consultant || '전체', value: filters.consultant || '' }}
-              onChange={(e) => setFilters({ ...filters, consultant: e.target.value.value })}
-              placeholder="상담사 선택"
-              className="compact-dropdown"
-            />
-          </div>
-          <div className="filter-actions">
-            <Button onClick={onApplyFilters} themeColor="primary" className="filter-apply-btn">적용</Button>
-            <Button onClick={onClearFilters} className="filter-clear-btn">초기화</Button>
+          
+          {/* 필터 드롭다운들 */}
+          <DropDownList 
+            data={periodOptions} 
+            textField="text"
+            dataItemKey="value"
+            value={periodOptions.find(p => p.value === filters.period) || periodOptions[0]}
+            onChange={(e) => setFilters({ ...filters, period: e.target.value.value })}
+            style={{ 
+              height: '36px',
+              width: '150px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          <DropDownList 
+            data={[
+              { text: '전체상태', value: '' },
+              ...Object.entries(STATUS_DEF).map(([key, value]) => ({ text: value, value: key }))
+            ]} 
+            textField="text"
+            dataItemKey="value"
+            value={filters.status ? { text: STATUS_DEF[filters.status], value: filters.status } : { text: '전체상태', value: '' }}
+            onChange={(e) => setFilters({ ...filters, status: e.target.value.value })}
+            style={{ 
+              height: '36px',
+              width: '150px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          <DropDownList 
+            data={[
+              { text: '상담동의', value: '' },
+              ...Object.entries(agreeStatusDef).map(([key, value]) => ({ text: value, value: key }))
+            ]} 
+            textField="text"
+            dataItemKey="value"
+            value={filters.agreeStatus ? { text: agreeStatusDef[filters.agreeStatus], value: filters.agreeStatus } : { text: '상담동의', value: '' }}
+            onChange={(e) => setFilters({ ...filters, agreeStatus: e.target.value.value })}
+            style={{ 
+              height: '36px',
+              width: '150px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          <DropDownList 
+            data={[
+              { text: '계약동의', value: '' },
+              ...Object.entries(agreeContractStatusDef).map(([key, value]) => ({ text: value, value: key }))
+            ]} 
+            textField="text"
+            dataItemKey="value"
+            value={filters.agreeContract ? { text: agreeContractStatusDef[filters.agreeContract], value: filters.agreeContract } : { text: '계약동의', value: '' }}
+            onChange={(e) => setFilters({ ...filters, agreeContract: e.target.value.value })}
+            style={{ 
+              height: '36px',
+              width: '150px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          <DropDownList 
+            data={consultantOptions.map(consultant => ({ text: consultant, value: consultant === '전체' ? '' : consultant }))}
+            textField="text"
+            dataItemKey="value"
+            value={{ text: filters.consultant || '상담사', value: filters.consultant || '' }}
+            onChange={(e) => setFilters({ ...filters, consultant: e.target.value.value })}
+            style={{ 
+              height: '36px',
+              width: '150px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          {/* 필터 액션 버튼 */}
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 }}>
+            <Button 
+              onClick={onClearFilters} 
+              fillMode="outline"
+              style={{ 
+                height: '36px',
+                padding: '0 12px',
+                borderColor: '#e5e7eb',
+                color: '#6b7280',
+                fontSize: '13px'
+              }}
+            >
+              초기화
+            </Button>
+            <Button 
+              onClick={onApplyFilters} 
+              themeColor="primary"
+              style={{ 
+                height: '36px',
+                padding: '0 16px',
+                backgroundColor: '#3b82f6',
+                border: 'none',
+                fontSize: '13px'
+              }}
+            >
+              적용
+            </Button>
           </div>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };
 
@@ -427,6 +642,13 @@ export const InHospitalCheckup = () => {         		                    //로그�
   
   // 필터 적용 여부 상태
   const [isFiltersApplied, setIsFiltersApplied] = React.useState(false);
+  
+  // 카드 확장 상태 추가
+  const [expandedPatientId, setExpandedPatientId] = React.useState(null);
+  
+  // 페이지네이션 상태 추가
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 10;
 
   /* 검진데이터 조회 */
   const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report-list-summary1/${selectHospital?.id}`,[`getcheckup3ReportSummary`,selectHospital?.id],0,true,false);
@@ -434,6 +656,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
   // 필터 적용 함수
   const handleApplyFilters = () => {
     setIsFiltersApplied(true);
+    setCurrentPage(1); // 필터 적용 시 첫 페이지로 이동
   };
 
   // 필터 초기화 함수
@@ -447,6 +670,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
       period: 'all'
     });
     setIsFiltersApplied(false);
+    setCurrentPage(1); // 필터 초기화 시 첫 페이지로 이동
   };
 
   // 날짜 필터 기간 계산 함수
@@ -584,22 +808,180 @@ export const InHospitalCheckup = () => {         		                    //로그�
         });
       }
       
+      // 시간순 정렬 (최신순)
+      filteredData.sort((a, b) => {
+        const dateA = new Date(a.created);
+        const dateB = new Date(b.created);
+        return dateB - dateA; // 내림차순 정렬
+      });
+      
       return filteredData;
     }   
     return [];
 }, [data, filters, isFiltersApplied]);
 
+  // 페이지네이션을 위한 데이터 계산
+  const paginatedData = React.useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return gridDatas.slice(startIndex, endIndex);
+  }, [gridDatas, currentPage, itemsPerPage]);
+  
+  const totalPages = Math.ceil(gridDatas.length / itemsPerPage);
+  
+  // 페이지 변경 핸들러
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    // 페이지 변경 시 스크롤을 상단으로
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   if (isLoading) {return (<FullLoading />)} 
 
   return  (
     <>
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-      <Card className="card-container">
+      <Card className="card-container" style={{ width: '100%' }}>
       <PageHeader hospitalName={selectHospital?.name} pageTitle="스마트 검진 환자목록" />
-      <CardBody className="d-flex flex-wrap justify-content-start flex-wrap">
+      <CardBody className="d-flex flex-column align-items-start" style={{ width: '100%' }}>
       {selectHospitalIsLinked ? (
-        <>
+        <div style={{ width: '100%' }}>
+          {/* 통계 카드 섹션 */}
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
+            gap: '20px', 
+            marginBottom: '32px',
+            width: '100%',
+            padding: '0 8px'
+          }}>
+            <Card style={{ 
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              border: 'none',
+              boxShadow: '0 10px 20px rgba(102, 126, 234, 0.2)',
+              transition: 'transform 0.2s ease',
+              cursor: 'default'
+            }}>
+              <CardBody style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전체 환자</p>
+                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                      {gridDatas.length}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                    borderRadius: '12px', 
+                    padding: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <span style={{ fontSize: '28px', color: '#ffffff' }}>👥</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+            
+            <Card style={{ 
+              background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+              border: 'none',
+              boxShadow: '0 10px 20px rgba(240, 147, 251, 0.2)',
+              transition: 'transform 0.2s ease',
+              cursor: 'default'
+            }}>
+              <CardBody style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>오늘 검진</p>
+                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                      {(() => {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const tomorrow = new Date(today);
+                        tomorrow.setDate(tomorrow.getDate() + 1);
+                        
+                        return gridDatas.filter(p => {
+                          const createdDate = new Date(p.created);
+                          return createdDate >= today && createdDate < tomorrow;
+                        }).length;
+                      })()}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                    borderRadius: '12px', 
+                    padding: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+            
+            <Card style={{ 
+              background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+              border: 'none',
+              boxShadow: '0 10px 20px rgba(79, 172, 254, 0.2)',
+              transition: 'transform 0.2s ease',
+              cursor: 'default'
+            }}>
+              <CardBody style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>검진 완료</p>
+                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                      {gridDatas.filter(p => p.checkup_status === 2).length}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                    borderRadius: '12px', 
+                    padding: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+            
+            <Card style={{ 
+              background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+              border: 'none',
+              boxShadow: '0 10px 20px rgba(250, 112, 154, 0.2)',
+              transition: 'transform 0.2s ease',
+              cursor: 'default'
+            }}>
+              <CardBody style={{ padding: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>상담 완료</p>
+                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                      {gridDatas.filter(p => p.consultant_status === 2).length}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                    borderRadius: '12px', 
+                    padding: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <span style={{ fontSize: '28px', color: '#ffffff' }}>💬</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+          {/* 필터 패널 */}
           <FilterPanel 
             filters={filters} 
             setFilters={setFilters}
@@ -607,76 +989,413 @@ export const InHospitalCheckup = () => {         		                    //로그�
             onClearFilters={handleClearFilters}
             consultantOptions={consultantOptions}
           />
-          <InlineEditGrid 
-            customClassName="modern-table checkup-grid"
-            dataItemKey={DATA_ITEM_KEY}
-            width={"100%"}
-            height={"600px"}
-            isShowToolBar={false}
-            initialDataState={INITIAL_DATA_STATE}
-            initialSort={INITIAL_SORT}
-            isVisiableCommandCell={false}
-            detailComponent={null}
-            totalFilterable={false}
-            totalPageable={true}
-            gridData={gridDatas}
-            noRecords={() => (
-              <div className="no-records-container">
-                <div className="no-records-icon">
-                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M9 17H15M9 13H15M9 9H15M5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21Z" 
-                      stroke="#a0aec0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
+          {/* 환자 카드 목록 */}
+          <Card style={{ marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%' }}>
+            <CardBody style={{ width: '100%' }}>
+              {/* 헤더 정보 */}
+              <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center', 
+                marginBottom: '20px',
+                paddingBottom: '16px',
+                borderBottom: '1px solid #e5e7eb'
+              }}>
+                <div style={{ fontSize: '18px', fontWeight: '600' }}>
+                  환자 목록 <span style={{ 
+                    backgroundColor: '#e5e7eb', 
+                    padding: '4px 12px', 
+                    borderRadius: '16px',
+                    fontSize: '14px',
+                    fontWeight: 'normal',
+                    marginLeft: '8px'
+                  }}>{gridDatas.length}명</span>
                 </div>
-                <h4 className="no-records-title">등록된 검진 내역이 없습니다</h4>
-                <p className="no-records-description">새로운 검진을 등록하면 이곳에 표시됩니다</p>
               </div>
-            )}
-            selectable={{
-              enabled: false,
-              mode: 'single'
-            }}
-            columns={[
-              { type: "date", field: "created_date", title: `등록일`, width:"100px", editable:false, filterable: true, sortable:true, orderField: "created", columnMenu:false},
-              { type: "text", field: "patient_name", title: `환자명`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
-                cells:{data:(props) => <NameCustomCell {...props} />}
-              },
-              { type: "text", field: "total_status_name", title: `검진상태`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false, 
-                cells:{
-                  filterCell: (props) =>  <CategoryFilterCell {...props} data={Object.values(STATUS_DEF)}  />,
-                  data:(props) => <StatusCustomCell {...props} />
-                }  
-              },
-              { type: "text", field: "diagnosis_price", title: `진단금액`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "treatment_plan_price", title: `상담동의금액`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "treatment_plan_final_price", title: `최종비용`, width:"110px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "agree_status_name", title: `상담동의`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
-                cells:{
-                  filterCell: (props) =>  <CategoryFilterCell {...props} data={Object.values(agreeStatusDef)}  />,
-                  data: (props) => <AgreeStatusCustomCell {...props} />
-                }
-              },
-              { type: "text", field: "agree_contract_name", title: `계약동의`, width:"90px", editable:false, filterable: true, sortable:true, columnMenu:false},
 
-              { type: "text", field: "dentist_name", title: `진단의사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
-                cells:{data:(props) => <NameCustomCell {...props} />}
-              },             
-              { type: "text", field: "consultant_name", title: `상담사`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false,
-                cells:{data:(props) => <NameCustomCell {...props} />}
-              },                         
-              
-              { type: "text", field: "", title: `작업수행`, width:"140px", editable:false, filterable: false, sortable:false, columnMenu:false, 
-                cells:{data:(props) =><CommandCell {...props}/>}
-              },
-              { type: "date", field: "checkup_date", title: `최종검진일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "date", field: "consult_date", title: `첫상담일`, width:"100px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              { type: "text", field: "consultant_memo", title: `메모`, width:"700px", editable:false, filterable: true, sortable:true, columnMenu:false},
-              
-             
+              {/* 환자 카드 리스트 */}
+              {isLoading ? (
+                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                  <div style={{ marginBottom: '16px' }}>
+                    <span style={{ fontSize: '48px', color: '#3b82f6' }}>⌛</span>
+                  </div>
+                  <p style={{ color: '#6b7280' }}>데이터를 불러오는 중...</p>
+                </div>
+              ) : paginatedData.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {paginatedData.map((patient) => {
+                    const isExpanded = expandedPatientId === patient.id;
+                    
+                    return (
+                      <Card 
+                        key={patient.id} 
+                        style={{ 
+                          transition: 'all 0.2s ease',
+                          cursor: 'pointer',
+                          borderLeft: `4px solid ${
+                            patient.total_status === 222 ? '#10b981' : // 치료종결
+                            patient.total_status === 22 ? '#3b82f6' : // 상담완료
+                            patient.total_status === 2 ? '#6366f1' : // 검진완료
+                            patient.total_status === 12 ? '#a855f7' : // 상담중
+                            patient.total_status === 1 ? '#f59e0b' : // 검진중
+                            patient.total_status === 0 ? '#10b981' : // 검진신청
+                            '#e5e7eb'
+                          }`,
+                          boxShadow: isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
+                          transform: 'translateY(0)'
+                        }}
+                        onClick={() => {
+                          setExpandedPatientId(isExpanded ? null : patient.id);
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.12)';
+                          e.currentTarget.style.transform = 'translateY(-2px)';
+                          e.currentTarget.style.backgroundColor = '#f9fafb';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.boxShadow = isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.backgroundColor = '#ffffff';
+                        }}
+                      >
+                        <CardBody style={{ padding: '20px' }}>
+                          <div style={{ 
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: '20px',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%'
+                          }}>
+                            {/* 환자 기본 정보 */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '250px' }}>
+                              <div style={{ 
+                                width: '48px', 
+                                height: '48px', 
+                                backgroundColor: '#eff6ff',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}>
+                                <span style={{ fontSize: '24px', color: '#3b82f6' }}>👤</span>
+                              </div>
+                              <div style={{ flex: '1' }}>
+                                <h3 style={{ 
+                                  fontSize: '18px', 
+                                  fontWeight: '600',
+                                  color: '#111827',
+                                  marginBottom: '4px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  margin: 0,
+                                  lineHeight: '24px'
+                                }}>
+                                  <span>{patient.patient_name || '-'}</span>
+                                  <StatusCustomCell dataItem={patient} />
+                                </h3>
+                                <p style={{ fontSize: '14px', color: '#6b7280', margin: 0, lineHeight: '20px' }}>
+                                  등록일: {patient.created_date}
+                                </p>
+                              </div>
+                            </div>
 
-            ]} 
-          />
-        </>          
+                            {/* 상담 동의 상태 */}
+                            <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상담동의</p>
+                              <AgreeStatusCustomCell dataItem={patient} />
+                            </div>
+
+                            {/* 금액 정보 */}
+                            <div style={{ display: 'flex', gap: '20px', flex: '0 0 auto', alignItems: 'center' }}>
+                              <div>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>진단금액</p>
+                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px' }}>
+                                  {patient.diagnosis_price || '-'}
+                                </p>
+                              </div>
+                              <div>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                  <span style={{ 
+                                    backgroundColor: '#dbeafe',
+                                    color: '#1e40af',
+                                    padding: '2px 6px',
+                                    borderRadius: '4px',
+                                    fontSize: '11px',
+                                    fontWeight: '600',
+                                    lineHeight: '14px'
+                                  }}>상담동의</span>
+                                  <span>금액</span>
+                                </p>
+                                <p style={{ fontSize: '16px', color: '#1e40af', fontWeight: '700', margin: 0, lineHeight: '22px' }}>
+                                  {patient.treatment_plan_price || '-'}
+                                </p>
+                              </div>
+                              <div>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>최종비용</p>
+                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px' }}>
+                                  {patient.treatment_plan_final_price || '-'}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* 계약 동의 상태 */}
+                            <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>계약동의</p>
+                              <BadgeSpan 
+                                colorStyle={{
+                                  backgroundColor: patient.agree_contract === 1 ? '#e8f5e9' : '#ffeae5',
+                                  color: patient.agree_contract === 1 ? '#388e3c' : '#c72600',
+                                  border: patient.agree_contract === 1 ? '1px solid #c8e6c9' : '1px solid #ffccbc',
+                                  boxShadow: patient.agree_contract === 1 ? 
+                                    '0 2px 4px rgba(56, 142, 60, 0.15)' : 
+                                    '0 2px 4px rgba(199, 38, 0, 0.15)'
+                                }}
+                                text={patient.agree_contract_name || '미동의'}
+                              />
+                            </div>
+
+                            {/* 담당자 정보 */}
+                            <div style={{ display: 'flex', gap: '16px', flex: '0 0 auto', alignItems: 'center' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ 
+                                  width: '32px', 
+                                  height: '32px', 
+                                  backgroundColor: '#e0e7ff',
+                                  borderRadius: '50%',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}>
+                                  <span style={{ fontSize: '16px' }}>🧑‍⚕️</span>
+                                </div>
+                                <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px' }}>
+                                  {patient.dentist_name || '-'}
+                                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ 
+                                  width: '32px', 
+                                  height: '32px', 
+                                  backgroundColor: '#fef3c7',
+                                  borderRadius: '50%',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}>
+                                  <span style={{ fontSize: '16px' }}>👩‍💼</span>
+                                </div>
+                                <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px' }}>
+                                  {patient.consultant_name || '-'}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* 액션 버튼 */}
+                            <div style={{ flex: '0 0 auto' }}>
+                              <CommandCell dataItem={patient} />
+                            </div>
+                          </div>
+
+                          {/* 확장된 상세 정보 */}
+                          {isExpanded && (
+                            <div style={{ 
+                              marginTop: '20px', 
+                              paddingTop: '20px',
+                              borderTop: '1px solid #e5e7eb'
+                            }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                                <div>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>최종검진일</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.checkup_date || '-'}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>첫상담일</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.consult_date || '-'}
+                                  </p>
+                                </div>
+                              </div>
+                              {patient.consultant_memo && (
+                                <div style={{ marginTop: '16px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>메모</p>
+                                  <p style={{ 
+                                    fontSize: '14px', 
+                                    color: '#374151',
+                                    backgroundColor: '#f9fafb',
+                                    padding: '12px',
+                                    borderRadius: '8px',
+                                    border: '1px solid #e5e7eb'
+                                  }}>
+                                    {patient.consultant_memo}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </CardBody>
+                      </Card>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                  <span style={{ fontSize: '48px', color: '#9ca3af', marginBottom: '16px', display: 'block' }}>📄</span>
+                  <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
+                    {gridDatas.length === 0 ? '등록된 검진 내역이 없습니다' : '현재 페이지에 표시할 데이터가 없습니다'}
+                  </h4>
+                  <p style={{ color: '#6b7280' }}>
+                    {gridDatas.length === 0 ? '새로운 검진을 등록하면 이곳에 표시됩니다' : '다른 페이지를 확인해주세요'}
+                  </p>
+                </div>
+              )}
+              
+              {/* 페이지네이션 */}
+              {gridDatas.length > itemsPerPage && (
+                <div style={{ 
+                  marginTop: '24px', 
+                  display: 'flex', 
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  <Button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    fillMode="outline"
+                    size="small"
+                    style={{
+                      padding: '6px 12px',
+                      fontSize: '14px',
+                      borderColor: currentPage === 1 ? '#e5e7eb' : '#d1d5db',
+                      color: currentPage === 1 ? '#9ca3af' : '#374151'
+                    }}
+                  >
+                    이전
+                  </Button>
+                  
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    {(() => {
+                      const pageNumbers = [];
+                      const maxPagesToShow = 5;
+                      let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                      let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                      
+                      if (endPage - startPage < maxPagesToShow - 1) {
+                        startPage = Math.max(1, endPage - maxPagesToShow + 1);
+                      }
+                      
+                      if (startPage > 1) {
+                        pageNumbers.push(
+                          <Button
+                            key={1}
+                            onClick={() => handlePageChange(1)}
+                            fillMode="flat"
+                            size="small"
+                            style={{
+                              minWidth: '36px',
+                              height: '36px',
+                              padding: '0',
+                              fontSize: '14px',
+                              color: '#374151'
+                            }}
+                          >
+                            1
+                          </Button>
+                        );
+                        if (startPage > 2) {
+                          pageNumbers.push(
+                            <span key="dots1" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                          );
+                        }
+                      }
+                      
+                      for (let i = startPage; i <= endPage; i++) {
+                        pageNumbers.push(
+                          <Button
+                            key={i}
+                            onClick={() => handlePageChange(i)}
+                            selected={currentPage === i}
+                            fillMode={currentPage === i ? "solid" : "flat"}
+                            themeColor={currentPage === i ? "primary" : undefined}
+                            size="small"
+                            style={{
+                              minWidth: '36px',
+                              height: '36px',
+                              padding: '0',
+                              fontSize: '14px',
+                              backgroundColor: currentPage === i ? '#3b82f6' : 'transparent',
+                              color: currentPage === i ? 'white' : '#374151',
+                              fontWeight: currentPage === i ? '600' : '400'
+                            }}
+                          >
+                            {i}
+                          </Button>
+                        );
+                      }
+                      
+                      if (endPage < totalPages) {
+                        if (endPage < totalPages - 1) {
+                          pageNumbers.push(
+                            <span key="dots2" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                          );
+                        }
+                        pageNumbers.push(
+                          <Button
+                            key={totalPages}
+                            onClick={() => handlePageChange(totalPages)}
+                            fillMode="flat"
+                            size="small"
+                            style={{
+                              minWidth: '36px',
+                              height: '36px',
+                              padding: '0',
+                              fontSize: '14px',
+                              color: '#374151'
+                            }}
+                          >
+                            {totalPages}
+                          </Button>
+                        );
+                      }
+                      
+                      return pageNumbers;
+                    })()}
+                  </div>
+                  
+                  <Button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    fillMode="outline"
+                    size="small"
+                    style={{
+                      padding: '6px 12px',
+                      fontSize: '14px',
+                      borderColor: currentPage === totalPages ? '#e5e7eb' : '#d1d5db',
+                      color: currentPage === totalPages ? '#9ca3af' : '#374151'
+                    }}
+                  >
+                    다음
+                  </Button>
+                  
+                  <span style={{ 
+                    marginLeft: '16px',
+                    fontSize: '14px',
+                    color: '#6b7280'
+                  }}>
+                    {currentPage} / {totalPages} 페이지
+                  </span>
+                </div>
+              )}
+            </CardBody>
+          </Card>
+        </div>          
       ) : (
           <div className="hospital-access-denied">
             <div className="access-denied-icon">
@@ -695,107 +1414,90 @@ export const InHospitalCheckup = () => {         		                    //로그�
       </CardBody>
       </Card>
       
-      {/* 필터 패널용 CSS 추가 */}
+      {/* 커스텀 스타일 */}
       <style jsx="true">{`
-        .filter-panel {
-          width: 100%;
-          margin-bottom: 10px;
-          background-color: #f9fafb;
-          border-radius: 6px;
-          padding: 8px 12px;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-        
-        .filter-content {
-          width: 100%;
-        }
-        
-        .filter-row {
+        .command-buttons-container {
           display: flex;
+          gap: 8px;
           flex-wrap: wrap;
-          gap: 10px;
-          align-items: center;
         }
         
-        .filter-item {
+        .action-button {
           display: flex;
           align-items: center;
-          min-width: 180px;
-          padding: 0;
-          margin: 0;
-        }
-        
-        .filter-label {
-          font-size: 12px;
-          color: #4a5568;
-          font-weight: 500;
-          margin-right: 8px;
-          white-space: nowrap;
-        }
-        
-        .filter-apply-btn, .filter-clear-btn {
-          height: 32px;
-          padding: 0 12px;
+          gap: 4px;
+          padding: 6px 12px;
           font-size: 13px;
-          margin: 0 5px;
-          border-radius: 5px;
-          font-weight: 500;
+          border-radius: 6px;
+          border: none;
           transition: all 0.2s ease;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
-        .filter-apply-btn {
-          background-color: #1b73e8;
-          border: 1px solid #0e62d0;
+        .checkup-button {
+          background-color: #10b981;
           color: white;
         }
         
-        .filter-apply-btn:hover {
-          background-color: #0d66da;
-          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        .checkup-button:hover {
+          background-color: #059669;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
         
-        .filter-clear-btn {
-          background-color: #f1f3f5;
-          border: 1px solid #dee2e6;
-          color: #495057;
+        .edit-button {
+          background-color: #3b82f6;
+          color: white;
         }
         
-        .filter-clear-btn:hover {
-          background-color: #e9ecef;
-          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        .edit-button:hover {
+          background-color: #2563eb;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
         
-        .filter-actions {
-          display: flex;
-          margin-left: auto;
-          align-items: center;
-          padding: 0 5px;
+        .consult-button {
+          background-color: #8b5cf6;
+          color: white;
         }
         
-        .compact-input, .compact-dropdown {
-          font-size: 12px;
-          height: 30px;
+        .consult-button:hover {
+          background-color: #7c3aed;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
         
-        @media (max-width: 992px) {
-          .filter-panel {
-            padding: 6px 8px;
-          }
-          
-          .filter-row {
-            gap: 6px;
-          }
-          
-          .filter-item {
-            min-width: 48%;
-          }
-          
-          .filter-actions {
-            width: 100%;
-            justify-content: flex-end;
-            margin-top: 6px;
-          }
+        .plan-button {
+          background-color: #f59e0b;
+          color: white;
+        }
+        
+        .plan-button:hover {
+          background-color: #d97706;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+        
+        .button-icon {
+          font-size: 14px;
+        }
+        
+        .hospital-access-denied {
+          text-align: center;
+          padding: 60px 20px;
+        }
+        
+        .access-denied-icon {
+          margin-bottom: 24px;
+        }
+        
+        .access-denied-title {
+          font-size: 24px;
+          font-weight: 600;
+          color: #111827;
+          margin-bottom: 12px;
+        }
+        
+        .access-denied-description {
+          font-size: 16px;
+          color: #6b7280;
+          line-height: 1.5;
         }
       `}</style>
     </>

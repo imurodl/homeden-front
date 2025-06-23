@@ -32,6 +32,6 @@ export * from './Admin/TreatmentItemManage';
 export * from './Admin/HospitalManage';
 
 export * from './ConsultReceive';
-export * from './ConsultationDetail';
+export { default as ConsultationDetail } from './ConsultationDetail';
 
 export * from './test';

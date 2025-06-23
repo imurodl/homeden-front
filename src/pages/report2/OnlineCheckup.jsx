@@ -15,6 +15,12 @@ import {
   CardTitle,
   CardBody,
 } from "@progress/kendo-react-layout";
+import { Button, ButtonGroup } from '@progress/kendo-react-buttons';
+import { Rating  } from '@progress/kendo-react-inputs';
+import { Input } from '@progress/kendo-react-inputs';
+import { DropDownList } from '@progress/kendo-react-dropdowns';
+import { DatePicker } from '@progress/kendo-react-dateinputs';
+// import { process } from '@progress/kendo-data-query';
 
 import {
   useGet,
@@ -27,6 +33,7 @@ import {
   useSelectHospitalIsLinkedStore,
   ReviewRankCell,
   FullLoading,
+  BadgeSpan,
 } from "libs";
 import { InlineEditGrid } from "components/Grid/InlineEditGrid";
 import {
@@ -66,6 +73,32 @@ export const OnlineCheckup = () => {
     data: null,
   });
 
+  // 확장된 문의 ID 상태
+  const [expandedCheckupId, setExpandedCheckupId] = React.useState(null);
+  
+  // 페이지네이션 상태
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 10;
+  
+  // 필터 상태
+  const [filterOptions, setFilterOptions] = React.useState({
+    searchTerm: '',
+    statusFilter: '',
+    startDate: null,
+    endDate: null,
+    activeDateFilter: '',
+    regularFilter: '',
+    satisfactionFilter: ''
+  });
+
+  // 데이터 상태 (사용하지 않음 - 페이지네이션으로 대체)
+  // const [dataState, setDataState] = React.useState({
+  //   skip: 0,
+  //   take: 10,
+  //   sort: [{ field: 'created', dir: 'desc' }],
+  //   filter: null
+  // });
+
   console.log("selectHospital", selectHospital);
 
   /* 문의 리스트 조회 */
@@ -80,7 +113,7 @@ export const OnlineCheckup = () => {
     true,
     false
   );
-  const gridData = React.useMemo(() => {
+  const processedData = React.useMemo(() => {
     if (!data) {
       return [];
     }
@@ -92,8 +125,9 @@ export const OnlineCheckup = () => {
             ...data,
             satisfaction: data?.satisfaction ? data?.satisfaction : 0,
             status_text: report2StatusDef[data?.status],
-            updated: getFormatDate(data?.updated, "yy/MM/dd"),
-            created: getFormatDate(data?.created, "yy/MM/dd"),
+            statusCode: data?.status,
+            updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
+            created: getFormatDate(data?.created, "yyyy/MM/dd"),
             checkup_image:
               data?.checkup_image === "" || !data?.checkup_image
                 ? {}
@@ -114,26 +148,181 @@ export const OnlineCheckup = () => {
     }
     return [];
   }, [data]);
-  console.log("gridData", gridData);
+
+  // 필터링된 데이터
+  const filteredData = React.useMemo(() => {
+    let result = [...processedData];
+    
+    // 검색어 필터링
+    if (filterOptions.searchTerm) {
+      const term = filterOptions.searchTerm.toLowerCase();
+      result = result.filter(item => 
+        item.patient_name?.toLowerCase().includes(term) || 
+        item.title?.toLowerCase().includes(term)
+      );
+    }
+    
+    // 상태 필터링
+    if (filterOptions.statusFilter) {
+      result = result.filter(item => item.status_text === filterOptions.statusFilter);
+    }
+    
+    // 단골 여부 필터링
+    if (filterOptions.regularFilter !== '') {
+      result = result.filter(item => 
+        item.is_regular === (filterOptions.regularFilter === '1' ? 1 : 0)
+      );
+    }
+    
+    // 만족도 필터링
+    if (filterOptions.satisfactionFilter) {
+      result = result.filter(item => 
+        item.satisfaction >= parseInt(filterOptions.satisfactionFilter)
+      );
+    }
+    
+    // 날짜 필터링
+    if (filterOptions.startDate) {
+      const startDate = new Date(filterOptions.startDate);
+      startDate.setHours(0, 0, 0, 0);
+      result = result.filter(item => 
+        new Date(item.created) >= startDate
+      );
+    }
+    
+    if (filterOptions.endDate) {
+      const endDate = new Date(filterOptions.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      result = result.filter(item => 
+        new Date(item.created) <= endDate
+      );
+    }
+    
+    // 시간순 정렬 (최신순)
+    result.sort((a, b) => {
+      const dateA = new Date(a.created);
+      const dateB = new Date(b.created);
+      return dateB - dateA;
+    });
+    
+    return result;
+  }, [processedData, filterOptions]);
+  
+  // 페이지네이션을 위한 데이터 계산
+  const paginatedData = React.useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return filteredData.slice(startIndex, endIndex);
+  }, [filteredData, currentPage, itemsPerPage]);
+  
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  
+  // 페이지 변경 핸들러
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    // 페이지 변경 시 스크롤을 상단으로
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // 그리드 데이터 처리
+  const gridData = React.useMemo(() => {
+    return {
+      data: paginatedData,
+      total: filteredData.length
+    };
+  }, [paginatedData, filteredData]);
 
   /* 의료기관 선택 변경시 데이터 조회 */
   React.useEffect(() => {
     getData();
   }, [selectHospitalId]);
 
-  /* 검진 데이터 항목 수정  
-	const { mutate: updateCheckup2Report} = usePut([`updateCheckup2Report`], [], 0, 
-		(data) => onSuccess(data), 
-		(error) => setMsg({visible: true, title:`항목 수정`,msg:`항목 수정에 실패했습니다`})
-	);
-	const onSuccess = (data) => {
-		if(data?.success) {
-			setMsg({visible: true,title:"검진 수정",msg:"검진 수정에 성공했습니다", isSuccess:true});
-			queryClient.invalidateQueries({ queryKey: [`Checkup2ReportList`] }); //요청 리스트 무효화하고 다시 조회
-		} else {
-			setMsg({visible: true,title:"항목 수정",msg:data?.message});
-		}
- }*/
+  // 필터 변경 핸들러
+  const handleFilterChange = (field, value) => {
+    setFilterOptions(prev => ({
+      ...prev,
+      [field]: value
+    }));
+    setCurrentPage(1); // 필터 변경 시 첫 페이지로 이동
+  };
+
+  // 빠른 날짜 필터 설정
+  const setQuickDateFilter = (filter) => {
+    const today = new Date();
+    let startDate = null;
+    let endDate = new Date();
+    
+    switch(filter) {
+      case 'today':
+        startDate = new Date();
+        break;
+      case 'yesterday':
+        startDate = new Date();
+        startDate.setDate(startDate.getDate() - 1);
+        endDate = new Date(startDate);
+        break;
+      case 'thisWeek':
+        startDate = new Date();
+        startDate.setDate(startDate.getDate() - startDate.getDay() + (startDate.getDay() === 0 ? -6 : 1));
+        break;
+      case 'lastWeek':
+        startDate = new Date();
+        startDate.setDate(startDate.getDate() - startDate.getDay() - 6);
+        endDate = new Date();
+        endDate.setDate(endDate.getDate() - endDate.getDay());
+        break;
+      case 'thisMonth':
+        startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+        break;
+      case 'lastMonth':
+        startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+        break;
+      default:
+        startDate = null;
+        endDate = null;
+    }
+    
+    setFilterOptions(prev => ({
+      ...prev,
+      startDate: startDate,
+      endDate: endDate,
+      activeDateFilter: filter
+    }));
+    setCurrentPage(1); // 날짜 필터 변경 시 첫 페이지로 이동
+  };
+
+  // 필터 초기화
+  const resetFilters = () => {
+    setFilterOptions({
+      searchTerm: '',
+      statusFilter: '',
+      startDate: null,
+      endDate: null,
+      activeDateFilter: '',
+      regularFilter: '',
+      satisfactionFilter: ''
+    });
+    setCurrentPage(1); // 필터 초기화 시 첫 페이지로 이동
+  };
+
+  // 통계 계산
+  const statistics = React.useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    return {
+      total: processedData.length,
+      todayCount: processedData.filter(item => {
+        const created = new Date(item.created);
+        return created >= today && created < tomorrow;
+      }).length,
+      waitingCount: processedData.filter(item => item.statusCode === 0).length,
+      completedCount: processedData.filter(item => item.statusCode === 1).length
+    };
+  }, [processedData]);
 
   console.log("selectHospitalIsLinked", selectHospitalIsLinked);
 
@@ -159,287 +348,690 @@ export const OnlineCheckup = () => {
         setData={setOpenCheckup2EditPanel}
       />
 
-      <Card className="card-container">
+      <Card className="card-container" style={{ width: '100%' }}>
         <PageHeader
           hospitalName={selectHospital?.name}
           pageTitle="치아 상담 문의"
-          subtitle="제목을 클릭하면 질문과 답변을 볼 수 있습니다"
+          subtitle="환자들의 치아 관련 문의와 답변을 관리합니다"
         />
 
-        <CardBody className="d-flex flex-wrap justify-content-start">
+        <CardBody className="d-flex flex-column align-items-start" style={{ width: '100%' }}>
           {selectHospitalIsLinked ? (
-            <InlineEditGrid
-              customClassName="modern-table checkup-grid"
-              dataItemKey={DATA_ITEM_KEY}
-              width={"100%"}
-              height={"600px"}
-              initialDataState={INITIAL_DATA_STATE}
-              initialSort={INITIAL_SORT}
-              selectable={true}
-              onSelectionChange={onSelectionChange}
-              isShowToolBar={false}
-              totalFilterable={false}
-              totalPageable={true}
-              detailComponent={null}
-              expandable={false}
-              noRecords={() => (
-                <div className="no-records-container">
-                  <div className="no-records-icon">
-                    <svg
-                      width="64"
-                      height="64"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M9 17H15M9 13H15M9 9H15M5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21Z"
-                        stroke="#a0aec0"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+            <div style={{ width: '100%' }}>
+              {/* 통계 카드 섹션 */}
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
+                gap: '20px', 
+                marginBottom: '32px',
+                width: '100%',
+                padding: '0 8px'
+              }}>
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(102, 126, 234, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전체 문의</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {statistics.total}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>🦷</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(240, 147, 251, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>오늘 접수</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {statistics.todayCount}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(79, 172, 254, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>답변 대기</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {statistics.waitingCount}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>⏳</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(250, 112, 154, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>답변 완료</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {statistics.completedCount}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+              </div>
+
+              {/* 필터 패널 */}
+              <Card style={{ 
+                backgroundColor: '#f9fafb',
+                border: 'none',
+                marginBottom: '20px',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
+              }}>
+                <CardBody style={{ padding: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+                    {/* 검색 입력 */}
+                    <div style={{ position: 'relative', minWidth: '180px', flexShrink: 0 }}>
+                      <span style={{ 
+                        position: 'absolute', 
+                        left: '10px', 
+                        top: '50%', 
+                        transform: 'translateY(-50%)', 
+                        color: '#9ca3af',
+                        fontSize: '14px'
+                      }}>🔍</span>
+                      <Input 
+                        value={filterOptions.searchTerm} 
+                        onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                        placeholder="환자명/제목 검색" 
+                        style={{ 
+                          paddingLeft: '32px',
+                          height: '36px',
+                          backgroundColor: 'white',
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '6px',
+                          fontSize: '13px',
+                          width: '100%'
+                        }}
                       />
-                    </svg>
+                    </div>
+                    
+                    {/* 기간 필터 */}
+                    <DropDownList 
+                      data={[
+                        { text: '전체 기간', value: '' },
+                        { text: '오늘', value: 'today' },
+                        { text: '어제', value: 'yesterday' },
+                        { text: '이번주', value: 'thisWeek' },
+                        { text: '이번달', value: 'thisMonth' },
+                        { text: '지난달', value: 'lastMonth' }
+                      ]} 
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.activeDateFilter ? 
+                        { text: filterOptions.activeDateFilter === 'today' ? '오늘' : 
+                                filterOptions.activeDateFilter === 'yesterday' ? '어제' :
+                                filterOptions.activeDateFilter === 'thisWeek' ? '이번주' :
+                                filterOptions.activeDateFilter === 'thisMonth' ? '이번달' :
+                                filterOptions.activeDateFilter === 'lastMonth' ? '지난달' : '전체 기간',
+                          value: filterOptions.activeDateFilter } : 
+                        { text: '전체 기간', value: '' }}
+                      onChange={(e) => setQuickDateFilter(e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 상태 필터 */}
+                    <DropDownList
+                      data={[
+                        { text: '전체상태', value: '' },
+                        ...Object.values(report2StatusDef).map(status => ({ text: status, value: status }))
+                      ]}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.statusFilter ? 
+                        { text: filterOptions.statusFilter, value: filterOptions.statusFilter } : 
+                        { text: '전체상태', value: '' }}
+                      onChange={(e) => handleFilterChange('statusFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 고객 유형 필터 */}
+                    <DropDownList
+                      data={[
+                        { text: '전체고객', value: '' },
+                        { text: '단골', value: '1' },
+                        { text: '일반', value: '0' }
+                      ]}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.regularFilter ? 
+                        { text: filterOptions.regularFilter === '1' ? '단골' : '일반', 
+                          value: filterOptions.regularFilter } : 
+                        { text: '전체고객', value: '' }}
+                      onChange={(e) => handleFilterChange('regularFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 만족도 필터 */}
+                    <DropDownList
+                      data={[
+                        { text: '만족도', value: '' },
+                        { text: '5점', value: '5' },
+                        { text: '4점이상', value: '4' },
+                        { text: '3점이상', value: '3' }
+                      ]}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.satisfactionFilter ? 
+                        { text: filterOptions.satisfactionFilter === '5' ? '5점' :
+                                filterOptions.satisfactionFilter === '4' ? '4점이상' :
+                                filterOptions.satisfactionFilter === '3' ? '3점이상' : '만족도',
+                          value: filterOptions.satisfactionFilter } : 
+                        { text: '만족도', value: '' }}
+                      onChange={(e) => handleFilterChange('satisfactionFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 필터 액션 버튼 */}
+                    <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 }}>
+                      <Button 
+                        onClick={resetFilters} 
+                        fillMode="outline"
+                        style={{ 
+                          height: '36px',
+                          padding: '0 12px',
+                          borderColor: '#e5e7eb',
+                          color: '#6b7280',
+                          fontSize: '13px'
+                        }}
+                      >
+                        초기화
+                      </Button>
+                    </div>
                   </div>
-                  <h4 className="no-records-title">
-                    등록된 상담 문의가 없습니다
-                  </h4>
-                  <p className="no-records-description">
-                    새로운 문의가 등록되면 이곳에 표시됩니다
-                  </p>
-                </div>
-              )}
-              columns={[
-                {
-                  type: "date",
-                  field: "created",
-                  title: `등록일`,
-                  width: "100px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
+                </CardBody>
+              </Card>
+
+              {/* 문의 카드 목록 */}
+              <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%' }}>
+                <CardBody style={{ width: '100%' }}>
+                  {/* 헤더 정보 */}
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginBottom: '20px',
+                    paddingBottom: '16px',
+                    borderBottom: '1px solid #e5e7eb'
+                  }}>
+                    <div style={{ fontSize: '18px', fontWeight: '600' }}>
+                      문의 목록 <span style={{ 
+                        backgroundColor: '#e5e7eb', 
+                        padding: '4px 12px', 
+                        borderRadius: '16px',
+                        fontSize: '14px',
+                        fontWeight: 'normal',
+                        marginLeft: '8px'
+                      }}>{gridData.total}건</span>
+                    </div>
+                  </div>
+
+                  {/* 문의 카드 리스트 */}
+                  {gridData.data.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      {gridData.data.map((item) => {
+                        const isExpanded = expandedCheckupId === item.id;
+                        
+                        return (
+                          <Card 
+                            key={item.id} 
+                            style={{ 
+                              transition: 'all 0.2s ease',
+                              cursor: 'pointer',
+                              borderLeft: `4px solid ${
+                                item.statusCode === 1 ? '#10b981' :
+                                '#e5e7eb'
+                              }`,
+                              boxShadow: isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
+                              transform: 'translateY(0)'
+                            }}
+                            onClick={() => {
+                              if (!isExpanded) {
+                                setExpandedCheckupId(item.id);
+                                onSelectionChange(item);
+                              } else {
+                                setExpandedCheckupId(null);
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.12)';
+                              e.currentTarget.style.transform = 'translateY(-2px)';
+                              e.currentTarget.style.backgroundColor = '#f9fafb';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.boxShadow = isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)';
+                              e.currentTarget.style.transform = 'translateY(0)';
+                              e.currentTarget.style.backgroundColor = '#ffffff';
+                            }}
+                          >
+                            <CardBody style={{ padding: '20px' }}>
+                              <div style={{ 
+                                display: 'flex',
+                                gap: '24px',
+                                alignItems: 'stretch',
+                                width: '100%'
+                              }}>
+                                {/* 환자 정보 */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '200px' }}>
+                                  <div style={{ 
+                                    width: '48px', 
+                                    height: '48px', 
+                                    backgroundColor: item.is_regular === 1 ? '#dbeafe' : '#f3f4f6',
+                                    borderRadius: '50%',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0
+                                  }}>
+                                    <span style={{ fontSize: '24px', color: item.is_regular === 1 ? '#3b82f6' : '#9ca3af' }}>
+                                      {item.is_regular === 1 ? '⭐' : '👤'}
+                                    </span>
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                                    <h3 style={{ 
+                                      fontSize: '18px', 
+                                      fontWeight: '600',
+                                      marginBottom: '4px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '8px'
+                                    }}>
+                                      <span>{item.patient_name || '-'}</span>
+                                      {item.is_regular === 1 && (
+                                        <BadgeSpan type="info" style={{ fontSize: '12px' }}>
+                                          단골
+                                        </BadgeSpan>
+                                      )}
+                                    </h3>
+                                    <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+                                      {item.age ? (
+                                        // age 값에서 "세", "살" 등의 단위를 제거하고 표시
+                                        `${item.age.toString().replace(/[세살]/g, '')}세`
+                                      ) : ''}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* 상태 */}
+                                <div style={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
+                                  <span
+                                    style={{ 
+                                      padding: '6px 16px',
+                                      fontSize: '14px',
+                                      fontWeight: '600',
+                                      borderRadius: '20px',
+                                      backgroundColor: item.statusCode === 1 ? '#10b981' : '#ef4444',
+                                      color: '#ffffff',
+                                      display: 'inline-block',
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    {item.status_text}
+                                  </span>
+                                </div>
+
+                                {/* 제목 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 auto', minWidth: '200px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>문의 제목</p>
+                                  <p style={{ 
+                                    fontSize: '15px', 
+                                    color: '#374151', 
+                                    fontWeight: '500',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                    margin: 0
+                                  }}>
+                                    {item.title || '-'}
+                                  </p>
+                                </div>
+
+                                {/* 만족도 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '0 0 auto', minWidth: '150px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>만족도</p>
+                                  <div style={{ height: '24px', display: 'flex', alignItems: 'center' }}>
+                                    {item.satisfaction && item.satisfaction > 0 ? (
+                                      <Rating 
+                                        value={item.satisfaction} 
+                                        max={5} 
+                                        readonly={true}
+                                        style={{ fontSize: '16px' }}
+                                      />
+                                    ) : (
+                                      <span style={{ color: '#9ca3af' }}>-</span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* 날짜 정보 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '0 0 auto', minWidth: '100px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>등록일</p>
+                                  <p style={{ fontSize: '14px', color: '#374151', margin: 0 }}>
+                                    {item.created}
+                                  </p>
+                                </div>
+
+                                {/* 리뷰 미리보기 */}
+                                {item.review && (
+                                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 auto', minWidth: '200px' }}>
+                                    <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>리뷰</p>
+                                    <p style={{ 
+                                      fontSize: '14px', 
+                                      color: '#6b7280',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap',
+                                      margin: 0
+                                    }}>
+                                      {item.review}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* 액션 버튼 */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '0 0 auto' }}>
+                                  <Button
+                                    size="small"
+                                    themeColor={item.statusCode === 1 ? 'primary' : 'secondary'}
+                                    fillMode={item.statusCode === 1 ? 'solid' : 'outline'}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onSelectionChange(item);
+                                    }}
+                                  >
+                                    <span style={{ marginRight: '4px' }}>💬</span>
+                                    {item.statusCode === 1 ? '답변 수정' : '답변 작성'}
+                                  </Button>
+                                </div>
+                              </div>
+
+                              {/* 확장된 상세 정보 - 패널을 여기서 표시하지 않고 위의 Checkup2EditPanel로 표시 */}
+                            </CardBody>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                      <div style={{ marginBottom: '16px' }}>
+                        <span style={{ fontSize: '48px', color: '#9ca3af' }}>🦷</span>
+                      </div>
+                      <h4 style={{ color: '#374151', marginBottom: '8px', fontWeight: '600' }}>
+                        등록된 상담 문의가 없습니다
+                      </h4>
+                      <p style={{ color: '#6b7280' }}>
+                        새로운 문의가 등록되면 이곳에 표시됩니다
+                      </p>
+                    </div>
+                  )}
+
+                  {/* 페이지네이션 */}
+                  {filteredData.length > itemsPerPage && (
+                    <div style={{ 
+                      marginTop: '24px', 
+                      display: 'flex', 
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}>
+                      <Button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        fillMode="outline"
+                        size="small"
                         style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
+                          padding: '6px 12px',
+                          fontSize: '14px',
+                          borderColor: currentPage === 1 ? '#e5e7eb' : '#d1d5db',
+                          color: currentPage === 1 ? '#9ca3af' : '#374151'
                         }}
                       >
-                        {props.dataItem.created}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "is_regular",
-                  title: "단골여부",
-                  width: "90px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  cells: {
-                    data: (props) => (
-                      <td
+                        이전
+                      </Button>
+                      
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        {(() => {
+                          const pageNumbers = [];
+                          const maxPagesToShow = 5;
+                          let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                          let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                          
+                          if (endPage - startPage < maxPagesToShow - 1) {
+                            startPage = Math.max(1, endPage - maxPagesToShow + 1);
+                          }
+                          
+                          if (startPage > 1) {
+                            pageNumbers.push(
+                              <Button
+                                key={1}
+                                onClick={() => handlePageChange(1)}
+                                fillMode="flat"
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  color: '#374151'
+                                }}
+                              >
+                                1
+                              </Button>
+                            );
+                            if (startPage > 2) {
+                              pageNumbers.push(
+                                <span key="dots1" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                              );
+                            }
+                          }
+                          
+                          for (let i = startPage; i <= endPage; i++) {
+                            pageNumbers.push(
+                              <Button
+                                key={i}
+                                onClick={() => handlePageChange(i)}
+                                selected={currentPage === i}
+                                fillMode={currentPage === i ? "solid" : "flat"}
+                                themeColor={currentPage === i ? "primary" : undefined}
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  backgroundColor: currentPage === i ? '#3b82f6' : 'transparent',
+                                  color: currentPage === i ? 'white' : '#374151',
+                                  fontWeight: currentPage === i ? '600' : '400'
+                                }}
+                              >
+                                {i}
+                              </Button>
+                            );
+                          }
+                          
+                          if (endPage < totalPages) {
+                            if (endPage < totalPages - 1) {
+                              pageNumbers.push(
+                                <span key="dots2" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                              );
+                            }
+                            pageNumbers.push(
+                              <Button
+                                key={totalPages}
+                                onClick={() => handlePageChange(totalPages)}
+                                fillMode="flat"
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  color: '#374151'
+                                }}
+                              >
+                                {totalPages}
+                              </Button>
+                            );
+                          }
+                          
+                          return pageNumbers;
+                        })()}
+                      </div>
+                      
+                      <Button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        fillMode="outline"
+                        size="small"
                         style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => onSelectionChange(props.dataItem)}
-                      >
-                        <span
-                          style={{
-                            color:
-                              props.dataItem.is_regular === 1
-                                ? "#0073FF"
-                                : "#666666",
-                            fontWeight:
-                              props.dataItem.is_regular === 1
-                                ? "bold"
-                                : "normal",
-                          }}
-                        >
-                          {props.dataItem.is_regular === 1 ? "단골" : "일반"}
-                        </span>
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "patient_name",
-                  title: `환자명`,
-                  width: "110px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => onSelectionChange(props.dataItem)}
-                      >
-                        <span
-                          style={{
-                            color: "black",
-                            fontWeight: "normal",
-                            textAlign: "center",
-                            display: "block",
-                          }}
-                        >
-                          {props.dataItem.patient_name}
-                        </span>
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "title",
-                  title: `제목`,
-                  width: "auto",
-                  flex: 1,
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                },
-                {
-                  type: "text",
-                  field: "status_text",
-                  title: `상태`,
-                  width: "120px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <StatusBadgeCustomCell
-                        {...props}
-                        colordefs={{
-                          답변대기: {
-                            backgroundColor: "#f5dddd",
-                            color: "#c72600",
-                            boxShadow: "0 2px 4px rgba(199, 38, 0, 0.15)",
-                            border: "1px solid #ffccbc",
-                          },
-                          답변완료: {
-                            backgroundColor: "#e8f5e9",
-                            color: "#388e3c",
-                            boxShadow: "0 2px 4px rgba(56, 142, 60, 0.15)",
-                            border: "1px solid #c8e6c9",
-                          },
-                        }}
-                      />
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "age",
-                  title: `나이`,
-                  width: "80px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                          cursor: "pointer",
-                        }}
-                        onClick={() => onSelectionChange(props.dataItem)}
-                      >
-                        {props.dataItem.age}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "satisfaction",
-                  title: `만족도`,
-                  width: "120px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                          padding: "8px",
+                          padding: '6px 12px',
+                          fontSize: '14px',
+                          borderColor: currentPage === totalPages ? '#e5e7eb' : '#d1d5db',
+                          color: currentPage === totalPages ? '#9ca3af' : '#374151'
                         }}
                       >
-                        {props.dataItem.satisfaction && props.dataItem.satisfaction > 0 ? (
-                          <ReviewRankCell {...props} totalCount={5} />
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "date",
-                  field: "updated",
-                  title: `수정일`,
-                  width: "100px",
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  cells: {
-                    data: (props) => (
-                      <td
-                        style={{
-                          textAlign: "center !important",
-                          verticalAlign: "middle",
-                          padding: "8px",
-                        }}
-                      >
-                        {props.dataItem.updated}
-                      </td>
-                    ),
-                  },
-                },
-                {
-                  type: "text",
-                  field: "review",
-                  title: `리뷰`,
-                  width: "auto",
-                  flex: 1,
-                  editable: false,
-                  filterable: true,
-                  sortable: true,
-                  columnMenu: false,
-                  style: {
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  },
-                },
-              ]}
-              gridData={gridData}
-            />
+                        다음
+                      </Button>
+                      
+                      <span style={{ 
+                        marginLeft: '16px',
+                        fontSize: '14px',
+                        color: '#6b7280'
+                      }}>
+                        {currentPage} / {totalPages} 페이지
+                      </span>
+                    </div>
+                  )}
+                </CardBody>
+              </Card>
+
+              {/* 서비스 이용 안내 */}
+              <Card style={{ marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+                <CardBody>
+                  <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px', color: '#374151' }}>
+                    서비스 이용 안내
+                  </h3>
+                  <ul style={{ 
+                    listStyle: 'none', 
+                    padding: 0, 
+                    margin: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px'
+                  }}>
+                    <li style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#6b7280', fontSize: '14px' }}>
+                      <span style={{ color: '#10b981' }}>✓</span>
+                      환자명을 클릭하면 상세 문의 내용과 답변을 확인할 수 있습니다.
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#6b7280', fontSize: '14px' }}>
+                      <span style={{ color: '#10b981' }}>✓</span>
+                      48시간 이내 답변하지 않은 문의는 자동으로 상위에 표시됩니다.
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#6b7280', fontSize: '14px' }}>
+                      <span style={{ color: '#10b981' }}>✓</span>
+                      리뷰 및 만족도는 환자가 답변을 받은 후 작성할 수 있습니다.
+                    </li>
+                    <li style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#6b7280', fontSize: '14px' }}>
+                      <span style={{ color: '#10b981' }}>✓</span>
+                      문의 내용에 첨부된 이미지는 환자의 동의 하에 진단 목적으로만 사용해야 합니다.
+                    </li>
+                  </ul>
+                </CardBody>
+              </Card>
+            </div>
           ) : (
             <div className="hospital-access-denied">
               <div className="access-denied-icon">
@@ -475,80 +1067,34 @@ export const OnlineCheckup = () => {
 
       <style>
         {`
-          /* 그리드 헤더 중앙정렬 - 더 구체적인 셀렉터 */
-          .modern-table.checkup-grid .k-grid-header .k-header,
-          .modern-table.checkup-grid .k-grid-header th,
-          .modern-table.checkup-grid .k-grid-header .k-grid-header-table th,
-          .checkup-grid .k-grid-header-table .k-header,
-          .k-grid .k-grid-header .k-header,
-          .k-grid-header th {
-            text-align: center !important;
+          .hospital-access-denied {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+            width: 100%;
           }
           
-          /* 헤더 텍스트 컨테이너도 중앙정렬 */
-          .checkup-grid .k-grid-header .k-header .k-link,
-          .checkup-grid .k-grid-header .k-header span {
-            text-align: center !important;
-            justify-content: center !important;
+          .access-denied-icon {
+            margin-bottom: 24px;
           }
           
-          /* 환자명 컬럼 중앙정렬 - HighlightCell 컴포넌트 포함 */
-          .checkup-grid .k-grid-content td[data-field="patient_name"],
-          .checkup-grid .k-grid-content td[data-field="patient_name"] *,
-          .checkup-grid td[data-field="patient_name"],
-          .checkup-grid td[data-field="patient_name"] * {
-            text-align: center !important;
+          .access-denied-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 12px;
           }
           
-          /* 나이 컬럼 중앙정렬 */
-          .checkup-grid .k-grid-content td[data-field="age"],
-          .checkup-grid td[data-field="age"] {
-            text-align: center !important;
-          }
-          
-          /* 단골여부 컬럼 중앙정렬 (이미 인라인 스타일로 적용되어 있지만 추가) */
-          .checkup-grid .k-grid-content td[data-field="is_regular"],
-          .checkup-grid td[data-field="is_regular"] {
-            text-align: center !important;
-          }
-          
-          /* 메모 열을 확장하여 남은 공간을 모두 차지하도록 설정 */
-          .checkup-grid .k-grid-header th[data-field="consultant_memo"],
-          .checkup-grid .k-grid-content td[data-field="consultant_memo"] {
-            width: auto !important;
-            min-width: 200px !important;
-            flex-grow: 1 !important;
-          }
-          
-          /* 텍스트가 너무 길면 말줄임표로 표시 */
-          .checkup-grid .k-grid-content td[data-field="consultant_memo"] {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 1px; /* 이 값은 flex-grow가 작동하게 함 */
-          }
-          
-          /* 다른 컬럼들은 고정 너비 유지 */
-          .checkup-grid .k-grid-header th:not([data-field="consultant_memo"]),
-          .checkup-grid .k-grid-content td:not([data-field="consultant_memo"]) {
-            flex-grow: 0;
-            flex-shrink: 0;
+          .access-denied-description {
+            font-size: 16px;
+            color: #6b7280;
+            line-height: 1.5;
           }
         `}
       </style>
-
-      <div className="notice-container mt-3">
-        <h3 className="notice-title">서비스 이용 안내</h3>
-        <ul className="notice-list">
-          <li>환자명을 클릭하면 상세 문의 내용과 답변을 확인할 수 있습니다.</li>
-          <li>48시간 이내 답변하지 않은 문의는 자동으로 상위에 표시됩니다.</li>
-          <li>리뷰 및 만족도는 환자가 답변을 받은 후 작성할 수 있습니다.</li>
-          <li>
-            문의 내용에 첨부된 이미지는 환자의 동의 하에 진단 목적으로만
-            사용해야 합니다.
-          </li>
-        </ul>
-      </div>
     </>
   );
 };

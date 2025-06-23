@@ -20,12 +20,9 @@ import { playSmIcon, videoExternalIcon } from "@progress/kendo-svg-icons";
 import { Popup } from "@progress/kendo-react-popup";
 import { TextArea, NumericTextBox } from "@progress/kendo-react-inputs";
 import { Grid, GridColumn } from "@progress/kendo-react-grid";
-import { MultiColumnComboBox } from "@progress/kendo-react-dropdowns";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { MessageDialog } from "components/common/MessageDialog";
 import {
-  ToothSelectPanel,
   ToothTopBottomSelectPanel,
   ToothTotalSelectPanel,
   TopBottomAreaImage,
@@ -41,316 +38,32 @@ import {
 
 import {
   convertKoreanPrice,
-  BadgeSpan,
   useSelectHospitalStore,
   usePut,
 } from "libs";
 
-import { SimpleInlineEditGrid } from "components/Grid/SimpleInlineEditGrid";
-import { DropDownCell } from "components/Grid/GridCellComponent";
-import { ContractualPrecautionsEditor } from "./ContractualPrecautionsEditor";
-import { DocumentListEditor } from "./DocumentListEditor";
-import { TreatmentSchedulePanel } from "./TreatmentSchedulePanel";
-import { PaymentSchedulePanel } from "./PaymentSchedulePanel";
-import { TreatmentItemInfo } from "./TreatmentItemInfo";
+import { 
+  ToothSelectionPopup, 
+  ConsultantToothSelectPanel,
+  TreatmentPlanItems,
+  TreatmentItemDisplay,
+  TreatmentInfoPanel,
+  ContractualPrecautionsEditor,
+  DocumentListEditor,
+  TreatmentSchedulePanel,
+  PaymentSchedulePanel,
+  TreatmentItemInfo,
+  ConsultantMessagePanel
+} from "./consultant-edit";
+import { TabStrip, TabStripTab } from '@progress/kendo-react-layout';
 import { DRAW_INFO_ITEMS } from "data/defineDatas";
+import { DropDownList } from '@progress/kendo-react-dropdowns';
+import { minusOutlineIcon, plusIcon } from '@progress/kendo-svg-icons';
 
-const DATA_ITEM_KEY = "id";
-const INITIAL_SORT = [{ field: "part", dir: "asc" }];
-const INITIAL_DATA_STATE = {
-  sort: INITIAL_SORT,
-  take: 10,
-  skip: 0,
-};
-
-/* 작업수행 Cell */
-const CommandCell = (props) => {
-  const { dataItem, dataList, optionList, onChangeData } = props;
-  const [selectedOption, setSelectedOption] = React.useState(null);
-
-  /* 초기 옵션 자동 선택 */
-  React.useEffect(() => {
-    if (optionList && dataItem) {
-      const Option = optionList.find(
-        (option) => option.code === dataItem.option_code
-      );
-      setSelectedOption(Option);
-    }
-  }, [optionList, dataItem]);
-
-  /* 선택된 옵션 변경 처리 */
-  const handleOptionChange = (event) => {
-    const selected = event.target.value; //선택옵션
-    setSelectedOption(selected);
-    // 선택된 옵션의 정보로 데이터 업데이트
-    if (selected) {
-      const newData = dataList.map((item) => {
-        if (item.id === dataItem.id) {
-          return {
-            ...item,
-            option_name: selected.name,
-            price: selected.price,
-            option_code: selected.code,
-          };
-        }
-        return item;
-      });
-      onChangeData(newData);
-    }
-  };
-
-  return (
-    <td className="k-command-cell">
-      <MultiColumnComboBox
-        data={optionList}
-        value={selectedOption}
-        onChange={handleOptionChange}
-        textField="name"
-        dataItemKey="code"
-        columns={[
-          { field: "name", header: "옵션명", width: "200px" },
-          { field: "price", header: "가격", width: "100px", format: "{0:n0}" },
-        ]}
-        style={{ width: "100%" }}
-      />
-    </td>
-  );
-};
-
-const FinalPriceEditor = (props) => {
-  const {
-    togglePriceEdit,
-    isEditPrice,
-    data,
-    changePrice,
-    handleKeyDown,
-    selectedTotalPrice,
-  } = props;
-
-  // 선택합계가 0인 경우에는 최종가격이 0이어도 필수입력으로 표시하지 않음
-  const isRequiredPrice =
-    selectedTotalPrice > 0 &&
-    (data?.treatment_plan_final_price === 0 ||
-      !data?.treatment_plan_final_price);
-
-  return (
-    <>
-      <div className="d-flex align-items-center">
-        <span
-          className="text-right text-primary"
-          style={{ fontWeight: "bold" }}
-        >
-          {" "}
-          최종가격(필수입력){" "}
-        </span>
-        <Button
-          className="ml-2"
-          size={"small"}
-          themeColor={"primary"}
-          fillMode={"outline"}
-          onClick={togglePriceEdit}
-        >
-          {isEditPrice ? "결정" : "수정"}
-        </Button>
-      </div>
-      <div className="d-flex align-items-center">
-        {isEditPrice ? (
-          <NumericTextBox
-            min={0}
-            step={100000}
-            format="n0"
-            value={data?.treatment_plan_final_price ?? 0}
-            width={250}
-            onChange={changePrice}
-            onKeyDown={handleKeyDown}
-            className={`final-price-input ${
-              isRequiredPrice ? "price-input-required" : ""
-            }`}
-          />
-        ) : (
-          <span
-            className={`pr-4 text-right text-primary ${
-              isRequiredPrice ? "price-value-required" : ""
-            }`}
-            style={{ fontWeight: "bold" }}
-          >
-            {convertKoreanPrice(data?.treatment_plan_final_price ?? 0)}
-          </span>
-        )}
-      </div>
-    </>
-  );
-};
-
-export const TreatmentPlanItems = (props) => {
-  const { selItem, data, onSave, onClose } = props;
-  const [msg, setMsg] = React.useState({ visible: false });
-  const { treatmentOptionList } = useTreatmentOptionListStore();
-  const [optionList, setOptionList] = React.useState([]);
-  const [dataList, setDataList] = React.useState(initDataGrid(data));
-
-  React.useEffect(() => {}, [dataList]);
-
-  //초기 설정 (id 추가)
-  function initDataGrid(items) {
-    const newData = items.map((item, index) => ({
-      ...item,
-      id: index + 1,
-      inEdit: false,
-    }));
-    return newData;
-  }
-
-  /* 옵션 리스트 조회 */
-  React.useEffect(() => {
-    if (treatmentOptionList && selItem) {
-      let filteredOptions = treatmentOptionList.filter(
-        (option) => option.item_code === selItem.code
-      );
-      
-      // 임플란트 항목에서는 0원 옵션 숨기기
-      if (selItem.name?.includes('임플란트')) {
-        filteredOptions = filteredOptions.filter(option => option.price > 0);
-      }
-      
-      setOptionList(filteredOptions);
-    }
-  }, [treatmentOptionList, selItem]);
-
-  /* 옵션 변경 처리 */
-  const handleChangeData = (changeData) => {
-    setDataList(changeData);
-  };
-
-  /* 전체 선택 처리 */
-  const handleSelectAll = () => {
-    const updatedData = dataList.map((item) => ({
-      ...item,
-      select: 1,
-    }));
-    setDataList(updatedData);
-  };
-
-  /* 전체 취소 처리 */
-  const handleUnselectAll = () => {
-    const updatedData = dataList.map((item) => ({
-      ...item,
-      select: 0,
-    }));
-    setDataList(updatedData);
-  };
-
-  /* 저장 버튼 클릭 */
-  const handleSave = () => {
-    //dataList의 select 항목을 boolean에서 0,1로 변경
-
-    const newDataList = dataList.map((item) => ({
-      ...item,
-      select: Number(item.select) === 1 ? 1 : 0,
-    }));
-
-    onSave?.(newDataList);
-    onClose?.();
-  };
-
-  return (
-    <div style={{ padding: "10px" }}>
-      <MessageDialog
-        msg={msg}
-        setMsg={setMsg}
-        onOk={() => setMsg({ visible: false })}
-      />
-      <div style={{ backgroundColor: "white", padding: "10px" }}>
-        {/* 전체 선택/취소 버튼 추가 */}
-        <div className="d-flex mb-2">
-          <Button
-            className="mr-2"
-            themeColor={"primary"}
-            onClick={handleSelectAll}
-          >
-            전체 선택
-          </Button>
-          <Button onClick={handleUnselectAll}>전체 취소</Button>
-        </div>
-        <SimpleInlineEditGrid
-          dataItemKey={DATA_ITEM_KEY}
-          initialSort={INITIAL_SORT}
-          gridData={dataList}
-          isShowToolBar={false}
-          height={"300px"}
-          columns={[
-            {
-              type: "text",
-              field: "select",
-              editor: "boolean",
-              title: `선택`,
-              width: "50px",
-              editable: true,
-              filterable: false,
-              sortable: false,
-              columnMenu: false,
-            },
-            {
-              type: "text",
-              field: "part",
-              title: `부위`,
-              width: "80px",
-              editable: false,
-              filterable: false,
-              sortable: true,
-              columnMenu: false,
-            },
-            {
-              type: "text",
-              field: "",
-              title: `옵션`,
-              width: "300px",
-              editable: false,
-              filterable: false,
-              sortable: false,
-              cells: {
-                data: (props) => (
-                  <CommandCell
-                    {...props}
-                    dataList={dataList}
-                    optionList={optionList}
-                    onChangeData={handleChangeData}
-                  />
-                ),
-              },
-            },
-            {
-              type: "number",
-              editor: "numeric",
-              field: "price",
-              title: `가격`,
-              width: "200px",
-              editable: true,
-              filterable: false,
-              sortable: true,
-              columnMenu: false,
-            },
-          ]}
-          onChange={handleChangeData}
-        />
-      </div>
-      {/* 처리 버튼 */}
-      <div className="pt-3 d-flex justify-content-end">
-        <Button className="mr-2" themeColor={"primary"} onClick={handleSave}>
-          {" "}
-          저장
-        </Button>
-        <Button
-          themeColor={"base"}
-          onClick={() => {
-            onClose?.();
-          }}
-        >
-          닫기
-        </Button>
-      </div>
-    </div>
-  );
+// 치료항목 연관성 매핑 (ai_key 기준)
+const TREATMENT_RELATIONS = {
+  'crown': ['endo', 'core'],      // 크라운 → 신경치료, 코어
+  'implant': ['bone_graft']       // 임플란트 → 뼈이식
 };
 
 //치료아이템 수정 판넬
@@ -374,6 +87,9 @@ export const ConsultantEditPanel = React.memo((props) => {
   const [isEditPrice, setIsEditPrice] = React.useState(false); // 가격 수정 모드 상태 추가
   const [hasChanges, setHasChanges] = React.useState(false); // 변경사항 감지 상태 추가
   const [isManualPriceEdit, setIsManualPriceEdit] = React.useState(false); // 사용자 수동 가격 수정 추적 상태 추가
+  const [currentTreatmentItem, setCurrentTreatmentItem] = React.useState([]); // 드롭다운에 표시할 치료항목 리스트
+  const [showPrices, setShowPrices] = React.useState(false); // 가격 표시/숨김 상태
+  const [selectedTab, setSelectedTab] = React.useState(0); // 탭 선택 상태
 
   // 반응형 디자인을 위한 상태 추가
   const [isMobile, setIsMobile] = React.useState(false);
@@ -387,404 +103,606 @@ export const ConsultantEditPanel = React.memo((props) => {
       setIsTablet(width > 576 && width <= 992);
     };
 
-    // 초기 실행
     handleResize();
-
     window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  /* config 초기화 */
+  /* 계약상 주의사항 설정 가져오기 */
+  const contractualPrecautionsConfig = React.useMemo(() => {
+    if (selectHospital?.config && selectHospital.config.contractual_precautions) {
+      return JSON.parse(selectHospital.config.contractual_precautions);
+    }
+    return {};
+  }, [selectHospital]);
+
+  /* 초기 데이터 설정 - 치료 유형 */
+  React.useEffect(() => {
+    if (
+      checkup3Data?.treatment_plan_final &&
+      checkup3Data?.treatment_plan_final?.length > 0
+    ) {
+      const itemData = Enumerable.from(checkup3Data?.treatment_plan_final)
+        .groupBy((s) => s?.code)
+        .select((s) => ({
+          code: s.key(),
+          type: s.first()?.type,
+          name: s.first()?.name,
+          ai_key: s.first()?.ai_key,
+          count: s.count(),
+        }))
+        .toArray();
+      setTreatmentItemType(itemData);
+    } else {
+      setTreatmentItemType([]);
+    }
+  }, [checkup3Data?.treatment_plan_final]);
+
+  /* 상담 전달사항 데이터 매핑 */
+  React.useEffect(() => {
+    let consultantCheck = [];
+    if (
+      checkup3Data?.consultant_messages?.consultant_check_items &&
+      checkup3Data?.consultant_messages?.consultant_check_items?.length > 0
+    ) {
+      consultantCheck = checkup3Data?.consultant_messages?.consultant_check_items;
+    }
+    if (
+      checkup3Data?.consultant_messages?.consultant_boilerplate_texts &&
+      checkup3Data?.consultant_messages?.consultant_boilerplate_texts?.length > 0
+    ) {
+      consultantCheck = consultantCheck.concat(
+        checkup3Data?.consultant_messages?.consultant_boilerplate_texts
+      );
+    }
+    setConsultantMessages(consultantCheck);
+  }, [checkup3Data?.consultant_messages]);
+
+  /* 문진 데이터 가져오기 */
   React.useEffect(() => {
     if (selectHospital?.config) {
       try {
         const parsedConfig = JSON.parse(selectHospital?.config);
         setConfig(parsedConfig);
       } catch (error) {
-        console.error('[ConsultantEditPanel] config 파싱 오류:', error);
-        setConfig({});
+        console.error("Error parsing selectHospital.config:", error);
       }
-    } else {
-      setConfig({});
     }
   }, [selectHospital]);
 
-  // 컴포넌트 마운트 시 초기 동의여부 결정
+  /* 치료 항목 리스트 설정 (AI 항목 + 추가 항목) */
   React.useEffect(() => {
-    if (
-      checkup3Data?.treatment_plan_final &&
-      checkup3Data?.treatment_plan_final.length > 0
-    ) {
-      determineAgreeContract();
-    }
-  }, []);
-
-  // 치료계획 또는 최종가격이 변경될 때마다 동의여부 자동 계산
-  React.useEffect(() => {
-    if (
-      checkup3Data?.treatment_plan_final &&
-      checkup3Data?.treatment_plan_final.length > 0
-    ) {
-      determineAgreeContract();
-    }
-  }, [checkup3Data?.treatment_plan_final]);
-
-  // popupShow 초기화
-  React.useEffect(() => {
-    if (treatmentItemType.length > 0) {
-      setPopupShow(new Array(treatmentItemType.length).fill(false));
-    }
-  }, [treatmentItemType]);
-
-  // popup 토글 함수
-  const togglePopup = (index) => {
-    setPopupShow((prev) => {
-      const newPopupShow = [...prev];
-      newPopupShow[index] = !newPopupShow[index];
-      return newPopupShow;
-    });
-  };
-
-  /* 검진데이터의 상담 전달 항목 */
-  React.useEffect(() => {
-    if (
-      checkup3Data?.consultant_messages?.consultant_check_items &&
-      checkup3Data?.consultant_messages?.consultant_boilerplate_texts
-    ) {
-      let messages =
-        checkup3Data?.consultant_messages?.consultant_check_items.concat(
-          checkup3Data?.consultant_messages?.consultant_boilerplate_texts
-        );
-      setConsultantMessages(messages);
-    }
-  }, [checkup3Data?.consultant_messages]);
-
-  /* 계약상 주의사항 (검진데이터 우선, 없으면 병원config 데이터)*/
-  const contractualPrecautionsConfig = React.useMemo(() => {
-    if (
-      checkup3Data?.contractual_precautions?.content &&
-      checkup3Data?.contractual_precautions?.content !== ""
-    ) {
-      return checkup3Data?.contractual_precautions?.content;
-    } else if (config?.contractual_precautions) {
-      // config?.contractual_precautions가 string인 경우와 object인 경우 모두 지원
-      if (typeof config?.contractual_precautions === 'string') {
-        return config?.contractual_precautions;
-      } else if (config?.contractual_precautions?.content) {
-        return config?.contractual_precautions?.content;
-      }
-    } 
-    
-    return "";
-  }, [checkup3Data?.contractual_precautions, config?.contractual_precautions]);
-
-  /* 원본 데이터 변경에 따른 치료계획 타입 변경 */
-  React.useEffect(() => {
-    if (
-      checkup3Data?.treatment_plan_final &&
-      checkup3Data?.treatment_plan_final.length > 0
-    ) {
-      try {
-        // 깊은 복사로 데이터 안정성 확보
-        const treatmentPlanFinal = JSON.parse(
-          JSON.stringify(checkup3Data?.treatment_plan_final)
-        );
-
-        // 중복 제거 및 고유 항목 추출 (name 기준)
-        let uniqueItems = Enumerable.from(treatmentPlanFinal)
-          .distinct((item) => item?.name)
-          .select((x) => ({
-            name: x?.name,
-            code: x?.code,
-            ai_key: x?.ai_key,
-            type: x?.type,
-            count: 0,
-          }))
-          .toArray();
-
-        // 빈 항목 필터링 (name이 없는 항목 제외)
-        uniqueItems = uniqueItems.filter(
-          (item) => item?.name && item?.name.trim() !== ""
-        );
-
-        // 치료계획 항목별 갯수 계산 및 추가
-        uniqueItems = uniqueItems.map((item) => {
-          const count = Enumerable.from(treatmentPlanFinal)
-            .where((x) => x?.name === item?.name)
-            .count();
-          return { ...item, count: count };
-        });
-
-        /* 치료항목 정렬 로직 */
-        // 1. DRAW_INFO_ITEMS.includes(item?.ai_key) 인 아이템은 맨처음에 순서대로 위치
-        // 2. 나머지 아이템은 치료항목 타입 리스트에 존재하는 아이템은 치료항목 code 리스트 순서대로 위치
-
-        // DRAW_INFO_ITEMS와 일반 아이템 분리
-        const drawInfoItems = uniqueItems.filter((item) =>
-          DRAW_INFO_ITEMS.includes(item?.ai_key)
-        );
-        const normalItems = uniqueItems.filter(
-          (item) => !DRAW_INFO_ITEMS.includes(item?.ai_key)
-        );
-
-        // 정렬 로직
-        drawInfoItems.sort((a, b) => {
-          const indexA = DRAW_INFO_ITEMS.indexOf(a.ai_key);
-          const indexB = DRAW_INFO_ITEMS.indexOf(b.ai_key);
-          return indexA - indexB;
-        });
-
-        normalItems.sort((a, b) => {
-          return a?.code
-            ?.replace("I", "")
-            .localeCompare(b?.code?.replace("I", ""));
-        });
-
-        // 최종 정렬된 배열 생성
-        const sortedItems = [...drawInfoItems, ...normalItems];
-
-        // 이전 상태와 비교하여 실제로 변경되었을 때만 상태 업데이트
-        const hasChanged =
-          treatmentItemType.length !== sortedItems.length ||
-          JSON.stringify(sortedItems.map((i) => i.code).sort()) !==
-            JSON.stringify(treatmentItemType.map((i) => i.code).sort());
-
-        if (hasChanged) {
-          // 상태 업데이트
-          setTreatmentItemType(sortedItems);
-        }
-      } catch (error) {
-        console.error("치료계획 타입 처리 중 오류:", error);
-      }
-    }
-  }, [checkup3Data?.treatment_plan_final]);
-
-  /* 치료항목별 데이터 조회 */
-  const getTypeItems = React.useCallback(
-    (selItem) => {
-      if (selItem && checkup3Data?.treatment_plan_final) {
-        // 코드가 일치하는 항목만 필터링
-        const items = checkup3Data?.treatment_plan_final.filter(
-          (item) => item?.code === selItem?.code
-        );
-
-        // 항목이 있으면 그대로 반환, 없으면 기본 구조로 된 빈 항목을 반환
-        return items.length > 0 ? items : [];
-      }
-      return [];
-    },
-    [checkup3Data?.treatment_plan_final]
-  );
-
-  const getTypeItemSelectCount = React.useCallback(
-    (selItem) => {
-      if (selItem && checkup3Data?.treatment_plan_final) {
-        // 코드가 일치하고 select가 1인 항목의 개수 반환
-        return checkup3Data?.treatment_plan_final.filter(
-          (item) => item?.code === selItem?.code && Number(item?.select) === 1
-        ).length;
-      }
-      return 0;
-    },
-    [checkup3Data?.treatment_plan_final]
-  );
-
-  const getTypePrice = (items) => {
-    if (items) {
-      return items.reduce((acc, item) => acc + item?.price, 0) ?? 0;
-    } else {
-      return 0;
-    }
-  };
-  const getTypeSelectPrice = (items) => {
-    //select가 1인 아이템만 조회
-    if (items) {
-      return (
-        items.reduce(
-          (acc, item) => acc + item?.price * Number(item?.select),
-          0
-        ) ?? 0
-      );
-    } else {
-      return 0;
-    }
-  };
-
-  /* 동의여부 자동 결정 함수 추가 */
-  const determineAgreeContract = React.useCallback(() => {
-    // 전체합계와 선택합계 계산
-    const totalPrice = getTypePrice(checkup3Data?.treatment_plan_final);
-    const selectedPrice = getTypeSelectPrice(
-      checkup3Data?.treatment_plan_final
-    );
-
-    // 동의여부 결정
-    let agreeContractValue = 0; // 기본값: 미동의
-
-    if (selectedPrice > 0) {
-      if (totalPrice === selectedPrice) {
-        agreeContractValue = 2; // 전체동의
-      } else {
-        agreeContractValue = 1; // 부분동의
-      }
-    } else {
-      agreeContractValue = 0; // 선택합계가 0이면 미동의
-    }
-
-    // 상태 업데이트
-    if (checkup3Data?.agree_contract !== agreeContractValue) {
-      setCheckup3Data({ ...checkup3Data, agree_contract: agreeContractValue });
-    }
-
-    return agreeContractValue;
-  }, [checkup3Data?.treatment_plan_final, checkup3Data?.agree_contract]);
-
-  /* 선택합계 기반 자동 최종가격 업데이트 함수 추가 */
-  const updateFinalPriceFromSelectedTotal = React.useCallback(() => {
-    // 상담 완료 상태이거나 사용자가 수동으로 가격을 수정한 경우 자동 업데이트하지 않음
-    if (checkup3Data?.consultant_status === 2 || isManualPriceEdit) {
+    if (!treatmentItemList || treatmentItemList.length === 0) {
+      setCurrentTreatmentItem([]);
       return;
     }
 
-    const selectedPrice = getTypeSelectPrice(checkup3Data?.treatment_plan_final);
+    // 현재 등록된 치료항목 코드 목록
+    const currentCodes = treatmentItemType.map(item => item.code);
     
-    // 현재 최종가격과 선택합계가 다른 경우에만 업데이트
-    if (checkup3Data?.treatment_plan_final_price !== selectedPrice) {
-      setCheckup3Data(prev => ({
-        ...prev,
-        treatment_plan_final_price: selectedPrice
+    // AI 검진 항목 (DRAW_INFO_ITEMS에 속하는 항목들)
+    const aiItems = treatmentItemList.filter(item => 
+      DRAW_INFO_ITEMS.includes(item.ai_key)
+    );
+    
+    // 추가 가능한 항목들 (현재 등록되지 않은 항목)
+    const additionalItems = treatmentItemList.filter(item => 
+      !currentCodes.includes(item.code)
+    );
+    
+    // 이미 등록된 항목들 중 AI 항목들은 표시 (disabled 처리)
+    const registeredAiItems = aiItems
+      .filter(item => currentCodes.includes(item.code))
+      .map(item => ({
+        ...item,
+        name: `${item.name} (이미 추가됨)`,
+        disabled: true
       }));
-      setHasChanges(true);
-    }
-  }, [checkup3Data?.treatment_plan_final, checkup3Data?.consultant_status, checkup3Data?.treatment_plan_final_price, isManualPriceEdit, getTypeSelectPrice, setCheckup3Data, setHasChanges]);
+    
+    // 등록되지 않은 AI 항목들
+    const unregisteredAiItems = aiItems
+      .filter(item => !currentCodes.includes(item.code));
+    
+    // 최종 리스트 구성: 추가 가능한 항목들을 먼저, 이미 추가된 항목들은 나중에
+    const finalList = [
+      ...unregisteredAiItems,
+      ...additionalItems.filter(item => !DRAW_INFO_ITEMS.includes(item.ai_key)),
+      ...registeredAiItems
+    ].sort((a, b) => {
+      // disabled 항목은 뒤로
+      if (a.disabled && !b.disabled) return 1;
+      if (!a.disabled && b.disabled) return -1;
+      // 같은 그룹 내에서는 이름 순
+      return a.name.localeCompare(b.name);
+    });
+    
+    setCurrentTreatmentItem(finalList);
+  }, [treatmentItemList, treatmentItemType]);
 
-  /* 상담 메모 변경 */
-  const handleTextChange = React.useCallback(
-    (e) => {
-      setHasChanges(true);
-      setCheckup3Data({ ...checkup3Data, consultant_memo: e.target.value });
-    },
-    [checkup3Data]
-  );
-
-  /* 검진데이터 업데이트 API */
-  const { mutate: updateCheckupData } = usePut(
-    [`updateCheckupData`, checkup3Data?.id],
-    [],
-    0,
-    (data) => onUpdateSuccess(data),
-    (error) =>
+  /* 치료계획 추가 */
+  const addTreatmentPlan = React.useCallback((item) => {
+    if (!item || !item.code) return;
+    
+    // 이미 존재하는지 확인
+    const exists = treatmentItemType.some(t => t.code === item.code);
+    if (exists) {
       setMsg({
         visible: true,
-        title: `데이터 저장`,
-        msg: `저장에 실패했습니다.`,
-      })
-  );
-  const onUpdateSuccess = (data) => {
-    if (data?.success) {
-      setMsg({
-        visible: true,
-        title: "데이터 저장",
-        msg: "저장에 성공했습니다.",
-        isSuccess: true,
+        title: "치료항목 추가",
+        msg: "이미 추가된 치료항목입니다.",
       });
-      // 필요한 쿼리 무효화 (예: 검진 데이터 다시 로드)
-      if (checkup3Data?.id) {
-        queryClient.invalidateQueries({
-          queryKey: [`checkup3-report`, checkup3Data?.id],
+      return;
+    }
+    
+    // 새 치료항목 타입 추가
+    const newTreatmentItemType = [...treatmentItemType, {
+      code: item.code,
+      type: item.type,
+      name: item.name,
+      ai_key: item.ai_key,
+      count: 0,
+    }];
+    
+    setTreatmentItemType(newTreatmentItemType);
+    
+    // 변경사항 감지
+    setHasChanges(true);
+    
+    // 성공 메시지
+    setMsg({
+      visible: true,
+      title: "치료항목 추가",
+      msg: `${item.name} 항목이 추가되었습니다.`,
+      isSuccess: true,
+    });
+  }, [treatmentItemType]);
+
+  /* 코드에 해당하는 치료 항목들의 선택된 가격 */
+  const getTypeSelectPrice = React.useCallback((items) => {
+    if (!items || items.length === 0) return 0;
+    return (
+      items.reduce(
+        (acc, item) =>
+          acc + (item?.price || 0) * (Number(item?.select) || 0),
+        0
+      ) || 0
+    );
+  }, []);
+
+  /* 치료계획 삭제 */
+  const deleteTreatmentPlan = React.useCallback((item) => {
+    // AI 검진 항목도 삭제 가능하도록 변경 (주석 처리)
+    /*
+    if (DRAW_INFO_ITEMS.includes(item?.ai_key)) {
+      setMsg({
+        visible: true,
+        title: "삭제 불가",
+        msg: "AI 검진 항목은 삭제할 수 없습니다.",
+      });
+      return;
+    }
+    */
+    
+    // treatment_plan_final에서 해당 코드의 모든 항목 제거
+    const newTreatmentPlanFinal = checkup3Data?.treatment_plan_final.filter(
+      plan => plan.code !== item.code
+    );
+    
+    // treatmentItemType에서 해당 항목 제거
+    const newTreatmentItemType = treatmentItemType.filter(
+      type => type.code !== item.code
+    );
+    
+    // 변경사항 감지
+    setHasChanges(true);
+    
+    // 수동 가격 수정 상태를 리셋하여 자동 업데이트 가능하도록 함
+    setIsManualPriceEdit(false);
+    
+    // 최종가격 자동 업데이트 (상담 완료 상태가 아닌 경우)
+    let finalPrice = checkup3Data?.treatment_plan_final_price;
+    if (checkup3Data?.consultant_status !== 2) {
+      finalPrice = getTypeSelectPrice(newTreatmentPlanFinal);
+    }
+    
+    // 상태 업데이트
+    setTreatmentItemType(newTreatmentItemType);
+    setCheckup3Data({
+      ...checkup3Data,
+      treatment_plan_final: newTreatmentPlanFinal,
+      treatment_plan_final_price: finalPrice,
+    });
+    
+    // 성공 메시지
+    setMsg({
+      visible: true,
+      title: "치료항목 삭제",
+      msg: `${item.name} 항목이 삭제되었습니다.`,
+      isSuccess: true,
+    });
+  }, [checkup3Data, treatmentItemType, setCheckup3Data, getTypeSelectPrice, setIsManualPriceEdit]);
+
+  /* 팝업 토글 */
+  const togglePopup = (index, type) => {
+    setPopupShow((prev) => {
+      const newState = [...prev];
+      if (!newState[index]) newState[index] = {};
+      newState[index][type] = !newState[index][type];
+      // 다른 타입의 팝업은 닫기
+      const otherType = type === 'tooth' ? 'option' : 'tooth';
+      newState[index][otherType] = false;
+      return newState;
+    });
+  };
+
+  /* 메모 업데이트 */
+  const handleTextChange = (e) => {
+    // 변경사항 감지 상태 업데이트
+    setHasChanges(true);
+    
+    setCheckup3Data({
+      ...checkup3Data,
+      consultant_memo: e.target.value,
+    });
+  };
+
+  /* 계약상 주의사항 업데이트 */
+  const updateContractualPrecautions = (newData) => {
+    // 변경사항 감지 상태 업데이트
+    setHasChanges(true);
+    
+    setCheckup3Data({
+      ...checkup3Data,
+      contractual_precautions: newData,
+    });
+  };
+
+  /* 문서 업데이트 */
+  const updateDocument = (newDocuments) => {
+    // 변경사항 감지 상태 업데이트
+    setHasChanges(true);
+    
+    setCheckup3Data({
+      ...checkup3Data,
+      documents: newDocuments,
+    });
+  };
+
+  /* 코드에 해당하는 치료 항목들 가져오기 */
+  const getTypeItems = React.useCallback(
+    (item) => {
+      if (!checkup3Data?.treatment_plan_final) return [];
+      return checkup3Data?.treatment_plan_final.filter(
+        (s) => s?.code === item?.code
+      );
+    },
+    [checkup3Data?.treatment_plan_final]
+  );
+
+  /* 코드에 해당하는 치료 항목 중 선택된 개수 */
+  const getTypeItemSelectCount = React.useCallback(
+    (item) => {
+      const items = getTypeItems(item);
+      return items.filter((s) => Number(s?.select) === 1).length;
+    },
+    [getTypeItems]
+  );
+
+  /* 코드에 해당하는 치료 항목들의 전체 가격 */
+  const getTypePrice = React.useCallback((items) => {
+    if (!items || items.length === 0) return 0;
+    return items.reduce((acc, item) => acc + (item?.price || 0), 0) || 0;
+  }, []);
+
+  /* 선택합계로 최종가격 자동 업데이트 */
+  const updateFinalPriceFromSelectedTotal = React.useCallback(() => {
+    if (!isManualPriceEdit && checkup3Data?.consultant_status !== 2 && checkup3Data?.treatment_plan_final) {
+      const selectedTotalPrice = getTypeSelectPrice(checkup3Data.treatment_plan_final);
+      if (checkup3Data.treatment_plan_final_price !== selectedTotalPrice) {
+        setCheckup3Data({
+          ...checkup3Data,
+          treatment_plan_final_price: selectedTotalPrice,
         });
       }
+    }
+  }, [checkup3Data, isManualPriceEdit, getTypeSelectPrice, setCheckup3Data]);
+
+  /* 동의 상태 결정 함수 */
+  const determineAgreeContract = () => {
+    if (!checkup3Data?.treatment_plan_final || checkup3Data.treatment_plan_final.length === 0) {
+      return 0; // 미동의 (치료계획 없음)
+    }
+    
+    const totalPrice = getTypePrice(checkup3Data.treatment_plan_final);
+    const selectedPrice = getTypeSelectPrice(checkup3Data.treatment_plan_final);
+    
+    if (selectedPrice === 0) {
+      return 0; // 미동의 (선택 없음)
+    } else if (selectedPrice === totalPrice) {
+      return 2; // 전체동의
     } else {
-      setMsg({
-        visible: true,
-        title: "데이터 저장",
-        msg: data?.message || "저장에 실패했습니다.",
-      });
+      return 1; // 부분동의
     }
   };
 
-  /* 계약상 주의사항 변경 */
-  const updateContractualPrecautions = (data) => {
-    try {
+  /* 이미지 패널에서 최종 개수 가져오기 (의사가 수정한 최종 결과) */
+  const getDetectionCount = React.useCallback((item) => {
+    if (!DRAW_INFO_ITEMS.includes(item?.ai_key)) return 0;
+    if (!checkup3Data?.checkup_result) return 0;
+    
+    let totalCount = 0;
+    
+    // 모든 이미지에서 해당 ai_key의 최종 개수 합산
+    Object.keys(checkup3Data.checkup_result).forEach(imageKey => {
+      const imageData = checkup3Data.checkup_result[imageKey];
+      if (imageData && imageData[item.ai_key]) {
+        totalCount += imageData[item.ai_key].length || 0;
+      }
+    });
+    
+    return totalCount;
+  }, [checkup3Data?.checkup_result]);
+
+  /* 치아번호 추출 함수 */
+  const extractToothNumbers = React.useCallback((items) => {
+    if (!Array.isArray(items)) {
+      items = [items];
+    }
+    return items.map(item => item.part).filter(part => part && part !== 0);
+  }, []);
+
+  /* 연관 치료항목 찾기 */
+  const findRelatedTreatmentItems = React.useCallback((aiKey, toothNumbers) => {
+    const relatedAiKeys = TREATMENT_RELATIONS[aiKey] || [];
+    return relatedAiKeys.map(relatedAiKey => {
+      const relatedItem = treatmentItemList.find(item => item.ai_key === relatedAiKey);
+      return relatedItem;
+    }).filter(Boolean);
+  }, [treatmentItemList]);
+
+  /* 연관 치료항목 추가 */
+  const addRelatedTreatmentItems = React.useCallback((item) => {
+    // 해당 항목의 치아번호 추출
+    const currentItems = getTypeItems(item);
+    const toothNumbers = extractToothNumbers(currentItems);
+    
+    if (toothNumbers.length === 0) {
+      setMsg({
+        visible: true,
+        title: "연관 항목 추가 실패",
+        msg: "먼저 치아를 선택해주세요.",
+      });
+      return;
+    }
+
+    // 연관 치료항목 찾기
+    const relatedItems = findRelatedTreatmentItems(item.ai_key, toothNumbers);
+    
+    if (relatedItems.length === 0) {
+      setMsg({
+        visible: true,
+        title: "연관 항목 없음",
+        msg: "추가할 수 있는 연관 치료항목이 없습니다.",
+      });
+      return;
+    }
+
+    // 새로운 treatment_plan_final 배열 생성
+    let newTreatmentPlanFinal = [...checkup3Data?.treatment_plan_final || []];
+    let newTreatmentItemType = [...treatmentItemType];
+    let addedItems = [];
+    let alreadyExistItems = [];
+
+    // 각 연관 항목에 대해 처리
+    relatedItems.forEach(relatedItem => {
+      // 이미 treatmentItemType에 있는지 확인
+      const existingType = newTreatmentItemType.find(t => t.code === relatedItem.code);
+      
+      if (!existingType) {
+        // treatmentItemType에 추가
+        newTreatmentItemType.push({
+          code: relatedItem.code,
+          type: relatedItem.type,
+          name: relatedItem.name,
+          ai_key: relatedItem.ai_key,
+          count: toothNumbers.length,
+        });
+        
+        // 각 치아번호에 대해 치료계획 데이터 추가
+        toothNumbers.forEach(toothNumber => {
+          // 기본 옵션 찾기
+          const defaultOption = relatedItem.default_option_code
+            ? treatmentOptionList.find(opt => opt.code === relatedItem.default_option_code)
+            : null;
+
+          newTreatmentPlanFinal.push({
+            ai_key: relatedItem.ai_key,
+            code: relatedItem.code,
+            name: relatedItem.name,
+            type: relatedItem.type,
+            part: toothNumber,
+            option_code: defaultOption?.code || "",
+            option_name: defaultOption?.name || "",
+            price: defaultOption?.price || 0,
+            select: 1, // 자동 추가된 항목은 기본 선택
+          });
+        });
+        
+        addedItems.push(relatedItem.name);
+      } else {
+        // 기존 항목이 있는 경우
+        const existingPlanItems = newTreatmentPlanFinal.filter(p => p.code === relatedItem.code);
+        const existingToothNumbers = extractToothNumbers(existingPlanItems);
+        const newToothNumbers = toothNumbers.filter(tn => !existingToothNumbers.includes(tn));
+        
+        if (newToothNumbers.length > 0) {
+          newToothNumbers.forEach(toothNumber => {
+            // 기본 옵션 찾기
+            const treatmentItem = treatmentItemList.find(item => item.code === relatedItem.code);
+            const defaultOption = treatmentItem?.default_option_code
+              ? treatmentOptionList.find(opt => opt.code === treatmentItem.default_option_code)
+              : null;
+
+            newTreatmentPlanFinal.push({
+              ai_key: relatedItem.ai_key,
+              code: relatedItem.code,
+              name: relatedItem.name,
+              type: relatedItem.type,
+              part: toothNumber,
+              option_code: defaultOption?.code || "",
+              option_name: defaultOption?.name || "",
+              price: defaultOption?.price || 0,
+              select: 1, // 자동 추가된 항목은 기본 선택
+            });
+          });
+
+          // count 업데이트
+          const updatedType = newTreatmentItemType.find(item => item.code === relatedItem.code);
+          if (updatedType) {
+            updatedType.count += newToothNumbers.length;
+          }
+          
+          addedItems.push(`${relatedItem.name} (${newToothNumbers.length}개 추가)`);
+        } else {
+          // 모든 치아번호가 이미 존재하는 경우
+          alreadyExistItems.push(relatedItem.name);
+        }
+      }
+    });
+
+    // 아무것도 추가되지 않은 경우
+    if (addedItems.length === 0 && alreadyExistItems.length > 0) {
+      setMsg({
+        visible: true,
+        title: "이미 추가됨",
+        msg: `${alreadyExistItems.join(', ')} 항목은 이미 모든 치아에 추가되어 있습니다.`,
+      });
+      return;
+    }
+
+    // 일부만 추가된 경우와 전체 추가된 경우를 구분한 메시지
+    if (addedItems.length > 0) {
       // 변경사항 감지 상태 업데이트
       setHasChanges(true);
 
-      // 상태 업데이트
+      // 수동 가격 수정 상태를 리셋하여 자동 업데이트 가능하도록 함
+      setIsManualPriceEdit(false);
+
+      // 최종가격 자동 업데이트 (상담 완료 상태가 아닌 경우)
+      let finalPrice = checkup3Data?.treatment_plan_final_price;
+      if (checkup3Data?.consultant_status !== 2) {
+        finalPrice = getTypeSelectPrice(newTreatmentPlanFinal);
+      }
+
+      // 데이터 업데이트
+      setTreatmentItemType(newTreatmentItemType);
       setCheckup3Data({
         ...checkup3Data,
-        contractual_precautions: { content: data },
+        treatment_plan_final: newTreatmentPlanFinal,
+        treatment_plan_final_price: finalPrice,
       });
 
-      // 서버에 저장
-      if (checkup3Data?.id) {
-        const body = {
-          id: checkup3Data.id,
-          contractual_precautions: { content: data },
-          checkup_status:
-            checkup3Data?.checkup_status === 0
-              ? 1
-              : checkup3Data?.checkup_status,
-        };
-
-        console.log("계약상 주의사항 저장 요청:", body);
-
-        // API 요청 수행
-        updateCheckupData({
-          url: `/v1/dentist/checkup3-report/update/${checkup3Data.id}`,
-          body: body,
-        });
-      } else {
-        console.error("저장할 checkup3Data ID가 없습니다.");
-        setMsg({
-          visible: true,
-          title: "저장 실패",
-          msg: "환자 데이터 ID를 찾을 수 없습니다.",
-        });
+      // 성공 메시지
+      let message = addedItems.join(', ') + ' 항목이 추가되었습니다.';
+      if (alreadyExistItems.length > 0) {
+        message += `\n(${alreadyExistItems.join(', ')}는 이미 추가된 상태입니다.)`;
       }
-    } catch (error) {
-      console.error("계약상 주의사항 업데이트 오류:", error);
+      
       setMsg({
         visible: true,
-        title: "저장 실패",
-        msg: "저장 중 오류가 발생했습니다.",
+        title: "연관 항목 추가",
+        msg: message,
+        isSuccess: true,
       });
     }
-  };
+  }, [checkup3Data, treatmentItemType, treatmentItemList, treatmentOptionList, extractToothNumbers, findRelatedTreatmentItems, getTypeSelectPrice, setMsg]);
 
-  /* 문서 변경 */
-  const updateDocument = (fileList) => {
-    setHasChanges(true);
-    setCheckup3Data({ ...checkup3Data, documents: fileList });
-  };
-
-  /* 치료 항목 및 옵션 변경 저장 */
+  /* 치료 항목 및 옵션 변경 저장 - 정교한 치식 변경 처리 */
   const treatmentPlanChange = React.useCallback(
     (selItem, changeData) => {
-      //1. 기존 treatment_plan_final code가 같은 아이템은 모두 삭제
-      let newTreatmentPlan = checkup3Data?.treatment_plan_final.filter(
+      // 기존 treatment_plan_final에서 같은 코드를 가진 항목들 찾기
+      const existingItems = checkup3Data?.treatment_plan_final.filter(
+        (item) => item?.code === selItem?.code
+      );
+      const otherItems = checkup3Data?.treatment_plan_final.filter(
         (item) => item?.code !== selItem?.code
       );
-      //2. 새로운 아이템 추가
-      newTreatmentPlan = newTreatmentPlan.concat(changeData);
+
+      let newItemsForCode = [];
+
+      if (changeData && changeData.length > 0) {
+        // 옵션 변경인지 치식 변경인지 확인
+        const isOptionChange = changeData.every(item => 
+          item.hasOwnProperty('option_code') && 
+          item.hasOwnProperty('option_name') && 
+          item.hasOwnProperty('price')
+        );
+
+        if (isOptionChange) {
+          // 옵션 변경 처리 - 그대로 저장
+          newItemsForCode = changeData;
+        } else {
+          // 치식 변경 처리 - 기존 옵션 정보 유지
+          newItemsForCode = changeData.map((newItem) => {
+            // 기존 항목에서 같은 part를 가진 항목 찾기
+            const existingItem = existingItems.find(
+              (item) => item?.part === newItem?.part
+            );
+
+            if (existingItem) {
+              // 기존 항목이 있으면 옵션 정보 유지
+              return {
+                ...newItem,
+                option_code: existingItem.option_code,
+                option_name: existingItem.option_name,
+                price: existingItem.price,
+                select: existingItem.select,
+              };
+            } else {
+              // 새로운 치아 번호면 기본값 설정
+              const treatmentItem = treatmentItemList.find(
+                (item) => item.code === selItem.code
+              );
+              const defaultOption = treatmentItem?.default_option_code
+                ? treatmentOptionList.find(
+                    (opt) => opt.code === treatmentItem.default_option_code
+                  )
+                : null;
+
+              return {
+                ...newItem,
+                option_code: defaultOption?.code || "",
+                option_name: defaultOption?.name || "",
+                price: defaultOption?.price || 0,
+                select: 1, // 새로 추가된 항목은 기본 선택
+              };
+            }
+          });
+        }
+      }
+
+      // 전체 치료계획 업데이트 - 원래 순서 유지
+      // 기존 항목들 중 첫 번째 위치 찾기
+      const originalIndex = checkup3Data?.treatment_plan_final.findIndex(
+        (item) => item?.code === selItem?.code
+      );
+
+      let newTreatmentPlan;
+      if (originalIndex !== -1) {
+        // 원래 위치에 삽입
+        newTreatmentPlan = [
+          ...otherItems.slice(0, originalIndex),
+          ...newItemsForCode,
+          ...otherItems.slice(originalIndex)
+        ];
+      } else {
+        // 새로 추가된 경우 끝에 추가
+        newTreatmentPlan = [...otherItems, ...newItemsForCode];
+      }
 
       // 동의여부 자동 결정
       const totalPrice = getTypePrice(newTreatmentPlan);
       const selectedPrice = getTypeSelectPrice(newTreatmentPlan);
-
-      // 동의여부 결정
-      let agreeContractValue = 0; // 기본값: 미동의
-
-      if (selectedPrice > 0) {
-        if (totalPrice === selectedPrice) {
-          agreeContractValue = 2; // 전체동의
-        } else {
-          agreeContractValue = 1; // 부분동의
-        }
-      } else {
-        agreeContractValue = 0; // 선택합계가 0이면 미동의
-      }
 
       // 변경사항 감지 상태 업데이트
       setHasChanges(true);
@@ -798,15 +716,35 @@ export const ConsultantEditPanel = React.memo((props) => {
         finalPrice = selectedPrice;
       }
 
-      // 업데이트된 치료계획과 동의여부, 최종가격 상태 함께 업데이트
+      // 업데이트된 치료계획과 최종가격 상태 업데이트
       setCheckup3Data({
         ...checkup3Data,
-        treatment_plan_final: newTreatmentPlan,
-        agree_contract: agreeContractValue,
+        treatment_plan_final: [...newTreatmentPlan], // 새 배열 참조 생성
         treatment_plan_final_price: finalPrice,
       });
+
+      // treatmentItemType의 count 업데이트 - 치식 선택에 따라 자동 반영
+      const updatedTypes = treatmentItemType.map(type => {
+        if (type.code === selItem.code) {
+          // part가 있는 항목만 카운트
+          const validCount = changeData ? changeData.filter(item => item.part && item.part !== 0).length : 0;
+          return { ...type, count: validCount };
+        }
+        return type;
+      });
+      // count가 0인 항목도 유지 (사용자가 명시적으로 삭제하지 않는 한)
+      setTreatmentItemType(updatedTypes);
     },
-    [checkup3Data, setCheckup3Data, getTypePrice, getTypeSelectPrice, setIsManualPriceEdit]
+    [checkup3Data, setCheckup3Data, getTypePrice, getTypeSelectPrice, setIsManualPriceEdit, treatmentItemType, treatmentItemList, treatmentOptionList]
+  );
+
+  /* 치식 선택 변경 - 상담용 (검증 없음) */
+  const changeToothPositionForConsultant = React.useCallback(
+    (selItem, changeData) => {
+      // 치식 선택에 따라 treatment_plan_final 업데이트
+      treatmentPlanChange(selItem, changeData);
+    },
+    [treatmentPlanChange]
   );
 
   // 치료계획 변경 감지 및 자동 최종가격 업데이트
@@ -814,86 +752,6 @@ export const ConsultantEditPanel = React.memo((props) => {
     updateFinalPriceFromSelectedTotal();
   }, [updateFinalPriceFromSelectedTotal]);
 
-  /* 검진데이터로 갱신 */
-  const updateTreatmentPlanFromCheckupData = () => {
-    //treatment_plan 기준으로 treatment_plan_final 데이터 갱신
-    //조건 1. treatment_plan에 존재하는  treatment_plan_final항목 유지
-    //조건 2. treatment_plan에 존재하지 않는  treatment_plan_final항목은 삭제
-
-    if (!checkup3Data?.treatment_plan) {
-      return;
-    }
-
-    // 치료 항목/옵션 데이터가 로드되지 않은 경우 경고
-    if (
-      !treatmentItemList ||
-      treatmentItemList.length === 0 ||
-      !treatmentOptionList ||
-      treatmentOptionList.length === 0
-    ) {
-      setMsg({
-        visible: true,
-        title: "데이터 로딩 중",
-        msg: "치료 항목 데이터를 로딩 중입니다. 잠시 후 다시 시도해주세요.",
-      });
-      return;
-    }
-
-    // 현재 treatment_plan_final 데이터 가져오기
-    const currentFinalPlan = checkup3Data?.treatment_plan_final || [];
-
-    // treatment_plan의 code와 part를 기준으로 새로운 treatment_plan_final 생성
-    const newFinalPlan = checkup3Data.treatment_plan.map((planItem) => {
-      // 기존 treatment_plan_final에서 동일한 code와 part를 가진 항목 찾기
-      const existingItem = currentFinalPlan.find(
-        (finalItem) =>
-          finalItem.code === planItem.code && finalItem.part === planItem.part
-      );
-
-      let finalItem = {
-        ...planItem,
-        option_code: existingItem?.option_code || null,
-        option_name: existingItem?.option_name || "",
-        price: existingItem?.price || 0,
-        select: existingItem?.select || 1,
-      };
-
-      // 🟢 추가: 옵션이 빈 경우 디폴트 옵션 적용 로직
-      if (
-        !finalItem.option_code ||
-        finalItem.option_code === "" ||
-        !finalItem.option_name ||
-        finalItem.option_name === ""
-      ) {
-        // treatmentItemList에서 해당 코드의 기본 옵션 찾기
-        const treatmentItem = treatmentItemList.find(
-          (titem) => titem?.code === planItem?.code
-        );
-        if (treatmentItem?.default_option_code) {
-          const treatmentOption = treatmentOptionList.find(
-            (oitem) => oitem?.code === treatmentItem?.default_option_code
-          );
-
-          if (treatmentOption) {
-            finalItem = {
-              ...finalItem,
-              option_code: treatmentOption?.code,
-              option_name: treatmentOption?.name,
-              price: treatmentOption?.price,
-            };
-          }
-        }
-      }
-
-      return finalItem;
-    });
-
-    // 변경사항 감지 상태 업데이트
-    setHasChanges(true);
-
-    // 새로운 treatment_plan_final 설정
-    setCheckup3Data({ ...checkup3Data, treatment_plan_final: newFinalPlan });
-  };
 
   /* 최종가격 변경 */
   const changePrice = (e) => {
@@ -1005,53 +863,124 @@ export const ConsultantEditPanel = React.memo((props) => {
       className={`consultant-panel-container ${
         isMobile ? "mobile" : isTablet ? "tablet" : ""
       }`}
+      style={{ display: 'flex', gap: '16px', height: '100%' }}
     >
-      <div className="left-column">
+      {/* 좌측: 최종치료계획 - 45% */}
+      <div className="left-column" style={{ flex: '0 0 45%', minWidth: '500px', display: 'flex', flexDirection: 'column', overflow: 'visible' }}>
         <TreatmentItemInfo
           data={openTreatmentItemInfo}
           setData={setOpenTreatmentItemInfo}
         />
         {/* 치료계획 판넬 */}
         <Card
-          className="m-2 d-flex flex-column treatment-plan-card"
-          style={{ height: "auto", minWidth: "400px" }}
+          className="d-flex flex-column treatment-plan-card"
+          style={{ 
+            height: "auto", 
+            minWidth: "500px",
+            backgroundColor: '#ffffff',
+            borderRadius: '12px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+            border: 'none',
+            flex: '1 1 auto',
+            margin: '16px'
+          }}
         >
           <CardHeader
-            className="panel-header p-3"
+            className="panel-header"
             style={{
               display: "flex",
               alignItems: "center",
               backgroundColor: "#f8f9fa",
               boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              borderRadius: "8px 8px 0 0",
-              height: "64px",
+              borderRadius: "12px 12px 0 0",
+              height: "72px",
               overflow: "hidden",
+              borderBottom: '1px solid #e5e7eb',
+              padding: '16px 20px'
             }}
           >
-            <div className="header-title-container">
-              <h4 className="header-title">최종치료계획</h4>
-              <div className="header-divider"></div>
-              <div className="header-subtitle">
-                치료동의항목과 재료를 결정합니다
+            <div className="header-title-container" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', width: '100%', minHeight: '48px' }}>
+              <div style={{ flex: 1 }}>
+                <h4 className="header-title" style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 4px 0' }}>최종치료계획</h4>
+                <div className="header-subtitle" style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+                  치료동의항목과 재료를 결정합니다
+                </div>
               </div>
-            </div>
-            <div className="ml-auto d-flex flex-row justify-content-end update-button-container">
-              <Button
-                type="button"
-                className="update-button"
-                themeColor="primary"
-                fillMode={"outline"}
-                size={"small"}
-                onClick={updateTreatmentPlanFromCheckupData}
-              >
-                검진데이터로 갱신
-              </Button>
+              <div className="price-toggle-container" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, marginTop: '8px' }}>
+                <span style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>가격 표시</span>
+                <label className="price-toggle-switch" style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px' }}>
+                  <input
+                    type="checkbox"
+                    checked={showPrices}
+                    onChange={(e) => setShowPrices(e.target.checked)}
+                    style={{ opacity: 0, width: 0, height: 0 }}
+                  />
+                  <span
+                    className="slider"
+                    style={{
+                      position: 'absolute',
+                      cursor: 'pointer',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      backgroundColor: showPrices ? '#10b981' : '#d1d5db',
+                      borderRadius: '24px',
+                      transition: 'background-color 0.3s',
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: 'absolute',
+                        content: '',
+                        height: '18px',
+                        width: '18px',
+                        left: showPrices ? '23px' : '3px',
+                        bottom: '3px',
+                        backgroundColor: 'white',
+                        borderRadius: '50%',
+                        transition: 'left 0.3s',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                      }}
+                    />
+                  </span>
+                </label>
+              </div>
             </div>
           </CardHeader>
           <CardBody
-            className="d-flex flex-column treatment-plan-body p-1"
-            style={{ flex: "none", overflowY: "auto" }}
+            className="d-flex flex-column treatment-plan-body"
+            style={{ flex: "1 1 auto", padding: "16px" }}
           >
+            {/* 치료항목 추가 */}
+            <div className="add-treatment-container">
+              <DropDownList
+                data={currentTreatmentItem}
+                textField="name"
+                dataItemKey="code"
+                value={null}
+                label="+ 치료항목 추가"
+                onChange={(e) => {
+                  if (e.target.value && e.target.value.code && !e.target.value.disabled) {
+                    addTreatmentPlan(e.target.value);
+                  }
+                }}
+                itemRender={(li, itemProps) => {
+                  const itemChildren = (
+                    <span style={{ 
+                      opacity: itemProps.dataItem.disabled ? 0.5 : 1,
+                      textDecoration: itemProps.dataItem.disabled ? 'line-through' : 'none'
+                    }}>
+                      {itemProps.dataItem.name}
+                    </span>
+                  );
+                  return React.cloneElement(li, li.props, itemChildren);
+                }}
+                style={{ width: "100%" }}
+                className="add-treatment-dropdown"
+              />
+            </div>
+
             {/* 치료항목 표시 */}
             <div className="treatment-item-list">
               {treatmentItemType.map((item, index) => {
@@ -1068,7 +997,7 @@ export const ConsultantEditPanel = React.memo((props) => {
                       style={{ height: "55px", flex: 1 }}
                       ref={itemRefs.current[index]}
                     >
-                      {/* 치료항목 이미지 표시 */}
+                      {/* 치료항목 이미지 표시 - 치식 선택용 */}
                       <div
                         className="tooth-image-container"
                         style={{
@@ -1077,32 +1006,39 @@ export const ConsultantEditPanel = React.memo((props) => {
                           minWidth: "130px",
                           flexShrink: 0,
                           border:
-                            getTypeItemSelectCount(item) ===
-                            getTypeItems(item).length
-                              ? "1px solid #0073FF"
+                            DRAW_INFO_ITEMS.includes(item?.ai_key) && 
+                            getDetectionCount(item) > getTypeItems(item).length
+                              ? "2px solid #ff0000"  // 검출 > 표시: 빨간색
+                              : DRAW_INFO_ITEMS.includes(item?.ai_key) && 
+                                getTypeItems(item).length > 0 &&
+                                getDetectionCount(item) < getTypeItems(item).length
+                              ? "2px solid #f59e0b"  // 검출 < 표시: 주황색 (표시된 개수가 있을 때)
+                              : getTypeItemSelectCount(item) ===
+                                getTypeItems(item).length
+                              ? "1px solid #3b82f6"
                               : getTypeItemSelectCount(item) === 0
-                              ? "1px solid #e0e0e0"
-                              : "1px solid #90c2ff",
+                              ? "1px solid #e5e7eb"
+                              : "1px solid #93bbfc",
                           boxShadow:
                             getTypeItemSelectCount(item) ===
                             getTypeItems(item).length
-                              ? "0 2px 5px rgba(0,115,255,0.15)"
+                              ? "0 2px 5px rgba(59,130,246,0.15)"
                               : getTypeItemSelectCount(item) === 0
-                              ? "0 1px 3px rgba(0,0,0,0.03)"
-                              : "0 2px 4px rgba(0,115,255,0.08)",
+                              ? "0 1px 3px rgba(0,0,0,0.05)"
+                              : "0 2px 4px rgba(59,130,246,0.08)",
                           overflow: "hidden",
                           backgroundColor:
                             getTypeItemSelectCount(item) === 0
                               ? "#ffffff"
                               : getTypeItemSelectCount(item) ===
                                 getTypeItems(item).length
-                              ? "#e6f0ff"
-                              : "#f0f7ff",
+                              ? "#eff6ff"
+                              : "#f0f9ff",
                           cursor: "pointer",
                           borderRadius: "8px",
                           transition: "all 0.2s ease",
                         }}
-                        onClick={() => togglePopup(index)}
+                        onClick={() => togglePopup(index, 'tooth')}
                       >
                         {item?.type === 0 ? (
                           <ToothImage
@@ -1122,26 +1058,39 @@ export const ConsultantEditPanel = React.memo((props) => {
                         )}
                       </div>
 
-                      {/* 치료항목 팝업 표시 */}
+                      {/* 치식 선택 팝업 표시 */}
+                      <ToothSelectionPopup
+                        anchor={itemRefs.current[index].current}
+                        show={popupShow[index]?.tooth}
+                        item={item}
+                        data={getTypeItems(item)}
+                        onSave={(changeData) => treatmentPlanChange(item, changeData)}
+                        onClose={() => togglePopup(index, 'tooth')}
+                        ToothPanel={ConsultantToothSelectPanel}
+                        TopBottomPanel={ToothTopBottomSelectPanel}
+                        TotalPanel={ToothTotalSelectPanel}
+                      />
+
+                      {/* 옵션 선택 팝업 표시 */}
                       <Popup
                         anchor={itemRefs.current[index].current}
-                        show={popupShow[index]}
+                        show={popupShow[index]?.option}
                         popupClass={"popup-tooth-content"}
                         animate={false}
                       >
-                        {popupShow[index] && (
+                        {popupShow[index]?.option && (
                           <TreatmentPlanItems
                             selItem={item}
                             data={getTypeItems(item)}
                             onSave={(changeData) =>
                               treatmentPlanChange(item, changeData)
                             }
-                            onClose={() => togglePopup(index)}
+                            onClose={() => togglePopup(index, 'option')}
                           />
                         )}
                       </Popup>
 
-                      {/* 치료항목 표시 */}
+                      {/* 치료항목 표시 - 옵션 선택용 */}
                       <div
                         className="treatment-item"
                         style={{
@@ -1152,25 +1101,33 @@ export const ConsultantEditPanel = React.memo((props) => {
                               ? "#ffffff"
                               : getTypeItemSelectCount(item) ===
                                 getTypeItems(item).length
-                              ? "#e6f0ff"
-                              : "#f0f7ff",
+                              ? "#eff6ff"
+                              : "#f0f9ff",
                           cursor: "pointer",
                           border:
-                            getTypeItemSelectCount(item) ===
-                            getTypeItems(item).length
-                              ? "1px solid #0073FF"
-                              : "1px solid #e0e0e0",
+                            DRAW_INFO_ITEMS.includes(item?.ai_key) && 
+                            getDetectionCount(item) > getTypeItems(item).length
+                              ? "2px solid #ff0000"  // 검출 > 표시: 빨간색
+                              : DRAW_INFO_ITEMS.includes(item?.ai_key) && 
+                                getTypeItems(item).length > 0 &&
+                                getDetectionCount(item) < getTypeItems(item).length
+                              ? "2px solid #f59e0b"  // 검출 < 표시: 주황색 (표시된 개수가 있을 때)
+                              : getTypeItemSelectCount(item) ===
+                                getTypeItems(item).length
+                              ? "1px solid #3b82f6"
+                              : "1px solid #e5e7eb",
                           boxShadow:
                             getTypeItemSelectCount(item) ===
                             getTypeItems(item).length
-                              ? "0 2px 5px rgba(0,115,255,0.15)"
-                              : "0 1px 3px rgba(0,0,0,0.03)",
+                              ? "0 2px 5px rgba(59,130,246,0.15)"
+                              : "0 1px 3px rgba(0,0,0,0.05)",
                           borderRadius: "8px",
                           overflow: "hidden",
-                          padding: "0 8px 0 12px", // 오른쪽 패딩 감소
+                          padding: "0 12px", // 양쪽 패딩 균일하게
                           position: "relative",
+                          gap: "16px", // 내부 요소 간격
                         }}
-                        onClick={() => togglePopup(index)}
+                        onClick={() => togglePopup(index, 'option')}
                       >
                         {getTypeItemSelectCount(item) === 0 && (
                           <div
@@ -1191,10 +1148,14 @@ export const ConsultantEditPanel = React.memo((props) => {
                           style={{
                             color:
                               getTypeItemSelectCount(item) === 0
-                                ? "#a0a0a0"
-                                : "#333333",
+                                ? "#9ca3af"
+                                : "#111827",
                             position: "relative",
                             zIndex: 2,
+                            whiteSpace: "nowrap",
+                            overflow: "visible",
+                            textOverflow: "unset",
+                            maxWidth: "100%",
                           }}
                         >
                           {" "}
@@ -1209,12 +1170,11 @@ export const ConsultantEditPanel = React.memo((props) => {
                         >
                           <span
                             className="treatment-item-count"
-                            title={`${getTypeItemSelectCount(item)}개`}
                             style={{
                               color:
                                 getTypeItemSelectCount(item) === 0
-                                  ? "#a0a0a0"
-                                  : "#0073FF",
+                                  ? "#9ca3af"
+                                  : "#3b82f6",
                               fontWeight:
                                 getTypeItemSelectCount(item) ===
                                 getTypeItems(item).length
@@ -1223,36 +1183,44 @@ export const ConsultantEditPanel = React.memo((props) => {
                             }}
                           >
                             {`${getTypeItemSelectCount(item)}개`}
+                            {DRAW_INFO_ITEMS.includes(item?.ai_key) && (
+                              <span style={{ 
+                                fontSize: "11px", 
+                                color: getDetectionCount(item) > getTypeItems(item).length 
+                                  ? "#ff0000"  // 검출이 더 많음: 빨간색
+                                  : getDetectionCount(item) < getTypeItems(item).length 
+                                  ? "#f59e0b"  // 검출이 더 적음: 주황색
+                                  : "#666",    // 같음: 회색
+                                marginLeft: "4px",
+                                fontWeight: getDetectionCount(item) !== getTypeItems(item).length ? "600" : "normal"
+                              }}>
+                                (검출: {getDetectionCount(item)})
+                              </span>
+                            )}
                           </span>
-                          <span
-                            className="treatment-item-price"
-                            title={`${
-                              getTypeItemSelectCount(item) > 0 &&
+                          {showPrices && (
+                            <span
+                              className="treatment-item-price"
+                              style={{
+                                color:
+                                  getTypeItemSelectCount(item) === 0
+                                    ? "#a0a0a0"
+                                    : "#333333",
+                                fontWeight:
+                                  getTypeItemSelectCount(item) ===
+                                  getTypeItems(item).length
+                                    ? "700"
+                                    : "600",
+                              }}
+                            >
+                              {getTypeItemSelectCount(item) > 0 &&
                               getTypeSelectPrice(getTypeItems(item)) === 0
                                 ? "보험치료"
                                 : convertKoreanPrice(
                                     getTypeSelectPrice(getTypeItems(item))
-                                  )
-                            }`}
-                            style={{
-                              color:
-                                getTypeItemSelectCount(item) === 0
-                                  ? "#a0a0a0"
-                                  : "#333333",
-                              fontWeight:
-                                getTypeItemSelectCount(item) ===
-                                getTypeItems(item).length
-                                  ? "700"
-                                  : "600",
-                            }}
-                          >
-                            {getTypeItemSelectCount(item) > 0 &&
-                            getTypeSelectPrice(getTypeItems(item)) === 0
-                              ? "보험치료"
-                              : convertKoreanPrice(
-                                  getTypeSelectPrice(getTypeItems(item))
-                                )}
-                          </span>
+                                  )}
+                            </span>
+                          )}
                         </div>
                         {getTypeItemSelectCount(item) ===
                           getTypeItems(item).length && (
@@ -1264,7 +1232,7 @@ export const ConsultantEditPanel = React.memo((props) => {
                               width: "10px",
                               height: "10px",
                               borderRadius: "0 8px 0 10px",
-                              backgroundColor: "#0073FF",
+                              backgroundColor: "#3b82f6",
                             }}
                           ></div>
                         )}
@@ -1272,24 +1240,81 @@ export const ConsultantEditPanel = React.memo((props) => {
                     </div>
 
                     {
-                      /* 추가정보 버튼 */
+                      /* 버튼 컨테이너 */
                       <div
-                        className="delete-button-container"
-                        style={{ width: "40px", flexShrink: 0 }}
+                        className="button-container"
+                        style={{ 
+                          flexShrink: 0,
+                          display: 'flex',
+                          flexDirection: TREATMENT_RELATIONS[item?.ai_key] ? 'column' : 'row',
+                          gap: '2px',
+                          alignItems: 'center'
+                        }}
                       >
-                        <Button
-                          className="info-button"
-                          size={"small"}
-                          svgIcon={videoExternalIcon}
-                          type="button"
-                          fillMode={"clear"}
-                          onClick={() => {
-                            setOpenTreatmentItemInfo({
-                              visible: true,
-                              data: item,
-                            });
-                          }}
-                        />
+                        {/* 크라운과 임플란트의 경우 두 줄로 표시 */}
+                        {TREATMENT_RELATIONS[item?.ai_key] ? (
+                          <>
+                            {/* 첫 번째 줄: - 버튼과 정보 버튼 */}
+                            <div style={{ display: 'flex', gap: '2px' }}>
+                              <Button
+                                className="delete-button"
+                                size={"small"}
+                                svgIcon={minusOutlineIcon}
+                                type="button"
+                                fillMode={"clear"}
+                                onClick={() => deleteTreatmentPlan(item)}
+                              />
+                              <Button
+                                className="info-button"
+                                size={"small"}
+                                svgIcon={videoExternalIcon}
+                                type="button"
+                                fillMode={"clear"}
+                                onClick={() => {
+                                  setOpenTreatmentItemInfo({
+                                    visible: true,
+                                    data: item,
+                                  });
+                                }}
+                              />
+                            </div>
+                            {/* 두 번째 줄: + 버튼 */}
+                            <Button
+                              className="add-related-button"
+                              size={"small"}
+                              svgIcon={plusIcon}
+                              type="button"
+                              fillMode={"clear"}
+                              onClick={() => addRelatedTreatmentItems(item)}
+                              style={{ marginTop: '2px' }}
+                            />
+                          </>
+                        ) : (
+                          /* 레진, 인레이 및 기타 항목: 한 줄로 표시 */
+                          <>
+                            <Button
+                              className="delete-button"
+                              size={"small"}
+                              svgIcon={minusOutlineIcon}
+                              type="button"
+                              fillMode={"clear"}
+                              onClick={() => deleteTreatmentPlan(item)}
+                            />
+                            <Button
+                              className="info-button"
+                              size={"small"}
+                              svgIcon={videoExternalIcon}
+                              type="button"
+                              fillMode={"clear"}
+                              onClick={() => {
+                                setOpenTreatmentItemInfo({
+                                  visible: true,
+                                  data: item,
+                                });
+                              }}
+                            />
+                          </>
+                        )}
                       </div>
                     }
                   </div>
@@ -1298,236 +1323,351 @@ export const ConsultantEditPanel = React.memo((props) => {
             </div>
           </CardBody>
           <CardFooter
-            className="p-2 price-summary"
+            className="price-summary"
             style={{
-              borderTop: "solid 1px var(--kendo-color-border)",
+              borderTop: "1px solid #e5e7eb",
               flex: "0 0 auto",
+              backgroundColor: "#f9fafb",
+              borderRadius: "0 0 12px 12px",
+              padding: "16px 20px"
             }}
           >
             {/* 가격 항목 */}
-            <div className="price-row">
-              <span className="price-label"> 전체합계 </span>
-              <span className="price-value">
-                {convertKoreanPrice(
-                  getTypePrice(checkup3Data?.treatment_plan_final)
-                )}
-              </span>
-            </div>
-            <div className="price-row selected">
-              <span className="price-label"> 선택합계 </span>
-              <span className="price-value">
-                {convertKoreanPrice(
-                  getTypeSelectPrice(checkup3Data?.treatment_plan_final)
-                )}
-              </span>
-            </div>
-
-            {/* 동의여부 표시 행 추가 */}
-            <div className="price-row agree-contract">
-              <span className="price-label"> 동의여부 </span>
-              <span
-                className={`price-value agree-status agree-status-${checkup3Data?.agree_contract}`}
-              >
-                {checkup3Data?.agree_contract === 2
-                  ? "전체동의"
-                  : checkup3Data?.agree_contract === 1
-                  ? "부분동의"
-                  : "미동의"}
-              </span>
-            </div>
-
-            <div className="price-row final">
-              <div className="price-edit-container">
-                <span className="price-label">
-                  {" "}
-                  최종가격{" "}
-                  {getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
-                    0 && <span className="required-mark">*</span>}
-                </span>
-                <Button
-                  className="edit-button"
-                  size={"small"}
-                  themeColor={"primary"}
-                  fillMode={"outline"}
-                  onClick={togglePriceEdit}
-                >
-                  {isEditPrice ? "확인" : "수정"}
-                </Button>
-              </div>
-              <div className="price-value-container">
-                {isEditPrice ? (
-                  <NumericTextBox
-                    min={0}
-                    step={100000}
-                    format="n0"
-                    value={checkup3Data?.treatment_plan_final_price ?? 0}
-                    width={250}
-                    onChange={changePrice}
-                    onKeyDown={handleKeyDown}
-                    className={`final-price-input ${
-                      getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
-                        0 && checkup3Data?.treatment_plan_final_price === 0
-                        ? "price-input-required"
-                        : ""
-                    }`}
-                  />
-                ) : (
-                  <span
-                    className={`price-value ${
-                      getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
-                        0 && checkup3Data?.treatment_plan_final_price === 0
-                        ? "price-value-required"
-                        : ""
-                    }`}
-                  >
+            {showPrices && (
+              <>
+                <div className="price-row">
+                  <span className="price-label"> 전체합계 </span>
+                  <span className="price-value">
                     {convertKoreanPrice(
-                      checkup3Data?.treatment_plan_final_price ?? 0
+                      getTypePrice(checkup3Data?.treatment_plan_final)
                     )}
                   </span>
-                )}
-              </div>
-            </div>
-          </CardFooter>
-        </Card>
+                </div>
+                <div className="price-row selected">
+                  <span className="price-label"> 선택합계 </span>
+                  <span className="price-value">
+                    {convertKoreanPrice(
+                      getTypeSelectPrice(checkup3Data?.treatment_plan_final)
+                    )}
+                  </span>
+                </div>
+              </>
+            )}
 
-        {/* 계약상 주의사항 안내 */}
-        <Card
-          className="m-2 d-flex flex-column treatment-plan-card"
-          style={{ height: "auto", minWidth: "400px" }}
-        >
-          <ContractualPrecautionsEditor
-            data={contractualPrecautionsConfig}
-            width={"100%"}
-            height={"150px"}
-            onUpdate={updateContractualPrecautions}
-          />
+            {/* 치료동의여부 표시 행 추가 (자동 계산) */}
+            <div className="price-row agree-status">
+              <span className="price-label"> 치료동의여부 </span>
+              <span
+                className={`price-value agree-status agree-status-${(() => {
+                  const agreeStatus = determineAgreeContract();
+                  return agreeStatus;
+                })()}`}
+              >
+                {(() => {
+                  const agreeStatus = determineAgreeContract();
+                  return agreeStatus === 2
+                    ? "전체동의"
+                    : agreeStatus === 1
+                    ? "부분동의"
+                    : "미동의";
+                })()}
+              </span>
+            </div>
+
+            {/* 계약동의여부 표시 행 추가 (환자가 계약서에 동의한 경우) */}
+            <div className="price-row contract-status">
+              <span className="price-label"> 계약동의여부 </span>
+              <span
+                className={`price-value contract-status contract-status-${checkup3Data?.agree_contract || 0}`}
+              >
+                {checkup3Data?.agree_contract === 1 ? "동의" : "미동의"}
+              </span>
+            </div>
+
+            {showPrices && (
+              <div className="price-row final">
+                <div className="price-edit-container">
+                  <span className="price-label">
+                    {" "}
+                    최종가격{" "}
+                    {getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
+                      0 && <span className="required-mark">*</span>}
+                  </span>
+                  <Button
+                    className="edit-button"
+                    size={"small"}
+                    themeColor={"primary"}
+                    fillMode={"outline"}
+                    onClick={togglePriceEdit}
+                  >
+                    {isEditPrice ? "확인" : "수정"}
+                  </Button>
+                </div>
+                <div className="price-value-container">
+                  {isEditPrice ? (
+                    <NumericTextBox
+                      min={0}
+                      step={100000}
+                      format="n0"
+                      value={checkup3Data?.treatment_plan_final_price ?? 0}
+                      width={250}
+                      onChange={changePrice}
+                      onKeyDown={handleKeyDown}
+                      className={`final-price-input ${
+                        getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
+                          0 && checkup3Data?.treatment_plan_final_price === 0
+                          ? "price-input-required"
+                          : ""
+                      }`}
+                    />
+                  ) : (
+                    <span
+                      className={`price-value ${
+                        getTypeSelectPrice(checkup3Data?.treatment_plan_final) >
+                          0 && checkup3Data?.treatment_plan_final_price === 0
+                          ? "price-value-required"
+                          : ""
+                      }`}
+                    >
+                      {convertKoreanPrice(
+                        checkup3Data?.treatment_plan_final_price ?? 0
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardFooter>
         </Card>
       </div>
 
-      <div className="right-column">
-        {/* 상담 전달사항 */}
-        <Card className="m-2" style={{ height: "300px" }}>
-          <CardHeader
-            className="panel-header p-3"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              backgroundColor: "#f8f9fa",
-              boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              borderRadius: "8px 8px 0 0",
-              height: "64px",
-              overflow: "hidden",
-            }}
-          >
-            <div className="header-title-container">
-              <h4 className="header-title">상담 전달사항</h4>
-              <div className="header-divider"></div>
-              <div className="header-subtitle">환자와 상담시 필요한 사항</div>
-            </div>
-          </CardHeader>
-
-          <CardBody
-            className="d-flex flex-column w-100 p-2"
-            style={{ height: "calc(100% - 64px)", overflowY: "auto" }}
-          >
-            <div className="consultation-message-container">
-              {consultantMessages.map((item, index) => {
-                return (
-                  <BadgeSpan
-                    className="message-badge"
-                    key={index}
-                    colorStyle={{
-                      backgroundColor: "var(--kendo-color-info-subtle-active)",
-                      color: "black",
-                    }}
-                  >
-                    {item}
-                  </BadgeSpan>
-                );
-              })}
-            </div>
-            <div className="consultation-memo-container">
-              <h5 className="memo-title">상담 메모</h5>
-              <TextArea
-                autoFocus={false}
-                maxLength={500}
-                value={checkup3Data?.consultant_memo ?? ""}
-                onChange={(e) => handleTextChange(e)}
-                className="consultation-memo-textarea"
-                rows={3}
-              />
-            </div>
-          </CardBody>
-        </Card>
-        {/* 수납일정 */}
-        <PaymentSchedulePanel
-          reportId={checkup3Data?.id}
-          width={"100%"}
-          height={"200px"}
-        />
-        {/* 예상 치료 종료 시기 */}
-        <TreatmentSchedulePanel
-          reportId={checkup3Data?.id}
-          width={"100%"}
-          height={"200px"}
-        />
-        {/* 치료보증 안내 및 발급 서류 */}
-        <div className="flex-grow-1">
-          <DocumentListEditor
-            data={checkup3Data?.documents ?? []}
-            width={"100%"}
-            height={"200px"}
-            onUpdate={updateDocument}
-          />
-        </div>
+      {/* 우측: 탭 패널 - 55% */}
+      <div className="right-column" style={{ flex: '0 0 55%', minWidth: '600px', display: 'flex', flexDirection: 'column', minHeight: 0, marginRight: '16px' }}>
+        <TabStrip
+          selected={selectedTab}
+          onSelect={(e) => setSelectedTab(e.selected)}
+          animation={false}
+          style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}
+        >
+          <TabStripTab title="전달사항">
+            <ConsultantMessagePanel
+              messages={consultantMessages}
+              memo={checkup3Data?.consultant_memo ?? ""}
+              onMemoChange={handleTextChange}
+              width={"100%"}
+              height={"100%"}
+            />
+          </TabStripTab>
+          
+          <TabStripTab title="수납일정">
+            <PaymentSchedulePanel
+              reportId={checkup3Data?.id}
+              width={"100%"}
+              height={"100%"}
+            />
+          </TabStripTab>
+          
+          <TabStripTab title="발급서류">
+            <DocumentListEditor
+              data={checkup3Data?.documents ?? []}
+              width={"100%"}
+              height={"100%"}
+              onUpdate={updateDocument}
+            />
+          </TabStripTab>
+          
+          <TabStripTab title="계약안내">
+            <ContractualPrecautionsEditor
+              data={(() => {
+                // 1. 환자별로 저장된 계약상 주의사항이 있는지 확인
+                let patientData = null;
+                if (typeof checkup3Data?.contractual_precautions === 'object') {
+                  patientData = checkup3Data?.contractual_precautions?.content || null;
+                } else if (typeof checkup3Data?.contractual_precautions === 'string' && checkup3Data?.contractual_precautions) {
+                  patientData = checkup3Data?.contractual_precautions;
+                }
+                
+                // 2. 환자별 데이터가 있으면 그것을 사용, 없으면 병원 설정의 기본값 사용
+                if (patientData) {
+                  return patientData;
+                } else if (config?.contractual_precautions) {
+                  // 병원 설정의 계약상 주의사항 기본값
+                  if (typeof config.contractual_precautions === 'object') {
+                    return config.contractual_precautions.content || '';
+                  } else {
+                    return config.contractual_precautions || '';
+                  }
+                }
+                
+                return '';
+              })()}
+              onUpdate={updateContractualPrecautions}
+            />
+          </TabStripTab>
+          
+          <TabStripTab title="종료시기">
+            <TreatmentSchedulePanel
+              reportId={checkup3Data?.id}
+              width={"100%"}
+              height={"100%"}
+            />
+          </TabStripTab>
+        </TabStrip>
       </div>
 
       <style>
         {`
+					/* 버튼 아이콘 색상만 추가 */
+					.add-related-button.k-button .k-icon {
+						color: #10b981 !important;
+					}
+					.add-related-button.k-button:hover .k-icon {
+						color: #059669 !important;
+					}
+					
+					.delete-button.k-button .k-icon {
+						color: #ef4444 !important;
+					}
+					.delete-button.k-button:hover .k-icon {
+						color: #dc2626 !important;
+					}
+					
+					.info-button.k-button .k-icon {
+						color: #3b82f6 !important;
+					}
+					.info-button.k-button:hover .k-icon {
+						color: #2563eb !important;
+					}
+					
+					.button-container {
+						gap: 4px;
+					}
 					.consultant-panel-container {
 						display: flex;
 						flex-direction: row;
 						width: 100%;
 						flex-wrap: nowrap;
-						gap: 0;
+						gap: 16px;
 						height: 100%;
+						overflow-x: auto; /* 컨테이너 전체에서만 가로 스크롤 */
+						overflow-y: auto; /* 세로 스크롤 허용 */
+						padding-right: 16px; /* 우측 패딩 추가 */
+						box-sizing: border-box;
 					}
 					
 					.left-column {
 						display: flex;
 						flex-direction: column;
-						width: 40%;
-						min-width: 500px; /* 최소 너비 설정 */
-						max-width: 40%;
-						flex: 4;
-						overflow: auto;
+						min-width: 500px;
+						overflow: visible;
 					}
 					
 					.right-column {
 						display: flex;
 						flex-direction: column;
-						width: 60%;
-						min-width: auto; /* 최소 너비 제한 없음 */
-						max-width: 60%;
-						flex: 6;
-						overflow: auto;
+						overflow: hidden; /* TabStrip이 자체 스크롤 관리 */
+						flex-shrink: 0; /* 크기 축소 방지 */
+					}
+					
+					/* TabStrip 스타일 - 더 작고 세련된 디자인 */
+					.k-tabstrip {
+						height: 100%;
+						display: flex;
+						flex-direction: column;
+						background: transparent;
+						border: none;
+					}
+					
+					.k-tabstrip-items {
+						background: transparent;
+						border: none;
+						padding: 0;
+						display: flex;
+						gap: 2px;
+						border-bottom: 1px solid #e5e7eb;
+						flex-shrink: 0;
+					}
+					
+					.k-item.k-tabstrip-item {
+						margin: 0;
+						padding: 6px 12px;
+						font-size: 13px;
+						font-weight: 500;
+						color: #64748b;
+						border: none;
+						background: transparent;
+						transition: all 0.2s ease;
+						position: relative;
+						border-radius: 6px 6px 0 0;
+						min-height: 32px;
+						display: flex;
+						align-items: center;
+					}
+					
+					.k-item.k-tabstrip-item:hover {
+						color: #3b82f6;
+						background: rgba(59, 130, 246, 0.08);
+					}
+					
+					.k-item.k-tabstrip-item.k-state-selected {
+						color: #1e40af;
+						background: #ffffff;
+						font-weight: 600;
+						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+					}
+					
+					.k-item.k-tabstrip-item.k-state-selected::after {
+						content: '';
+						position: absolute;
+						bottom: -1px;
+						left: 0;
+						right: 0;
+						height: 2px;
+						background: #3b82f6;
+					}
+					
+					.k-tabstrip-content {
+						flex: 1;
+						background: #ffffff;
+						padding: 0;
+						overflow: hidden;
+						border: none;
+						box-shadow: none;
+					}
+					
+					.k-tabstrip-content .k-content {
+						height: 100%;
+						overflow: hidden;
+						padding: 0 !important;
+					}
+					
+					/* 탭 내부 패딩 최소화 */
+					.k-tabstrip-content > div[role="tabpanel"] {
+						height: 100%;
+						padding: 0 !important;
+					}
+					
+					.k-tabstrip-content > div[role="tabpanel"] > div {
+						height: 100% !important;
+						padding: 8px !important;
 					}
 					
 					.treatment-plan-card {
-						min-width: 400px; /* 카드 최소 너비 설정 */
+						min-width: 500px; /* 카드 최소 너비 설정 */
 					}
 					
 					/* 태블릿 레이아웃 */
 					.consultant-panel-container.tablet {
 						flex-direction: column;
+						gap: 16px;
 					}
 					
 					.consultant-panel-container.tablet .left-column,
 					.consultant-panel-container.tablet .right-column {
-						width: 100%;
-						min-width: 100%;
-						max-width: 100%;
 						flex: none;
+						width: 100%;
+						max-width: 100%;
+						min-width: 100%;
 					}
 					
 					.consultant-panel-container.tablet .panel-header {
@@ -1554,14 +1694,15 @@ export const ConsultantEditPanel = React.memo((props) => {
 					/* 모바일 레이아웃 */
 					.consultant-panel-container.mobile {
 						flex-direction: column;
+						gap: 16px;
 					}
 					
 					.consultant-panel-container.mobile .left-column,
 					.consultant-panel-container.mobile .right-column {
-						width: 100%;
-						min-width: 100%;
-						max-width: 100%;
 						flex: none;
+						width: 100%;
+						max-width: 100%;
+						min-width: 100%;
 					}
 					
 					.consultant-panel-container.mobile .panel-header {
@@ -1620,21 +1761,47 @@ export const ConsultantEditPanel = React.memo((props) => {
 							font-size: 13px;
 						}
 						
-						.update-button {
-							font-size: 13px;
-							padding: 3px 8px;
-						}
 					}
 
 					.popup-tooth-content {
-						padding: 10px;
-						border: 1px solid #ccc;
+						padding: 16px;
+						border: none;
 						border-radius: 8px;
 						background-color: #ffffff;
-						box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+						box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 					}
 					.k-list-item.k-disabled {
 						display: none !important;
+					}
+					
+					/* Input 필드 스타일 */
+					.k-input, .k-numerictextbox .k-input-inner {
+						background-color: #ffffff;
+						border: 1px solid #e5e7eb;
+						border-radius: 6px;
+						transition: all 0.2s ease;
+					}
+					.k-input:hover, .k-numerictextbox .k-input-inner:hover {
+						border-color: #d1d5db;
+					}
+					.k-input:focus, .k-numerictextbox .k-input-inner:focus {
+						border-color: #3b82f6;
+						box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+						outline: none;
+					}
+					
+					/* 버튼 스타일 개선 - ConsultantEditPanel 내부에만 적용 */
+					.consultant-panel-container .k-button {
+						transition: all 0.2s ease;
+						border-radius: 6px;
+					}
+					.consultant-panel-container .k-button:hover {
+						box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+						transform: translateY(-1px);
+					}
+					.consultant-panel-container .k-button:active {
+						transform: translateY(0);
+						box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 					}
 					.header-title-container {
 						display: flex;
@@ -1642,182 +1809,224 @@ export const ConsultantEditPanel = React.memo((props) => {
 						height: 100%;
 						min-width: 0;
 						overflow: hidden;
-						flex-wrap: nowrap;
-					}
-					.header-title {
-						font-weight: 600;
-						color: #333;
-						margin: 0;
-						font-size: 18px;
-						letter-spacing: -0.01em;
-						white-space: nowrap;
-						flex-shrink: 0;
-					}
-					.header-divider {
-						width: 1px;
-						height: 24px;
-						background-color: #ddd;
-						margin: 0 12px;
-						flex-shrink: 0;
-					}
-					.header-subtitle {
-						color: #666;
-						font-size: 14px;
-						font-weight: 400;
-						white-space: nowrap;
-						overflow: hidden;
-						text-overflow: ellipsis;
-						min-width: 0;
-					}
-					.treatment-plan-body {
-						padding: 5px;
-					}
-					.treatment-item-list {
-						display: flex;
-						flex-direction: column;
-						gap: 5px;
-						padding: 0;
-						margin: 0;
 					}
 					.treatment-row {
-						transition: all 0.2s ease;
-						padding: 2px 0;
 						position: relative;
-					}
-					.treatment-row:hover {
-						background-color: #f8f9fa;
-						border-radius: 8px;
-					}
-					.treatment-row::after {
-						content: '';
-						position: absolute;
-						top: 0;
-						left: 0;
-						right: 0;
-						bottom: 0;
-						border-radius: 8px;
-						pointer-events: none;
-						transition: all 0.3s ease;
-						border: 2px solid transparent;
-					}
-					.treatment-row:has(.treatment-item[style*="background-color: #e6f0ff"])::after {
-						border-color: rgba(0, 115, 255, 0.2);
-					}
-					.tooth-image-container {
-						transition: all 0.2s ease;
-						border-radius: 8px;
-					}
-					.tooth-image-container:hover {
-						box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+						padding: 6px 0;
 					}
 					.treatment-item {
-						margin-left: 8px;
 						display: flex;
-						justify-content: space-between;
 						align-items: center;
-						padding: 0 8px 0 12px; /* 오른쪽 패딩 감소 */
-						transition: all 0.2s ease;
-						min-width: 0; /* 축소 허용 */
-						overflow: hidden;
-					}
-					.treatment-item:hover {
-						box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+						justify-content: space-between;
+						padding: 0 10px;
+						min-width: 0;
 					}
 					.treatment-item-name {
-						font-size: 15px;
-						white-space: nowrap;
-						overflow: hidden;
-						text-overflow: ellipsis;
+						font-size: 14px;
+						font-weight: 500;
 						flex: 1;
-						min-width: 0; /* 축소 허용 */
-						padding-right: 8px;
-						max-width: calc(100% - 140px); /* 가격 정보 영역을 위한 공간 확보 */
-						transition: all 0.2s ease;
+						margin-right: 12px;
+						min-width: 0;
 					}
 					.treatment-item-info {
 						display: flex;
 						align-items: center;
-						gap: 8px; /* 간격 줄임 */
-						white-space: nowrap;
+						gap: 6px;
+						margin-left: auto;
 						flex-shrink: 0;
-						min-width: 120px; /* 최소 너비 조정 */
-						justify-content: flex-end; /* 오른쪽 정렬 추가 */
-						padding-right: 2px; /* 오른쪽 여백 더 감소 */
 					}
 					.treatment-item-count {
-						font-weight: bold;
-						color: #0073FF;
-						white-space: nowrap;
-						flex-shrink: 0;
+						font-size: 13px;
+						font-weight: 600;
+						color: #64748b;
+						min-width: 40px;
+						text-align: right;
 					}
 					.treatment-item-price {
-						font-weight: bold;
-						white-space: nowrap;
-						flex-shrink: 0;
-						min-width: 70px; /* 최소 너비 조정 */
-						text-align: right; /* 오른쪽 정렬 */
+						font-size: 13px;
+						font-weight: 600;
+						color: #475569;
+						min-width: 80px;
+						text-align: right;
 					}
-					.delete-button-container {
+					.treatment-item-list {
 						display: flex;
-						align-items: center;
-						justify-content: center;
+						flex-direction: column;
+						gap: 10px;
+						padding: 8px 0;
 					}
-					.info-button {
-						opacity: 0.7;
+					.add-treatment-container {
+						margin-bottom: 16px;
+						padding: 10px;
+						background-color: #f8f9fa;
+						border-radius: 8px;
+					}
+					.add-treatment-dropdown {
+						width: 100%;
+						background-color: #ffffff;
+						border: 2px dashed #e5e7eb;
+						border-radius: 6px;
 						transition: all 0.2s ease;
 					}
-					.info-button:hover {
-						opacity: 1;
-						transform: scale(1.1);
+					.add-treatment-dropdown:hover {
+						border-color: #3b82f6;
+						border-style: solid;
+					}
+					.add-treatment-dropdown:focus {
+						border-color: #3b82f6;
+						box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+					}
+					
+					/* 드롭다운의 플레이스홀더 색상 조정 */
+					.add-treatment-dropdown .k-input-value-text {
+						color: #64748b !important;
+						font-weight: 500;
+					}
+					
+					.add-treatment-dropdown:hover .k-input-value-text {
+						color: #475569 !important;
+					}
+					
+					.add-treatment-dropdown:focus .k-input-value-text,
+					.add-treatment-dropdown.k-focus .k-input-value-text {
+						color: #94a3b8 !important;
+					}
+					
+					/* 값이 선택되지 않은 경우의 텍스트 스타일 */
+					.add-treatment-dropdown[aria-expanded="false"] .k-input-value-text:empty::before {
+						content: "+ 치료항목 추가";
+						color: #64748b;
+					}
+					
+					/* 모든 플레이스홀더 텍스트에 대한 강제 스타일 */
+					.add-treatment-dropdown span.k-input-value-text {
+						color: #64748b !important;
+						opacity: 1 !important;
+					}
+					
+					.add-treatment-dropdown .k-dropdown-wrap .k-input {
+						color: #64748b !important;
+					}
+					
+					/* 플레이스홀더가 표시되는 상태의 스타일 */
+					.add-treatment-dropdown[aria-describedby] .k-input-value-text {
+						color: #64748b !important;
+						opacity: 1 !important;
+						visibility: visible !important;
+					}
+					
+					.add-treatment-dropdown:hover .k-input-inner {
+						color: #475569 !important;
+					}
+					
+					.add-treatment-dropdown:hover .k-input-inner::placeholder {
+						color: #475569 !important;
+					}
+					
+					.add-treatment-dropdown:focus .k-input-inner,
+					.add-treatment-dropdown.k-focus .k-input-inner {
+						color: #1e293b !important;
+					}
+					
+					.add-treatment-dropdown:focus .k-input-inner::placeholder,
+					.add-treatment-dropdown.k-focus .k-input-inner::placeholder {
+						color: #94a3b8 !important;
+					}
+					
+					.add-treatment-dropdown .k-select {
+						color: #64748b !important;
+					}
+					
+					.add-treatment-dropdown:hover .k-select {
+						color: #475569 !important;
+					}
+					
+					.add-treatment-dropdown:focus .k-select,
+					.add-treatment-dropdown.k-focus .k-select {
+						color: #3b82f6 !important;
+					}
+					
+					/* 드롭다운 리스트 아이템 호버 효과 */
+					.k-animation-container .k-list-item:hover {
+						background-color: #f0f9ff !important;
+						color: #1e40af !important;
+					}
+					
+					.k-animation-container .k-list-item.k-focus {
+						background-color: #dbeafe !important;
+						color: #1e40af !important;
 					}
 					.price-summary {
 						display: flex;
 						flex-direction: column;
 						gap: 12px;
-						background-color: #f9f9fb;
-						padding: 15px;
-						border-radius: 0 0 8px 8px;
+						background-color: #f9fafb;
+						border-top: 1px solid #e5e7eb;
 					}
 					.price-row {
 						display: flex;
 						justify-content: space-between;
 						align-items: center;
-						padding: 10px 15px;
-						border-radius: 8px;
-						background-color: white;
-						box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+						padding: 12px 16px;
+						border-radius: 6px;
+						background-color: #ffffff;
+						box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 						transition: all 0.2s ease;
-						border: 1px solid transparent;
+						border: 1px solid #e5e7eb;
 					}
 					.price-row.selected {
-						background-color: #f0f7ff;
-						border: 1px solid rgba(0, 115, 255, 0.2);
+						background-color: #eff6ff;
+						border: 1px solid #3b82f6;
 					}
 					.price-row.final {
-						background-color: #e6f0ff;
-						border: 1px solid rgba(0, 115, 255, 0.3);
-						box-shadow: 0 2px 5px rgba(0,115,255,0.08);
+						background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+						border: 1px solid #3b82f6;
+						box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
 					}
 					.price-row.agree-contract {
-						background-color: #f9f9ff;
-						border: 1px solid rgba(0, 0, 255, 0.2);
+						background-color: #f0fdf4;
+						border: 1px solid #10b981;
 					}
 					.price-label {
 						font-weight: 600;
 						font-size: 15px;
-						color: #444;
+						color: #374151;
 					}
 					.price-value {
-						font-weight: bold;
+						font-weight: 700;
 						font-size: 16px;
-						color: #333;
+						color: #111827;
 					}
 					.price-row.selected .price-value {
-						color: #0057cc;
+						color: #3b82f6;
 					}
 					.price-row.final .price-value {
-						color: #0073FF;
+						color: #2563eb;
 						font-size: 18px;
+					}
+					
+					/* 동의 상태 스타일 */
+					.agree-status-2 {
+						color: #10b981;
+						font-weight: 600;
+					}
+					.agree-status-1 {
+						color: #f59e0b;
+						font-weight: 600;
+					}
+					.agree-status-0 {
+						color: #ef4444;
+						font-weight: 600;
+					}
+					
+					/* 계약 동의 상태 스타일 */
+					.contract-status-1 {
+						color: #10b981;
+						font-weight: 600;
+					}
+					.contract-status-0 {
+						color: #6b7280;
+						font-weight: 500;
 					}
 					.price-edit-container, .price-value-container {
 						display: flex;
@@ -1826,55 +2035,54 @@ export const ConsultantEditPanel = React.memo((props) => {
 					}
 					.edit-button {
 						margin-left: 8px;
+						transition: all 0.2s ease;
 					}
-					.consultation-message-container {
-						display: flex;
-						flex-wrap: wrap;
-						gap: 8px;
-						padding: 10px;
-						background-color: #f9f9fb;
-						border-radius: 8px;
-						margin-bottom: 10px;
+					.edit-button:hover {
+						box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 					}
-					.message-badge {
-						margin: 0;
-						font-size: 14px;
-						padding: 8px 12px;
-						border-radius: 20px;
-						background-color: white !important;
-						border: 1px solid #e0e0e0;
-						box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+					/* 상담 메모 텍스트영역 스타일 */
+					.k-textarea:hover {
+						border-color: #cbd5e1 !important;
 					}
-					.consultation-memo-container {
-						padding: 0 10px;
+					
+					.k-textarea:focus {
+						border-color: #3b82f6 !important;
+						box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+						outline: none !important;
 					}
-					.memo-title {
-						font-weight: 600;
-						margin-bottom: 8px;
-						color: #555;
-						font-size: 16px;
-					}
-					.consultation-memo-textarea {
-						width: 100% !important;
-						background-color: white !important;
-						border: 1px solid #e0e0e0 !important;
-						border-radius: 8px !important;
-						padding: 12px !important;
-						font-size: 15px !important;
-						min-height: 80px !important;
-						resize: none !important;
+					
+					.k-textarea::placeholder {
+						color: #9ca3af;
 					}
 					
 					/* 카드 스타일 수정 - 모든 카드에 흰색 배경 적용 */
 					.card {
 						background-color: #ffffff !important;
 						border-radius: 8px;
-						box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-						border: 1px solid rgba(0,0,0,0.08);
-						margin-bottom: 15px;
+						box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+						border: none;
+						margin-bottom: 16px;
+						transition: box-shadow 0.2s ease;
+					}
+					.card:hover {
+						box-shadow: 0 4px 12px rgba(0,0,0,0.12);
 					}
 					.card.k-card-type-warning {
 						background-color: #ffffff !important;
+					}
+					
+					/* 필수 입력 필드 스타일 */
+					.price-input-required {
+						border-color: #ef4444 !important;
+						background-color: #fef2f2 !important;
+					}
+					.price-input-required:focus {
+						box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+					}
+					.required-mark {
+						color: #ef4444;
+						font-weight: 600;
+						margin-left: 2px;
 					}
 					
 					/* 갱신 버튼 관련 스타일 */
@@ -1933,6 +2141,15 @@ export const ConsultantEditPanel = React.memo((props) => {
 					}
 					.agree-status-1 {
 						color: #ff8c00;
+					}
+					.contract-status {
+						font-weight: bold;
+					}
+					.contract-status-0 {
+						color: #666666;
+					}
+					.contract-status-1 {
+						color: #008000;
 					}
 					.agree-status-2 {
 						color: #008800;

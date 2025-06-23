@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Orthodontic Diary API",
+    "description": "교정일기 API 컬렉션",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Patient APIs",
+      "item": [
+        {
+          "name": "Get My Diaries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/patient/orthodontic/diaries?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["patient", "orthodontic", "diaries"],
+              "query": [
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Diary Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/patient/orthodontic/diaries/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["patient", "orthodontic", "diaries", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Member APIs",
+      "item": [
+        {
+          "name": "Create Diary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 123,\n  \"treatmentPhase\": \"치료중\",\n  \"recordDate\": \"2024-01-15T10:00:00\",\n  \"diaryType\": \"REGULAR\",\n  \"isVisibleToPatient\": true,\n  \"photos\": [\n    {\n      \"fileId\": 789,\n      \"photoType\": \"정면\",\n      \"photoCategory\": \"INTRAORAL\",\n      \"photoOrder\": 1,\n      \"caption\": \"치료 3개월차\"\n    }\n  ],\n  \"comments\": [\n    {\n      \"commentText\": \"치료 경과가 좋습니다.\",\n      \"commentType\": \"CUSTOM\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/member/orthodontic/diaries",
+              "host": ["{{baseUrl}}"],
+              "path": ["member", "orthodontic", "diaries"]
+            }
+          }
+        },
+        {
+          "name": "Search Diaries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/member/orthodontic/diaries?patientName=홍길동&treatmentPhase=치료중",
+              "host": ["{{baseUrl}}"],
+              "path": ["member", "orthodontic", "diaries"],
+              "query": [
+                {"key": "patientName", "value": "홍길동"},
+                {"key": "treatmentPhase", "value": "치료중"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request AI Analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/member/orthodontic/photos/1/ai-analysis",
+              "host": ["{{baseUrl}}"],
+              "path": ["member", "orthodontic", "photos", "1", "ai-analysis"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9081",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

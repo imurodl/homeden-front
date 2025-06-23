@@ -72,6 +72,12 @@ export const EditItem = (props) => {
     console.log('[EditItem] handleContentChange:', content);
     setCurrentContent(content);
     setHasChanges(true); // 변경사항 있음으로 표시
+    
+    // showSaveButton이 false인 경우 실시간으로 변경사항 전달
+    if (!showSaveButton && onUpdate) {
+      console.log('[EditItem] 실시간 업데이트 (showSaveButton=false)');
+      onUpdate(content);
+    }
   };
 
   return (

@@ -35,7 +35,7 @@ import {
   useTreatmentItemListStore
  } from 'components/report3/useCheckup3Stores'
 
-import { TreatmentItemInfo } from 'components/report3/TreatmentItemInfo';
+import { TreatmentItemInfo } from 'components/report3/consultant-edit';
 import { Button } from '@progress/kendo-react-buttons';
 import { videoExternalIcon } from '@progress/kendo-svg-icons';
 

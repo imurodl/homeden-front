@@ -59,7 +59,6 @@ export const TreatmentInfo = (props) => {
         const body = {
           default_option_code: selectedItem?.default_option_code, //변경 대상
           hospital_id: selectHospitalId, //
-          item_code: selectedItem?.code,
           info: (trimContent === "") ? null : JSON.stringify({content: htmlContent}), //변경 대상
           image_info: JSON.stringify(selectedItem?.image_info),
           video_info: selectedItem?.video_info,
@@ -87,7 +86,6 @@ export const TreatmentInfo = (props) => {
       const body = {
         default_option_code: selectedItem?.default_option_code, //변경 대상
         hospital_id: selectHospitalId, //
-        item_code: selectedItem?.code, //
         info: JSON.stringify({content: selectedItem?.info?.content}),
         image_info: (isEmptyObject(images) || images.length === 0) ? null : JSON.stringify(images), //변경 대상
         video_info: selectedItem?.video_info,
@@ -119,7 +117,6 @@ export const TreatmentInfo = (props) => {
       const body = {
         default_option_code: selectedItem?.default_option_code, //변경 대상
         hospital_id: selectHospitalId, //
-        item_code: selectedItem?.code, //
         info: JSON.stringify({content: selectedItem?.info?.content}),
         image_info: JSON.stringify(selectedItem?.image_info), //변경 대상
         video_info: (isEmptyObject(videoUrl) || videoUrl === "") ? null : videoUrl, //변경 대상

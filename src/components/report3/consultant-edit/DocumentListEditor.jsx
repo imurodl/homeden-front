@@ -1,0 +1,336 @@
+/**
+ * DocumentListEditor
+ *-------------------------------------------------------------------------------------------
+ * DocumentListEditor 
+ * 치료보증 안내 및 발급서류 관리
+ *-------------------------------------------------------------------------------------------
+ */
+import React from 'react';
+import {
+  Card,
+  CardHeader,
+  CardBody,
+} from "@progress/kendo-react-layout";
+import { FileListBoxItem } from 'components/common/FileListBoxItem';
+import { DENTAL_DOCUMENT_NAMES } from 'data/defineDatas';
+
+
+/* 발급 서류 리스트 판넬 */
+export const DocumentListEditor = React.memo((props) => {
+  const {data, width, onUpdate} = props;
+
+  return (
+    <Card className="document-list-card" style={{
+      width: width,
+      background: '#ffffff',
+      border: 'none',
+      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      borderRadius: '8px',
+      transition: 'all 0.3s ease',
+      height: 'auto',
+      minHeight: '400px',
+      overflow: 'visible',
+      margin: '4px'
+    }}>
+      <CardHeader className="panel-header" 
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)',
+            borderBottom: '1px solid rgba(0,0,0,0.06)',
+            borderRadius: '12px 12px 0 0',
+            minHeight: '80px',
+            padding: '20px 24px',
+            position: 'relative',
+            overflow: 'visible'
+          }}
+      >  
+        <div className="header-title-container" style={{ 
+          position: 'relative', 
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          width: '100%'
+        }}>
+          <div style={{
+            width: '38px',
+            height: '38px',
+            background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: '20px',
+            boxShadow: '0 8px 16px rgba(79, 172, 254, 0.25)',
+            flexShrink: 0
+          }}>
+            <span style={{ fontSize: '28px' }}>📋</span>
+          </div>
+          <div style={{ flex: 1 }}>
+            <h4 className="header-title" style={{
+              fontWeight: '700',
+              color: '#1a202c',
+              margin: 0,
+              fontSize: '18px',
+              letterSpacing: '-0.02em',
+              lineHeight: '1'
+            }}>치료보증 안내 및 발급서류</h4>
+            
+          </div>
+        </div>
+        {/* 배경 장식 요소 */}
+        <div style={{
+          position: 'absolute',
+          top: '-40px',
+          right: '-40px',
+          width: '160px',
+          height: '160px',
+          background: 'radial-gradient(circle, rgba(79, 172, 254, 0.08) 0%, rgba(79, 172, 254, 0) 70%)',
+          borderRadius: '50%',
+          pointerEvents: 'none'
+        }}></div>
+      </CardHeader>
+			<CardBody className='p-3' style={{ background: 'transparent' }}>
+         {/*  안내 메시지 */}
+          <div style={{
+            background: 'linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%)',
+            borderRadius: '12px',
+            padding: '16px 20px',
+            marginBottom: '24px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            boxShadow: '0 2px 8px rgba(59, 130, 246, 0.08)'
+          }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              background: '#3b82f6',
+              borderRadius: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <span style={{ fontSize: '20px' }}>💡</span>
+            </div>
+            <div style={{ flex: 1 }}>
+              <p style={{
+                margin: 0,
+                fontSize: '14px',
+                color: '#1e40af',
+                fontWeight: '500',
+                lineHeight: '1.5'
+              }}>
+                치료 관련 서류를 PDF 형식으로 업로드하여 관리할 수 있습니다.(10MB 이하)
+                업로드된 서류는 환자에게 제공되며, 저장 후 미리보기가 가능합니다.
+              </p>
+            </div>
+          </div> 
+
+          {/* 문서 리스트 영역 */}
+          <div className="document-list-container" style={{
+            background: '#ffffff',
+            borderRadius: '12px',
+            padding: '20px',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+            border: '1px solid rgba(0,0,0,0.04)',
+            position: 'relative'
+          }}>
+            {/* 장식 요소 */}
+            <div style={{
+              position: 'absolute',
+              top: '-20px',
+              left: '-20px',
+              width: '80px',
+              height: '80px',
+              background: 'radial-gradient(circle, rgba(79, 172, 254, 0.05) 0%, transparent 70%)',
+              borderRadius: '50%',
+              pointerEvents: 'none'
+            }}></div>
+            
+            <FileListBoxItem 
+              dropDownLabel={"발급 서류 선택"} 
+              defaultDatas={DENTAL_DOCUMENT_NAMES} 
+              datas={data}
+              textField={"title"}
+              onUpdate={(newData)=>{onUpdate(newData)}}
+            />
+          </div>
+	    </CardBody>
+
+      <style>
+        {`
+          .header-title-container {
+            display: flex;
+            align-items: center;
+            height: 100%;
+          }
+          
+          /* 문서 리스트 스타일 개선 - 모던 디자인 */
+          .document-list-container {
+            padding: 0;
+            margin: 0;
+            min-width: 0;
+            overflow: visible;
+          }
+          
+          /* 컨테이너 높이 자동 조정 */
+          .flex-grow-1 {
+            height: auto !important;
+            min-height: 400px;
+          }
+          
+          .document-list-container .k-listbox {
+            border-radius: 10px;
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            background: '#ffffff';
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-top: 12px;
+            min-width: 0;
+          }
+          
+          .document-list-container .k-dropdown {
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: '#ffffff';
+            transition: all 0.2s ease;
+            font-weight: 500;
+          }
+          
+          .document-list-container .k-dropdown:hover {
+            border-color: #94a3b8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+          }
+          
+          .document-list-container .k-dropdown:focus-within {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+          }
+          
+          .document-list-container .k-button {
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+          }
+          
+          .document-list-container .k-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+          }
+          
+          .document-list-container .k-button:active {
+            transform: translateY(0);
+          }
+          
+          .document-list-container .k-textbox {
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+            padding: 10px 12px;
+            font-size: 14px;
+          }
+          
+          .document-list-container .k-textbox:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+            outline: none;
+          }
+          
+          .document-list-container .k-listbox-toolbar {
+            background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding: 12px;
+          }
+          
+          .document-list-container .k-listbox-item {
+            padding: 14px 16px;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            font-size: 14px;
+            color: #334155;
+          }
+          
+          .document-list-container .k-listbox-item:hover {
+            background: linear-gradient(to right, rgba(79, 172, 254, 0.05), rgba(79, 172, 254, 0.02));
+            padding-left: 20px;
+          }
+          
+          .document-list-container .k-listbox-item.k-selected {
+            background: linear-gradient(to right, rgba(79, 172, 254, 0.1), rgba(79, 172, 254, 0.05));
+            border-left: 3px solid #4facfe;
+            font-weight: 500;
+          }
+          
+          .document-list-container .direct-input-toggle {
+            min-width: 100px;
+            height: 40px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+          }
+          
+          .document-list-container .direct-input-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4);
+          }
+          
+          /* 카드 호버 효과 */
+          .m-2 {
+            overflow: visible !important;
+          }
+          
+          .m-2:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+          }
+          
+          /* 패널 헤더 오버플로우 방지 */
+          .panel-header {
+            overflow: visible !important;
+          }
+          
+          /* 문서 리스트 카드 특별 스타일 */
+          .document-list-card {
+            overflow: visible !important;
+            display: flex;
+            flex-direction: column;
+          }
+          
+          .document-list-card .k-card-body {
+            flex: 1;
+            overflow: visible !important;
+          }
+          
+          /* 스크롤바 스타일링 */
+          .document-list-container .k-listbox-content::-webkit-scrollbar {
+            width: 6px;
+          }
+          
+          .document-list-container .k-listbox-content::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+          }
+          
+          .document-list-container .k-listbox-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+          }
+          
+          .document-list-container .k-listbox-content::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+          }
+        `}
+      </style>
+    </Card>
+  );
+});

@@ -17,10 +17,9 @@ import {
   ButtonGroup 
 } from '@progress/kendo-react-buttons';
 import { Dialog } from '@progress/kendo-react-dialogs';
-import { Input } from '@progress/kendo-react-inputs';
+import { Input, TextArea } from '@progress/kendo-react-inputs';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { DatePicker } from '@progress/kendo-react-dateinputs';
-import { Grid, GridColumn, GridToolbar } from '@progress/kendo-react-grid';
 import { process } from '@progress/kendo-data-query';
 
 import { PageHeader } from 'components/common/PageHeader';
@@ -39,7 +38,6 @@ import { getQuestionnaireAnswers } from 'libs/apis/api';
 // 새로 만든 공통 컴포넌트 import
 import { 
   PatientDetailCards,
-  PatientFilters,
   patientRowRender,
   DetailButtonCell,
   DateCell,
@@ -52,8 +50,6 @@ import {
   ActionCell
 } from 'components/common';
 
-// 구환등록 모달 컴포넌트 import
-import PatientRegistrationModal from 'components/patient/PatientRegistrationModal';
 
 // QR 코드 모달 및 암호화 유틸리티 import
 import QRCodeModal from 'components/common/QRCodeModal';
@@ -70,11 +66,7 @@ export const ConsultReceive = () => {
   // 상태 관리
   const [isLoading, setIsLoading] = useState(false);
   const [patients, setPatients] = useState([]);
-  const [isPatientDialogOpen, setIsPatientDialogOpen] = useState(false);
   const [isQuestionnaireDialogOpen, setIsQuestionnaireDialogOpen] = useState(false);
-  
-  // 구환등록 모달 상태 추가
-  const [isPatientRegistrationModalOpen, setIsPatientRegistrationModalOpen] = useState(false);
   
   // QR 코드 모달 상태 추가
   const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
@@ -103,16 +95,6 @@ export const ConsultReceive = () => {
     treatmentStatusFilter: ''
   });
   
-  // 환자 등록 폼
-  const [newPatientForm, setNewPatientForm] = useState({
-    name: '',
-    phone_number: '',
-    gender: '남성',
-    birth_date: new Date(),
-    address: '',
-    note: '',
-    referral_source: '인터넷 검색'
-  });
 
   const [expandedPatientId, setExpandedPatientId] = useState(null);
 
@@ -333,56 +315,6 @@ export const ConsultReceive = () => {
     });
   };
 
-  // 새 환자 등록 핸들러
-  const handleNewPatientSubmit = () => {
-    console.log('환자 등록:', newPatientForm);
-    setIsPatientDialogOpen(false);
-    
-    // 실제 구현에서는 API 호출 후 데이터 갱신
-    const newPatient = {
-      id: patients.length + 1,
-      name: newPatientForm.name,
-      phone_number: newPatientForm.phone_number,
-      gender: newPatientForm.gender,
-      birth_date: newPatientForm.birth_date,
-      referral_source: newPatientForm.referral_source,
-      status: '0', // 초기 상태: 문진요청
-      created_at: new Date(),
-      note: newPatientForm.note,
-      registrant: loginInfo?.name || '시스템'
-    };
-    
-    const updatedPatients = [newPatient, ...patients];
-    setPatients(updatedPatients);
-    
-    // 폼 초기화
-    setNewPatientForm({
-      name: '',
-      phone_number: '',
-      gender: '남성',
-      birth_date: new Date(),
-      address: '',
-      note: '',
-      referral_source: '인터넷 검색'
-    });
-  };
-
-  // 입력 핸들러
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setNewPatientForm(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  // 드롭다운 핸들러
-  const handleDropDownChange = (field, value) => {
-    setNewPatientForm(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
 
   // 문진요청 발송 핸들러
   const handleSendQuestionnaire = () => {
@@ -400,22 +332,6 @@ export const ConsultReceive = () => {
     setPatients(updatedPatients);
   };
 
-  // 구환등록 모달 저장 핸들러
-  const handlePatientRegistrationSave = (newPatient) => {
-    console.log('구환 등록:', newPatient);
-    
-    // TODO: 향후 백엔드 연동 시 API 호출 필요
-    // 임시로 환자 목록에 데이터 추가
-    const updatedPatients = [newPatient, ...patients];
-    setPatients(updatedPatients);
-    
-    // 그리드 데이터 처리
-    const processedData = process(updatedPatients, dataState);
-    setGridData({
-      data: processedData.data,
-      total: updatedPatients.length
-    });
-  };
 
   // 문진표 링크 생성 핸들러
   const handleGenerateQuestionnaireLink = (patient) => {
@@ -488,55 +404,308 @@ export const ConsultReceive = () => {
 
   return (
     <>
-      <Card className="card-container">
+      <Card className="card-container" style={{ width: '100%' }}>
         <PageHeader hospitalName={selectHospital?.name} pageTitle="문진접수 환자목록" />
-        <CardBody className="d-flex flex-column align-items-start">
+        <CardBody className="d-flex flex-column align-items-start" style={{ width: '100%' }}>
           {selectHospitalIsLinked ? (
-            <>
-              {/* 필터 영역 */}
-              <PatientFilters 
-                filterOptions={filterOptions}
-                handleFilterChange={handleFilterChange}
-                resetFilters={resetFilters}
-                setQuickDateFilter={setQuickDateFilter}
-                openNewPatientDialog={() => setIsPatientDialogOpen(true)}
-                consultantOptions={consultantOptions}
-                dateFilterOptions={dateFilterOptions}
-                referralOptions={referralOptions}
-                ageGroupOptions={ageGroupOptions}
-                consultResultOptions={consultResultOptions}
-                treatmentStatusOptions={treatmentStatusOptions}
-              />
+            <div style={{ width: '100%' }}>
+              {/* 통계 카드 섹션 */}
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
+                gap: '20px', 
+                marginBottom: '32px',
+                width: '100%',
+                padding: '0 8px'
+              }}>
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(102, 126, 234, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전체 환자</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {patients.length}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>👥</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(240, 147, 251, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>오늘 등록</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {(() => {
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            const tomorrow = new Date(today);
+                            tomorrow.setDate(tomorrow.getDate() + 1);
+                            
+                            return patients.filter(p => {
+                              const createdDate = new Date(p.created_at);
+                              return createdDate >= today && createdDate < tomorrow;
+                            }).length;
+                          })()}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(79, 172, 254, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>상담 대기</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {patients.filter(p => p.status === '2' && !p.has_consultation).length}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>🕰️</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+                
+                <Card style={{ 
+                  background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                  border: 'none',
+                  boxShadow: '0 10px 20px rgba(250, 112, 154, 0.2)',
+                  transition: 'transform 0.2s ease',
+                  cursor: 'default'
+                }}>
+                  <CardBody style={{ padding: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>상담 완료</p>
+                        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+                          {patients.filter(p => p.status === '3' || p.has_consultation).length}
+                        </p>
+                      </div>
+                      <div style={{ 
+                        backgroundColor: 'rgba(255, 255, 255, 0.2)', 
+                        borderRadius: '12px', 
+                        padding: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+              </div>
+
+              {/* 필터 패널 */}
+              <Card style={{ 
+                backgroundColor: '#f9fafb',
+                border: 'none',
+                marginBottom: '20px',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
+              }}>
+                <CardBody style={{ padding: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+                    {/* 검색 입력 */}
+                    <div style={{ position: 'relative', minWidth: '180px', flexShrink: 0 }}>
+                      <span style={{ 
+                        position: 'absolute', 
+                        left: '10px', 
+                        top: '50%', 
+                        transform: 'translateY(-50%)', 
+                        color: '#9ca3af',
+                        fontSize: '14px'
+                      }}>🔍</span>
+                      <Input 
+                        value={filterOptions.searchTerm} 
+                        onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                        placeholder="환자명/전화번호 검색" 
+                        style={{ 
+                          paddingLeft: '32px',
+                          height: '36px',
+                          backgroundColor: 'white',
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '6px',
+                          fontSize: '13px',
+                          width: '100%'
+                        }}
+                      />
+                    </div>
+                    
+                    {/* 기간 필터 */}
+                    <DropDownList 
+                      data={dateFilterOptions} 
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.activeDateFilter ? 
+                        dateFilterOptions.find(opt => opt.value === filterOptions.activeDateFilter) : 
+                        dateFilterOptions[0]}
+                      onChange={(e) => setQuickDateFilter(e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 상담자 필터 */}
+                    <DropDownList
+                      data={consultantOptions}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.consultantFilter ? 
+                        consultantOptions.find(opt => opt.value === filterOptions.consultantFilter) : 
+                        consultantOptions[0]}
+                      onChange={(e) => handleFilterChange('consultantFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 내원경로 필터 */}
+                    <DropDownList
+                      data={referralOptions}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.referralFilter ? 
+                        referralOptions.find(opt => opt.value === filterOptions.referralFilter) : 
+                        referralOptions[0]}
+                      onChange={(e) => handleFilterChange('referralFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 연령대 필터 */}
+                    <DropDownList
+                      data={ageGroupOptions}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.ageGroupFilter ? 
+                        ageGroupOptions.find(opt => opt.value === filterOptions.ageGroupFilter) : 
+                        ageGroupOptions[0]}
+                      onChange={(e) => handleFilterChange('ageGroupFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 상담결과 필터 */}
+                    <DropDownList
+                      data={consultResultOptions}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.consultResultFilter ? 
+                        consultResultOptions.find(opt => opt.value === filterOptions.consultResultFilter) : 
+                        consultResultOptions[0]}
+                      onChange={(e) => handleFilterChange('consultResultFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />
+                    
+                    {/* 필터 액션 버튼 */}
+                    <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 }}>
+                      <Button 
+                        onClick={resetFilters} 
+                        fillMode="outline"
+                        style={{ 
+                          height: '36px',
+                          padding: '0 12px',
+                          borderColor: '#e5e7eb',
+                          color: '#6b7280',
+                          fontSize: '13px'
+                        }}
+                      >
+                        초기화
+                      </Button>
+                    </div>
+                  </div>
+                </CardBody>
+              </Card>
               
-              {/* 그리드 영역 */}
-              <Grid
-                className="modern-table"
-                data={gridData}
-                sortable={true}
-                pageable={{ 
-                  buttonCount: 5,
-                  pageSizes: [10, 20, 50],
-                  info: true
-                }}
-                total={gridData.total}
-                onDataStateChange={handleDataStateChange}
-                {...dataState}
-                style={{ height: 'calc(100vh - 250px)', width: 'auto', padding: '0 8px' }}
-                rowRender={(trElement, props) => 
-                  patientRowRender(
-                    trElement, 
-                    props, 
-                    expandedPatientId, 
-                    selectedPatient,
-                    setExpandedPatientId, 
-                    setSelectedPatient
-                  )
-                }
-              >
-                <GridToolbar>
-                  <div className="d-flex justify-content-between w-100 align-items-center">
-                    <div>
-                      총 <strong>{gridData.total}</strong>명의 환자
+              {/* 환자 카드 목록 */}
+              <Card style={{ marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%' }}>
+                <CardBody style={{ width: '100%' }}>
+                  {/* 헤더 정보 */}
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginBottom: '20px',
+                    paddingBottom: '16px',
+                    borderBottom: '1px solid #e5e7eb'
+                  }}>
+                    <div style={{ fontSize: '18px', fontWeight: '600' }}>
+                      환자 목록 <span style={{ 
+                        backgroundColor: '#e5e7eb', 
+                        padding: '4px 12px', 
+                        borderRadius: '16px',
+                        fontSize: '14px',
+                        fontWeight: 'normal',
+                        marginLeft: '8px'
+                      }}>{gridData.total}명</span>
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <Button 
@@ -546,45 +715,313 @@ export const ConsultReceive = () => {
                       >
                         문진표 링크 생성
                       </Button>
-                      {/* <Button 
-                        icon="user-add" 
-                        themeColor="primary" 
-                        onClick={() => setIsPatientRegistrationModalOpen(true)}
-                      >
-                        구환 등록
-                      </Button> */}
                     </div>
                   </div>
-                </GridToolbar>
-                
-                <GridColumn title="상세" width="70px" cell={(props) => 
-                  <DetailButtonCell 
-                    {...props} 
-                    expandedPatientId={expandedPatientId}
-                    setExpandedPatientId={setExpandedPatientId}
-                    setSelectedPatient={setSelectedPatient}
-                  />
-                } />
-                <GridColumn field="name" title="이름" width="90px" cell={NameCell} />
-                <GridColumn field="gender" title="성별" width="70px" />
-                <GridColumn field="birth_date" title="생년월일" width="110px" cell={DateCell} />
-                <GridColumn field="age" title="나이(만)" width="90px" />
-                <GridColumn field="referral_source" title="내원경로" width="110px" />
-                <GridColumn field="has_visit" title="내원유무" width="90px" cell={VisitStatusCell} />
-                <GridColumn field="visit_purpose" title="내원목적" width="100px" />
-                <GridColumn field="has_insurance" title="보험유무(기간)" width="120px" cell={InsuranceCell} />
-                <GridColumn field="caution" title="주의" width="100px" cell={CautionCell} />
-                <GridColumn field="created_at" title="등록일" width="110px" cell={DateCell} />
-                <GridColumn title="상담" width="180px" cell={(props) => 
-                  <ActionCell 
-                    {...props} 
-                    setSelectedPatient={setSelectedPatient} 
-                    navigate={navigate}
-                  />
-                } />
-                <GridColumn field="consultation_result" title="상담결과" width="120px" cell={ConsultResultCell} />
-              </Grid>
-            </>
+
+                  {/* 환자 카드 리스트 */}
+                  {isLoading ? (
+                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                      <div style={{ marginBottom: '16px' }}>
+                        <span style={{ fontSize: '48px', color: '#3b82f6' }}>⌛</span>
+                      </div>
+                      <p style={{ color: '#6b7280' }}>데이터를 불러오는 중...</p>
+                    </div>
+                  ) : gridData.data.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      {gridData.data.map((patient, index) => {
+                        const isExpanded = expandedPatientId === patient.id;
+                        const consultationDate = patient.consultation_date ? new Date(patient.consultation_date) : null;
+                        const isToday = consultationDate && 
+                          consultationDate.toDateString() === new Date().toDateString();
+                        
+                        return (
+                          <Card 
+                            key={patient.id} 
+                            style={{ 
+                              transition: 'all 0.2s ease',
+                              cursor: 'pointer',
+                              borderLeft: `4px solid ${
+                                patient.consultation_result === '전체동의' ? '#10b981' :
+                                patient.consultation_result === '부분동의' ? '#f59e0b' :
+                                patient.consultation_result === '미동의' ? '#ef4444' :
+                                patient.has_consultation ? '#3b82f6' : '#e5e7eb'
+                              }`,
+                              boxShadow: isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
+                              backgroundColor: isToday ? '#fef3c7' : '#ffffff',
+                              transform: 'translateY(0)'
+                            }}
+                            onClick={() => {
+                              setExpandedPatientId(isExpanded ? null : patient.id);
+                              setSelectedPatient(patient);
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.12)';
+                              e.currentTarget.style.transform = 'translateY(-2px)';
+                              e.currentTarget.style.backgroundColor = isToday ? '#fef3c7' : '#f9fafb';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.boxShadow = isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)';
+                              e.currentTarget.style.transform = 'translateY(0)';
+                              e.currentTarget.style.backgroundColor = isToday ? '#fef3c7' : '#ffffff';
+                            }}
+                          >
+                            <CardBody style={{ padding: '20px' }}>
+                              <div style={{ 
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '20px',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                width: '100%'
+                              }}>
+                                {/* 환자 기본 정보 */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '250px' }}>
+                                  <div style={{ 
+                                    width: '48px', 
+                                    height: '48px', 
+                                    backgroundColor: '#eff6ff',
+                                    borderRadius: '50%',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0
+                                  }}>
+                                    <span style={{ fontSize: '24px', color: '#3b82f6' }}>👤</span>
+                                  </div>
+                                  <div style={{ flex: '1', marginTop: '18px' }}>
+                                    <h3 style={{ 
+                                      fontSize: '18px', 
+                                      fontWeight: '600',
+                                      color: patient.consultation_result === '미동의' ? '#ef4444' :
+                                             patient.consultation_result === '전체동의' ? '#10b981' :
+                                             patient.consultation_result === '부분동의' ? '#f59e0b' : '#111827',
+                                      marginBottom: '4px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      flexWrap: 'wrap',
+                                      gap: '8px'
+                                    }}>
+                                      <span>{patient.name || '-'}</span>
+                                      {patient.consultation_result && (
+                                        <BadgeSpan 
+                                          type={
+                                            patient.consultation_result === '전체동의' ? 'success' :
+                                            patient.consultation_result === '부분동의' ? 'warning' :
+                                            patient.consultation_result === '미동의' ? 'danger' : 'info'
+                                          }
+                                          style={{ fontSize: '12px' }}
+                                        >
+                                          {patient.consultation_result}
+                                        </BadgeSpan>
+                                      )}
+                                    </h3>
+                                    <p style={{ fontSize: '14px', color: '#6b7280' }}>
+                                      {patient.gender} • {patient.age}세
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* 내원목적 */}
+                                <div style={{ flex: '0 0 auto', minWidth: '150px',marginTop: '18px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>내원목적</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>{patient.visit_purpose || '-'}</p>
+                                </div>
+
+                                {/* 상담자 */}
+                                <div style={{ flex: '0 0 auto', minWidth: '100px',marginTop: '18px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>상담자</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.consultant || '-'}
+                                  </p>
+                                </div>
+
+                                {/* 내원경로 */}
+                                <div style={{ flex: '0 0 auto', minWidth: '100px',marginTop: '18px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>내원경로</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.referral_source || '-'}
+                                  </p>
+                                </div>
+
+                                {/* 보험 */}
+                                <div style={{ flex: '0 0 auto', minWidth: '60px', marginTop: '18px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>보험</p>
+                                  <p style={{ fontSize: '14px', color: patient.has_insurance ? '#10b981' : '#6b7280' }}>
+                                    {patient.has_insurance ? '가입' : '미가입'}
+                                  </p>
+                                </div>
+
+                                {/* 주의사항 */}
+                                <div style={{ flex: '0 0 auto', minWidth: '200px' }}>
+                                  
+                                  <div style={{ fontSize: '14px' }}>
+                                    {(() => {
+                                      const cautions = [];
+                                      
+                                      // 전신질환 체크
+                                      if (patient.medical_history && patient.medical_history !== '없음') {
+                                        cautions.push({ type: '질환', text: patient.medical_history });
+                                      }
+                                      
+                                      // 복용약물 체크
+                                      if (patient.medications && patient.medications !== '없음') {
+                                        cautions.push({ type: '약물', text: patient.medications });
+                                      }
+                                      
+                                      // 알러지 체크
+                                      if (patient.allergies && patient.allergies !== '없음') {
+                                        cautions.push({ type: '알러지', text: patient.allergies });
+                                      }
+                                      
+                                      // 임신 체크
+                                      if (patient.pregnancy) {
+                                        cautions.push({ type: '임신', text: '임신중' });
+                                      }
+                                      
+                                      // 흡연 체크
+                                      if (patient.smoking) {
+                                        cautions.push({ type: '흡연', text: '흡연' });
+                                      }
+                                      
+                                      if (cautions.length === 0) {
+                                        return <span style={{ color: '#9ca3af' }}>-</span>;
+                                      }
+                                      
+                                      // 주의사항을 컴팩트한 뱃지로 표시
+                                      return (
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
+                                          {cautions.map((caution, idx) => {
+                                            let bgColor, textColor, borderColor, icon;
+                                            
+                                            if (caution.type === '질환') {
+                                              bgColor = '#fee2e2';
+                                              textColor = '#dc2626';
+                                              borderColor = '#fca5a5';
+                                              icon = '🏥';
+                                            } else if (caution.type === '알러지') {
+                                              bgColor = '#fee2e2';
+                                              textColor = '#dc2626';
+                                              borderColor = '#fca5a5';
+                                              icon = '⚠️';
+                                            } else if (caution.type === '약물') {
+                                              bgColor = '#fef3c7';
+                                              textColor = '#d97706';
+                                              borderColor = '#fcd34d';
+                                              icon = '💊';
+                                            } else if (caution.type === '임신') {
+                                              bgColor = '#e0e7ff';
+                                              textColor = '#4f46e5';
+                                              borderColor = '#a5b4fc';
+                                              icon = '🤰';
+                                            } else {
+                                              bgColor = '#f3f4f6';
+                                              textColor = '#6b7280';
+                                              borderColor = '#e5e7eb';
+                                              icon = '🚬';
+                                            }
+                                            
+                                            return (
+                                              <span 
+                                                key={idx}
+                                                style={{ 
+                                                  display: 'inline-flex',
+                                                  alignItems: 'center',
+                                                  fontSize: '11px',
+                                                  padding: '2px 8px',
+                                                  borderRadius: '12px',
+                                                  backgroundColor: bgColor,
+                                                  color: textColor,
+                                                  border: `1px solid ${borderColor}`,
+                                                  fontWeight: '500',
+                                                  cursor: 'pointer'
+                                                }}
+                                                title={`${caution.type}: ${caution.text}`}
+                                              >
+                                                <span style={{ marginRight: '4px', fontSize: '10px' }}>{icon}</span>
+                                                {caution.text.length > 8 ? `${caution.text.substring(0, 8)}...` : caution.text}
+                                              </span>
+                                            );
+                                          })}
+                                        </div>
+                                      );
+                                    })()}
+                                  </div>
+                                </div>
+
+                                {/* 액션 버튼 */}
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', flex: '0 0 auto', marginLeft: 'auto' }}>
+                                  <Button
+                                    size="small"
+                                    themeColor={patient.has_consultation ? 'primary' : 'secondary'}
+                                    fillMode={patient.has_consultation ? 'solid' : 'outline'}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate(`/main/consultation-detail/${patient.id}`);
+                                    }}
+                                  >
+                                    <span style={{ marginRight: '4px' }}>💬</span>
+                                    상담 {patient.has_consultation ? '보기' : '시작'}
+                                  </Button>
+                                </div>
+                              </div>
+
+                              {/* 확장된 상세 정보 */}
+                              {isExpanded && (
+                                <div style={{ 
+                                  marginTop: '20px', 
+                                  paddingTop: '20px',
+                                  borderTop: '1px solid #e5e7eb'
+                                }}>
+                                  <PatientDetailCards patient={patient} />
+                                </div>
+                              )}
+                            </CardBody>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                      <span style={{ fontSize: '48px', color: '#9ca3af', marginBottom: '16px', display: 'block' }}>👤</span>
+                      <p style={{ color: '#6b7280' }}>표시할 환자가 없습니다.</p>
+                    </div>
+                  )}
+
+                  {/* 페이지네이션 */}
+                  {gridData.total > 0 && (
+                    <div style={{ 
+                      marginTop: '24px', 
+                      paddingTop: '24px',
+                      borderTop: '1px solid #e5e7eb',
+                      display: 'flex',
+                      justifyContent: 'center'
+                    }}>
+                      <ButtonGroup>
+                        <Button
+                          icon="arrow-left"
+                          disabled={dataState.skip === 0}
+                          onClick={() => setDataState(prev => ({ ...prev, skip: Math.max(0, prev.skip - prev.take) }))}
+                        />
+                        {Array.from({ length: Math.ceil(gridData.total / dataState.take) }, (_, i) => (
+                          <Button
+                            key={i}
+                            selected={dataState.skip === i * dataState.take}
+                            onClick={() => setDataState(prev => ({ ...prev, skip: i * prev.take }))}
+                          >
+                            {i + 1}
+                          </Button>
+                        ))}
+                        <Button
+                          icon="arrow-right"
+                          disabled={dataState.skip + dataState.take >= gridData.total}
+                          onClick={() => setDataState(prev => ({ ...prev, skip: prev.skip + prev.take }))}
+                        />
+                      </ButtonGroup>
+                    </div>
+                  )}
+                </CardBody>
+              </Card>
+            </div>
           ) : (
             <div className="hospital-access-denied">
               <div className="access-denied-icon">
@@ -606,97 +1043,6 @@ export const ConsultReceive = () => {
         </CardBody>
       </Card>
 
-      {/* 새 환자 등록 다이얼로그 */}
-      {isPatientDialogOpen && (
-        <Dialog title="새 환자 등록" onClose={() => setIsPatientDialogOpen(false)} width={600}>
-          <div style={{ padding: '20px' }}>
-            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>
-                  이름 <span style={{ color: 'red' }}>*</span>
-                </label>
-                <Input 
-                  name="name"
-                  value={newPatientForm.name}
-                  onChange={handleInputChange}
-                  style={{ width: '100%' }}
-                  required={true}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>
-                  연락처 <span style={{ color: 'red' }}>*</span>
-                </label>
-                <Input 
-                  name="phone_number"
-                  value={newPatientForm.phone_number}
-                  onChange={handleInputChange}
-                  style={{ width: '100%' }}
-                  required={true}
-                  placeholder="010-0000-0000"
-                />
-              </div>
-            </div>
-            
-            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>성별</label>
-                <DropDownList
-                  data={['남성', '여성']}
-                  value={newPatientForm.gender}
-                  onChange={(e) => handleDropDownChange('gender', e.target.value)}
-                  style={{ width: '100%' }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>생년월일</label>
-                <DatePicker
-                  value={newPatientForm.birth_date}
-                  onChange={(e) => handleDropDownChange('birth_date', e.value)}
-                  format="yyyy-MM-dd"
-                  style={{ width: '100%' }}
-                />
-              </div>
-            </div>
-            
-            <div className="form-row" style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>내원 경로</label>
-              <DropDownList
-                data={['인터넷 검색', '지인 추천', '광고', '기타']}
-                value={newPatientForm.referral_source}
-                onChange={(e) => handleDropDownChange('referral_source', e.target.value)}
-                style={{ width: '100%' }}
-              />
-            </div>
-            
-            <div className="form-row" style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>주소</label>
-              <Input 
-                name="address"
-                value={newPatientForm.address}
-                onChange={handleInputChange}
-                style={{ width: '100%' }}
-              />
-            </div>
-            
-            <div className="form-row" style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>메모</label>
-              <Input 
-                name="note"
-                value={newPatientForm.note}
-                onChange={handleInputChange}
-                style={{ width: '100%' }}
-                multiline={true}
-                rows={3}
-              />
-            </div>
-          </div>
-          <div className="k-dialog-actions">
-            <Button onClick={() => setIsPatientDialogOpen(false)}>취소</Button>
-            <Button themeColor="primary" onClick={handleNewPatientSubmit}>환자 등록</Button>
-          </div>
-        </Dialog>
-      )}
 
       {/* 문진요청 다이얼로그 */}
       {isQuestionnaireDialogOpen && (
@@ -717,12 +1063,6 @@ export const ConsultReceive = () => {
         </Dialog>
       )}
 
-      {/* 구환 등록 모달 */}
-      <PatientRegistrationModal 
-        isOpen={isPatientRegistrationModalOpen} 
-        onClose={() => setIsPatientRegistrationModalOpen(false)}
-        onSave={handlePatientRegistrationSave}
-      />
 
       {/* QR 코드 모달 */}
       <QRCodeModal 

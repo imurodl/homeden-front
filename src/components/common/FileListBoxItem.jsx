@@ -91,7 +91,7 @@ const CardItem = props => {
           {/* 파일 업로드 상태 표시 - 아이콘 클릭 시 파일 업로드/변경 */}
           {dataItem?.file?.file_id ? (
             <div className="file-status uploaded" onClick={handleUpload} title="클릭하여 파일 변경">
-              <SvgIcon icon={fileIcon.icon} size="small" style={{color: fileIcon.color}} />
+              <SvgIcon icon={pencilIcon} size="small" style={{color: '#4a5568'}} />
             </div>
           ) : (
             <div className="file-status not-uploaded" onClick={handleUpload} title="클릭하여 파일 업로드">
@@ -387,7 +387,7 @@ export const FileListBoxItem = (props) => {
               <DropDownList 
                 className='document-dropdown'
                 label={dropDownLabel??"선택"}
-                style={{width: '180px', height: '35px'}} 
+                style={{width: '180px', height: '40px'}} 
                 data={defaultDatas.filter(defaultItem => 
                   !datas.some(existingItem => existingItem.title === defaultItem)
                 )} 
@@ -401,7 +401,7 @@ export const FileListBoxItem = (props) => {
             <div className='direct-input-container'>
               <TextBox 
                   className='direct-input-textbox'
-                  style={{height: '35px'}} 
+                  style={{height: '40px'}} 
                   value={addItem} 
                   onChange={addItemChange}
                   placeholder="발급서류 이름 직접 입력"

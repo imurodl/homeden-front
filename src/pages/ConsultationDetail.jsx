@@ -18,9 +18,9 @@ import {
   ButtonGroup,
   FloatingActionButton
 } from '@progress/kendo-react-buttons';
-import { Grid, GridColumn } from '@progress/kendo-react-grid';
 import { 
   Input,
+  TextArea,
   NumericTextBox,
   Checkbox
 } from '@progress/kendo-react-inputs';
@@ -32,6 +32,8 @@ import {
   TimePicker
 } from '@progress/kendo-react-dateinputs';
 import { Dialog } from '@progress/kendo-react-dialogs';
+import { SvgIcon } from '@progress/kendo-react-common';
+import { userIcon, userSettingsIcon } from '@progress/kendo-svg-icons';
 
 import { PageHeader } from 'components/common/PageHeader';
 import { 
@@ -418,7 +420,7 @@ const styles = {
   }
 };
 
-export const ConsultationDetail = () => {
+const ConsultationDetail = () => {
   const { questionnaireAnswerId } = useParams();
   const navigate = useNavigate();
   const { selectHospital } = useSelectHospitalStore();
@@ -853,391 +855,479 @@ export const ConsultationDetail = () => {
   }
 
   return (
-    <Card className="card-container" style={styles.card}>
-      <PageHeader 
-        hospitalName={selectHospital?.name} 
-        pageTitle={`환자 상담 - ${patient?.name}`} 
-      />
-      
-      <CardBody style={styles.cardBody}>
-        {/* 상담 기록 내역 섹션 */}
-        <Card style={styles.card}>
-          <CardTitle style={styles.cardHeader}>
-            <div className="d-flex justify-content-between align-items-center">
-              <h3 style={styles.cardTitle}>
-                <i className="k-icon k-i-table" style={{ color: '#6366f1' }}></i>
-                상담 기록 내역
-              </h3>
-            </div>
-          </CardTitle>
-          <CardBody style={styles.cardBody}>
-            <Grid
-              data={consultations}
-              style={{ 
-                minHeight: '200px',
-                border: 'none',
-                borderRadius: '12px',
-                overflow: 'hidden',
-                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
-              }}
-              rowHeight={52}
-              headerClassName="k-grid-header"
-              rowClassName={(e) => {
-                return e.dataItem.result === '전체동의' ? 'consultation-full-agree' :
-                       e.dataItem.result === '부분동의' ? 'consultation-partial-agree' :
-                       'consultation-disagree';
-              }}
-              noRecords={() => (
-                <div style={{
+    <>
+      <Card className="card-container" style={{ width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
+          <PageHeader hospitalName={selectHospital?.name} pageTitle="환자 상담 상세" />
+          <Button
+            themeColor="primary"
+            onClick={() => navigate('/main/consultReceive')}
+            style={{ marginRight: '16px' }}
+          >
+            목록으로 돌아가기
+          </Button>
+        </div>
+        <CardBody style={{ width: '100%', backgroundColor: '#f9fafb', padding: '12px' }}>
+          {/* 환자 정보 카드 - 모던한 디자인 */}
+          <Card style={{ 
+            background: '#ffffff',
+            marginBottom: '12px',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+            borderRadius: '12px',
+            border: '1px solid #e5e7eb',
+            overflow: 'hidden'
+          }}>
+            <div style={{
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              padding: '16px',
+              color: 'white'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ 
+                  width: '56px', 
+                  height: '56px',
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%)',
+                  borderRadius: '16px',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  padding: '40px 20px',
-                  backgroundColor: '#f9fafb',
-                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)'
+                }}>
+                  <SvgIcon icon={userIcon} size="xlarge" style={{ color: '#ffffff' }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <h2 style={{ fontSize: '22px', fontWeight: '700', margin: 0, marginBottom: '4px' }}>
+                    {patient?.name || '-'}
+                  </h2>
+                  <p style={{ fontSize: '14px', opacity: 0.9, margin: 0 }}>
+                    {patient?.birthday ? new Date().getFullYear() - new Date(patient.birthday).getFullYear() : '-'}세 • {patient?.gender === 1 ? '남성' : '여성'} • {patient?.phoneNumber || '-'}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <CardBody style={{ padding: '16px' }}>
+              
+              {/* 기본 정보 그리드 */}
+              <div style={{ marginBottom: '16px' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#374151', marginBottom: '12px', display: 'flex', alignItems: 'center' }}>
+                  <span style={{ marginRight: '6px', fontSize: '16px' }}>ℹ️</span>
+                  기본 정보
+                </h4>
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
                   gap: '16px'
                 }}>
-                  <div style={{
-                    width: '64px',
-                    height: '64px',
-                    backgroundColor: '#e5e7eb',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
+                  <div style={{ 
+                    backgroundColor: '#f3f4f6',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #e5e7eb'
                   }}>
-                    <i className="k-icon k-i-table" style={{ fontSize: '32px', color: '#9ca3af' }}></i>
+                    <p style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px', fontWeight: '500' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>📅</span>
+                      등록일
+                    </p>
+                    <p style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                      {patient?.created ? formatDate(patient.created) : '-'}
+                    </p>
                   </div>
-                  <div style={{
-                    fontSize: '1.125rem',
-                    fontWeight: '600',
-                    color: '#374151',
-                    textAlign: 'center'
+                  <div style={{ 
+                    backgroundColor: '#fef3c7',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #fde68a'
                   }}>
-                    아직 상담 기록이 없습니다
+                    <p style={{ fontSize: '12px', color: '#92400e', marginBottom: '4px', fontWeight: '500' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🚶</span>
+                      내원경로
+                    </p>
+                    <p style={{ fontSize: '14px', fontWeight: '600', color: '#78350f' }}>
+                      {patient?.answers?.find(a => a.id === 'q13')?.answer || '-'}
+                    </p>
                   </div>
-                  <div style={{
-                    fontSize: '0.875rem',
-                    color: '#6b7280',
-                    textAlign: 'center',
-                    maxWidth: '400px',
-                    lineHeight: '1.5'
+                  <div style={{ 
+                    backgroundColor: '#dbeafe',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #93c5fd'
                   }}>
-                    하단의 '새 상담 기록' 섹션에서 첫 상담을 등록해보세요.
+                    <p style={{ fontSize: '12px', color: '#1e3a8a', marginBottom: '4px', fontWeight: '500' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🎯</span>
+                      내원목적
+                    </p>
+                    <p style={{ fontSize: '14px', fontWeight: '600', color: '#1e40af' }}>
+                      {patient?.answers?.find(a => a.id === 'q11')?.answer || '-'}
+                    </p>
                   </div>
+                  <div style={{ 
+                    backgroundColor: patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#d1fae5' : '#fee2e2',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: `1px solid ${patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#6ee7b7' : '#fca5a5'}`
+                  }}>
+                    <p style={{ fontSize: '12px', color: patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#065f46' : '#991b1b', marginBottom: '4px', fontWeight: '500' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🛡️</span>
+                      보험
+                    </p>
+                    <p style={{ fontSize: '14px', fontWeight: '600', color: patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#047857' : '#dc2626' }}>
+                      {patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '가입' : '미가입'}
+                      {patient?.answers?.find(a => a.id === 'q7')?.answer && ` (${patient.answers.find(a => a.id === 'q7').answer})`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 의료 정보 */}
+              <div>
+                <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#374151', marginBottom: '12px', display: 'flex', alignItems: 'center' }}>
+                  <span style={{ marginRight: '6px', fontSize: '16px' }}>❤️</span>
+                  의료 정보
+                </h4>
+                <div style={{ 
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '12px'
+                }}>
+                  <div style={{ 
+                    backgroundColor: '#fef2f2',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #fecaca',
+                    position: 'relative',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      top: '-20px',
+                      right: '-20px',
+                      width: '60px',
+                      height: '60px',
+                      borderRadius: '50%',
+                      background: 'rgba(239, 68, 68, 0.1)'
+                    }}></div>
+                    <p style={{ fontSize: '12px', color: '#7f1d1d', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>💊</span>
+                      전신질환
+                    </p>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', position: 'relative' }}>
+                      {patient?.answers?.find(a => a.id === 'q19')?.answer?.[0] || '특이사항 없음'}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: '#f0fdf4',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #bbf7d0',
+                    position: 'relative',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      top: '-20px',
+                      right: '-20px',
+                      width: '60px',
+                      height: '60px',
+                      borderRadius: '50%',
+                      background: 'rgba(34, 197, 94, 0.1)'
+                    }}></div>
+                    <p style={{ fontSize: '12px', color: '#14532d', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>💉</span>
+                      복용약물
+                    </p>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: '#166534', position: 'relative' }}>
+                      {patient?.answers?.find(a => a.id === 'q18')?.answer?.[0] || '복용약물 없음'}
+                    </p>
+                  </div>
+                  <div style={{ 
+                    backgroundColor: '#fff7ed',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    border: '1px solid #fed7aa',
+                    position: 'relative',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      top: '-20px',
+                      right: '-20px',
+                      width: '60px',
+                      height: '60px',
+                      borderRadius: '50%',
+                      background: 'rgba(251, 146, 60, 0.1)'
+                    }}></div>
+                    <p style={{ fontSize: '12px', color: '#7c2d12', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
+                      <span style={{ marginRight: '4px', fontSize: '14px' }}>⚠️</span>
+                      알레르기
+                    </p>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: '#9a3412', position: 'relative' }}>
+                      {patient?.answers?.find(a => a.id === 'q20')?.answer?.[0] || '없음'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+
+          {/* 상담 기록 내역 섹션 */}
+          <Card style={styles.card}>
+            <div style={styles.cardHeader}>
+              <div className="d-flex justify-content-between align-items-center">
+                <h3 style={styles.cardTitle}>
+                  📋 상담 기록 내역
+                </h3>
+              </div>
+            </div>
+            <CardBody style={{ padding: '12px' }}>
+              {consultations.length === 0 ? (
+                <div style={{
+                  textAlign: 'center',
+                  padding: '32px 16px',
+                  backgroundColor: '#fafafa',
+                  borderRadius: '6px'
+                }}>
+                  <p style={{ color: '#6b7280', fontSize: '14px', margin: 0 }}>아직 상담 기록이 없습니다</p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {consultations.map((consultation) => {
+                    // 환자 나이 계산
+                    const patientAge = patient?.birthday ? 
+                      new Date().getFullYear() - new Date(patient.birthday).getFullYear() : 0;
+                    const isChild = patientAge < 13;
+                    const isElderly = patientAge >= 65;
+                    
+                    // 성별과 나이에 따른 아이콘 및 색상 결정
+                    let profileIcon = 'k-i-user';
+                    let profileColor = '#3b82f6';
+                    
+                    if (patient?.gender === 1) { // 남성
+                      if (isChild) {
+                        profileIcon = 'k-i-user'; // 아이는 기본 아이콘 사용
+                        profileColor = '#60a5fa'; // 밝은 파란색
+                      } else if (isElderly) {
+                        profileIcon = 'k-i-user-male'; // 노인 남성
+                        profileColor = '#6b7280'; // 회색
+                      } else {
+                        profileIcon = 'k-i-user-male'; // 성인 남성
+                        profileColor = '#3b82f6'; // 파란색
+                      }
+                    } else { // 여성
+                      if (isChild) {
+                        profileIcon = 'k-i-user'; // 아이는 기본 아이콘 사용
+                        profileColor = '#f472b6'; // 밝은 분홍색
+                      } else if (isElderly) {
+                        profileIcon = 'k-i-user-female'; // 노인 여성
+                        profileColor = '#9ca3af'; // 연한 회색
+                      } else {
+                        profileIcon = 'k-i-user-female'; // 성인 여성
+                        profileColor = '#ec4899'; // 분홍색
+                      }
+                    }
+                    
+                    // 상담 결과에 따른 색상 결정
+                    const consultResultText = consultation.consultResult === 1 ? '전체동의' :
+                                            consultation.consultResult === 2 ? '부분동의' : '미동의';
+                    const borderColor = consultation.consultResult === 1 ? '#10b981' :
+                                      consultation.consultResult === 2 ? '#f59e0b' : '#ef4444';
+                    
+                    return (
+                      <Card 
+                        key={consultation.id} 
+                        style={{ 
+                          transition: 'all 0.2s ease',
+                          cursor: 'pointer',
+                          borderLeft: `4px solid ${borderColor}`,
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                          backgroundColor: '#ffffff'
+                        }}
+                      >
+                        <CardBody style={{ padding: '20px' }}>
+                          <div style={{ 
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: '20px',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%'
+                          }}>
+                            {/* 상담 기본 정보 */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '250px' }}>
+                              <div style={{ 
+                                width: '48px', 
+                                height: '48px', 
+                                backgroundColor: patient?.gender === 1 ? '#3b82f6' : '#ec4899',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                                position: 'relative'
+                              }}>
+                                <SvgIcon 
+                                  icon={userIcon} 
+                                  size="large" 
+                                  style={{ color: '#ffffff' }}
+                                />
+                                {isChild && (
+                                  <span style={{
+                                    position: 'absolute',
+                                    bottom: '-2px',
+                                    right: '-2px',
+                                    fontSize: '10px',
+                                    backgroundColor: '#fbbf24',
+                                    color: '#78350f',
+                                    borderRadius: '50%',
+                                    width: '16px',
+                                    height: '16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontWeight: 'bold',
+                                    border: '2px solid white'
+                                  }}>
+                                    {patientAge}
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ flex: '1' }}>
+                                <h3 style={{ 
+                                  fontSize: '18px', 
+                                  fontWeight: '600',
+                                  color: '#111827',
+                                  marginBottom: '4px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  flexWrap: 'wrap',
+                                  gap: '8px'
+                                }}>
+                                  <span>{formatDate(consultation.created)}</span>
+                                  <span style={{ 
+                                    padding: '4px 12px',
+                                    borderRadius: '6px',
+                                    fontSize: '12px',
+                                    fontWeight: '600',
+                                    backgroundColor: 
+                                      consultation.consultResult === 1 ? '#d1fae5' :
+                                      consultation.consultResult === 2 ? '#fed7aa' : '#fee2e2',
+                                    color: 
+                                      consultation.consultResult === 1 ? '#065f46' :
+                                      consultation.consultResult === 2 ? '#92400e' : '#991b1b'
+                                  }}>
+                                    {consultResultText}
+                                  </span>
+                                </h3>
+                              </div>
+                            </div>
+
+                            {/* 진단원장 */}
+                            <div style={{ flex: '0 0 auto', minWidth: '120px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>진단원장</p>
+                              <p style={{ fontSize: '14px', color: '#374151', fontWeight: '600' }}>
+                                {consultation.diagnosisDentistName || '-'}
+                              </p>
+                            </div>
+
+                            {/* 상담사 */}
+                            <div style={{ flex: '0 0 auto', minWidth: '100px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>상담사</p>
+                              <p style={{ fontSize: '14px', color: '#374151' }}>
+                                {consultation.consultantName || '-'}
+                              </p>
+                            </div>
+
+                            {/* 진단금액 */}
+                            <div style={{ flex: '0 0 auto', minWidth: '120px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>진단금액</p>
+                              <p style={{ fontSize: '14px', color: '#374151', fontWeight: '600' }}>
+                                {formatCurrency(consultation.diagnosisAmount)}
+                              </p>
+                            </div>
+
+                            {/* 동의금액 */}
+                            <div style={{ flex: '0 0 auto', minWidth: '120px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>동의금액</p>
+                              <p style={{ fontSize: '14px', color: consultation.agreedAmount > 0 ? '#10b981' : '#6b7280', fontWeight: '600' }}>
+                                {formatCurrency(consultation.agreedAmount)}
+                              </p>
+                            </div>
+
+                            {/* 액션 버튼들 */}
+                            <div style={{ flex: '0 0 auto', display: 'flex', gap: '8px' }}>
+                              <Button 
+                                icon="edit" 
+                                size="small"
+                                look="flat"
+                                themeColor="info"
+                                style={{
+                                  padding: '6px 12px',
+                                  fontSize: '0.75rem'
+                                }}
+                                onClick={() => handleEditConsultation(consultation.id)}
+                              >
+                                수정
+                              </Button>
+                              <Button 
+                                icon="delete" 
+                                size="small"
+                                look="flat"
+                                themeColor="error"
+                                style={{
+                                  padding: '6px 12px',
+                                  fontSize: '0.75rem'
+                                }}
+                                onClick={() => {
+                                  setSelectedConsultationId(consultation.id);
+                                  setIsDeleteDialogOpen(true);
+                                }}
+                              >
+                                삭제
+                              </Button>
+                              <Button 
+                                icon="comment" 
+                                size="small"
+                                look="flat"
+                                themeColor="success"
+                                style={{
+                                  padding: '6px 12px',
+                                  fontSize: '0.75rem'
+                                }}
+                                onClick={() => handleCreateMessage(consultation.id)}
+                              >
+                                메시지
+                              </Button>
+                            </div>
+                          </div>
+                          
+                          {/* 상담 메모 */}
+                          {consultation.consultMemo && (
+                            <div style={{ 
+                              marginTop: '16px',
+                              padding: '12px',
+                              backgroundColor: '#f9fafb',
+                              borderRadius: '6px'
+                            }}>
+                              <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>상담 메모</p>
+                              <p style={{ fontSize: '14px', color: '#374151', margin: 0 }}>
+                                {consultation.consultMemo}
+                              </p>
+                            </div>
+                          )}
+                        </CardBody>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
-            >
-              <GridColumn 
-                field="created" 
-                title="상담일자" 
-                width="150px"
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td style={{ padding: '14px 20px' }}>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center',
-                      fontSize: '0.95rem',
-                      fontWeight: '500',
-                      color: '#374151'
-                    }}>
-                      <i className="k-icon k-i-calendar" style={{ marginRight: '8px', color: '#6366f1', fontSize: '16px' }}></i>
-                      {formatDate(dataItem.created)}
-                    </div>
-                  </td>
-                )}
-              />
-              <GridColumn field="diagnosisDentistName" title="진단원장" width="130px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td style={{ padding: '14px 20px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <i className="k-icon k-i-user" style={{ marginRight: '8px', color: '#374151', fontSize: '16px' }}></i>
-                      {dataItem.diagnosisDentistName}
-                    </div>
-                  </td>
-                )}
-              />
-              <GridColumn field="consultantName" title="상담자" width="130px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td style={{ padding: '14px 20px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <i className="k-icon k-i-user-female" style={{ marginRight: '8px', color: '#8b5cf6', fontSize: '16px' }}></i>
-                      {dataItem.consultantName}
-                    </div>
-                  </td>
-                )}
-              />
-              <GridColumn field="consultResult" title="상담결과" width="130px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td style={{ padding: '14px 20px' }}>
-                    <span style={{ 
-                      padding: '6px 12px', 
-                      borderRadius: '20px', 
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      color: 'white',
-                      backgroundColor: 
-                        dataItem.consultResult === 1 ? '#10b981' : 
-                        dataItem.consultResult === 2 ? '#f59e0b' : '#ef4444'
-                    }}>
-                      <i className={`k-icon ${
-                        dataItem.consultResult === 1 ? 'k-i-check-circle' : 
-                        dataItem.consultResult === 2 ? 'k-i-warning-circle' : 'k-i-close-circle'
-                      }`} style={{ fontSize: '14px' }}></i>
-                      {dataItem.consultResult === 1 ? '전체동의' : 
-                       dataItem.consultResult === 2 ? '부분동의' : '미동의'}
-                    </span>
-                  </td>
-                )}
-              />
-              <GridColumn 
-                field="diagnosisAmount" 
-                title="진단금액" 
-                width="150px"
-                headerClassName="grid-header-cell"
-                className="grid-cell text-end" 
-                cell={({ dataItem }) => (
-                  <td style={{ textAlign: 'right', fontWeight: '600', padding: '14px 20px' }}>
-                    {formatCurrency(dataItem.diagnosisAmount)}
-                  </td>
-                )}
-              />
-              <GridColumn 
-                field="agreedAmount" 
-                title="상담금액" 
-                width="150px"
-                headerClassName="grid-header-cell"
-                className="grid-cell text-end" 
-                cell={({ dataItem }) => (
-                  <td style={{ textAlign: 'right', fontWeight: '600', color: '#6366f1', padding: '14px 20px' }}>
-                    {formatCurrency(dataItem.agreedAmount)}
-                  </td>
-                )}
-              />
-              <GridColumn field="consultMemo" title="상담메모" width="300px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td style={{ padding: '14px 20px' }}>
-                    {dataItem.consultMemo ? (
-                      <div style={{ 
-                        maxHeight: '40px', 
-                        overflow: 'hidden', 
-                        textOverflow: 'ellipsis',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        lineHeight: '1.3',
-                        fontSize: '0.95rem'
-                      }}>
-                        {dataItem.consultMemo}
-                      </div>
-                    ) : (
-                      <span style={{ color: '#bbb', fontStyle: 'italic' }}>메모 없음</span>
-                    )}
-                  </td>
-                )}
-              />
-              <GridColumn 
-                title="액션" 
-                width="280px" 
-                headerClassName="grid-header-cell"
-                className="grid-cell" 
-                cell={({ dataItem }) => (
-                  <td>
-                    <div className="d-flex flex-wrap gap-2">
-                      <Button 
-                        icon="edit" 
-                        size="small"
-                        look="flat"
-                        themeColor="info"
-                        style={{
-                          ...styles.actionButton.base,
-                          ...styles.actionButton.edit
-                        }}
-                        onClick={() => handleEditConsultation(dataItem.id)}
-                      >
-                        수정
-                      </Button>
-                      <Button 
-                        icon="delete" 
-                        size="small"
-                        look="flat"
-                        themeColor="error"
-                        style={{
-                          ...styles.actionButton.base,
-                          ...styles.actionButton.delete
-                        }}
-                        onClick={() => {
-                          setSelectedConsultationId(dataItem.id);
-                          setIsDeleteDialogOpen(true);
-                        }}
-                      >
-                        삭제
-                      </Button>
-                      <Button 
-                        icon="comment" 
-                        size="small"
-                        look="flat"
-                        themeColor="success"
-                        style={{
-                          ...styles.actionButton.base,
-                          ...styles.actionButton.message
-                        }}
-                        onClick={() => handleCreateMessage(dataItem.id)}
-                      >
-                        메시지
-                      </Button>
-                    </div>
-                  </td>
-                )}
-              />
-            </Grid>
-          </CardBody>
-        </Card>
-
-        {/* 환자 정보 섹션 */}
-        <Card style={styles.card}>
-          <CardTitle style={styles.cardHeader}>
-            <div className="d-flex justify-content-between align-items-center">
-              <h3 style={styles.cardTitle}>
-                <i className="k-icon k-i-user" style={{ color: '#4f46e5' }}></i>
-                환자 정보
-              </h3>
-            </div>
-          </CardTitle>
-          <CardBody style={styles.cardBody}>
-            {/* 핵심 정보 섹션 - 이름, 성별, 나이, 전화번호 */}
-            <div className="row py-2 mb-3" style={{ backgroundColor: '#ffffff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', padding: '10px', borderLeft: '3px solid #3498db' }}>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>이름</label>
-                  <div style={{ fontSize: '1.1rem', color: '#2c3e50', fontWeight: 'bold' }}>{patient?.name || '-'}</div>
-                </div>
-              </div>
-              <div className="col-md-2">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>성별</label>
-                  <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
-                    {patient?.gender === 1 ? 
-                      <span style={{ color: '#3498db' }}><i className="k-icon k-i-user-male"></i> 남성</span> : 
-                      <span style={{ color: '#e83e8c' }}><i className="k-icon k-i-user-female"></i> 여성</span>}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-2">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>나이</label>
-                  <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
-                    {patient?.birthday ? 
-                      new Date().getFullYear() - new Date(patient.birthday).getFullYear() + '세' : 
-                      '-'}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-5">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>전화번호</label>
-                  <div style={{ fontSize: '1.05rem', color: '#2c3e50' }}>
-                    <i className="k-icon k-i-phone" style={{ marginRight: '5px', color: '#27ae60' }}></i>
-                    {patient?.phoneNumber || '-'}
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* 기본 정보 섹션 */}
-            <div className="row gy-2 mb-3" style={{ backgroundColor: '#ffffff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', padding: '10px', borderLeft: '3px solid #f39c12' }}>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>생년월일</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    <i className="k-icon k-i-calendar" style={{ marginRight: '5px', color: '#f39c12' }}></i>
-                    {formatDate(new Date(patient?.birthday)) || '-'}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>등록일</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {formatDate(new Date(patient?.created)) || '-'}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>내원경로</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.answers?.find(a => a.id === 'q13')?.answer || '-'}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>내원목적</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.answers?.find(a => a.id === 'q11')?.answer || '-'}
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* 추가 정보 섹션 */}
-            <div className="row gy-2" style={{ backgroundColor: '#ffffff', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', padding: '10px', borderLeft: '3px solid #9b59b6' }}>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>보험유무</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50' }}>
-                    {patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? 
-                      <span style={{ color: '#27ae60' }}><i className="k-icon k-i-check-circle"></i> 가입{patient?.answers?.find(a => a.id === 'q7')?.answer ? `(${patient.answers.find(a => a.id === 'q7').answer})` : ''}</span> : 
-                      <span style={{ color: '#e74c3c' }}><i className="k-icon k-i-close-circle"></i> 미가입</span>}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px', display: 'flex', alignItems: 'center' }}>
-                    <span>주의사항</span>
-                    {patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false && 
-                     <span style={{ marginLeft: '5px', padding: '1px 6px', backgroundColor: '#e74c3c', color: 'white', borderRadius: '10px', fontSize: '0.7rem' }}>중요</span>}
-                  </label>
-                  <div style={{ fontSize: '1rem', color: patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false ? '#e74c3c' : '#2c3e50', fontWeight: patient?.answers?.find(a => a.id === 'q19')?.answer?.includes('해당사항 없음') === false ? 'bold' : 'normal' }}>
-                    {patient?.answers?.find(a => a.id === 'q19')?.answer || '없음'}
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-6">
-                <div className="mb-1">
-                  <label className="form-label" style={{ fontSize: '0.85rem', color: '#6c757d', fontWeight: '600', marginBottom: '2px' }}>메모</label>
-                  <div style={{ fontSize: '1rem', color: '#2c3e50', backgroundColor: patient?.answers?.find(a => a.id === 'q27')?.answer ? '#f8f4e3' : 'transparent', padding: patient?.answers?.find(a => a.id === 'q27')?.answer ? '5px 8px' : '0', borderRadius: '4px' }}>
-                    {patient?.answers?.find(a => a.id === 'q27')?.answer || '없음'}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardBody>
-        </Card>
+            </CardBody>
+          </Card>
 
         {/* 새 상담 기록 섹션 */}
         <Card style={styles.card}>
           <CardTitle style={styles.cardHeader}>
             <div className="d-flex justify-content-between align-items-center">
               <h3 style={styles.cardTitle}>
-                <i className="k-icon k-i-plus-circle" style={{ color: '#6366f1' }}></i>
-                새 상담 기록
+                ➕ 새 상담 기록
               </h3>
             </div>
           </CardTitle>
@@ -1245,13 +1335,12 @@ export const ConsultationDetail = () => {
             {/* 기본 정보 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                <i className="k-icon k-i-info-circle" style={{ color: '#6366f1' }}></i>
-                기본 정보
+                ℹ️ 기본 정보
               </h5>
-              <div className="row mb-4">
+              <div className="row mb-4 align-items-end">
                 <div className="col-md-4">
                   <div className="mb-3">
-                    <label className="form-label" style={styles.formLabel}>상담 일자</label>
+                   
                     <DatePicker
                       value={newConsultation.consultation_date}
                       onChange={(e) => handleDateChange('consultation_date', e.value)}
@@ -1316,10 +1405,9 @@ export const ConsultationDetail = () => {
             {/* 상담 결과 및 금액 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                <i className="k-icon k-i-dollar" style={{ color: '#6366f1' }}></i>
-                상담 결과 및 금액
+                💰 상담 결과 및 금액
               </h5>
-              <div className="row mb-4">
+              <div className="row mb-4 align-items-end">
                 <div className="col-md-4">
                   <div className="mb-3">
                     <label className="form-label" style={styles.formLabel}>상담결과</label>
@@ -1375,17 +1463,15 @@ export const ConsultationDetail = () => {
             {/* 메모 및 상세 정보 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                <i className="k-icon k-i-note" style={{ color: '#6366f1' }}></i>
-                상세 정보 및 메모
+                📝 상세 정보 및 메모
               </h5>
               <div className="row mb-4">
                 <div className="col-md-6">
                   <label className="form-label" style={styles.formLabel}>치료 계획 및 상세 사항</label>
-                  <Input
+                  <TextArea
                     name="treatmentPlan"
                     value={formData.treatmentPlan}
                     onChange={handleInputChange}
-                    multiline={true}
                     rows={3}
                     style={{
                       ...styles.input,
@@ -1401,16 +1487,14 @@ export const ConsultationDetail = () => {
                   <label className="form-label" style={styles.formLabel}>
                     {formData.consultResult?.value === 3 ? (
                       <span style={{ color: styles.status.error.color, display: 'flex', alignItems: 'center' }}>
-                        <i className="k-icon k-i-warning" style={{ marginRight: '6px' }}></i>
-                        비동의 사유
+                        ⚠️ 비동의 사유
                       </span>
                     ) : '상담 메모'}
                   </label>
-                  <Input
+                  <TextArea
                     name="consultMemo"
                     value={formData.consultMemo}
                     onChange={handleInputChange}
-                    multiline={true}
                     rows={3}
                     style={{
                       ...styles.input,
@@ -1429,8 +1513,7 @@ export const ConsultationDetail = () => {
             <div className="mb-4 mt-4" style={styles.section}>
               <div style={styles.contactRecord.header}>
                 <h5 style={styles.contactRecord.title}>
-                  <i className="k-icon k-i-phone" style={{ color: '#6366f1' }}></i>
-                  연락 기록
+                  📞 연락 기록
                 </h5>
                 <Button 
                   look="flat"
@@ -1450,7 +1533,7 @@ export const ConsultationDetail = () => {
                         <div className="row align-items-end">
                           <div className="col-md-3">
                             <div style={styles.contactRecord.formGroup}>
-                              <label style={styles.contactRecord.label}>1차 연락일</label>
+                       
                               <DatePicker
                                 value={formData.firstContactDate}
                                 onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
@@ -1513,7 +1596,7 @@ export const ConsultationDetail = () => {
                           <div className="row align-items-end">
                             <div className="col-md-3">
                               <div style={styles.contactRecord.formGroup}>
-                                <label style={styles.contactRecord.label}>2차 연락일</label>
+                                
                                 <DatePicker
                                   value={formData.secondContactDate}
                                   onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
@@ -1592,7 +1675,7 @@ export const ConsultationDetail = () => {
                           <div className="row align-items-end">
                             <div className="col-md-3">
                               <div style={styles.contactRecord.formGroup}>
-                                <label style={styles.contactRecord.label}>3차 연락일</label>
+                                
                                 <DatePicker
                                   value={formData.thirdContactDate}
                                   onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
@@ -1699,9 +1782,8 @@ export const ConsultationDetail = () => {
             </div>
           </CardBody>
         </Card>
-      </CardBody>
 
-      {/* 삭제 확인 다이얼로그 */}
+        {/* 삭제 확인 다이얼로그 */}
       {isDeleteDialogOpen && (
         <Dialog 
           title="상담 기록 삭제" 
@@ -1713,8 +1795,7 @@ export const ConsultationDetail = () => {
         >
           <div style={{ padding: '24px' }}>
             <p style={{ fontSize: '1rem', color: '#374151', marginBottom: '24px', lineHeight: '1.6' }}>
-              <i className="k-icon k-i-warning" style={{ color: '#ef4444', marginRight: '8px', fontSize: '20px' }}></i>
-              이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+              ⚠️ 이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
             </p>
             <div className="k-dialog-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <Button 
@@ -1744,38 +1825,131 @@ export const ConsultationDetail = () => {
       {/* 수정 다이얼로그 */}
       {isEditDialogOpen && (
         <Dialog 
-          title="상담 기록 수정" 
+          title={
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              fontSize: '1.125rem',
+              fontWeight: '600',
+              color: '#1f2937'
+            }}>
+              <div style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '20px',
+                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.25)'
+              }}>
+                ✏️
+              </div>
+              상담 기록 수정
+            </div>
+          }
           onClose={() => setIsEditDialogOpen(false)}
           style={{
-            borderRadius: '16px',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+            borderRadius: '20px',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            border: 'none',
+            overflow: 'hidden'
           }}
+          height={800}
+          width={1200}
         >
-          <div style={{ padding: '24px' }}>
-            {/* 기본 정보 섹션 */}
-            <div className="mb-4">
-              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
-                <i className="k-icon k-i-info-circle" style={{ color: '#6366f1' }}></i>
-                기본 정보
-              </h6>
+          <div style={{ 
+            padding: '0',
+            background: 'linear-gradient(to bottom, #f9fafb, #ffffff)',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative'
+          }}>
+            {/* 스크롤 가능한 컨텐츠 영역 */}
+            <div style={{
+              flex: 1,
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              padding: '32px',
+              position: 'relative'
+            }}>
+              {/* 배경 장식 */}
+              <div style={{
+                position: 'absolute',
+                top: '-100px',
+                right: '-100px',
+                width: '300px',
+                height: '300px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%)',
+                zIndex: 0
+              }}></div>
+              
+              {/* 기본 정보 섹션 */}
+            <div className="mb-4" style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '20px',
+                padding: '12px 16px',
+                background: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)',
+                borderRadius: '12px',
+                border: '1px solid rgba(139, 92, 246, 0.2)'
+              }}>
+                <span style={{ fontSize: '18px' }}>ℹ️</span>
+                <h6 style={{
+                  fontSize: '1rem', 
+                  fontWeight: '600',
+                  color: '#6b21a8',
+                  margin: 0
+                }}>
+                  기본 정보
+                </h6>
+              </div>
               <div className="row mb-3">
                 <div className="col-md-4">
-                  <label className="form-label" style={styles.formLabel}>상담 일자</label>
-                  <DatePicker
-                    value={formData.consultDate}
-                    onChange={(e) => handleInputChange({ target: { name: 'consultDate', value: e.value } })}
-                    format="yyyy. MM. dd."
-                    style={{
-                      width: '100%',
-                      height: '42px',
-                      padding: '8px 12px',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '8px',
-                      fontSize: '0.875rem',
-                      backgroundColor: '#ffffff',
-                      boxSizing: 'border-box'
-                    }}
-                  />
+                  <label className="form-label" style={{
+                    ...styles.formLabel,
+                    fontWeight: '600',
+                    color: '#6b21a8',
+                    fontSize: '0.813rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '8px'
+                  }}>상담 일자</label>
+                  <div style={{
+                    position: 'relative'
+                  }}>
+                    <DatePicker
+                      value={formData.consultDate}
+                      onChange={(e) => handleInputChange({ target: { name: 'consultDate', value: e.value } })}
+                      format="yyyy. MM. dd."
+                      style={{
+                        width: '100%',
+                        height: '44px',
+                        padding: '10px 14px',
+                        border: '2px solid #e9d5ff',
+                        borderRadius: '12px',
+                        fontSize: '0.875rem',
+                        backgroundColor: '#faf5ff',
+                        boxSizing: 'border-box',
+                        transition: 'all 0.2s ease',
+                        fontWeight: '500'
+                      }}
+                    />
+                    <div style={{
+                      position: 'absolute',
+                      right: '14px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none',
+                      fontSize: '18px'
+                    }}></div>
+                  </div>
                 </div>
                 <div className="col-md-2">
                   <div className="mb-3">
@@ -1820,22 +1994,48 @@ export const ConsultationDetail = () => {
             </div>
 
             {/* 상담 결과 및 금액 섹션 */}
-            <div className="mb-4">
-              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
-                <i className="k-icon k-i-dollar" style={{ color: '#6366f1' }}></i>
-                상담 결과 및 금액
-              </h6>
+            <div className="mb-4" style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '20px',
+                padding: '12px 16px',
+                background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+                borderRadius: '12px',
+                border: '1px solid rgba(251, 191, 36, 0.3)'
+              }}>
+                <span style={{ fontSize: '18px' }}>💰</span>
+                <h6 style={{
+                  fontSize: '1rem', 
+                  fontWeight: '600',
+                  color: '#92400e',
+                  margin: 0
+                }}>
+                  상담 결과 및 금액
+                </h6>
+              </div>
               <div className="row mb-3">
                 <div className="col-md-4">
                   <label className="form-label" style={styles.formLabel}>상담결과</label>
                   <DropDownList
-                    data={consultationResultOptions}
-                    textField="text"
-                    dataItemKey="value"
-                    value={formData.consultResult}
-                    onChange={(e) => handleInputChange({ target: { name: 'consultResult', value: e.target.value } })}
-                    style={{ width: '100%' }}
-                  />
+                      data={consultationResultOptions}
+                      textField="text"
+                      dataItemKey="value"
+                      value={formData.consultResult}
+                      onChange={(e) => handleInputChange({ target: { name: 'consultResult', value: e.target.value } })}
+                      style={{
+                        ...styles.input,
+                        backgroundColor: 
+                          formData.consultResult?.value === 1 ? styles.status.success.backgroundColor : 
+                          formData.consultResult?.value === 2 ? styles.status.warning.backgroundColor : 
+                          formData.consultResult?.value === 3 ? styles.status.error.backgroundColor : '#ffffff',
+                        borderColor: 
+                          formData.consultResult?.value === 1 ? '#10b981' : 
+                          formData.consultResult?.value === 2 ? '#f59e0b' : 
+                          formData.consultResult?.value === 3 ? '#ef4444' : '#e5e7eb'
+                      }}
+                    />
                 </div>
                 <div className="col-md-4">
                   <label className="form-label" style={styles.formLabel}>진단 금액</label>
@@ -1863,67 +2063,143 @@ export const ConsultationDetail = () => {
             </div>
 
             {/* 상세 정보 및 메모 섹션 */}
-            <div className="mb-4">
-              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
-                <i className="k-icon k-i-note" style={{ color: '#6366f1' }}></i>
-                상세 정보 및 메모
-              </h6>
+            <div className="mb-4" style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '20px',
+                padding: '12px 16px',
+                background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
+                borderRadius: '12px',
+                border: '1px solid rgba(59, 130, 246, 0.3)'
+              }}>
+                <span style={{ fontSize: '18px' }}>📝</span>
+                <h6 style={{
+                  fontSize: '1rem', 
+                  fontWeight: '600',
+                  color: '#1e3a8a',
+                  margin: 0
+                }}>
+                  상세 정보 및 메모
+                </h6>
+              </div>
               <div className="row mb-3">
                 <div className="col-md-6">
-                  <label className="form-label" style={styles.formLabel}>치료 계획 및 상세 사항</label>
-                  <Input
-                    name="treatmentPlan"
-                    value={formData.treatmentPlan}
-                    onChange={handleInputChange}
-                    multiline={true}
-                    rows={3}
-                    style={{
-                      ...styles.input,
-                      minHeight: '80px',
-                      padding: '12px 14px',
-                      resize: 'vertical'
-                    }}
-                    placeholder="치료 계획이나 상세 내용을 입력하세요"
-                  />
+                  <label className="form-label" style={{
+                    ...styles.formLabel,
+                    fontWeight: '600',
+                    color: '#1e3a8a',
+                    fontSize: '0.813rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '8px'
+                  }}>치료 계획 및 상세 사항</label>
+                  <div style={{
+                    position: 'relative',
+                    background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+                    borderRadius: '12px',
+                    padding: '2px'
+                  }}>
+                    <TextArea
+                      name="treatmentPlan"
+                      value={formData.treatmentPlan}
+                      onChange={handleInputChange}
+                      rows={3}
+                      style={{
+                        ...styles.input,
+                        minHeight: '100px',
+                        padding: '14px 16px',
+                        resize: 'vertical',
+                        border: 'none',
+                        borderRadius: '10px',
+                        backgroundColor: '#ffffff',
+                        transition: 'all 0.2s ease',
+                        fontSize: '0.875rem',
+                        lineHeight: '1.6',
+                        fontWeight: '400',
+                        boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.05)'
+                      }}
+                      placeholder="치료 계획이나 상세 내용을 입력하세요"
+                    />
+                  </div>
                 </div>
                 
                 <div className="col-md-6">
-                  <label className="form-label" style={styles.formLabel}>
+                  <label className="form-label" style={{
+                    ...styles.formLabel,
+                    fontWeight: '600',
+                    color: formData.consultResult?.value === 3 ? '#991b1b' : '#1e3a8a',
+                    fontSize: '0.813rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    marginBottom: '8px'
+                  }}>
                     {formData.consultResult?.value === 3 ? (
-                      <span style={{ color: styles.status.error.color, display: 'flex', alignItems: 'center' }}>
-                        <i className="k-icon k-i-warning" style={{ marginRight: '6px' }}></i>
-                        비동의 사유
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span style={{ fontSize: '14px' }}>⚠️</span> 비동의 사유
                       </span>
                     ) : '상담 메모'}
                   </label>
-                  <Input
-                    name="consultMemo"
-                    value={formData.consultMemo}
-                    onChange={handleInputChange}
-                    multiline={true}
-                    rows={3}
-                    style={{
-                      ...styles.input,
-                      minHeight: '80px',
-                      padding: '12px 14px',
-                      resize: 'vertical',
-                      backgroundColor: formData.consultResult?.value === 3 ? styles.status.error.backgroundColor : 'white'
-                    }}
-                    placeholder={formData.consultResult?.value === 3 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
-                  />
+                  <div style={{
+                    position: 'relative',
+                    background: formData.consultResult?.value === 3 
+                      ? 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)' 
+                      : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+                    borderRadius: '12px',
+                    padding: '2px'
+                  }}>
+                    <TextArea
+                      name="consultMemo"
+                      value={formData.consultMemo}
+                      onChange={handleInputChange}
+                      rows={3}
+                      style={{
+                        ...styles.input,
+                        minHeight: '100px',
+                        padding: '14px 16px',
+                        resize: 'vertical',
+                        border: 'none',
+                        borderRadius: '10px',
+                        backgroundColor: '#ffffff',
+                        transition: 'all 0.2s ease',
+                        fontSize: '0.875rem',
+                        lineHeight: '1.6',
+                        fontWeight: '400',
+                        boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.05)'
+                      }}
+                      placeholder={formData.consultResult?.value === 3 ? "비동의 사유를 입력하세요" : "상담 내용에 대한 메모를 입력하세요"}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* 연락 기록 섹션 */}
-            <div className="mb-4">
-              <h6 style={{...styles.sectionTitle, fontSize: '1rem', marginBottom: '16px'}}>
-                <i className="k-icon k-i-phone" style={{ color: '#6366f1' }}></i>
-                연락 기록
-              </h6>
+            <div className="mb-4" style={{ position: 'relative', zIndex: 1 }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '20px',
+                padding: '12px 16px',
+                background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+                borderRadius: '12px',
+                border: '1px solid rgba(16, 185, 129, 0.3)'
+              }}>
+                <span style={{ fontSize: '18px' }}>📞</span>
+                <h6 style={{
+                  fontSize: '1rem', 
+                  fontWeight: '600',
+                  color: '#065f46',
+                  margin: 0
+                }}>
+                  연락 기록
+                </h6>
+              </div>
               <div className="row mb-2 align-items-end">
                 <div className="col-md-4">
-                  <label className="form-label" style={styles.formLabel}>1차 연락일</label>
+                  
                   <DatePicker
                     value={formData.firstContactDate}
                     onChange={(e) => handleInputChange({ target: { name: 'firstContactDate', value: e.value } })}
@@ -1970,7 +2246,7 @@ export const ConsultationDetail = () => {
 
               <div className="row mb-2 align-items-end">
                 <div className="col-md-4">
-                  <label className="form-label" style={styles.formLabel}>2차 연락일</label>
+               
                   <DatePicker
                     value={formData.secondContactDate}
                     onChange={(e) => handleInputChange({ target: { name: 'secondContactDate', value: e.value } })}
@@ -2017,7 +2293,7 @@ export const ConsultationDetail = () => {
 
               <div className="row align-items-end">
                 <div className="col-md-4">
-                  <label className="form-label" style={styles.formLabel}>3차 연락일</label>
+                 
                   <DatePicker
                     value={formData.thirdContactDate}
                     onChange={(e) => handleInputChange({ target: { name: 'thirdContactDate', value: e.value } })}
@@ -2062,25 +2338,65 @@ export const ConsultationDetail = () => {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="k-dialog-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', padding: '24px', borderTop: '1px solid #f3f4f6' }}>
+            </div>
+            
+            {/* 하단 고정 액션 버튼 영역 */}
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'flex-end', 
+              gap: '12px', 
+              padding: '20px 32px', 
+              background: 'linear-gradient(to right, #ffffff, #f9fafb)',
+              borderTop: '2px solid rgba(229, 231, 235, 0.5)',
+              boxShadow: '0 -4px 6px -1px rgba(0, 0, 0, 0.05)'
+            }}>
             <Button 
               onClick={() => setIsEditDialogOpen(false)}
-              style={styles.button.secondary}
+              style={{
+                ...styles.button.secondary,
+                padding: '10px 24px',
+                borderRadius: '10px',
+                fontSize: '0.875rem',
+                fontWeight: '500',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+                }
+              }}
             >
               취소
             </Button>
             <Button 
               themeColor="primary" 
               onClick={handleUpdateConsultation}
-              style={styles.button.primary}
+              style={{
+                ...styles.button.primary,
+                background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+                border: 'none',
+                padding: '10px 32px',
+                borderRadius: '10px',
+                fontSize: '0.875rem',
+                fontWeight: '600',
+                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  transform: 'translateY(-1px)',
+                  boxShadow: '0 6px 20px rgba(99, 102, 241, 0.4)'
+                }
+              }}
             >
+              <span style={{ marginRight: '6px' }}>💾</span>
               저장
             </Button>
+            </div>
           </div>
         </Dialog>
       )}
-    </Card>
+        </CardBody>
+      </Card>
+    </>
   );
 };
 

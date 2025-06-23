@@ -10,7 +10,7 @@ import {
 import { ScrollView } from '@progress/kendo-react-scrollview';
 import { YoutubePlayer } from 'components/common/YoutubePlayer';
 import { EditorCustom2 } from 'components/common/EditorCustom2';
-import { useTreatmentItemListStore } from './useCheckup3Stores';
+import { useTreatmentItemListStore } from '../useCheckup3Stores';
 import { PageHeader } from 'components/common/PageHeader';
 
 

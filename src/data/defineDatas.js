@@ -23,8 +23,8 @@ export const userSideItems = [
 
 
 export const leftSideItems = [
+	{ name: 'dashboard', text: '대시보드', type: 'image', image: 'ic_chart.png', route: '/main/dashboard',  selected: false, auth:["A","O","D","S"]},
 	{ name: 'consultReceive', text: '문진접수', type: 'image', image: 'ic_1.png', route: '/main/consultReceive',  selected: false, auth:["A","O","D","S",]},
-	//{ name: 'dashboard', text: '대시보드', type: 'image', image: 'dashboard_icon.svg', route: '/main/dashboard',  selected: false},
 	{ name: 'a', text: '치아 상담', type: 'image', image: 'ic_2.png', route: '/main/onlinecheckup',  selected: false, auth:["A","O","D","S",]},
 	{ name: 'b', text: '스마트검진', type: 'image', image: 'ic_exam.png', route: '/main/inhospitalcheckup',  selected: false, auth:["A","O","D", "S"] },
 	//{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },

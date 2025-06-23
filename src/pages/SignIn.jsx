@@ -22,13 +22,8 @@ export const SignIn = () => {
 
 	React.useEffect(() => {
 		if(loginInfo) {
-			 	/* 로그인 성공 후 이동 페이지 */
-			 	const currentPage = getLocalStorageItem("HOMEDEN_ACCESS_CURRENT_PAGE");
-				if(!currentPage || currentPage === '') {
-					navigate('/main/inhospitalcheckup');
-				} else {
-					navigate(currentPage);
-				}
+			 	/* 로그인 성공 후 대시보드로 이동 */
+				navigate('/main/dashboard');
 		}
 	},[loginInfo, navigate]);	
 

@@ -4,7 +4,7 @@ import { ImageUpload } from 'components/common/ImageUpload';
 
 export const LogoUploader = ({ logoImage, onUpdate }) => {
   return (
-    <div className="logo-section">
+    <div className="logo-uploader-section">
       <h4 className="section-title">병원 로고</h4>
       <div className="image-upload-wrapper">
         <ImageUpload 
@@ -23,7 +23,7 @@ export const LogoUploader = ({ logoImage, onUpdate }) => {
       </div>
 
       <style>{`
-        .logo-section {
+        .logo-uploader-section {
           flex: 4;
           background: #ffffff;
           border-radius: 12px;
@@ -33,7 +33,7 @@ export const LogoUploader = ({ logoImage, onUpdate }) => {
           border: 1px solid #e6effd;
         }
         
-        .logo-section:hover {
+        .logo-uploader-section:hover {
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         

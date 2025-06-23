@@ -145,29 +145,22 @@ export const TreatmentPlanEditPanel = React.memo(
 				return {...item, count: count};
 			});
 
-			/* 치료항목 정렬 로직 변경  */
-			//1.DRAW_INFO_ITEMS.includes(item?.ai_key) 인 아이템은 맨처음에 순서대로 위치
-			//2. 나머지 아이템은 치료항목 타입 리스트에 존재하는 아이템은 치료항목 code 리스트 순서대로 위치
-			
-			// DRAW_INFO_ITEMS와 일반 아이템 분리
-			const drawInfoItems = uniqueItems.filter(item => DRAW_INFO_ITEMS.includes(item?.ai_key));
-			const normalItems = uniqueItems.filter(item => !DRAW_INFO_ITEMS.includes(item?.ai_key));
-
-			// 일반 아이템을 code 순서대로 정렬 (I를 제외한 숫자로 정렬)
-			normalItems.sort((a, b) => {
-				return a.code.replace('I', '').localeCompare(b.code.replace('I', ''));
+			/* 치료항목 순서 유지 - 원본 순서대로 */
+			// 원본 순서를 유지하기 위해 첫 등장 인덱스 저장
+			const firstAppearanceIndex = new Map();
+			checkup3Data?.treatment_plan.forEach((item, index) => {
+				const key = item.name;
+				if (!firstAppearanceIndex.has(key)) {
+					firstAppearanceIndex.set(key, index);
+				}
 			});
 
-
-			// DRAW_INFO_ITEMS 순서대로 정렬
-			drawInfoItems.sort((a, b) => {
-				const indexA = DRAW_INFO_ITEMS.indexOf(a.ai_key);
-				const indexB = DRAW_INFO_ITEMS.indexOf(b.ai_key);
+			// uniqueItems를 원본 순서대로 정렬
+			uniqueItems.sort((a, b) => {
+				const indexA = firstAppearanceIndex.get(a.name) ?? Number.MAX_VALUE;
+				const indexB = firstAppearanceIndex.get(b.name) ?? Number.MAX_VALUE;
 				return indexA - indexB;
 			});
-
-			// 최종 정렬된 배열 생성
-			uniqueItems = [...drawInfoItems, ...normalItems];
 
 			//기존 treatmentItemType에서 name이 같은 아이템 제거
 			const aTreatmentItemType = treatmentItemType.filter(item => !uniqueItems.some(x => x.name === item.name));
@@ -214,20 +207,35 @@ export const TreatmentPlanEditPanel = React.memo(
 		//type 존재하는 항목만
 		const targetData = Enumerable.from(changeData).where(item => (item.type !== null && item.type !== undefined)).toArray();
 
-		 //1. 기존 treatment_plan에서 code가 같은 아이템은 모두 삭제
-		let newTreatmentPlan = checkup3Data?.treatment_plan.filter(item => item?.code !== selItem?.code);
+		// 원래 위치 찾기
+		const originalIndex = checkup3Data?.treatment_plan.findIndex(item => item?.code === selItem?.code);
 		
-		//2. 새로운 아이템 추가
+		//1. 기존 treatment_plan에서 code가 같은 아이템은 모두 삭제
+		let filteredPlan = checkup3Data?.treatment_plan.filter(item => item?.code !== selItem?.code);
+		
+		//2. 새로운 아이템을 원래 위치에 삽입
+		let newTreatmentPlan;
 		if(targetData.length > 0) {
-			newTreatmentPlan = newTreatmentPlan.concat(targetData);
+			if (originalIndex !== -1) {
+				// 원래 위치에 삽입
+				newTreatmentPlan = [
+					...filteredPlan.slice(0, originalIndex),
+					...targetData,
+					...filteredPlan.slice(originalIndex)
+				];
+			} else {
+				// 원래 위치가 없으면 끝에 추가
+				newTreatmentPlan = [...filteredPlan, ...targetData];
+			}
 		} else {
+			newTreatmentPlan = filteredPlan;
 			// treatmentItemType에서 해당 아이템 제거
 			const aTreatmentItemType = treatmentItemType.filter(item => item?.code !== selItem?.code);
 			setTreatmentItemType(aTreatmentItemType);
 		}
-console.log("xxx", newTreatmentPlan);
+
 		setCheckup3Data({...checkup3Data, treatment_plan: newTreatmentPlan});
-	}, [checkup3Data]);
+	}, [checkup3Data, treatmentItemType]);
 
 	/* 치료항목 추가 (1개의 아이템 기본 추가)*/
 	const addTreatmenPlan = React.useCallback((value) => {
