@@ -211,7 +211,8 @@ const ShapeEl = React.memo((props) => {
 			align: 'center',         // 수평 중앙 정렬
 			verticalAlign: 'middle', // 수직 중앙 정렬
 			width: textWidth,        // 텍스트 영역 너비
-			height: textHeight       // 텍스트 영역 높이
+			height: textHeight,      // 텍스트 영역 높이
+			listening: false         // 텍스트 클릭 이벤트 무시 (사각형 클릭이 가능하도록)
 		}
 	}
 
@@ -263,8 +264,8 @@ const ShapeEl = React.memo((props) => {
 		{
 			isEdit && isSelected  && showDeleteButton && (
 				<>
-				<Circle {...getDeletecircleShape()} onClick={handleDelete}/>
-				<Image {...getDeleteIconShape()} onClick={handleDelete}/>
+				<Circle {...getDeletecircleShape()} onClick={handleDelete} onTap={handleDelete}/>
+				<Image {...getDeleteIconShape()} onClick={handleDelete} onTap={handleDelete}/>
 				<Text {...getKindTextShape()}/>
 				</>
 			)
