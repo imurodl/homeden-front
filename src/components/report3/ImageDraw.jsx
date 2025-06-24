@@ -566,6 +566,7 @@ return (
 			height={drawSize.height-1} 
 			style={{background:"black"}}
 			onClick={stageClick}
+			onTap={stageClick}
 			onTouchStart={handleMouseDown}
 			onTouchMove={handleMouseMove}
 			onTouchEnd={handleMouseUp}
