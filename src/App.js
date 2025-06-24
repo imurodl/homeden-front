@@ -53,7 +53,12 @@ import {
   ConsultReceive,
   ConsultationDetail,
   PatientCRM,
-  Test
+  Test,
+  OrthodonticDiary,
+  OrthodonticDiaryUpload,
+  OrthodonticDiaryCheckup,
+  OrthodonticDiaryCompare,
+  OrthodonticDiaryView
 } from './pages';
 import Questionnaire from './pages/Questionnaire';
 import QuestionnaireComplete from './pages/QuestionnaireComplete';
@@ -110,6 +115,13 @@ const App = () => {
 
                 <Route path="/main/nationalcheckup" element={<NationalCheckup/>}/>
                 <Route path="/main/hpmanagement" element={<HospitalManagement/>}/>
+                
+                {/* 교정일기 라우트 */}
+                <Route path="/main/orthodontic-diary" element={<OrthodonticDiary/>}/>
+                <Route path="/main/orthodontic-diary-upload/:id" element={<OrthodonticDiaryUpload/>}/>
+                <Route path="/main/orthodontic-diary-checkup/:id" element={<OrthodonticDiaryCheckup/>}/>
+                <Route path="/main/orthodontic-diary-compare/:diaryId" element={<OrthodonticDiaryCompare/>}/>
+                <Route path="/main/orthodontic-diary-view/:diaryId" element={<OrthodonticDiaryView/>}/>
 
                 <Route path="/main/patients" element={<Patients/>}/>
                 <Route path="/main/patientcrm" element={<PatientCRM/>}/>

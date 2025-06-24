@@ -35,3 +35,6 @@ export * from './ConsultReceive';
 export { default as ConsultationDetail } from './ConsultationDetail';
 
 export * from './test';
+
+// 교정일기 관련 페이지
+export * from './orthodontic';

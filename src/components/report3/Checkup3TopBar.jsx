@@ -21,6 +21,7 @@ import { Button } from "@progress/kendo-react-buttons";
 import { DropDownList } from "@progress/kendo-react-dropdowns";
 import { MessageDialog } from "components/common/MessageDialog";
 import { Dialog } from "@progress/kendo-react-dialogs";
+import { StaffIntroModal } from "./StaffIntroModal";
 
 import {
   usePut,
@@ -54,6 +55,7 @@ export const Checkup3TopBar = (props) => {
   const [msg, setMsg] = React.useState({ visible: false });
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState(null);
+  const [showStaffIntroModal, setShowStaffIntroModal] = React.useState(false);
 
   /* 문진 조회 */
   const {
@@ -1218,6 +1220,14 @@ export const Checkup3TopBar = (props) => {
         onOk={() => setMsg({ visible: false })}
       />
 
+      {/* 의료진 안내 모달 */}
+      <StaffIntroModal
+        isOpen={showStaffIntroModal}
+        onClose={() => setShowStaffIntroModal(false)}
+        hospitalId={reportData?.hospital_id}
+        patientName={reportData?.patient_name}
+      />
+
       {/* 저장 확인 대화상자 */}
       {showConfirmDialog && (
         <Dialog
@@ -1385,6 +1395,13 @@ export const Checkup3TopBar = (props) => {
                     <span className="staff-name">{reportData?.consultant_name ?? ""}</span>
                   </div>
                 </div>
+                <Button
+                  className="staff-intro-button"
+                  onClick={() => setShowStaffIntroModal(true)}
+                  title="의료진 안내"
+                >
+                  의료진안내
+                </Button>
               </div>
             </div>
           </div>
@@ -1718,6 +1735,52 @@ export const Checkup3TopBar = (props) => {
         .questionnaire-button:active {
           transform: translateY(0);
           box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
+        }
+        
+        .staff-intro-button {
+          position: relative;
+          padding: 6px 16px;
+          font-size: 14px;
+          font-weight: 700;
+          color: white;
+          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+          border: 1px solid rgba(124, 58, 237, 0.3);
+          border-radius: 10px;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+          box-shadow: 0 2px 6px rgba(139, 92, 246, 0.2);
+          margin-left: 12px;
+        }
+        
+        .staff-intro-button::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255, 255, 255, 0.2);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
+        }
+        
+        .staff-intro-button:hover {
+          background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+          border-color: rgba(109, 40, 217, 0.4);
+          transform: translateY(-1px);
+          box-shadow: 0 6px 16px rgba(139, 92, 246, 0.3);
+        }
+        
+        .staff-intro-button:hover::before {
+          width: 300px;
+          height: 300px;
+        }
+        
+        .staff-intro-button:active {
+          transform: translateY(0);
+          box-shadow: 0 2px 6px rgba(139, 92, 246, 0.2);
         }
         
         .report-id {

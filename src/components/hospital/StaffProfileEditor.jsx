@@ -24,7 +24,7 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
   const {selectHospital} = useSelectHospitalStore();
   const queryClient = useQueryClient();
   
-  const positions = ["대표원장", "원장", "치위생사", "간호사", "코디네이터", "행정직원"];
+  const positions = ["대표원장", "원장", "치과위생사", "간호사", "코디네이터", "행정직원"];
   
   const specialties = [
     "통합치의학과 전문의",
@@ -440,18 +440,14 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                     height="200px" 
                     prefix="hospital/staff" 
                     onChangeFileId={handlePhotoUpdate}
-                    isResize={true}
-                    resizeWidth={400}
-                    resizeHeight={400}
-                    resizeImageType="PNG"
-                    resizeImageQuality={100}
-                    resizeRotation={0}
-                    resizeOutputType="base64"
+                    isResize={false}
+                    maxFileSize={10 * 1024 * 1024} // 10MB
                   />
                   <div className="photo-guidelines">
-                    권장 크기: 400x400px<br/>
-                    최대 파일 크기: 5MB<br/>
-                    지원 형식: JPG, PNG
+                    권장 크기: 1200x1200px 이상<br/>
+                    최대 파일 크기: 10MB<br/>
+                    지원 형식: JPG, PNG<br/>
+                    <small style={{color: '#3b82f6'}}>※ 원본 해상도 유지</small>
                   </div>
                 </div>
                 

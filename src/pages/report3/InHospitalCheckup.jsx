@@ -19,6 +19,13 @@ import {
 import { Button } from '@progress/kendo-react-buttons';
 import { Input } from "@progress/kendo-react-inputs";
 import { DropDownList } from "@progress/kendo-react-dropdowns";
+import { 
+  SearchIcon, EditIcon, ClipboardListIcon, CommentsIcon,
+  UsersIcon, CalendarIcon, CheckCircleIcon, HourglassHalfIcon,
+  UserIcon, UserMdIcon, UserTieIcon, FileAltIcon, 
+  GirlIcon, WomenFillIcon, FemaleConsultantSimpleIcon
+} from 'components/icons/Icons';
+import { FaUserDoctor, FaUserNurse } from 'react-icons/fa6';
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
@@ -405,7 +412,7 @@ const CommandCell = props => {
             gap: '4px'
           }}
         >
-          <span>🔍</span> 검진하기
+          <SearchIcon size={14} style={{ marginRight: '4px' }} /> 검진하기
         </Button>
       )}
       {(dataItem?.checkup_status > 0 && dataItem?.consultant_status === 0) && (
@@ -419,7 +426,7 @@ const CommandCell = props => {
             gap: '4px'
           }}
         >
-          <span>✏️</span> 검진수정
+          <EditIcon size={14} style={{ marginRight: '4px' }} /> 검진수정
         </Button>
       )}  
       </>    
@@ -440,7 +447,7 @@ const CommandCell = props => {
             color: 'white'
           }}
         >
-          <span>💬</span> 상담하기
+          <CommentsIcon size={14} style={{ marginRight: '4px' }} /> 상담하기
         </Button>
       )}
       {(dataItem?.consultant_status === 2) && (
@@ -454,7 +461,7 @@ const CommandCell = props => {
             gap: '4px'
           }}
         >
-          <span>📋</span> 상담수정
+          <ClipboardListIcon size={14} style={{ marginRight: '4px' }} /> 상담수정
         </Button>
       )}      
       </>    
@@ -492,7 +499,7 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, cons
               transform: 'translateY(-50%)', 
               color: '#9ca3af',
               fontSize: '14px'
-            }}>🔍</span>
+            }}><SearchIcon size={14} /></span>
             <Input 
               value={filters.patientName} 
               onChange={(e) => setFilters({ ...filters, patientName: e.target.value })}
@@ -878,7 +885,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
-                    <span style={{ fontSize: '28px', color: '#ffffff' }}>👥</span>
+                    <UsersIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
@@ -917,7 +924,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
-                    <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                    <CalendarIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
@@ -946,7 +953,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
-                    <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                    <CheckCircleIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
@@ -975,7 +982,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
-                    <span style={{ fontSize: '28px', color: '#ffffff' }}>💬</span>
+                    <CommentsIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
@@ -1017,7 +1024,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
               {isLoading ? (
                 <div style={{ textAlign: 'center', padding: '60px 0' }}>
                   <div style={{ marginBottom: '16px' }}>
-                    <span style={{ fontSize: '48px', color: '#3b82f6' }}>⌛</span>
+                    <HourglassHalfIcon size={48} color="#3b82f6" />
                   </div>
                   <p style={{ color: '#6b7280' }}>데이터를 불러오는 중...</p>
                 </div>
@@ -1079,7 +1086,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                                 justifyContent: 'center',
                                 flexShrink: 0
                               }}>
-                                <span style={{ fontSize: '24px', color: '#3b82f6' }}>👤</span>
+                                <UserIcon size={24} color="#3b82f6" />
                               </div>
                               <div style={{ flex: '1' }}>
                                 <h3 style={{ 
@@ -1170,7 +1177,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                                   justifyContent: 'center',
                                   flexShrink: 0
                                 }}>
-                                  <span style={{ fontSize: '16px' }}>🧑‍⚕️</span>
+                                  <FaUserDoctor size={16} color="#4f46e5" />
                                 </div>
                                 <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px' }}>
                                   {patient.dentist_name || '-'}
@@ -1180,14 +1187,14 @@ export const InHospitalCheckup = () => {         		                    //로그�
                                 <div style={{ 
                                   width: '32px', 
                                   height: '32px', 
-                                  backgroundColor: '#fef3c7',
+                                  backgroundColor: '#fce7f3',
                                   borderRadius: '50%',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   flexShrink: 0
                                 }}>
-                                  <span style={{ fontSize: '16px' }}>👩‍💼</span>
+                                  <FaUserNurse size={16} color="#ec4899" />
                                 </div>
                                 <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px' }}>
                                   {patient.consultant_name || '-'}
@@ -1246,7 +1253,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                 </div>
               ) : (
                 <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                  <span style={{ fontSize: '48px', color: '#9ca3af', marginBottom: '16px', display: 'block' }}>📄</span>
+                  <FileAltIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
                   <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
                     {gridDatas.length === 0 ? '등록된 검진 내역이 없습니다' : '현재 페이지에 표시할 데이터가 없습니다'}
                   </h4>
@@ -1498,6 +1505,65 @@ export const InHospitalCheckup = () => {         		                    //로그�
           font-size: 16px;
           color: #6b7280;
           line-height: 1.5;
+        }
+        
+        /* 태블릿 반응형 */
+        @media (max-width: 1024px) {
+          /* 필터 패널 조정 */
+          .card-container .k-card:nth-child(2) .k-card-body > div {
+            flex-wrap: wrap !important;
+            gap: 12px !important;
+          }
+          
+          /* 검색 입력 크기 조정 */
+          .card-container input.k-input {
+            min-width: 160px !important;
+          }
+          
+          /* 드롭다운 크기 조정 */
+          .card-container .k-dropdown {
+            width: 130px !important;
+            min-width: 130px !important;
+          }
+        }
+        
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+          /* 페이지 패딩 조정 */
+          .card-container .k-card-body {
+            padding: 12px !important;
+          }
+          
+          /* 필터 패널 스크롤 가능하게 */
+          .card-container .k-card:nth-child(2) .k-card-body {
+            padding: 8px !important;
+          }
+          
+          .card-container .k-card:nth-child(2) .k-card-body > div {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+          }
+          
+          /* 검색 입력 크기 조정 */
+          .card-container input.k-input {
+            min-width: 140px !important;
+            font-size: 14px !important;
+          }
+          
+          /* 드롭다운 크기 조정 */
+          .card-container .k-dropdown {
+            width: 110px !important;
+            min-width: 110px !important;
+            font-size: 12px !important;
+          }
+          
+          /* 버튼 크기 조정 */
+          .card-container button.k-button {
+            height: 32px !important;
+            font-size: 12px !important;
+            padding: 0 8px !important;
+          }
         }
       `}</style>
     </>

@@ -21,6 +21,11 @@ import { Input, TextArea } from '@progress/kendo-react-inputs';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { DatePicker } from '@progress/kendo-react-dateinputs';
 import { process } from '@progress/kendo-data-query';
+import {
+  UsersIcon, CalendarIcon, ClockIcon, CheckCircleIcon,
+  SearchIcon, HourglassHalfIcon, UserIcon, CommentsIcon,
+  HospitalIcon, WarningIcon, PillsIcon, BabyIcon, SmokingIcon
+} from 'components/icons/Icons';
 
 import { PageHeader } from 'components/common/PageHeader';
 import { 
@@ -363,7 +368,7 @@ export const ConsultReceive = () => {
   
   // 필터 옵션 생성
   const consultantOptions = [
-    { text: '전체', value: '' },
+    { text: '상담자', value: '' },
     ...Array.from(new Set(patients.map(p => p.consultant)))
       .filter(Boolean)
       .sort()
@@ -371,7 +376,7 @@ export const ConsultReceive = () => {
   ];
   
   const referralOptions = [
-    { text: '전체', value: '' },
+    { text: '내원경로', value: '' },
     ...Array.from(new Set(patients.map(p => p.referral_source)))
       .filter(Boolean)
       .sort()
@@ -379,7 +384,7 @@ export const ConsultReceive = () => {
   ];
   
   const ageGroupOptions = [
-    { text: '전체', value: '' },
+    { text: '연령대', value: '' },
     ...Array.from(new Set(patients.map(p => p.age_group)))
       .filter(Boolean)
       .sort()
@@ -387,7 +392,7 @@ export const ConsultReceive = () => {
   ];
   
   const consultResultOptions = [
-    { text: '전체', value: '' },
+    { text: '동의여부', value: '' },
     { text: '전체동의', value: '전체동의' },
     { text: '부분동의', value: '부분동의' },
     { text: '미동의', value: '미동의' }
@@ -441,7 +446,7 @@ export const ConsultReceive = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>👥</span>
+                        <UsersIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -480,7 +485,7 @@ export const ConsultReceive = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                        <CalendarIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -509,7 +514,7 @@ export const ConsultReceive = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>🕰️</span>
+                        <ClockIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -538,7 +543,7 @@ export const ConsultReceive = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                        <CheckCircleIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -563,7 +568,7 @@ export const ConsultReceive = () => {
                         transform: 'translateY(-50%)', 
                         color: '#9ca3af',
                         fontSize: '14px'
-                      }}>🔍</span>
+                      }}><SearchIcon size={14} /></span>
                       <Input 
                         value={filterOptions.searchTerm} 
                         onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
@@ -722,7 +727,7 @@ export const ConsultReceive = () => {
                   {isLoading ? (
                     <div style={{ textAlign: 'center', padding: '60px 0' }}>
                       <div style={{ marginBottom: '16px' }}>
-                        <span style={{ fontSize: '48px', color: '#3b82f6' }}>⌛</span>
+                        <HourglassHalfIcon size={48} color="#3b82f6" />
                       </div>
                       <p style={{ color: '#6b7280' }}>데이터를 불러오는 중...</p>
                     </div>
@@ -786,7 +791,7 @@ export const ConsultReceive = () => {
                                     justifyContent: 'center',
                                     flexShrink: 0
                                   }}>
-                                    <span style={{ fontSize: '24px', color: '#3b82f6' }}>👤</span>
+                                    <UserIcon size={24} color="#3b82f6" />
                                   </div>
                                   <div style={{ flex: '1', marginTop: '18px' }}>
                                     <h3 style={{ 
@@ -897,27 +902,27 @@ export const ConsultReceive = () => {
                                               bgColor = '#fee2e2';
                                               textColor = '#dc2626';
                                               borderColor = '#fca5a5';
-                                              icon = '🏥';
+                                              icon = <HospitalIcon size={16} />;
                                             } else if (caution.type === '알러지') {
                                               bgColor = '#fee2e2';
                                               textColor = '#dc2626';
                                               borderColor = '#fca5a5';
-                                              icon = '⚠️';
+                                              icon = <WarningIcon size={16} />;
                                             } else if (caution.type === '약물') {
                                               bgColor = '#fef3c7';
                                               textColor = '#d97706';
                                               borderColor = '#fcd34d';
-                                              icon = '💊';
+                                              icon = <PillsIcon size={16} />;
                                             } else if (caution.type === '임신') {
                                               bgColor = '#e0e7ff';
                                               textColor = '#4f46e5';
                                               borderColor = '#a5b4fc';
-                                              icon = '🤰';
+                                              icon = <BabyIcon size={16} />;
                                             } else {
                                               bgColor = '#f3f4f6';
                                               textColor = '#6b7280';
                                               borderColor = '#e5e7eb';
-                                              icon = '🚬';
+                                              icon = <SmokingIcon size={16} />;
                                             }
                                             
                                             return (
@@ -959,7 +964,7 @@ export const ConsultReceive = () => {
                                       navigate(`/main/consultation-detail/${patient.id}`);
                                     }}
                                   >
-                                    <span style={{ marginRight: '4px' }}>💬</span>
+                                    <CommentsIcon size={16} style={{ marginRight: '4px' }} />
                                     상담 {patient.has_consultation ? '보기' : '시작'}
                                   </Button>
                                 </div>
@@ -982,7 +987,7 @@ export const ConsultReceive = () => {
                     </div>
                   ) : (
                     <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                      <span style={{ fontSize: '48px', color: '#9ca3af', marginBottom: '16px', display: 'block' }}>👤</span>
+                      <UserIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
                       <p style={{ color: '#6b7280' }}>표시할 환자가 없습니다.</p>
                     </div>
                   )}
@@ -1072,6 +1077,67 @@ export const ConsultReceive = () => {
         hospitalName={selectHospital?.name}
         patientName={selectedPatientForQR?.name}
       />
+      
+      <style>{`
+        /* 태블릿 반응형 */
+        @media (max-width: 1024px) {
+          /* 필터 패널 조정 */
+          .card-container .k-card:nth-child(2) .k-card-body > div {
+            flex-wrap: wrap !important;
+            gap: 12px !important;
+          }
+          
+          /* 검색 입력 크기 조정 */
+          .card-container input.k-input {
+            min-width: 160px !important;
+          }
+          
+          /* 드롭다운 크기 조정 */
+          .card-container .k-dropdown {
+            width: 130px !important;
+            min-width: 130px !important;
+          }
+        }
+        
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+          /* 페이지 패딩 조정 */
+          .card-container .k-card-body {
+            padding: 12px !important;
+          }
+          
+          /* 필터 패널 스크롤 가능하게 */
+          .card-container .k-card:nth-child(2) .k-card-body {
+            padding: 8px !important;
+          }
+          
+          .card-container .k-card:nth-child(2) .k-card-body > div {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+          }
+          
+          /* 검색 입력 크기 조정 */
+          .card-container input.k-input {
+            min-width: 140px !important;
+            font-size: 14px !important;
+          }
+          
+          /* 드롭다운 크기 조정 */
+          .card-container .k-dropdown {
+            width: 110px !important;
+            min-width: 110px !important;
+            font-size: 12px !important;
+          }
+          
+          /* 버튼 크기 조정 */
+          .card-container button.k-button {
+            height: 32px !important;
+            font-size: 12px !important;
+            padding: 0 8px !important;
+          }
+        }
+      `}</style>
     </>
   );
 }; 

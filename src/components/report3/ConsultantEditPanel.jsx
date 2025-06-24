@@ -1555,6 +1555,16 @@ export const ConsultantEditPanel = React.memo((props) => {
 						box-sizing: border-box;
 					}
 					
+					/* 태블릿에서는 ConsultantEditPanel을 단독으로 사용할 때만 내부 스크롤 */
+					.consultant-panel-container.tablet.standalone {
+						overflow-y: auto;
+						height: 100%;
+						overflow-x: auto; /* 컨테이너 전체에서만 가로 스크롤 */
+						overflow-y: auto; /* 세로 스크롤 허용 */
+						padding-right: 16px; /* 우측 패딩 추가 */
+						box-sizing: border-box;
+					}
+					
 					.left-column {
 						display: flex;
 						flex-direction: column;
@@ -1660,6 +1670,8 @@ export const ConsultantEditPanel = React.memo((props) => {
 					.consultant-panel-container.tablet {
 						flex-direction: column;
 						gap: 16px;
+						overflow: visible;
+						height: auto;
 					}
 					
 					.consultant-panel-container.tablet .left-column,
@@ -1671,15 +1683,16 @@ export const ConsultantEditPanel = React.memo((props) => {
 					}
 					
 					.consultant-panel-container.tablet .panel-header {
-						height: 58px !important;
+						height: 52px !important;
+						padding: 12px 16px !important;
 					}
 					
 					.consultant-panel-container.tablet .header-title {
-						font-size: 17px;
+						font-size: 16px;
 					}
 					
 					.consultant-panel-container.tablet .header-subtitle {
-						font-size: 13px;
+						font-size: 12px;
 					}
 					
 					.consultant-panel-container.tablet .update-button {

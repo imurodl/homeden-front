@@ -86,6 +86,8 @@ export const Checkup3Report = () => {
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null}); // 영상 재생 팝업 상태 추가
   const [imageWarnings, setImageWarnings] = React.useState({});  // 이미지별 경고 상태 저장
   const {selectHospitalId} = useSelectHospitalIdStore();	    //선택 작업 의료기관 ID
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [isTablet, setIsTablet] = React.useState(false);
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
@@ -99,22 +101,28 @@ export const Checkup3Report = () => {
 
   /* 윈도우 크기 변경 이벤트 처리 */
   React.useLayoutEffect(() => {
-    let timeoutId;
     const handleResize = () => {
-      // 이전 타이머가 있다면 취소
+      const width = window.innerWidth;
+      setIsMobile(width <= 576);
+      setIsTablet(width > 576 && width <= 992);
+    };
+
+    let timeoutId;
+    const debouncedHandleResize = () => {
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
-      // 500ms 후에 실행되도록 타이머 설정
       timeoutId = setTimeout(() => {
+        handleResize();
         setChangeSizeToggle(!bChangeSizeToggle);
-      }, 500);
+      }, 300);
     };
 
-    window.addEventListener('resize', handleResize);
+    handleResize(); // 초기 실행
+    window.addEventListener('resize', debouncedHandleResize);
+    
     return () => {
-      window.removeEventListener('resize', handleResize);
-      // 컴포넌트 언마운트 시 타이머 정리
+      window.removeEventListener('resize', debouncedHandleResize);
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
@@ -435,84 +443,167 @@ export const Checkup3Report = () => {
       <CardBody className='p-0 d-flex flex-wrap justify-content-start flex-wrap'>    
       { (selectHospitalIsLinked && isOpenPermission) ? 
       (
-        <>
-          <Splitter
-            style={{ width: "100%", height: "auto"}}
-            panes={splitterPanes}
-            onChange={onSplitterChange}
-          >
-            {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
-            <div className="panel-container">
-              <div className="panel-header">
-                <h3 className="panel-title">구강 이미지</h3>
-                <div className="mode-indicator">
-                  <span 
-                    className={`mode-label ${currentSelectReportType === 'ai_report' ? 'active' : ''}`}
-                    onClick={() => handleModeChange('ai_report')}
-                  >
-                    AI 검출결과
-                  </span>
-                  <span className="separator">/</span>
-                  <span 
-                    className={`mode-label ${currentSelectReportType === 'checkup_result' ? 'active' : ''}`}
-                    onClick={() => handleModeChange('checkup_result')}
-                  >
-                    Dentist 검진
-                  </span>
+        <div className="layout-container">
+          {isMobile || isTablet ? (
+            // 모바일 & 태블릿 레이아웃 - 세로로 쌓임
+            <div className="mobile-layout">
+              {/* 구강 이미지 패널 */}
+              <div className="mobile-image-section">
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">구강 이미지</h3>
+                    <div className="mode-indicator">
+                      <span 
+                        className={`mode-label ${currentSelectReportType === 'ai_report' ? 'active' : ''}`}
+                        onClick={() => handleModeChange('ai_report')}
+                      >
+                        AI 검출결과
+                      </span>
+                      <span className="separator">/</span>
+                      <span 
+                        className={`mode-label ${currentSelectReportType === 'checkup_result' ? 'active' : ''}`}
+                        onClick={() => handleModeChange('checkup_result')}
+                      >
+                        Dentist 검진
+                      </span>
+                    </div>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={drawEditMode} 
+                      imageListEditMode={false} 
+                      showZoomEnable={false}
+                      images={imageList}
+                      boardWidth={"100%"} 
+                      boardHeight={isTablet ? "600px" : "500px"}
+                      imagePath={""}
+                      imageSizeHeightBase={true}
+                      drawDataMode={true}
+                      updateData={updateCheckup3Report}
+                      pageType="checkup"
+                      imageWarnings={imageWarnings}
+                      isShowFileName={true}
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="image-container">
-                <Checkup3DrawBoard 
-                  panes={IMAGE_PANE} 
-                  panelOrientation={"vertical"} 
-                  drawEditMode={drawEditMode} 
-                  imageListEditMode={false} 
-                  showZoomEnable={false}
-                  images={imageList}
-                  boardWidth={"100%"} 
-                  boardHeight={IMAGE_PANEL_HEIGHT}
-                  imagePath={""}
-                  imageSizeHeightBase={true} //넓이기준
-                  drawDataMode={true}
-                  updateData={updateCheckup3Report}
-                  pageType="checkup"
-                  imageWarnings={imageWarnings}
-                  isShowFileName={true}
+              {/* 엑스레이 패널 */}
+              <div className="mobile-xray-section">
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">엑스레이</h3>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={drawEditMode} 
+                      imageListEditMode={true} 
+                      showZoomEnable={false}
+                      images={reportData?.additional_image??[]}
+                      boardWidth={"100%"} 
+                      boardHeight={isTablet ? "600px" : "500px"}
+                      imagePath={"checkup3"}
+                      imageSizeHeightBase={true}
+                      drawDataMode={false}
+                      updateData={updateCheckup3Report}
+                      placeholderImage={XRAY_PLACEHOLDER_IMAGE}
+                      isShowFileName={true}
+                    />
+                  </div>
+                </div>
+              </div>
+              {/* 검진 데이터 편집 패널 */}
+              <div className="mobile-data-section">
+                <CheckupDataEditPanel 
+                  editMode={drawEditMode} 
+                  onInfoClick={handleOpenVideoInfo}
                 />
               </div>
             </div>
-            {/* 오른쪽 추가 이미지 판넬 */}
-            <div className="panel-container">
-              <div className="panel-header">
-                <h3 className="panel-title">엑스레이</h3>
-              </div>
-              <div className="image-container">
-                <Checkup3DrawBoard 
-                  panes={IMAGE_PANE} 
-                  panelOrientation={"vertical"} 
-                  drawEditMode={drawEditMode} 
-                  imageListEditMode={true} 
-                  showZoomEnable={false}
-                  images={reportData?.additional_image??[]}
-                  boardWidth={"100%"} 
-                  boardHeight={IMAGE_PANEL_HEIGHT}
-                  imagePath={"checkup3"}
-                  imageSizeHeightBase={true} //높이기준 (영역의 넓이가 긴 경우)
-                  drawDataMode={false}
-                  updateData={updateCheckup3Report}
-                  pageType="checkup"
-                  placeholderImage={XRAY_PLACEHOLDER_IMAGE}
-                />
-              </div>
-            </div>
-          </Splitter> 
-          {/* 하단 ai데이터 정보 및 수정 판넬 */}
-          <CheckupDataEditPanel 
-            editMode={drawEditMode} 
-            onInfoClick={handleOpenVideoInfo} // 정보 버튼 클릭 핸들러 추가
-          />
-         
-        </>
+          ) : (
+            // 데스크탑 레이아웃 - 기존 스플리터 사용
+            <>
+              <Splitter
+                style={{ width: "100%", height: "auto"}}
+                panes={splitterPanes}
+                onChange={onSplitterChange}
+              >
+                {/* 왼쪽 ai데이터 포함 이미지 판넬 */}
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">구강 이미지</h3>
+                    <div className="mode-indicator">
+                      <span 
+                        className={`mode-label ${currentSelectReportType === 'ai_report' ? 'active' : ''}`}
+                        onClick={() => handleModeChange('ai_report')}
+                      >
+                        AI 검출결과
+                      </span>
+                      <span className="separator">/</span>
+                      <span 
+                        className={`mode-label ${currentSelectReportType === 'checkup_result' ? 'active' : ''}`}
+                        onClick={() => handleModeChange('checkup_result')}
+                      >
+                        Dentist 검진
+                      </span>
+                    </div>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={drawEditMode} 
+                      imageListEditMode={false} 
+                      showZoomEnable={false}
+                      images={imageList}
+                      boardWidth={"100%"} 
+                      boardHeight={IMAGE_PANEL_HEIGHT}
+                      imagePath={""}
+                      imageSizeHeightBase={true} //넓이기준
+                      drawDataMode={true}
+                      updateData={updateCheckup3Report}
+                      pageType="checkup"
+                      imageWarnings={imageWarnings}
+                      isShowFileName={true}
+                    />
+                  </div>
+                </div>
+                {/* 오른쪽 추가 이미지 판넬 */}
+                <div className="panel-container">
+                  <div className="panel-header">
+                    <h3 className="panel-title">엑스레이</h3>
+                  </div>
+                  <div className="image-container">
+                    <Checkup3DrawBoard 
+                      panes={IMAGE_PANE} 
+                      panelOrientation={"vertical"} 
+                      drawEditMode={drawEditMode} 
+                      imageListEditMode={true} 
+                      showZoomEnable={false}
+                      images={reportData?.additional_image??[]}
+                      boardWidth={"100%"} 
+                      boardHeight={IMAGE_PANEL_HEIGHT}
+                      imagePath={"checkup3"}
+                      imageSizeHeightBase={true} //높이기준 (영역의 넓이가 긴 경우)
+                      drawDataMode={false}
+                      updateData={updateCheckup3Report}
+                      pageType="checkup"
+                      placeholderImage={XRAY_PLACEHOLDER_IMAGE}
+                    />
+                  </div>
+                </div>
+              </Splitter> 
+              {/* 하단 ai데이터 정보 및 수정 판넬 */}
+              <CheckupDataEditPanel 
+                editMode={drawEditMode} 
+                onInfoClick={handleOpenVideoInfo} // 정보 버튼 클릭 핸들러 추가
+              />
+            </>
+          )}
+        </div>
       ) : (
           <div>
             <h4>권한이 없습니다. 소속 의사회원만 이용 가능합니다.</h4>
@@ -648,6 +739,44 @@ export const Checkup3Report = () => {
             z-index: 10;
           }
 
+          .layout-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+          }
+          
+          .mobile-layout {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          }
+          
+          .mobile-image-section,
+          .mobile-xray-section,
+          .mobile-data-section {
+            width: 100%;
+            margin-bottom: 10px;
+          }
+          
+          .mobile-image-section .panel-container,
+          .mobile-xray-section .panel-container {
+            height: 100%;
+          }
+          
+          .mobile-data-section {
+            min-height: 400px;
+          }
+          
+          /* 태블릿 및 모바일 반응형 스타일 */
+          @media (max-width: 992px) {
+            /* 이미지 썸네일 영역 크기 보장 */
+            .k-splitter-vertical .k-pane:last-child {
+              min-height: 200px !important;
+              height: 200px !important;
+            }
+          }
+          
           /* 모바일 반응형 스타일 */
           @media (max-width: 768px) {
             .k-splitter {
@@ -672,6 +801,12 @@ export const Checkup3Report = () => {
               width: 100% !important;
               height: 8px !important;
               cursor: row-resize !important;
+            }
+            
+            /* 이미지 패널 내부 Splitter의 하단 패널 크기 조정 */
+            .k-splitter .k-splitter-vertical .k-pane:last-child {
+              min-height: 190px !important;
+              height: 190px !important;
             }
             
             .panel-header {

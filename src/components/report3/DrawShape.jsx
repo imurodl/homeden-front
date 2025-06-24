@@ -76,12 +76,19 @@ const ShapeEl = React.memo((props) => {
 	/* 선택된 shape에 대한 이벤트 처리 */
 	const click = (e) => {
 		// 우클릭인 경우 이벤트 처리하지 않음
-		if (e.evt.button === 2) {
+		if (e.evt && e.evt.button === 2) {
 			return;
 		}
-		if(kind !== "etc" && !isDrawing	) {	
-			setShowDeleteButton(true);
-			setSelectShapeData({key:kind, id:e?.target?.attrs?.id, data:data});
+		if(kind !== "etc" && !isDrawing	) {
+			// 이미 선택된 상태에서 다시 터치/클릭하면 항목 변경
+			if (isSelected && isEdit) {
+				// 항목 변경 로직 (handleContextMenu의 로직 재사용)
+				handleItemChange();
+			} else {
+				// 처음 터치/클릭 시 선택
+				setShowDeleteButton(true);
+				setSelectShapeData({key:kind, id:e?.target?.attrs?.id, data:data});
+			}
 		}
 	}
 	const dragStart = (e) => {
@@ -92,10 +99,8 @@ const ShapeEl = React.memo((props) => {
 		changeShape(e);
 	}
 
-	/* 우클릭 이벤트 처리 (shape 검진데이터 아이템 교체)*/
-	const handleContextMenu = (e) => {
-		e.evt.preventDefault(); // 기본 우클릭 메뉴 방지
-
+	/* 항목 변경 함수 (터치/클릭용) */
+	const handleItemChange = () => {
 		/* 검진데이터 타입이 ai_report 인 경우 이벤트 처리 하지 않음 */
 		if(currentSelectReportType === "ai_report") return;
 
@@ -121,9 +126,13 @@ const ShapeEl = React.memo((props) => {
 				}
 			};
 			setCheckup3Data(newCheckup3Data);
-			
 		}
-		
+	}
+
+	/* 우클릭 이벤트 처리 (shape 검진데이터 아이템 교체)*/
+	const handleContextMenu = (e) => {
+		e.evt.preventDefault(); // 기본 우클릭 메뉴 방지
+		handleItemChange();
 	}
 
   /* 선택된 shape에 대한 속성 설정 */
@@ -247,9 +256,9 @@ const ShapeEl = React.memo((props) => {
 	return (
 		<>
 		{
-			(data?.value?.shape_type === "rectangle") ? (<Rect {...shapeProps} {...shapeElProps}/>) :
-			(data?.value?.shape_type === "circle") ? (<Circle {...shapeProps} {...shapeElProps}/>) : 
-			(data?.value?.shape_type === "Line") ? (<Line {...shapeProps} {...shapeElProps}/>): null
+			(data?.value?.shape_type === "rectangle") ? (<Rect {...shapeProps} {...shapeElProps} hitStrokeWidth={20}/>) :
+			(data?.value?.shape_type === "circle") ? (<Circle {...shapeProps} {...shapeElProps} hitStrokeWidth={20}/>) : 
+			(data?.value?.shape_type === "Line") ? (<Line {...shapeProps} {...shapeElProps} hitStrokeWidth={10}/>): null
 	    }
 		{
 			isEdit && isSelected  && showDeleteButton && (

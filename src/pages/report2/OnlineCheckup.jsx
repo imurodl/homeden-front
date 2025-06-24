@@ -35,6 +35,16 @@ import {
   FullLoading,
   BadgeSpan,
 } from "libs";
+import {
+  ToothIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  SearchIcon,
+  StarIcon,
+  UserIcon,
+  CommentsIcon,
+  HourglassHalfIcon
+} from 'components/icons/Icons';
 import { InlineEditGrid } from "components/Grid/InlineEditGrid";
 import {
   report2StatusDef,
@@ -390,7 +400,7 @@ export const OnlineCheckup = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>🦷</span>
+                        <ToothIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -419,7 +429,7 @@ export const OnlineCheckup = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>📅</span>
+                        <CalendarIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -448,7 +458,7 @@ export const OnlineCheckup = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>⏳</span>
+                        <HourglassHalfIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -477,7 +487,7 @@ export const OnlineCheckup = () => {
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <span style={{ fontSize: '28px', color: '#ffffff' }}>✅</span>
+                        <CheckCircleIcon size={28} color="#ffffff" />
                       </div>
                     </div>
                   </CardBody>
@@ -502,7 +512,7 @@ export const OnlineCheckup = () => {
                         transform: 'translateY(-50%)', 
                         color: '#9ca3af',
                         fontSize: '14px'
-                      }}>🔍</span>
+                      }}><SearchIcon size={14} /></span>
                       <Input 
                         value={filterOptions.searchTerm} 
                         onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
@@ -551,14 +561,14 @@ export const OnlineCheckup = () => {
                     {/* 상태 필터 */}
                     <DropDownList
                       data={[
-                        { text: '전체상태', value: '' },
+                        { text: '답변상태', value: '' },
                         ...Object.values(report2StatusDef).map(status => ({ text: status, value: status }))
                       ]}
                       textField="text"
                       dataItemKey="value"
                       value={filterOptions.statusFilter ? 
                         { text: filterOptions.statusFilter, value: filterOptions.statusFilter } : 
-                        { text: '전체상태', value: '' }}
+                        { text: '답변상태', value: '' }}
                       onChange={(e) => handleFilterChange('statusFilter', e.target.value.value)}
                       style={{ 
                         height: '36px',
@@ -571,7 +581,7 @@ export const OnlineCheckup = () => {
                     {/* 고객 유형 필터 */}
                     <DropDownList
                       data={[
-                        { text: '전체고객', value: '' },
+                        { text: '고객유형', value: '' },
                         { text: '단골', value: '1' },
                         { text: '일반', value: '0' }
                       ]}
@@ -580,7 +590,7 @@ export const OnlineCheckup = () => {
                       value={filterOptions.regularFilter ? 
                         { text: filterOptions.regularFilter === '1' ? '단골' : '일반', 
                           value: filterOptions.regularFilter } : 
-                        { text: '전체고객', value: '' }}
+                        { text: '고객유형', value: '' }}
                       onChange={(e) => handleFilterChange('regularFilter', e.target.value.value)}
                       style={{ 
                         height: '36px',
@@ -637,7 +647,7 @@ export const OnlineCheckup = () => {
 
               {/* 문의 카드 목록 */}
               <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%' }}>
-                <CardBody style={{ width: '100%' }}>
+                <CardBody style={{ width: '100%', padding: '16px' }}>
                   {/* 헤더 정보 */}
                   <div style={{ 
                     display: 'flex', 
@@ -697,18 +707,19 @@ export const OnlineCheckup = () => {
                               e.currentTarget.style.backgroundColor = '#ffffff';
                             }}
                           >
-                            <CardBody style={{ padding: '20px' }}>
+                            <CardBody style={{ padding: '16px' }}>
                               <div style={{ 
                                 display: 'flex',
-                                gap: '24px',
+                                gap: '16px',
                                 alignItems: 'stretch',
-                                width: '100%'
+                                width: '100%',
+                                flexWrap: 'wrap'
                               }}>
                                 {/* 환자 정보 */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '200px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 200px', minWidth: '180px' }}>
                                   <div style={{ 
-                                    width: '48px', 
-                                    height: '48px', 
+                                    width: '40px', 
+                                    height: '40px', 
                                     backgroundColor: item.is_regular === 1 ? '#dbeafe' : '#f3f4f6',
                                     borderRadius: '50%',
                                     display: 'flex',
@@ -716,18 +727,18 @@ export const OnlineCheckup = () => {
                                     justifyContent: 'center',
                                     flexShrink: 0
                                   }}>
-                                    <span style={{ fontSize: '24px', color: item.is_regular === 1 ? '#3b82f6' : '#9ca3af' }}>
-                                      {item.is_regular === 1 ? '⭐' : '👤'}
+                                    <span style={{ fontSize: '20px', color: item.is_regular === 1 ? '#3b82f6' : '#9ca3af' }}>
+                                      {item.is_regular === 1 ? <StarIcon size={14} /> : <UserIcon size={14} />}
                                     </span>
                                   </div>
                                   <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                                     <h3 style={{ 
-                                      fontSize: '18px', 
+                                      fontSize: '16px', 
                                       fontWeight: '600',
-                                      marginBottom: '4px',
+                                      marginBottom: '2px',
                                       display: 'flex',
                                       alignItems: 'center',
-                                      gap: '8px'
+                                      gap: '6px'
                                     }}>
                                       <span>{item.patient_name || '-'}</span>
                                       {item.is_regular === 1 && (
@@ -746,7 +757,7 @@ export const OnlineCheckup = () => {
                                 </div>
 
                                 {/* 상태 */}
-                                <div style={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', flex: '0 1 auto' }}>
                                   <span
                                     style={{ 
                                       padding: '6px 16px',
@@ -764,7 +775,7 @@ export const OnlineCheckup = () => {
                                 </div>
 
                                 {/* 제목 */}
-                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 auto', minWidth: '200px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '2 1 200px', minWidth: '150px' }}>
                                   <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>문의 제목</p>
                                   <p style={{ 
                                     fontSize: '15px', 
@@ -780,7 +791,7 @@ export const OnlineCheckup = () => {
                                 </div>
 
                                 {/* 만족도 */}
-                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '0 0 auto', minWidth: '150px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 120px', minWidth: '120px' }}>
                                   <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>만족도</p>
                                   <div style={{ height: '24px', display: 'flex', alignItems: 'center' }}>
                                     {item.satisfaction && item.satisfaction > 0 ? (
@@ -797,7 +808,7 @@ export const OnlineCheckup = () => {
                                 </div>
 
                                 {/* 날짜 정보 */}
-                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '0 0 auto', minWidth: '100px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '0 1 100px', minWidth: '90px' }}>
                                   <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>등록일</p>
                                   <p style={{ fontSize: '14px', color: '#374151', margin: 0 }}>
                                     {item.created}
@@ -806,7 +817,7 @@ export const OnlineCheckup = () => {
 
                                 {/* 리뷰 미리보기 */}
                                 {item.review && (
-                                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 auto', minWidth: '200px' }}>
+                                  <div style={{ display: 'none' }}>
                                     <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>리뷰</p>
                                     <p style={{ 
                                       fontSize: '14px', 
@@ -822,7 +833,7 @@ export const OnlineCheckup = () => {
                                 )}
 
                                 {/* 액션 버튼 */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '0 0 auto' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '0 1 auto' }}>
                                   <Button
                                     size="small"
                                     themeColor={item.statusCode === 1 ? 'primary' : 'secondary'}
@@ -832,7 +843,7 @@ export const OnlineCheckup = () => {
                                       onSelectionChange(item);
                                     }}
                                   >
-                                    <span style={{ marginRight: '4px' }}>💬</span>
+                                    <CommentsIcon size={14} style={{ marginRight: '4px' }} />
                                     {item.statusCode === 1 ? '답변 수정' : '답변 작성'}
                                   </Button>
                                 </div>
@@ -847,7 +858,7 @@ export const OnlineCheckup = () => {
                   ) : (
                     <div style={{ textAlign: 'center', padding: '60px 0' }}>
                       <div style={{ marginBottom: '16px' }}>
-                        <span style={{ fontSize: '48px', color: '#9ca3af' }}>🦷</span>
+                        <ToothIcon size={48} color="#9ca3af" />
                       </div>
                       <h4 style={{ color: '#374151', marginBottom: '8px', fontWeight: '600' }}>
                         등록된 상담 문의가 없습니다
@@ -1067,6 +1078,142 @@ export const OnlineCheckup = () => {
 
       <style>
         {`
+          /* 태블릿 반응형 */
+          @media (max-width: 1024px) {
+            /* 통계 카드 그리드 조정 */
+            .card-container .k-card-body > div:first-child > div:first-child {
+              grid-template-columns: repeat(2, 1fr) !important;
+            }
+            
+            /* 필터 패널 조정 */
+            .card-container .k-card-body .k-card:nth-child(2) .k-card-body > div {
+              flex-wrap: wrap !important;
+              gap: 12px !important;
+            }
+            
+            /* 검색 입력 크기 조정 */
+            .card-container input.k-input {
+              min-width: 160px !important;
+            }
+            
+            /* 드롭다운 크기 조정 */
+            .card-container .k-dropdown {
+              width: 130px !important;
+              min-width: 130px !important;
+            }
+          }
+          
+          /* 모바일 반응형 */
+          @media (max-width: 768px) {
+            /* 페이지 패딩 조정 */
+            .card-container .k-card-body {
+              padding: 12px !important;
+            }
+            
+            /* 통계 카드 그리드 조정 */
+            .card-container .k-card-body > div:first-child > div:first-child {
+              grid-template-columns: 1fr !important;
+              gap: 12px !important;
+              padding: 0 !important;
+            }
+            
+            /* 통계 카드 내부 패딩 조정 */
+            .card-container .k-card-body > div:first-child > div:first-child .k-card .k-card-body {
+              padding: 16px !important;
+            }
+            
+            /* 필터 패널 스크롤 가능하게 */
+            .card-container .k-card-body .k-card:nth-child(2) .k-card-body {
+              padding: 8px !important;
+            }
+            
+            .card-container .k-card-body .k-card:nth-child(2) .k-card-body > div {
+              overflow-x: auto !important;
+              -webkit-overflow-scrolling: touch;
+              padding-bottom: 4px;
+            }
+            
+            /* 검색 입력 크기 조정 */
+            .card-container input.k-input {
+              min-width: 140px !important;
+              font-size: 14px !important;
+            }
+            
+            /* 드롭다운 크기 조정 */
+            .card-container .k-dropdown {
+              width: 110px !important;
+              min-width: 110px !important;
+              font-size: 12px !important;
+            }
+            
+            /* 문의 카드 내부 레이아웃 조정 */
+            .card-container .k-card-body > .k-card:last-child .k-card {
+              margin-bottom: 12px !important;
+            }
+            
+            /* 리뷰 미리보기는 모바일에서 숨김 */
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div:nth-last-child(2) {
+              display: none !important;
+            }
+            
+            /* 페이지네이션 버튼 크기 조정 */
+            .card-container button.k-button {
+              min-width: 32px !important;
+              height: 32px !important;
+              font-size: 12px !important;
+            }
+            
+            /* 페이지네이션 이전/다음 버튼 패딩 조정 */
+            .card-container button.k-button:first-child,
+            .card-container button.k-button:nth-last-child(2) {
+              padding: 4px 8px !important;
+            }
+            
+            /* 서비스 이용 안내 카드 */
+            .card-container > .k-card:last-child .k-card-body {
+              padding: 16px !important;
+            }
+            
+            .card-container > .k-card:last-child h3 {
+              font-size: 14px !important;
+              margin-bottom: 12px !important;
+            }
+            
+            .card-container > .k-card:last-child ul li {
+              font-size: 13px !important;
+            }
+          }
+          
+          /* 아주 작은 모바일 화면 */
+          @media (max-width: 480px) {
+            /* 문의 카드 내부 아이템들을 수직 배치 */
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div {
+              flex-direction: column !important;
+              gap: 12px !important;
+            }
+            
+            /* 각 섹션을 전체 너비로 */
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div {
+              width: 100% !important;
+              min-width: unset !important;
+              flex: unset !important;
+            }
+            
+            /* 환자 정보와 상태를 한 줄에 */
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div:first-child,
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div:nth-child(2) {
+              width: auto !important;
+              display: inline-flex !important;
+            }
+            
+            /* 만족도와 날짜를 한 줄에 */
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div:nth-child(4),
+            .card-container .k-card-body > .k-card:last-child .k-card .k-card-body > div > div:nth-child(5) {
+              width: 50% !important;
+              display: inline-flex !important;
+            }
+          }
+          
           .hospital-access-denied {
             display: flex;
             flex-direction: column;

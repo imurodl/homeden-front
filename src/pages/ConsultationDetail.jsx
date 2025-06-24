@@ -34,6 +34,11 @@ import {
 import { Dialog } from '@progress/kendo-react-dialogs';
 import { SvgIcon } from '@progress/kendo-react-common';
 import { userIcon, userSettingsIcon } from '@progress/kendo-svg-icons';
+import {
+  InfoIcon, CalendarIcon, WalkingIcon, BullseyeIcon, ShieldIcon,
+  HeartIcon, PillsIcon, SyringeIcon, WarningIcon, ClipboardListIcon,
+  MoneyIcon, FileSignatureIcon, PhoneIcon, EditIcon, SaveIcon
+} from 'components/icons/Icons';
 
 import { PageHeader } from 'components/common/PageHeader';
 import { 
@@ -910,7 +915,7 @@ const ConsultationDetail = () => {
               {/* 기본 정보 그리드 */}
               <div style={{ marginBottom: '16px' }}>
                 <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#374151', marginBottom: '12px', display: 'flex', alignItems: 'center' }}>
-                  <span style={{ marginRight: '6px', fontSize: '16px' }}>ℹ️</span>
+                  <InfoIcon size={16} style={{ marginRight: '6px' }} />
                   기본 정보
                 </h4>
                 <div style={{ 
@@ -925,7 +930,7 @@ const ConsultationDetail = () => {
                     border: '1px solid #e5e7eb'
                   }}>
                     <p style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px', fontWeight: '500' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>📅</span>
+                      <CalendarIcon size={14} style={{ marginRight: '4px' }} />
                       등록일
                     </p>
                     <p style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
@@ -939,7 +944,7 @@ const ConsultationDetail = () => {
                     border: '1px solid #fde68a'
                   }}>
                     <p style={{ fontSize: '12px', color: '#92400e', marginBottom: '4px', fontWeight: '500' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🚶</span>
+                      <WalkingIcon size={14} style={{ marginRight: '4px' }} />
                       내원경로
                     </p>
                     <p style={{ fontSize: '14px', fontWeight: '600', color: '#78350f' }}>
@@ -953,7 +958,7 @@ const ConsultationDetail = () => {
                     border: '1px solid #93c5fd'
                   }}>
                     <p style={{ fontSize: '12px', color: '#1e3a8a', marginBottom: '4px', fontWeight: '500' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🎯</span>
+                      <BullseyeIcon size={14} style={{ marginRight: '4px' }} />
                       내원목적
                     </p>
                     <p style={{ fontSize: '14px', fontWeight: '600', color: '#1e40af' }}>
@@ -967,7 +972,7 @@ const ConsultationDetail = () => {
                     border: `1px solid ${patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#6ee7b7' : '#fca5a5'}`
                   }}>
                     <p style={{ fontSize: '12px', color: patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#065f46' : '#991b1b', marginBottom: '4px', fontWeight: '500' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>🛡️</span>
+                      <ShieldIcon size={14} style={{ marginRight: '4px' }} />
                       보험
                     </p>
                     <p style={{ fontSize: '14px', fontWeight: '600', color: patient?.answers?.find(a => a.id === 'q6')?.answer === '가입했어요' ? '#047857' : '#dc2626' }}>
@@ -981,7 +986,7 @@ const ConsultationDetail = () => {
               {/* 의료 정보 */}
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#374151', marginBottom: '12px', display: 'flex', alignItems: 'center' }}>
-                  <span style={{ marginRight: '6px', fontSize: '16px' }}>❤️</span>
+                  <HeartIcon size={16} style={{ marginRight: '6px' }} />
                   의료 정보
                 </h4>
                 <div style={{ 
@@ -1007,7 +1012,7 @@ const ConsultationDetail = () => {
                       background: 'rgba(239, 68, 68, 0.1)'
                     }}></div>
                     <p style={{ fontSize: '12px', color: '#7f1d1d', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>💊</span>
+                      <PillsIcon size={14} style={{ marginRight: '4px' }} />
                       전신질환
                     </p>
                     <p style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', position: 'relative' }}>
@@ -1032,7 +1037,7 @@ const ConsultationDetail = () => {
                       background: 'rgba(34, 197, 94, 0.1)'
                     }}></div>
                     <p style={{ fontSize: '12px', color: '#14532d', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>💉</span>
+                      <SyringeIcon size={14} style={{ marginRight: '4px' }} />
                       복용약물
                     </p>
                     <p style={{ fontSize: '13px', fontWeight: '600', color: '#166534', position: 'relative' }}>
@@ -1057,7 +1062,7 @@ const ConsultationDetail = () => {
                       background: 'rgba(251, 146, 60, 0.1)'
                     }}></div>
                     <p style={{ fontSize: '12px', color: '#7c2d12', marginBottom: '4px', fontWeight: '500', display: 'flex', alignItems: 'center', position: 'relative' }}>
-                      <span style={{ marginRight: '4px', fontSize: '14px' }}>⚠️</span>
+                      <WarningIcon size={14} style={{ marginRight: '4px' }} />
                       알레르기
                     </p>
                     <p style={{ fontSize: '13px', fontWeight: '600', color: '#9a3412', position: 'relative' }}>
@@ -1074,7 +1079,7 @@ const ConsultationDetail = () => {
             <div style={styles.cardHeader}>
               <div className="d-flex justify-content-between align-items-center">
                 <h3 style={styles.cardTitle}>
-                  📋 상담 기록 내역
+                  <ClipboardListIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 상담 기록 내역
                 </h3>
               </div>
             </div>
@@ -1335,7 +1340,7 @@ const ConsultationDetail = () => {
             {/* 기본 정보 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                ℹ️ 기본 정보
+                <InfoIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 기본 정보
               </h5>
               <div className="row mb-4 align-items-end">
                 <div className="col-md-4">
@@ -1405,7 +1410,7 @@ const ConsultationDetail = () => {
             {/* 상담 결과 및 금액 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                💰 상담 결과 및 금액
+                <MoneyIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 상담 결과 및 금액
               </h5>
               <div className="row mb-4 align-items-end">
                 <div className="col-md-4">
@@ -1463,7 +1468,7 @@ const ConsultationDetail = () => {
             {/* 메모 및 상세 정보 섹션 */}
             <div className="p-3 mb-4" style={styles.section}>
               <h5 style={styles.sectionTitle}>
-                📝 상세 정보 및 메모
+                <FileSignatureIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 상세 정보 및 메모
               </h5>
               <div className="row mb-4">
                 <div className="col-md-6">
@@ -1487,7 +1492,7 @@ const ConsultationDetail = () => {
                   <label className="form-label" style={styles.formLabel}>
                     {formData.consultResult?.value === 3 ? (
                       <span style={{ color: styles.status.error.color, display: 'flex', alignItems: 'center' }}>
-                        ⚠️ 비동의 사유
+                        <WarningIcon size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> 비동의 사유
                       </span>
                     ) : '상담 메모'}
                   </label>
@@ -1513,7 +1518,7 @@ const ConsultationDetail = () => {
             <div className="mb-4 mt-4" style={styles.section}>
               <div style={styles.contactRecord.header}>
                 <h5 style={styles.contactRecord.title}>
-                  📞 연락 기록
+                  <PhoneIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 연락 기록
                 </h5>
                 <Button 
                   look="flat"
@@ -1795,7 +1800,7 @@ const ConsultationDetail = () => {
         >
           <div style={{ padding: '24px' }}>
             <p style={{ fontSize: '1rem', color: '#374151', marginBottom: '24px', lineHeight: '1.6' }}>
-              ⚠️ 이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+              <WarningIcon size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> 이 상담 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
             </p>
             <div className="k-dialog-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <Button 
@@ -1845,7 +1850,7 @@ const ConsultationDetail = () => {
                 fontSize: '20px',
                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.25)'
               }}>
-                ✏️
+                <EditIcon size={16} />
               </div>
               상담 기록 수정
             </div>
@@ -1900,7 +1905,7 @@ const ConsultationDetail = () => {
                 borderRadius: '12px',
                 border: '1px solid rgba(139, 92, 246, 0.2)'
               }}>
-                <span style={{ fontSize: '18px' }}>ℹ️</span>
+                <InfoIcon size={18} />
                 <h6 style={{
                   fontSize: '1rem', 
                   fontWeight: '600',
@@ -2005,7 +2010,7 @@ const ConsultationDetail = () => {
                 borderRadius: '12px',
                 border: '1px solid rgba(251, 191, 36, 0.3)'
               }}>
-                <span style={{ fontSize: '18px' }}>💰</span>
+                <MoneyIcon size={18} />
                 <h6 style={{
                   fontSize: '1rem', 
                   fontWeight: '600',
@@ -2074,7 +2079,7 @@ const ConsultationDetail = () => {
                 borderRadius: '12px',
                 border: '1px solid rgba(59, 130, 246, 0.3)'
               }}>
-                <span style={{ fontSize: '18px' }}>📝</span>
+                <FileSignatureIcon size={18} />
                 <h6 style={{
                   fontSize: '1rem', 
                   fontWeight: '600',
@@ -2137,7 +2142,7 @@ const ConsultationDetail = () => {
                   }}>
                     {formData.consultResult?.value === 3 ? (
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span style={{ fontSize: '14px' }}>⚠️</span> 비동의 사유
+                        <WarningIcon size={14} style={{ marginRight: '4px' }} /> 비동의 사유
                       </span>
                     ) : '상담 메모'}
                   </label>
@@ -2187,7 +2192,7 @@ const ConsultationDetail = () => {
                 borderRadius: '12px',
                 border: '1px solid rgba(16, 185, 129, 0.3)'
               }}>
-                <span style={{ fontSize: '18px' }}>📞</span>
+                <PhoneIcon size={18} />
                 <h6 style={{
                   fontSize: '1rem', 
                   fontWeight: '600',
@@ -2387,7 +2392,7 @@ const ConsultationDetail = () => {
                 }
               }}
             >
-              <span style={{ marginRight: '6px' }}>💾</span>
+              <SaveIcon size={16} style={{ marginRight: '6px' }} />
               저장
             </Button>
             </div>

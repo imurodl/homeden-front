@@ -795,7 +795,7 @@ export const Checkup3Consultant = () => {
       />
       <Card
         className="treatment-card"
-        style={{ margin: "15px", padding: "10px", display: "flex", flex: 1 }}
+        style={{ margin: "15px", padding: "10px", display: "flex", flex: 1, overflow: isTablet ? "hidden" : "visible" }}
       >
         <CardHeader className="p-0">
           {selectHospitalIsLinked && (
@@ -809,12 +809,12 @@ export const Checkup3Consultant = () => {
           )}
         </CardHeader>
 
-        <CardBody className="p-0 d-flex flex-wrap justify-content-start flex-wrap">
+        <CardBody className="p-0">
           {selectHospitalIsLinked ? (
             <div className="layout-container">
               {isMobile || isTablet ? (
-                // 모바일 & 태블릿 레이아웃 - 세로로 쌓임
-                <div className="mobile-layout">
+                // 모바일 & 태블릿 레이아웃 - 하나의 페이지로 통합
+                <div className="mobile-unified-layout">
                   <div className="mobile-image-panel">
                     <div className="panel-container">
                       <div className="image-container">
@@ -827,7 +827,7 @@ export const Checkup3Consultant = () => {
                           images={imageList}
                           data={checkup3Data?.checkup_result ?? {}}
                           boardWidth={"100%"}
-                          boardHeight={isTablet ? "500px" : "400px"}
+                          boardHeight={isTablet ? "600px" : "400px"}
                           imageSizeHeightBase={true}
                           drawDataMode={true}
                           pageType="consultant"
@@ -839,7 +839,7 @@ export const Checkup3Consultant = () => {
                   <div className="mobile-treatment-panel">
                     <ConsultantEditPanel
                       width={"100%"}
-                      height={"100%"}
+                      height={"auto"}
                       onChangeDetected={handleChangeDetected}
                     />
                   </div>
@@ -892,6 +892,7 @@ export const Checkup3Consultant = () => {
           width: 100%;
           display: flex;
           flex-direction: column;
+          height: 100%;
         }
         
         .mobile-layout {
@@ -899,6 +900,24 @@ export const Checkup3Consultant = () => {
           display: flex;
           flex-direction: column;
           gap: 15px;
+        }
+        
+        .mobile-unified-layout {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          padding: 16px;
+          overflow-y: auto;
+          height: 100%;
+          /* 스크롤바 숨기기 */
+          -ms-overflow-style: none;  /* IE and Edge */
+          scrollbar-width: none;  /* Firefox */
+        }
+        
+        /* Chrome, Safari and Opera */
+        .mobile-unified-layout::-webkit-scrollbar {
+          display: none;
         }
         
         .mobile-image-panel {
@@ -927,6 +946,15 @@ export const Checkup3Consultant = () => {
           
           .mobile-treatment-panel {
             min-height: 600px;
+          }
+          
+          .mobile-unified-layout {
+            overflow-y: auto;
+            padding: 12px;
+          }
+          
+          .mobile-unified-layout .mobile-treatment-panel {
+            min-height: auto;
           }
         }
 

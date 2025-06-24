@@ -150,7 +150,7 @@
 						background: 'rgba(255,255,255,0.6)',
 						borderRadius: '5px'
 					}}>
-						엑스레이 이미지를 추가해주세요
+						이미지를 추가해주세요
 					</div>
 				</div>
 			)}
