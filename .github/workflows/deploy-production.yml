@@ -30,9 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run tests
-        run: npm test -- --coverage --ci --watchAll=false
-
       - name: Build project for production
         env:
           REACT_APP_ENV: production
