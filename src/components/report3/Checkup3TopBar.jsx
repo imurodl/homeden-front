@@ -1342,7 +1342,7 @@ export const Checkup3TopBar = (props) => {
       <AppBar className="topbar" positionMode="static">
         <div className="topbar-inner">
           {/* 왼쪽 섹션: 환자 정보 */}
-          <div className="topbar-left">
+          <div className="topbar-left" style={{ flex: 2.3 }}>
             <div className="patient-info">
               <span className="patient-name">
                 {reportData?.patient_name ?? ""}
@@ -1362,7 +1362,6 @@ export const Checkup3TopBar = (props) => {
                   #{reportData.chart_number}
                 </span>
               )}
-              <span className="report-id">ID:{reportData?.id}</span>
               {renderStatusBadge()}
               <div className="meta-info">
                 <div className="meta-item checkup-date">
@@ -1407,7 +1406,7 @@ export const Checkup3TopBar = (props) => {
           </div>
 
           {/* 오른쪽 섹션: 액션 버튼 */}
-          <div className="topbar-right">
+          <div className="topbar-right" style={{ flex: 0.7 }}>
             <div className="action-buttons">
               {step === "checkup" && (
                 <>
@@ -2174,18 +2173,15 @@ export const Checkup3TopBar = (props) => {
         
         @media (max-width: 992px) {
           .topbar-inner {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 16px;
             padding: 16px;
           }
           
           .topbar-left {
-            width: 100%;
+            flex: 2.3 !important;
           }
           
           .topbar-right {
-            width: 100%;
+            flex: 0.7 !important;
           }
           
           .patient-info {
@@ -2228,6 +2224,22 @@ export const Checkup3TopBar = (props) => {
         }
         
         @media (max-width: 768px) {
+          .topbar-inner {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+          }
+          
+          .topbar-left {
+            flex: 1 !important;
+            width: 100%;
+          }
+          
+          .topbar-right {
+            flex: 1 !important;
+            width: 100%;
+          }
+          
           .topbar {
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
           }
