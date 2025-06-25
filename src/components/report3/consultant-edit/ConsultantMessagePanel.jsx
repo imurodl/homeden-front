@@ -13,9 +13,42 @@ import {
 import { TextArea } from "@progress/kendo-react-inputs";
 import { SvgIcon } from "@progress/kendo-react-common";
 import { commentIcon, clipboardCheckIcon, pencilIcon } from "@progress/kendo-svg-icons";
+import { SaveButton } from "./SaveButton";
 
 export const ConsultantMessagePanel = React.memo((props) => {
-  const { messages = [], memo, onMemoChange, width, height } = props;
+  const { messages = [], memo, onMemoChange, onMemoSave, width, height } = props;
+  const [initialMemo, setInitialMemo] = React.useState(memo);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [isSaved, setIsSaved] = React.useState(false);
+  const [hasChanges, setHasChanges] = React.useState(false);
+  
+  // 초기 메모 설정
+  React.useEffect(() => {
+    setInitialMemo(memo);
+  }, []);
+  
+  // 변경사항 감지
+  React.useEffect(() => {
+    setHasChanges(memo !== initialMemo);
+  }, [memo, initialMemo]);
+  
+  // 저장 처리
+  const handleSave = async () => {
+    if (!onMemoSave || !hasChanges) return;
+    
+    setIsLoading(true);
+    try {
+      await onMemoSave(memo);
+      setInitialMemo(memo); // 저장 성공 시 초기값 업데이트
+      setIsSaved(true);
+      setHasChanges(false);
+      setTimeout(() => setIsSaved(false), 2500);
+    } catch (error) {
+      console.error('메모 저장 실패:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Card className="consultant-message-card" style={{
@@ -227,11 +260,25 @@ export const ConsultantMessagePanel = React.memo((props) => {
           />
           <div style={{
             marginTop: '8px',
-            fontSize: '12px',
-            color: '#64748b',
-            textAlign: 'right'
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
           }}>
-            {memo.length}/500
+            <div style={{
+              fontSize: '12px',
+              color: '#64748b'
+            }}>
+              {memo.length}/500
+            </div>
+            <SaveButton
+              hasChanges={hasChanges}
+              isLoading={isLoading}
+              isSaved={isSaved}
+              onSave={handleSave}
+              size="small"
+              position="right"
+              style={{ marginTop: 0, marginBottom: 0 }}
+            />
           </div>
         </div>
       </CardBody>

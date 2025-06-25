@@ -12,30 +12,31 @@ import {
   CardBody,
 } from "@progress/kendo-react-layout";
 import { EditorCustom2 } from 'components/common/EditorCustom2';
+import { SaveButton } from './SaveButton';
 
 
 
 /* 치료 항목 리스트 정보 */
 export const ContractualPrecautionsEditor = React.memo((props) => {
-  const {data, onUpdate} = props;
+  const {data, onUpdate, onChange} = props;
   const editorRef = React.useRef(null);
   const [editorContent, setEditorContent] = React.useState(data || '');
-  const autoSaveTimerRef = React.useRef(null);
+  const [initialContent, setInitialContent] = React.useState(data || '');
   const [editorHeight, setEditorHeight] = React.useState('300px');
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [isSaved, setIsSaved] = React.useState(false);
+  const [hasChanges, setHasChanges] = React.useState(false);
 
-  // 데이터가 변경되면 에디터 내용 업데이트
+  // 초기 데이터 설정 (한 번만)
   React.useEffect(() => {
     setEditorContent(data || '');
-  }, [data]);
-
-  // 컴포넌트 언마운트 시 타이머 정리
+    setInitialContent(data || '');
+  }, []); // 빈 배열로 마운트 시 한 번만 실행
+  
+  // 변경사항 감지
   React.useEffect(() => {
-    return () => {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
-      }
-    };
-  }, []);
+    setHasChanges(editorContent !== initialContent);
+  }, [editorContent, initialContent]);
 
   // 에디터 높이 자동 조정
   React.useEffect(() => {
@@ -59,19 +60,31 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
     return () => clearTimeout(timer);
   }, [editorContent]);
 
-  /* 에디터 내용 변경 감지 - 자동 저장 */
+  /* 에디터 내용 변경 감지 */
   const handleEditorChange = (html) => {
     setEditorContent(html);
-    
-    // 자동 저장 - debounce를 위해 타이머 사용
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
+    // onChange가 있으면 상위 컴포넌트에 변경사항 전달 (전체 저장용)
+    if (onChange && typeof onChange === 'function') {
+      onChange(html);
     }
-    autoSaveTimerRef.current = setTimeout(() => {
-      if (onUpdate && typeof onUpdate === 'function') {
-        onUpdate(html);
-      }
-    }, 1000); // 1초 후 자동 저장
+  };
+  
+  /* 저장 처리 */
+  const handleSave = async () => {
+    if (!onUpdate || !hasChanges) return;
+    
+    setIsLoading(true);
+    try {
+      await onUpdate(editorContent);
+      setInitialContent(editorContent); // 저장 성공 시 초기값 업데이트
+      setIsSaved(true);
+      setHasChanges(false);
+      setTimeout(() => setIsSaved(false), 2500);
+    } catch (error) {
+      console.error('계약안내 저장 실패:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
 
@@ -230,6 +243,15 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
                 onContentChange={handleEditorChange}
               />
             </div>
+            
+            {/* 저장 버튼 */}
+            <SaveButton
+              hasChanges={hasChanges}
+              isLoading={isLoading}
+              isSaved={isSaved}
+              onSave={handleSave}
+              position="right"
+            />
           </div>
 
 	    </CardBody>

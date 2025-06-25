@@ -77,6 +77,23 @@ export const ConsultantEditPanel = React.memo((props) => {
   const [msg, setMsg] = React.useState({ visible: false });
   const [treatmentItemType, setTreatmentItemType] = React.useState([]);
   const [config, setConfig] = React.useState({});
+  
+  // API 호출을 위한 mutation
+  const { mutate: updateConsultant } = usePut(
+    [`updateCheckup3Consultant`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        queryClient.invalidateQueries(["checkup3Data"]);
+      } else {
+        console.error("상담 데이터 저장 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("상담 데이터 저장 오류:", error);
+    }
+  );
   const [popupShow, setPopupShow] = React.useState([]);
   const [consultantMessages, setConsultantMessages] = React.useState([]);
   const itemRefs = useRef([]);
@@ -345,6 +362,28 @@ export const ConsultantEditPanel = React.memo((props) => {
       consultant_memo: e.target.value,
     });
   };
+  
+  /* 상담 메모 저장 */
+  const handleMemoSave = async (memo) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      consultant_memo: memo,
+      // 다른 필수 필드들도 포함
+      contractual_precautions: checkup3Data?.contractual_precautions ? JSON.stringify(checkup3Data.contractual_precautions) : null,
+      documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
+    });
+  };
 
   /* 계약상 주의사항 업데이트 */
   const updateContractualPrecautions = (newData) => {
@@ -356,6 +395,28 @@ export const ConsultantEditPanel = React.memo((props) => {
       contractual_precautions: newData,
     });
   };
+  
+  /* 계약 주의사항 저장 */
+  const handleContractualPrecautionsSave = async (content) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      contractual_precautions: content ? JSON.stringify(content) : null,
+      // 다른 필수 필드들도 포함
+      consultant_memo: checkup3Data?.consultant_memo || "",
+      documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
+    });
+  };
 
   /* 문서 업데이트 */
   const updateDocument = (newDocuments) => {
@@ -365,6 +426,28 @@ export const ConsultantEditPanel = React.memo((props) => {
     setCheckup3Data({
       ...checkup3Data,
       documents: newDocuments,
+    });
+  };
+  
+  /* 문서 자동 저장 */
+  const handleDocumentSave = async (documents) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      documents: documents ? JSON.stringify(documents) : null,
+      // 다른 필수 필드들도 포함
+      consultant_memo: checkup3Data?.consultant_memo || "",
+      contractual_precautions: checkup3Data?.contractual_precautions ? JSON.stringify(checkup3Data.contractual_precautions) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
     });
   };
 
@@ -1454,6 +1537,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               messages={consultantMessages}
               memo={checkup3Data?.consultant_memo ?? ""}
               onMemoChange={handleTextChange}
+              onMemoSave={handleMemoSave}
               width={"100%"}
               height={"100%"}
             />
@@ -1472,7 +1556,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               data={checkup3Data?.documents ?? []}
               width={"100%"}
               height={"100%"}
-              onUpdate={updateDocument}
+              onUpdate={handleDocumentSave}
             />
           </TabStripTab>
           
@@ -1501,7 +1585,8 @@ export const ConsultantEditPanel = React.memo((props) => {
                 
                 return '';
               })()}
-              onUpdate={updateContractualPrecautions}
+              onUpdate={handleContractualPrecautionsSave}
+              onChange={updateContractualPrecautions}
             />
           </TabStripTab>
           

@@ -13,11 +13,31 @@ import {
 } from "@progress/kendo-react-layout";
 import { FileListBoxItem } from 'components/common/FileListBoxItem';
 import { DENTAL_DOCUMENT_NAMES } from 'data/defineDatas';
+import { SvgIcon } from '@progress/kendo-react-common';
+import { clockIcon, checkIcon } from '@progress/kendo-svg-icons';
 
 
 /* 발급 서류 리스트 판넬 */
 export const DocumentListEditor = React.memo((props) => {
   const {data, width, onUpdate} = props;
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [showSavedIcon, setShowSavedIcon] = React.useState(false);
+  
+  // 자동 저장 처리
+  const handleAutoSave = async (newData) => {
+    if (!onUpdate) return;
+    
+    setIsLoading(true);
+    try {
+      await onUpdate(newData);
+      setShowSavedIcon(true);
+      setTimeout(() => setShowSavedIcon(false), 2000);
+    } catch (error) {
+      console.error('발급서류 저장 실패:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Card className="document-list-card" style={{
@@ -77,6 +97,34 @@ export const DocumentListEditor = React.memo((props) => {
             }}>치료보증 안내 및 발급서류</h4>
             
           </div>
+          {/* 저장 상태 표시 */}
+          {(isLoading || showSavedIcon) && (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              marginLeft: '12px',
+              padding: '6px 12px',
+              backgroundColor: showSavedIcon ? '#10b981' : '#3b82f6',
+              borderRadius: '20px',
+              color: 'white',
+              fontSize: '13px',
+              fontWeight: '500',
+              boxShadow: showSavedIcon 
+                ? '0 2px 8px rgba(16, 185, 129, 0.25)' 
+                : '0 2px 8px rgba(59, 130, 246, 0.25)'
+            }}>
+              <SvgIcon 
+                icon={showSavedIcon ? checkIcon : clockIcon} 
+                style={{ 
+                  width: '14px', 
+                  height: '14px',
+                  animation: isLoading ? 'spin 1s linear infinite' : 'none'
+                }} 
+              />
+              <span>{showSavedIcon ? '저장됨' : '저장 중...'}</span>
+            </div>
+          )}
         </div>
         {/* 배경 장식 요소 */}
         <div style={{
@@ -154,13 +202,18 @@ export const DocumentListEditor = React.memo((props) => {
               defaultDatas={DENTAL_DOCUMENT_NAMES} 
               datas={data}
               textField={"title"}
-              onUpdate={(newData)=>{onUpdate(newData)}}
+              onUpdate={handleAutoSave}
             />
           </div>
 	    </CardBody>
 
       <style>
         {`
+          @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          
           .header-title-container {
             display: flex;
             align-items: center;
