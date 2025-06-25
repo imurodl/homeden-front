@@ -101,8 +101,8 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
     <Dialog
       title=""
       onClose={onClose}
-      width="90vw"
-      height="85vh"
+      width="95vw"
+      height="90vh"
       className="staff-intro-modal"
     >
       <div className="modal-content">
@@ -454,9 +454,11 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           flex: 1;
           display: flex;
           flex-direction: column;
-          justify-content: center;
+          justify-content: flex-start;
           gap: 24px;
           padding: 50px;
+          overflow: hidden;
+          position: relative;
         }
 
         .staff-name {
@@ -465,6 +467,7 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           color: #1e293b;
           margin: 0;
           line-height: 1.2;
+          flex-shrink: 0;
         }
 
         .staff-specialty {
@@ -472,12 +475,14 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           color: #3b82f6;
           margin: 0;
           font-weight: 600;
+          flex-shrink: 0;
         }
 
         .staff-introduction-wrapper {
           display: flex;
           flex-direction: column;
           gap: 20px;
+          flex-shrink: 0;
         }
 
         .motto-container {
@@ -525,6 +530,9 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           background: rgba(241, 245, 249, 0.8);
           border-radius: 12px;
           border-left: 4px solid #3b82f6;
+          flex-shrink: 1;
+          overflow: hidden;
+          min-height: 0;
         }
 
         .staff-education h4 {
@@ -562,6 +570,7 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           width: 100%;
           height: 100%;
           object-fit: cover;
+          object-position: top center;
           image-rendering: -webkit-optimize-contrast;
           image-rendering: crisp-edges;
           -webkit-backface-visibility: hidden;
@@ -584,8 +593,8 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           display: flex;
           flex-direction: column;
           justify-content: flex-start;
-          align-items: center;
-          text-align: center;
+          align-items: flex-start;
+          text-align: left;
           width: 100%;
           padding: 20px 30px 30px;
           gap: 16px;
