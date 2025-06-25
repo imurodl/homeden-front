@@ -63,8 +63,8 @@ export const SignInDialog = (props) => {
     
       <Form  
           initialValues={{
-            email: `${process.env.REACT_APP_TEST_ID}`,
-            password: `${process.env.REACT_APP_TEST_PW}`,
+            email: process.env.REACT_APP_TEST_ID || '',
+            password: process.env.REACT_APP_TEST_PW || '',
             rememberMe: rememberMe,
           }}
           onSubmitClick={onClickLogin}

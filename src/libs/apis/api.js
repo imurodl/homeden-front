@@ -14,6 +14,7 @@
  import axios from "axios";
  import { jwtDecode, JwtPayload } from 'jwt-decode';
  import { getLocalStorageItem, Log } from 'libs';
+ import config from '../../config/env';
 
 
 
@@ -25,8 +26,8 @@
  *-------------------------------------------------------------------------------------------
  */
 const api = axios.create({
-	baseURL: `${process.env.REACT_APP_BACK_END_API_URL}/common`,
-	//baseURL: `http://192.168.50.14:8080/common`,
+	baseURL: `${config.API_BASE_URL}/common`,
+	//baseURL: `http://192.168.50.14:8080/common`, // 개발용 로컬 서버
 	// withCredentials: false,
 	headers: {
 		'Content-Type': 'application/json',
@@ -35,8 +36,8 @@ const api = axios.create({
 	},
 });
 const api2 = axios.create({
-	baseURL: `${process.env.REACT_APP_BACK_END_API_URL}/common`,
-	//baseURL: `http://192.168.50.14:8080/common`,
+	baseURL: `${config.API_BASE_URL}/common`,
+	//baseURL: `http://192.168.50.14:8080/common`, // 개발용 로컬 서버
 	// withCredentials: false,
 	headers: {
 		'Content-Type': 'application/json',

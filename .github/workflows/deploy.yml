@@ -1,4 +1,10 @@
-name: AWS Static Web Apps CI/CD
+# 이 파일은 곧 삭제될 예정입니다.
+# 새로운 환경 분리를 위해 deploy-staging.yml 및 deploy-production.yml 파일을 사용해주세요.
+#
+# - Staging: develop 브랜치 → deploy-staging.yml
+# - Production: main 브랜치 → deploy-production.yml
+
+name: [DEPRECATED] AWS Static Web Apps CI/CD
 
 on:
   push:
@@ -9,44 +15,16 @@ on:
       - main
 
 jobs:
-  cicd:
+  notify-deprecation:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build project
-        run: npm run build
-
-      - name: Check AWS CLI version
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: aws --version
-
-      - name: Configure AWS credentials
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: aws-actions/configure-aws-credentials@v1 
-        with: 
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }} 
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-northeast-2
-
-      - name: Upload to S3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Deprecation Notice
         run: |
-          aws s3 sync \
-            ./build s3://${{ secrets.AWS_S3_BUCKET }}
-
-      - name: CloudFront Invalidation
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.AWS_CLOUDFRONT_ID }} --paths "/*"
+          echo "⚠️  이 워크플로우는 더 이상 사용되지 않습니다."
+          echo "🔄 새로운 환경별 배포 워크플로우를 사용해주세요:"
+          echo "   - Staging: develop 브랜치 → deploy-staging.yml"
+          echo "   - Production: main 브랜치 → deploy-production.yml"
+          echo ""
+          echo "📝 새로운 환경 설정이 필요한 GitHub Secrets:"
+          echo "   Staging: STAGING_API_URL, STAGING_AWS_ACCESS_KEY_ID, etc."
+          echo "   Production: PRODUCTION_API_URL, PRODUCTION_AWS_ACCESS_KEY_ID, etc."

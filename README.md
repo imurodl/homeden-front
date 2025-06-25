@@ -78,7 +78,7 @@ node 버전 18.18.2
 
 ## 사용 가능한 스크립트
 
-In the project directory, you can run:
+프로젝트 디렉토리에서 실행할 수 있는 스크립트들:
 
 ### `npm install`
 
@@ -92,13 +92,14 @@ ncu -u
 npm install
 ```
 
-### `npm start`
+### 개발 환경
+```bash
+npm start                # 개발 환경으로 시작
+npm start:staging       # staging 환경으로 시작
+```
 
 개발 모드에서 앱을 실행합니다.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
 http://localhost:3000을 열어 브라우저에서 확인.<br />
-
 수정하면 페이지가 다시 로드되고 콘솔에도 린트 오류가 표시.
 
 port 변경은 package.json의 script에서 start 부분 수정
@@ -111,16 +112,25 @@ port 변경은 package.json의 script에서 start 부분 수정
 대화형 감시 모드에서 테스트 실행기를 시작합니다.<br />
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-
-### `npm run build`
+### 빌드
+```bash
+npm run build           # 기본 빌드 (development)
+npm run build:staging   # staging 환경 빌드  
+npm run build:production # production 환경 빌드
+```
 
 배포를 위한 빌드 <br />
 build 폴더에 배포할 결과물 생성
 
-port 변경은 package.json의 script에서 build 부분 수정
-```
-예)  "build": "set PORT=3002 && react-scripts build"
-```
+## 🏗️ 환경 구성
+
+프로젝트는 3개의 환경으로 분리되어 있습니다:
+
+- **Development**: 로컬 개발 환경
+- **Staging**: 테스트 및 검증 환경 (develop 브랜치)
+- **Production**: 실제 서비스 환경 (main 브랜치)
+
+자세한 환경 설정은 [배포 가이드](docs/DEPLOYMENT_GUIDE.md)를 참고하세요.
 
 ### `npm run eject`
 

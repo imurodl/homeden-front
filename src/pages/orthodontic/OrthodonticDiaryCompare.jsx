@@ -28,6 +28,7 @@ import {
   getFormatDate,
   isEmptyObject
 } from 'libs';
+import config from '../../config/env';
 
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar'
 
@@ -167,7 +168,7 @@ export const OrthodonticDiaryCompare = () => {
     
     try {
       // 선택한 이전 교정일기의 상세 데이터 조회
-      const response = await fetch(`${process.env.REACT_APP_BACK_END_API_URL}/common/v1/dentist/checkup3-report/report/${diary.id}`, {
+                  const response = await fetch(`${config.API_BASE_URL}/common/v1/dentist/checkup3-report/report/${diary.id}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('HOMEDEN_ACCESS_TOKEN')}`
         }
