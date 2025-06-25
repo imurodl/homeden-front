@@ -1076,7 +1076,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                             overflow: 'hidden'
                           }}>
                             {/* 환자 기본 정보 */}
-                            <div className="patient-info" style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 250px', flexShrink: 0 }}>
+                            <div className="patient-info" style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 230px', flexShrink: 0 }}>
                               <div style={{ 
                                 width: '48px', 
                                 height: '48px', 
@@ -1111,7 +1111,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                             </div>
 
                             {/* 계약 동의 상태 */}
-                            <div className="contract-status" style={{ flex: '0 0 100px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: '40px' }}>
+                            <div className="contract-status" style={{ flex: '0 0 80px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: '40px' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>계약동의</p>
                               <BadgeSpan 
                                 colorStyle={{
@@ -1127,13 +1127,13 @@ export const InHospitalCheckup = () => {         		                    //로그�
                             </div>
 
                             {/* 상담 동의 상태 */}
-                            <div className="agree-status" style={{ flex: '0 0 100px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: '40px' }}>
+                            <div className="agree-status" style={{ flex: '0 0 80px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: '40px' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상담동의</p>
                               <AgreeStatusCustomCell dataItem={patient} />
                             </div>
 
                             {/* 금액 정보 */}
-                            <div className="amount-info" style={{ display: 'flex', gap: '20px', flex: '0 0 380px', flexShrink: 0, alignItems: 'center', marginRight: '30px' }}>
+                            <div className="amount-info" style={{ display: 'flex', gap: '20px', flex: '0 0 340px', flexShrink: 0, alignItems: 'center', marginRight: '30px' }}>
                               <div style={{ width: '100px' }}>
                                 <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>진단금액</p>
                                 <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1166,7 +1166,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                             </div>
 
                             {/* 의사 정보 */}
-                            <div className="doctor-info" style={{ flex: '0 0 150px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div className="doctor-info" style={{ flex: '0 0 120px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <div style={{ 
                                 width: '32px', 
                                 height: '32px', 
@@ -1185,7 +1185,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                             </div>
 
                             {/* 상담사 정보 */}
-                            <div className="consultant-info" style={{ flex: '0 0 150px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div className="consultant-info" style={{ flex: '0 0 120px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <div style={{ 
                                 width: '32px', 
                                 height: '32px', 
