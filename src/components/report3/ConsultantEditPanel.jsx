@@ -1947,6 +1947,14 @@ export const ConsultantEditPanel = React.memo((props) => {
 						transition: all 0.2s ease;
 						border-radius: 6px;
 					}
+					
+					/* Twemoji 전역 스타일 */
+					.twemoji {
+						width: 1em !important;
+						height: 1em !important;
+						vertical-align: -0.125em !important;
+						margin: 0 0.05em 0 0.1em !important;
+					}
 					.consultant-panel-container .k-button:hover {
 						box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 						transform: translateY(-1px);
