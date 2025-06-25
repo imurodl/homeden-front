@@ -1935,8 +1935,10 @@ export const Checkup3TopBar = (props) => {
         .action-buttons {
           display: flex;
           justify-content: flex-end;
-          gap: 12px;
+          gap: 12px !important;
           align-items: center;
+          flex-wrap: nowrap;
+          isolation: isolate;
         }
         
         .action-button {
@@ -1956,6 +1958,8 @@ export const Checkup3TopBar = (props) => {
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
           width: auto !important; /* 너비 자동 조정 */
           min-width: fit-content !important; /* 최소 너비를 콘텐츠에 맞춤 */
+          margin: 0 !important; /* 외부 마진 제거 */
+          flex-shrink: 0; /* 버튼이 축소되지 않도록 */
         }
         
         .action-button::before {
@@ -2017,9 +2021,10 @@ export const Checkup3TopBar = (props) => {
         /* Status Selectors - Modern Design */
         .status-selectors {
           display: flex;
-          gap: 16px;
+          gap: 16px !important;
           align-items: center;
           flex-wrap: nowrap;
+          isolation: isolate;
         }
         
         .status-selector {
@@ -2117,10 +2122,21 @@ export const Checkup3TopBar = (props) => {
           width: auto !important;
           min-width: fit-content !important;
           max-width: none !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
         }
         
         .action-button .k-button-text {
           white-space: nowrap;
+        }
+        
+        /* TopBar 내부 버튼들이 다른 컴포넌트의 스타일에 영향받지 않도록 보호 */
+        .topbar .action-buttons > * {
+          margin: 0 !important;
+        }
+        
+        .topbar .status-selectors .action-button {
+          margin: 0 !important;
         }
         
         /* 반응형 디자인 - Modern Approach */

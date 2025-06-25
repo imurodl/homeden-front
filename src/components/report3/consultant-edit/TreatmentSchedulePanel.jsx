@@ -21,6 +21,7 @@ import {
   getFormatDate,
 } from 'libs';
 import { Button } from '@progress/kendo-react-buttons';
+import { EmojiText } from 'components/common/EmojiText';
 
 
 
@@ -259,7 +260,7 @@ return (
             justifyContent: 'center',
             flexShrink: 0
           }}>
-            <span style={{ fontSize: '20px' }}>📅</span>
+            <EmojiText style={{ fontSize: '20px' }}>📅</EmojiText>
           </div>
           <div style={{ 
             flex: 1,
@@ -447,7 +448,7 @@ return (
                               className="save-btn"
                               title="저장"
                             >
-                              ✓
+                              <EmojiText style={{ fontSize: '14px' }}>✅</EmojiText>
                             </button>
                             <button
                               onClick={() => {
@@ -464,7 +465,7 @@ return (
                               className="cancel-btn"
                               title="취소"
                             >
-                              ✕
+                              <EmojiText style={{ fontSize: '14px' }}>❌</EmojiText>
                             </button>
                           </div>
                         ) : (
@@ -478,14 +479,14 @@ return (
                               className="edit-btn"
                               title="수정"
                             >
-                              ✎
+                              <EmojiText style={{ fontSize: '14px' }}>✏️</EmojiText>
                             </button>
                             <button
                               onClick={() => removeRecord(item)}
                               className="delete-btn"
                               title="삭제"
                             >
-                              🗑
+                              <EmojiText style={{ fontSize: '14px' }}>🗑️</EmojiText>
                             </button>
                           </div>
                         )}
@@ -501,6 +502,13 @@ return (
 
     <style>
       {`
+        /* Twemoji 크기와 정렬 */
+        .twemoji {
+          width: 1em;
+          height: 1em;
+          vertical-align: -0.125em;
+        }
+        
         /* 카드 스타일 */
         .treatment-schedule-card {
           overflow: visible !important;

@@ -1664,7 +1664,7 @@ export const ConsultantEditPanel = React.memo((props) => {
 						flex-shrink: 0; /* 크기 축소 방지 */
 					}
 					
-					/* TabStrip 스타일 - 더 작고 세련된 디자인 */
+					/* TabStrip 스타일 - 현대적이고 세련된 디자인 */
 					.k-tabstrip {
 						height: 100%;
 						display: flex;
@@ -1674,41 +1674,76 @@ export const ConsultantEditPanel = React.memo((props) => {
 					}
 					
 					.k-tabstrip-items {
-						background: transparent;
+						background: #f8fafc;
 						border: none;
-						padding: 0;
+						padding: 8px 8px 0 8px;
 						display: flex;
-						gap: 2px;
-						border-bottom: 1px solid #e5e7eb;
+						gap: 4px;
+						border-radius: 12px 12px 0 0;
 						flex-shrink: 0;
+						position: relative;
+					}
+					
+					.k-tabstrip-items::before {
+						content: '';
+						position: absolute;
+						bottom: 0;
+						left: 0;
+						right: 0;
+						height: 1px;
+						background: linear-gradient(to right, transparent, #e2e8f0 10%, #e2e8f0 90%, transparent);
 					}
 					
 					.k-item.k-tabstrip-item {
 						margin: 0;
-						padding: 6px 12px;
-						font-size: 13px;
+						padding: 10px 20px;
+						font-size: 14px;
 						font-weight: 500;
 						color: #64748b;
 						border: none;
 						background: transparent;
-						transition: all 0.2s ease;
+						transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 						position: relative;
-						border-radius: 6px 6px 0 0;
-						min-height: 32px;
+						border-radius: 10px 10px 0 0;
+						min-height: 40px;
 						display: flex;
 						align-items: center;
+						cursor: pointer;
+						letter-spacing: -0.01em;
+					}
+					
+					.k-item.k-tabstrip-item::before {
+						content: '';
+						position: absolute;
+						bottom: 0;
+						left: 50%;
+						transform: translateX(-50%) scaleX(0);
+						width: 100%;
+						height: 3px;
+						background: #3b82f6;
+						transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+						border-radius: 2px 2px 0 0;
 					}
 					
 					.k-item.k-tabstrip-item:hover {
-						color: #3b82f6;
-						background: rgba(59, 130, 246, 0.08);
+						color: #475569;
+						background: rgba(59, 130, 246, 0.05);
+						transform: translateY(-1px);
 					}
 					
 					.k-item.k-tabstrip-item.k-state-selected {
 						color: #1e40af;
 						background: #ffffff;
 						font-weight: 600;
-						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+						box-shadow: 
+							0 -4px 6px -1px rgba(0, 0, 0, 0.05),
+							0 -2px 4px -1px rgba(0, 0, 0, 0.03),
+							inset 0 -1px 0 0 rgba(59, 130, 246, 0.1);
+						transform: translateY(0);
+					}
+					
+					.k-item.k-tabstrip-item.k-state-selected::before {
+						transform: translateX(-50%) scaleX(1);
 					}
 					
 					.k-item.k-tabstrip-item.k-state-selected::after {
@@ -1718,7 +1753,23 @@ export const ConsultantEditPanel = React.memo((props) => {
 						left: 0;
 						right: 0;
 						height: 2px;
-						background: #3b82f6;
+						background: #ffffff;
+						z-index: 1;
+					}
+					
+					/* 탭 아이템 호버 효과 */
+					.k-item.k-tabstrip-item:not(.k-state-selected)::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						border-radius: 10px 10px 0 0;
+						background: linear-gradient(145deg, transparent, rgba(59, 130, 246, 0.03));
+						opacity: 0;
+						transition: opacity 0.3s ease;
+					}
+					
+					.k-item.k-tabstrip-item:not(.k-state-selected):hover::after {
+						opacity: 1;
 					}
 					
 					.k-tabstrip-content {
@@ -1727,7 +1778,10 @@ export const ConsultantEditPanel = React.memo((props) => {
 						padding: 0;
 						overflow: hidden;
 						border: none;
-						box-shadow: none;
+						box-shadow: 
+							0 4px 6px -1px rgba(0, 0, 0, 0.05),
+							0 2px 4px -1px rgba(0, 0, 0, 0.03);
+						border-radius: 0 0 12px 12px;
 					}
 					
 					.k-tabstrip-content .k-content {

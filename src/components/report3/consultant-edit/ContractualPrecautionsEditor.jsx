@@ -13,6 +13,7 @@ import {
 } from "@progress/kendo-react-layout";
 import { EditorCustom2 } from 'components/common/EditorCustom2';
 import { SaveButton } from './SaveButton';
+import { EmojiText } from 'components/common/EmojiText';
 
 
 
@@ -133,7 +134,7 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
             boxShadow: '0 8px 16px rgba(250, 112, 154, 0.25)',
             flexShrink: 0
           }}>
-            <span style={{ fontSize: '28px' }}>⚠️</span>
+            <EmojiText style={{ fontSize: '28px' }}>⚠️</EmojiText>
           </div>
           <div style={{ flex: 1 }}>
             <h4 className="header-title" style={{
@@ -181,7 +182,7 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <span style={{ fontSize: '20px' }}>📢</span>
+              <EmojiText style={{ fontSize: '20px' }}>📢</EmojiText>
             </div>
             <div style={{ flex: 1 }}>
               <p style={{
@@ -258,6 +259,12 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
 
       <style>
         {`
+          /* Twemoji 크기와 정렬 */
+          .twemoji {
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.125em;
+          }
           
           .header-title-container {
             display: flex;

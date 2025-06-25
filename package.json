@@ -61,6 +61,7 @@
     "react-youtube": "^10.1.0",
     "sass": "^1.87.0",
     "tesseract.js": "^6.0.1",
+    "twemoji": "^14.0.2",
     "use-image": "^1.1.1",
     "web-vitals": "^4.2.4",
     "xstate": "^5.19.2",

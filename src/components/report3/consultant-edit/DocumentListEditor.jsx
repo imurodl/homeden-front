@@ -15,6 +15,7 @@ import { FileListBoxItem } from 'components/common/FileListBoxItem';
 import { DENTAL_DOCUMENT_NAMES } from 'data/defineDatas';
 import { SvgIcon } from '@progress/kendo-react-common';
 import { clockIcon, checkIcon } from '@progress/kendo-svg-icons';
+import { EmojiText } from 'components/common/EmojiText';
 
 
 /* 발급 서류 리스트 판넬 */
@@ -84,7 +85,7 @@ export const DocumentListEditor = React.memo((props) => {
             boxShadow: '0 8px 16px rgba(79, 172, 254, 0.25)',
             flexShrink: 0
           }}>
-            <span style={{ fontSize: '28px' }}>📋</span>
+            <EmojiText style={{ fontSize: '28px' }}>📋</EmojiText>
           </div>
           <div style={{ flex: 1 }}>
             <h4 className="header-title" style={{
@@ -160,7 +161,7 @@ export const DocumentListEditor = React.memo((props) => {
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <span style={{ fontSize: '20px' }}>💡</span>
+              <EmojiText style={{ fontSize: '20px' }}>💡</EmojiText>
             </div>
             <div style={{ flex: 1 }}>
               <p style={{
@@ -209,6 +210,13 @@ export const DocumentListEditor = React.memo((props) => {
 
       <style>
         {`
+          /* Twemoji 크기와 정렬 */
+          .twemoji {
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.125em;
+          }
+          
           @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
