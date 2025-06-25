@@ -356,7 +356,7 @@ export const Dashboard = () => {
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       
       {/* 헤더 배너 */}
-      <div style={{
+      <div className="dashboard-banner" style={{
         background: 'linear-gradient(135deg, #20b2aa 0%, #48d1cc 100%)',
         borderRadius: '20px',
         padding: '60px',
@@ -413,6 +413,7 @@ export const Dashboard = () => {
         {menuCards.map((card, index) => (
           <Card
             key={index}
+            className="menu-card"
             style={{
               boxShadow: '0 4px 15px rgba(0,0,0,0.08)',
               border: 'none',
@@ -494,7 +495,7 @@ export const Dashboard = () => {
       
       {/* 금액 통계 카드 */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px', marginBottom: '30px' }}>
-        <Card style={{ 
+        <Card className="amount-stat-card" style={{ 
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
           border: 'none',
           borderRadius: '15px',
@@ -516,7 +517,7 @@ export const Dashboard = () => {
           </CardBody>
         </Card>
 
-        <Card style={{ 
+        <Card className="amount-stat-card" style={{ 
           background: 'linear-gradient(135deg, #20b2aa 0%, #48d1cc 100%)',
           border: 'none',
           borderRadius: '15px',
@@ -539,7 +540,7 @@ export const Dashboard = () => {
           </CardBody>
         </Card>
 
-        <Card style={{ 
+        <Card className="amount-stat-card" style={{ 
           background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
           border: 'none',
           borderRadius: '15px',
@@ -561,7 +562,7 @@ export const Dashboard = () => {
           </CardBody>
         </Card>
 
-        <Card style={{ 
+        <Card className="amount-stat-card" style={{ 
           background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
           border: 'none',
           borderRadius: '15px',
@@ -612,113 +613,116 @@ export const Dashboard = () => {
           </CardTitle>
         </CardHeader>
         <CardBody>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
+          <div className="consent-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '15px' }}>
             {/* 미동의 */}
-            <div style={{ 
+            <div className="consent-stat-card" style={{ 
               backgroundColor: '#ffebee', 
               borderRadius: '12px',
               padding: '20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '15px'
+              gap: '15px',
+              minWidth: '280px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <div style={{ 
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flex: '0 0 auto' }}>
+                <div className="stat-circle" style={{ 
                   backgroundColor: '#fff',
                   borderRadius: '50%',
-                  width: '70px',
-                  height: '70px',
+                  width: '60px',
+                  height: '60px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <span style={{ fontSize: '2rem', fontWeight: 'bold', color: '#d32f2f' }}>
+                  <span className="stat-number" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#d32f2f' }}>
                     {checkup3Statistics.agreeStatusCounts[0] || 0}
                   </span>
                 </div>
-                <h3 style={{ color: '#c62828', margin: 0, fontSize: '1.3rem', fontWeight: 'bold' }}>미동의</h3>
+                <h3 className="stat-title" style={{ color: '#c62828', margin: 0, fontSize: '1.1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>미동의</h3>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <p style={{ fontSize: '0.95rem', color: '#c62828', margin: '0 0 6px 0', fontWeight: '500' }}>
+              <div className="stat-amount" style={{ textAlign: 'right', minWidth: '100px' }}>
+                <p style={{ fontSize: '0.9rem', color: '#c62828', margin: '0 0 4px 0', fontWeight: '500', whiteSpace: 'nowrap' }}>
                   {(checkup3Statistics.agreeStatusAmounts[0]?.totalAmount || 0).toLocaleString()}원
                 </p>
-                <p style={{ fontSize: '0.8rem', color: '#ef5350', margin: 0 }}>
+                <p className="stat-avg" style={{ fontSize: '0.75rem', color: '#ef5350', margin: 0, whiteSpace: 'nowrap' }}>
                   평균 {(checkup3Statistics.agreeStatusAmounts[0]?.avgAmount || 0).toLocaleString()}원
                 </p>
               </div>
             </div>
 
             {/* 부분동의 */}
-            <div style={{ 
+            <div className="consent-stat-card" style={{ 
               backgroundColor: '#fff3e0', 
               borderRadius: '12px',
               padding: '20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '15px'
+              gap: '15px',
+              minWidth: '280px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <div style={{ 
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flex: '0 0 auto' }}>
+                <div className="stat-circle" style={{ 
                   backgroundColor: '#fff',
                   borderRadius: '50%',
-                  width: '70px',
-                  height: '70px',
+                  width: '60px',
+                  height: '60px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <span style={{ fontSize: '2rem', fontWeight: 'bold', color: '#f57c00' }}>
+                  <span className="stat-number" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#f57c00' }}>
                     {checkup3Statistics.agreeStatusCounts[1] || 0}
                   </span>
                 </div>
-                <h3 style={{ color: '#ef6c00', margin: 0, fontSize: '1.3rem', fontWeight: 'bold' }}>부분동의</h3>
+                <h3 className="stat-title" style={{ color: '#ef6c00', margin: 0, fontSize: '1.1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>부분동의</h3>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <p style={{ fontSize: '0.95rem', color: '#ef6c00', margin: '0 0 6px 0', fontWeight: '500' }}>
+              <div className="stat-amount" style={{ textAlign: 'right', minWidth: '100px' }}>
+                <p style={{ fontSize: '0.9rem', color: '#ef6c00', margin: '0 0 4px 0', fontWeight: '500', whiteSpace: 'nowrap' }}>
                   {(checkup3Statistics.agreeStatusAmounts[1]?.totalAmount || 0).toLocaleString()}원
                 </p>
-                <p style={{ fontSize: '0.8rem', color: '#ff8a65', margin: 0 }}>
+                <p className="stat-avg" style={{ fontSize: '0.75rem', color: '#ff8a65', margin: 0, whiteSpace: 'nowrap' }}>
                   평균 {(checkup3Statistics.agreeStatusAmounts[1]?.avgAmount || 0).toLocaleString()}원
                 </p>
               </div>
             </div>
 
             {/* 전체동의 */}
-            <div style={{ 
+            <div className="consent-stat-card" style={{ 
               backgroundColor: '#e8f5e9', 
               borderRadius: '12px',
               padding: '20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '15px'
+              gap: '15px',
+              minWidth: '280px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <div style={{ 
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flex: '0 0 auto' }}>
+                <div className="stat-circle" style={{ 
                   backgroundColor: '#fff',
                   borderRadius: '50%',
-                  width: '70px',
-                  height: '70px',
+                  width: '60px',
+                  height: '60px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <span style={{ fontSize: '2rem', fontWeight: 'bold', color: '#388e3c' }}>
+                  <span className="stat-number" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#388e3c' }}>
                     {checkup3Statistics.agreeStatusCounts[2] || 0}
                   </span>
                 </div>
-                <h3 style={{ color: '#2e7d32', margin: 0, fontSize: '1.3rem', fontWeight: 'bold' }}>전체동의</h3>
+                <h3 className="stat-title" style={{ color: '#2e7d32', margin: 0, fontSize: '1.1rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>전체동의</h3>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <p style={{ fontSize: '0.95rem', color: '#2e7d32', margin: '0 0 6px 0', fontWeight: '500' }}>
+              <div className="stat-amount" style={{ textAlign: 'right', minWidth: '100px' }}>
+                <p style={{ fontSize: '0.9rem', color: '#2e7d32', margin: '0 0 4px 0', fontWeight: '500', whiteSpace: 'nowrap' }}>
                   {(checkup3Statistics.agreeStatusAmounts[2]?.totalAmount || 0).toLocaleString()}원
                 </p>
-                <p style={{ fontSize: '0.8rem', color: '#4caf50', margin: 0 }}>
+                <p className="stat-avg" style={{ fontSize: '0.75rem', color: '#4caf50', margin: 0, whiteSpace: 'nowrap' }}>
                   평균 {(checkup3Statistics.agreeStatusAmounts[2]?.avgAmount || 0).toLocaleString()}원
                 </p>
               </div>
@@ -728,7 +732,7 @@ export const Dashboard = () => {
       </Card>
 
       {/* 상담사별/진단원장별 통계 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px', marginBottom: '30px' }}>
+      <div className="consultant-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px', marginBottom: '30px' }}>
         <Card style={{ boxShadow: '0 2px 10px rgba(0,0,0,0.08)', border: 'none', borderRadius: '15px' }}>
           <CardHeader>
             <CardTitle>
@@ -894,6 +898,199 @@ export const Dashboard = () => {
           )}
         </CardBody>
       </Card>
+      
+      {/* 반응형 스타일 */}
+      <style jsx>{`
+        /* 태블릿 (577px - 992px) */
+        @media (max-width: 992px) {
+          /* 헤더 배너 조정 */
+          .dashboard-banner {
+            padding: 40px !important;
+            min-height: 250px !important;
+          }
+          
+          .dashboard-banner h1 {
+            font-size: 2rem !important;
+          }
+          
+          .dashboard-banner p {
+            font-size: 1.2rem !important;
+          }
+          
+          .dashboard-banner img {
+            height: 250px !important;
+          }
+          
+          /* 상담동의 통계 카드 조정 */
+          .consent-stats-grid {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+          }
+          
+          .consent-stat-card {
+            padding: 15px !important;
+          }
+          
+          .stat-circle {
+            width: 50px !important;
+            height: 50px !important;
+          }
+          
+          .stat-number {
+            font-size: 1.3rem !important;
+          }
+          
+          .stat-title {
+            font-size: 1rem !important;
+          }
+          
+          /* 상담사/진단원장 통계 */
+          .consultant-stats-grid {
+            grid-template-columns: 1fr !important;
+            gap: 15px !important;
+          }
+        }
+        
+        /* 모바일 (576px 이하) */
+        @media (max-width: 576px) {
+          /* 헤더 배너 모바일 최적화 */
+          .dashboard-banner {
+            padding: 30px 20px !important;
+            min-height: 200px !important;
+            flex-direction: column !important;
+            text-align: center !important;
+          }
+          
+          .dashboard-banner h1 {
+            font-size: 1.5rem !important;
+            margin-bottom: 10px !important;
+          }
+          
+          .dashboard-banner p {
+            font-size: 1rem !important;
+          }
+          
+          .dashboard-banner img {
+            display: none !important;
+          }
+          
+          .dashboard-banner > div:first-child {
+            max-width: 100% !important;
+          }
+          
+          /* 메인 메뉴 카드 */
+          .menu-card {
+            padding: 20px !important;
+          }
+          
+          .menu-card h3 {
+            font-size: 1.1rem !important;
+          }
+          
+          .menu-card p {
+            font-size: 0.85rem !important;
+          }
+          
+          /* 금액 통계 카드 */
+          .amount-stat-card {
+            padding: 20px !important;
+          }
+          
+          .amount-stat-card h3 {
+            font-size: 1.5rem !important;
+          }
+          
+          .amount-stat-card p {
+            font-size: 12px !important;
+          }
+          
+          /* 상담동의 통계 조정 */
+          .consent-stat-card {
+            padding: 12px !important;
+            gap: 10px !important;
+            min-width: unset !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+          }
+          
+          .consent-stat-card > div:first-child {
+            gap: 10px !important;
+          }
+          
+          .stat-circle {
+            width: 45px !important;
+            height: 45px !important;
+          }
+          
+          .stat-number {
+            font-size: 1.2rem !important;
+          }
+          
+          .stat-title {
+            font-size: 0.95rem !important;
+          }
+          
+          .stat-amount {
+            text-align: left !important;
+            width: 100% !important;
+            margin-top: 8px !important;
+            padding-left: 55px !important;
+          }
+          
+          .stat-amount p {
+            font-size: 0.8rem !important;
+          }
+          
+          .stat-avg {
+            font-size: 0.7rem !important;
+          }
+          
+          /* 차트 섹션 */
+          .chart-section h3 {
+            font-size: 1rem !important;
+          }
+          
+          .chart-section p {
+            font-size: 0.85rem !important;
+          }
+        }
+        
+        /* 아주 작은 화면 (400px 이하) */
+        @media (max-width: 400px) {
+          .consent-stats-grid {
+            gap: 10px !important;
+          }
+          
+          .consent-stat-card {
+            padding: 10px !important;
+          }
+          
+          .stat-circle {
+            width: 40px !important;
+            height: 40px !important;
+          }
+          
+          .stat-number {
+            font-size: 1rem !important;
+          }
+          
+          .stat-title {
+            font-size: 0.85rem !important;
+          }
+          
+          .stat-amount {
+            padding-left: 50px !important;
+          }
+          
+          .stat-amount p {
+            font-size: 0.75rem !important;
+          }
+          
+          .stat-avg {
+            font-size: 0.65rem !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
