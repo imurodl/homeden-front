@@ -1676,9 +1676,9 @@ export const ConsultantEditPanel = React.memo((props) => {
 					.k-tabstrip-items {
 						background: #f8fafc;
 						border: none;
-						padding: 8px 8px 0 8px;
+						padding: 6px 2px 0 2px;
 						display: flex;
-						gap: 4px;
+						gap: 1px;
 						border-radius: 12px 12px 0 0;
 						flex-shrink: 0;
 						position: relative;
@@ -1696,8 +1696,8 @@ export const ConsultantEditPanel = React.memo((props) => {
 					
 					.k-item.k-tabstrip-item {
 						margin: 0;
-						padding: 10px 20px;
-						font-size: 14px;
+						padding: 8px 12px;
+						font-size: 12px;
 						font-weight: 500;
 						color: #64748b;
 						border: none;
@@ -1705,7 +1705,7 @@ export const ConsultantEditPanel = React.memo((props) => {
 						transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 						position: relative;
 						border-radius: 10px 10px 0 0;
-						min-height: 40px;
+						min-height: 32px;
 						display: flex;
 						align-items: center;
 						cursor: pointer;
