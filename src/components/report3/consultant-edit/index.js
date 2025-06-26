@@ -24,6 +24,7 @@ export { PaymentSchedulePanel } from './PaymentSchedulePanel';
 export { PaymentSchedulePanelHistory } from './PaymentSchedulePanelHistory';
 export { TreatmentItemInfo } from './TreatmentItemInfo';
 export { ConsultantMessagePanel } from './ConsultantMessagePanel';
+export { SaveButton } from './SaveButton';
 
 // 상수 및 유틸리티
 export * from './constants';

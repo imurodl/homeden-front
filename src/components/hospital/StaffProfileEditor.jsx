@@ -521,17 +521,17 @@ export const StaffProfileEditor = ({ data, onUpdate }) => {
                   )}
                   
                   <div className="form-group">
-                    <label>학력 및 경력</label>
+                    <label>학력 및 경력 (5줄 이상일 경우 일부 내용은 표시가 안될 수 있습니다.)</label>
                     <TextArea 
                       value={currentStaff.education} 
                       onChange={e => handleFieldChange('education', e.value)} 
-                      rows={3}
+                      rows={5}
                       placeholder="학력 및 경력 사항을 입력하세요"
                     />
                   </div>
                   
                   <div className="form-group">
-                    <label>소개</label>
+                    <label>소개 (첫줄은 모토, 둘째줄 부터 소개문구를 3줄이내로 입력해주세요.)</label>
                     <TextArea 
                       value={currentStaff.introduction} 
                       onChange={e => handleFieldChange('introduction', e.value)} 

@@ -489,7 +489,7 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters, cons
       boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
     }}>
       <CardBody style={{ padding: '12px' }}>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflow: 'hidden' }}>
           {/* 검색 입력 */}
           <div style={{ position: 'relative', minWidth: '180px', flexShrink: 0 }}>
             <span style={{ 
@@ -1068,14 +1068,15 @@ export const InHospitalCheckup = () => {         		                    //로그�
                         <CardBody style={{ padding: '20px' }}>
                           <div className="patient-card-content" style={{ 
                             display: 'flex',
-                            flexWrap: 'wrap',
+                            flexWrap: 'nowrap',
                             gap: '20px',
                             alignItems: 'center',
-                            justifyContent: 'flex-start',
-                            width: '100%'
+                            justifyContent: 'space-between',
+                            width: '100%',
+                            overflow: 'hidden'
                           }}>
                             {/* 환자 기본 정보 */}
-                            <div className="patient-info" style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 250px', flexShrink: 0 }}>
+                            <div className="patient-info" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                               <div style={{ 
                                 width: '48px', 
                                 height: '48px', 
@@ -1109,21 +1110,37 @@ export const InHospitalCheckup = () => {         		                    //로그�
                               </div>
                             </div>
 
+                            {/* 계약 동의 상태 */}
+                            <div className="contract-status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>계약동의</p>
+                              <BadgeSpan 
+                                colorStyle={{
+                                  backgroundColor: patient.agree_contract === 1 ? '#e8f5e9' : '#ffeae5',
+                                  color: patient.agree_contract === 1 ? '#388e3c' : '#c72600',
+                                  border: patient.agree_contract === 1 ? '1px solid #c8e6c9' : '1px solid #ffccbc',
+                                  boxShadow: patient.agree_contract === 1 ? 
+                                    '0 2px 4px rgba(56, 142, 60, 0.15)' : 
+                                    '0 2px 4px rgba(199, 38, 0, 0.15)'
+                                }}
+                                text={patient.agree_contract_name || '미동의'}
+                              />
+                            </div>
+
                             {/* 상담 동의 상태 */}
-                            <div className="agree-status" style={{ flex: '0 0 100px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                            <div className="agree-status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상담동의</p>
                               <AgreeStatusCustomCell dataItem={patient} />
                             </div>
 
                             {/* 금액 정보 */}
-                            <div className="amount-info" style={{ display: 'flex', gap: '20px', flex: '0 0 auto', flexShrink: 0, alignItems: 'center' }}>
-                              <div style={{ minWidth: '100px' }}>
+                            <div className="amount-info" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                              <div style={{ width: '100px' }}>
                                 <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>진단금액</p>
                                 <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {patient.diagnosis_price || '-'}
                                 </p>
                               </div>
-                              <div style={{ minWidth: '120px' }}>
+                              <div style={{ width: '120px' }}>
                                 <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                   <span style={{ 
                                     backgroundColor: '#dbeafe',
@@ -1140,7 +1157,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                                   {patient.treatment_plan_price || '-'}
                                 </p>
                               </div>
-                              <div style={{ minWidth: '100px' }}>
+                              <div style={{ width: '100px' }}>
                                 <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>최종비용</p>
                                 <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {patient.treatment_plan_final_price || '-'}
@@ -1148,62 +1165,46 @@ export const InHospitalCheckup = () => {         		                    //로그�
                               </div>
                             </div>
 
-                            {/* 계약 동의 상태 */}
-                            <div className="contract-status" style={{ flex: '0 0 100px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>계약동의</p>
-                              <BadgeSpan 
-                                colorStyle={{
-                                  backgroundColor: patient.agree_contract === 1 ? '#e8f5e9' : '#ffeae5',
-                                  color: patient.agree_contract === 1 ? '#388e3c' : '#c72600',
-                                  border: patient.agree_contract === 1 ? '1px solid #c8e6c9' : '1px solid #ffccbc',
-                                  boxShadow: patient.agree_contract === 1 ? 
-                                    '0 2px 4px rgba(56, 142, 60, 0.15)' : 
-                                    '0 2px 4px rgba(199, 38, 0, 0.15)'
-                                }}
-                                text={patient.agree_contract_name || '미동의'}
-                              />
+                            {/* 의사 정보 */}
+                            <div className="doctor-info" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <div style={{ 
+                                width: '32px', 
+                                height: '32px', 
+                                backgroundColor: '#e0e7ff',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}>
+                                <FaUserDoctor size={16} color="#4f46e5" />
+                              </div>
+                              <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '112px' }}>
+                                {patient.dentist_name || '-'}
+                              </p>
                             </div>
 
-                            {/* 담당자 정보 */}
-                            <div className="manager-info" style={{ display: 'flex', gap: '16px', flex: '0 0 auto', flexShrink: 0, alignItems: 'center' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: '100px' }}>
-                                <div style={{ 
-                                  width: '32px', 
-                                  height: '32px', 
-                                  backgroundColor: '#e0e7ff',
-                                  borderRadius: '50%',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0
-                                }}>
-                                  <FaUserDoctor size={16} color="#4f46e5" />
-                                </div>
-                                <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {patient.dentist_name || '-'}
-                                </p>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: '100px' }}>
-                                <div style={{ 
-                                  width: '32px', 
-                                  height: '32px', 
-                                  backgroundColor: '#fce7f3',
-                                  borderRadius: '50%',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0
-                                }}>
-                                  <FaUserNurse size={16} color="#ec4899" />
-                                </div>
-                                <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {patient.consultant_name || '-'}
-                                </p>
+                            {/* 상담사 정보 */}
+                            <div className="consultant-info" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <div style={{ 
+                                width: '32px', 
+                                height: '32px', 
+                                backgroundColor: '#fce7f3',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0
+                              }}>
+                                <FaUserNurse size={16} color="#ec4899" />
                               </div>
+                              <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '112px' }}>
+                                {patient.consultant_name || '-'}
+                              </p>
                             </div>
 
                             {/* 액션 버튼 */}
-                            <div className="action-buttons" style={{ flex: '0 0 auto', flexShrink: 0, marginLeft: 'auto' }}>
+                            <div className="action-buttons">
                               <CommandCell dataItem={patient} />
                             </div>
                           </div>
@@ -1507,8 +1508,48 @@ export const InHospitalCheckup = () => {         		                    //로그�
           line-height: 1.5;
         }
         
+        /* 데스크탑 모드 기본 스타일 */
+        @media (min-width: 1025px) {
+          .patient-info {
+            flex: 0 0 230px;
+          }
+          
+          .contract-status {
+            flex: 0 0 80px;
+            margin-right: 40px;
+          }
+          
+          .agree-status {
+            flex: 0 0 80px;
+            margin-right: 40px;
+          }
+          
+          .amount-info {
+            flex: 0 0 340px;
+            margin-right: 30px;
+          }
+          
+          .doctor-info {
+            flex: 0 0 120px;
+          }
+          
+          .consultant-info {
+            flex: 0 0 120px;
+          }
+          
+          .action-buttons {
+            flex: 0 0 auto;
+          }
+        }
+        
         /* 태블릿 반응형 */
         @media (max-width: 1024px) {
+          /* 환자 카드 컨텐츠 flexWrap 활성화 */
+          .patient-card-content {
+            flex-wrap: wrap !important;
+            overflow: visible !important;
+          }
+          
           /* 필터 패널 조정 */
           .card-container .k-card:nth-child(2) .k-card-body > div {
             flex-wrap: wrap !important;
@@ -1529,7 +1570,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
           /* 환자 카드 두 줄 레이아웃 - Grid 사용 */
           .patient-card-content {
             display: grid !important;
-            grid-template-columns: auto auto 1fr auto;
+            grid-template-columns: auto auto auto auto 1fr auto;
             grid-template-rows: auto auto;
             gap: 16px !important;
             align-items: center;
@@ -1542,38 +1583,58 @@ export const InHospitalCheckup = () => {         		                    //로그�
             min-width: 250px;
           }
           
-          .manager-info {
+          .doctor-info {
             grid-column: 3 / 4;
             grid-row: 1 / 2;
-            justify-self: end;
-            padding-right: 20px;
+            justify-self: center;
+          }
+          
+          .consultant-info {
+            grid-column: 4 / 5;
+            grid-row: 1 / 2;
+            justify-self: center;
           }
           
           .action-buttons {
-            grid-column: 4 / 5;
+            grid-column: 6 / 7;
             grid-row: 1 / 2;
             margin-left: 0 !important;
+            justify-self: end;
           }
           
-          /* 두 번째 줄 */
-          .agree-status {
+          /* 두 번째 줄 - 컴팩트한 배치 */
+          .contract-status {
             grid-column: 1 / 2;
             grid-row: 2 / 3;
-            flex: 0 0 auto !important;
+            flex: none !important;
+            width: auto !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
           }
           
-          .contract-status {
+          .agree-status {
             grid-column: 2 / 3;
             grid-row: 2 / 3;
-            flex: 0 0 auto !important;
-            margin-left: 0 !important;
+            flex: none !important;
+            width: auto !important;
+            margin-right: 0 !important;
           }
           
           .amount-info {
-            grid-column: 3 / 5;
+            grid-column: 3 / 7;
             grid-row: 2 / 3;
-            justify-self: end;
-            justify-content: flex-end !important;
+            justify-self: stretch;
+            margin-right: 0 !important;
+            flex: none !important;
+            display: flex !important;
+            gap: 20px !important;
+            min-width: 0 !important;
+          }
+          
+          /* 금액 정보 내부 요소 크기 조정 */
+          .amount-info > div {
+            min-width: 80px !important;
+            width: auto !important;
           }
         }
         
@@ -1625,94 +1686,139 @@ export const InHospitalCheckup = () => {         		                    //로그�
             padding: 0 8px !important;
           }
           
-          /* 모바일에서 환자 카드 컴팩트 레이아웃 */
+          /* 모바일에서 환자 카드 그리드 레이아웃 */
           .patient-card-content {
             display: grid !important;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1fr !important;
+            grid-template-rows: repeat(5, auto) !important;
             gap: 12px !important;
-            align-items: start !important;
+            align-items: center !important;
           }
           
-          /* 환자 정보와 담당자 정보를 한 줄에 */
+          /* 환자 정보 */
           .patient-info {
-            grid-column: 1 / 2;
-            order: 1;
-            flex: 1 1 auto !important;
-            min-width: 0;
+            grid-column: 1 / -1 !important;
+            grid-row: 1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            margin-right: 0 !important;
           }
           
-          /* 환자 아이콘 크기 축소 */
+          /* 환자 아이콘 숨기기 */
           .patient-info > div:first-child {
-            width: 36px !important;
-            height: 36px !important;
+            display: none !important;
+          }
+          
+          /* 환자 정보 내부 레이아웃 */
+          .patient-info > div:last-child {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
           }
           
           .patient-info h3 {
-            font-size: 15px !important;
+            font-size: 16px !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            flex: 0 0 auto !important;
+          }
+          
+          /* 이름과 상태를 감싸는 span 스타일 */
+          .patient-info h3 > span:first-child {
+            font-weight: 600 !important;
           }
           
           .patient-info p {
-            font-size: 11px !important;
-          }
-          
-          /* 담당자 정보 - 환자정보 옆에 */
-          .manager-info {
-            grid-column: 2 / 3;
-            order: 1;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 6px !important;
-            align-items: flex-end !important;
-          }
-          
-          .manager-info > div {
-            flex: 0 0 auto;
-            width: auto !important;
-          }
-          
-          /* 담당자 아이콘 크기 축소 */
-          .manager-info .k-icon,
-          .manager-info svg {
-            width: 12px !important;
-            height: 12px !important;
-          }
-          
-          .manager-info > div > div:first-child {
-            width: 24px !important;
-            height: 24px !important;
-          }
-          
-          .manager-info p {
             font-size: 12px !important;
-            line-height: 24px !important;
+            margin: 0 !important;
+            text-align: right !important;
+            flex: 0 0 auto !important;
+            color: #6b7280 !important;
           }
           
-          /* 동의 상태들 - 한 줄에 나란히 */
-          .agree-status {
-            grid-column: 1 / 2;
-            order: 2;
+          /* 담당자 정보 컨테이너 */
+          .doctor-info {
+            grid-column: 1 !important;
+            grid-row: 2 !important;
             display: flex !important;
-            flex-direction: column !important;
             align-items: center !important;
+            gap: 4px !important;
+            justify-content: center !important;
+            margin-right: 0 !important;
           }
           
+          .consultant-info {
+            grid-column: 2 !important;
+            grid-row: 2 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            justify-content: center !important;
+            margin-right: 0 !important;
+          }
+          
+          /* 담당자 아이콘 크기 */
+          .doctor-info svg,
+          .consultant-info svg {
+            width: 14px !important;
+            height: 14px !important;
+          }
+          
+          .doctor-info > div:first-child,
+          .consultant-info > div:first-child {
+            width: 26px !important;
+            height: 26px !important;
+          }
+          
+          .doctor-info p,
+          .consultant-info p {
+            font-size: 13px !important;
+            line-height: 26px !important;
+            max-width: 100px !important;
+          }
+          
+          /* 동의 상태들 - 한 줄에 */
           .contract-status {
-            grid-column: 2 / 3;
-            order: 2;
+            grid-column: 1 !important;
+            grid-row: 3 !important;
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
+            margin-right: 0 !important;
             margin-left: 0 !important;
           }
           
-          /* 금액 정보 - 컴팩트하게 */
+          .agree-status {
+            grid-column: 2 !important;
+            grid-row: 3 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+          }
+          
+          /* 동의 상태 텍스트 크기 */
+          .contract-status p:first-child,
+          .agree-status p:first-child {
+            font-size: 11px !important;
+            margin-bottom: 2px !important;
+          }
+          
+          /* 금액 정보 - 가로 배치 */
           .amount-info {
-            grid-column: 1 / -1;
-            order: 3;
-            display: grid !important;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px !important;
-            margin-top: 4px;
+            grid-column: 1 / -1 !important;
+            grid-row: 4 !important;
+            display: flex !important;
+            gap: 15px !important;
+            width: 100% !important;
+            margin-right: 0 !important;
+            margin-top: 0 !important;
+            flex-wrap: wrap !important;
+            justify-content: center !important;
           }
           
           .amount-info > div {
@@ -1733,20 +1839,21 @@ export const InHospitalCheckup = () => {         		                    //로그�
           
           /* 액션 버튼 */
           .action-buttons {
-            grid-column: 1 / -1;
-            order: 4;
+            grid-column: 1 / -1 !important;
+            grid-row: 5 !important;
+            width: 100% !important;
             margin-left: 0 !important;
-            margin-top: 8px;
+            margin-top: 0 !important;
           }
           
-          .action-buttons .command-buttons-container {
-            display: flex;
-            gap: 8px;
-            width: 100%;
+          .action-buttons > div {
+            display: flex !important;
+            gap: 8px !important;
+            width: 100% !important;
           }
           
           .action-buttons button {
-            flex: 1;
+            flex: 1 !important;
           }
         }
       `}</style>

@@ -77,6 +77,23 @@ export const ConsultantEditPanel = React.memo((props) => {
   const [msg, setMsg] = React.useState({ visible: false });
   const [treatmentItemType, setTreatmentItemType] = React.useState([]);
   const [config, setConfig] = React.useState({});
+  
+  // API 호출을 위한 mutation
+  const { mutate: updateConsultant } = usePut(
+    [`updateCheckup3Consultant`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        queryClient.invalidateQueries(["checkup3Data"]);
+      } else {
+        console.error("상담 데이터 저장 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("상담 데이터 저장 오류:", error);
+    }
+  );
   const [popupShow, setPopupShow] = React.useState([]);
   const [consultantMessages, setConsultantMessages] = React.useState([]);
   const itemRefs = useRef([]);
@@ -345,6 +362,28 @@ export const ConsultantEditPanel = React.memo((props) => {
       consultant_memo: e.target.value,
     });
   };
+  
+  /* 상담 메모 저장 */
+  const handleMemoSave = async (memo) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      consultant_memo: memo,
+      // 다른 필수 필드들도 포함
+      contractual_precautions: checkup3Data?.contractual_precautions ? JSON.stringify(checkup3Data.contractual_precautions) : null,
+      documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
+    });
+  };
 
   /* 계약상 주의사항 업데이트 */
   const updateContractualPrecautions = (newData) => {
@@ -356,6 +395,28 @@ export const ConsultantEditPanel = React.memo((props) => {
       contractual_precautions: newData,
     });
   };
+  
+  /* 계약 주의사항 저장 */
+  const handleContractualPrecautionsSave = async (content) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      contractual_precautions: content ? JSON.stringify(content) : null,
+      // 다른 필수 필드들도 포함
+      consultant_memo: checkup3Data?.consultant_memo || "",
+      documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
+    });
+  };
 
   /* 문서 업데이트 */
   const updateDocument = (newDocuments) => {
@@ -365,6 +426,28 @@ export const ConsultantEditPanel = React.memo((props) => {
     setCheckup3Data({
       ...checkup3Data,
       documents: newDocuments,
+    });
+  };
+  
+  /* 문서 자동 저장 */
+  const handleDocumentSave = async (documents) => {
+    if (!checkup3Data?.id) return;
+    
+    const body = {
+      documents: documents ? JSON.stringify(documents) : null,
+      // 다른 필수 필드들도 포함
+      consultant_memo: checkup3Data?.consultant_memo || "",
+      contractual_precautions: checkup3Data?.contractual_precautions ? JSON.stringify(checkup3Data.contractual_precautions) : null,
+      consultant_status: checkup3Data?.consultant_status || 0,
+      payment_status: checkup3Data?.payment_status || 0,
+      treatment_status: checkup3Data?.treatment_status || 0,
+      treatment_plan_final_price: checkup3Data?.treatment_plan_final_price || 0,
+      treatment_plan_final: checkup3Data?.treatment_plan_final ? JSON.stringify(checkup3Data.treatment_plan_final) : null
+    };
+    
+    updateConsultant({
+      url: `/v1/dentist/checkup3-report/report/consultant/${checkup3Data.id}`,
+      body
     });
   };
 
@@ -1454,6 +1537,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               messages={consultantMessages}
               memo={checkup3Data?.consultant_memo ?? ""}
               onMemoChange={handleTextChange}
+              onMemoSave={handleMemoSave}
               width={"100%"}
               height={"100%"}
             />
@@ -1472,7 +1556,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               data={checkup3Data?.documents ?? []}
               width={"100%"}
               height={"100%"}
-              onUpdate={updateDocument}
+              onUpdate={handleDocumentSave}
             />
           </TabStripTab>
           
@@ -1501,7 +1585,8 @@ export const ConsultantEditPanel = React.memo((props) => {
                 
                 return '';
               })()}
-              onUpdate={updateContractualPrecautions}
+              onUpdate={handleContractualPrecautionsSave}
+              onChange={updateContractualPrecautions}
             />
           </TabStripTab>
           
@@ -1579,7 +1664,7 @@ export const ConsultantEditPanel = React.memo((props) => {
 						flex-shrink: 0; /* 크기 축소 방지 */
 					}
 					
-					/* TabStrip 스타일 - 더 작고 세련된 디자인 */
+					/* TabStrip 스타일 - 현대적이고 세련된 디자인 */
 					.k-tabstrip {
 						height: 100%;
 						display: flex;
@@ -1589,41 +1674,76 @@ export const ConsultantEditPanel = React.memo((props) => {
 					}
 					
 					.k-tabstrip-items {
-						background: transparent;
+						background: #f8fafc;
 						border: none;
-						padding: 0;
+						padding: 6px 2px 0 2px;
 						display: flex;
-						gap: 2px;
-						border-bottom: 1px solid #e5e7eb;
+						gap: 1px;
+						border-radius: 12px 12px 0 0;
 						flex-shrink: 0;
+						position: relative;
+					}
+					
+					.k-tabstrip-items::before {
+						content: '';
+						position: absolute;
+						bottom: 0;
+						left: 0;
+						right: 0;
+						height: 1px;
+						background: linear-gradient(to right, transparent, #e2e8f0 10%, #e2e8f0 90%, transparent);
 					}
 					
 					.k-item.k-tabstrip-item {
 						margin: 0;
-						padding: 6px 12px;
-						font-size: 13px;
+						padding: 8px 12px;
+						font-size: 12px;
 						font-weight: 500;
 						color: #64748b;
 						border: none;
 						background: transparent;
-						transition: all 0.2s ease;
+						transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 						position: relative;
-						border-radius: 6px 6px 0 0;
+						border-radius: 10px 10px 0 0;
 						min-height: 32px;
 						display: flex;
 						align-items: center;
+						cursor: pointer;
+						letter-spacing: -0.01em;
+					}
+					
+					.k-item.k-tabstrip-item::before {
+						content: '';
+						position: absolute;
+						bottom: 0;
+						left: 50%;
+						transform: translateX(-50%) scaleX(0);
+						width: 100%;
+						height: 3px;
+						background: #3b82f6;
+						transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+						border-radius: 2px 2px 0 0;
 					}
 					
 					.k-item.k-tabstrip-item:hover {
-						color: #3b82f6;
-						background: rgba(59, 130, 246, 0.08);
+						color: #475569;
+						background: rgba(59, 130, 246, 0.05);
+						transform: translateY(-1px);
 					}
 					
 					.k-item.k-tabstrip-item.k-state-selected {
 						color: #1e40af;
 						background: #ffffff;
 						font-weight: 600;
-						box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+						box-shadow: 
+							0 -4px 6px -1px rgba(0, 0, 0, 0.05),
+							0 -2px 4px -1px rgba(0, 0, 0, 0.03),
+							inset 0 -1px 0 0 rgba(59, 130, 246, 0.1);
+						transform: translateY(0);
+					}
+					
+					.k-item.k-tabstrip-item.k-state-selected::before {
+						transform: translateX(-50%) scaleX(1);
 					}
 					
 					.k-item.k-tabstrip-item.k-state-selected::after {
@@ -1633,7 +1753,23 @@ export const ConsultantEditPanel = React.memo((props) => {
 						left: 0;
 						right: 0;
 						height: 2px;
-						background: #3b82f6;
+						background: #ffffff;
+						z-index: 1;
+					}
+					
+					/* 탭 아이템 호버 효과 */
+					.k-item.k-tabstrip-item:not(.k-state-selected)::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						border-radius: 10px 10px 0 0;
+						background: linear-gradient(145deg, transparent, rgba(59, 130, 246, 0.03));
+						opacity: 0;
+						transition: opacity 0.3s ease;
+					}
+					
+					.k-item.k-tabstrip-item:not(.k-state-selected):hover::after {
+						opacity: 1;
 					}
 					
 					.k-tabstrip-content {
@@ -1642,7 +1778,10 @@ export const ConsultantEditPanel = React.memo((props) => {
 						padding: 0;
 						overflow: hidden;
 						border: none;
-						box-shadow: none;
+						box-shadow: 
+							0 4px 6px -1px rgba(0, 0, 0, 0.05),
+							0 2px 4px -1px rgba(0, 0, 0, 0.03);
+						border-radius: 0 0 12px 12px;
 					}
 					
 					.k-tabstrip-content .k-content {
@@ -1807,6 +1946,14 @@ export const ConsultantEditPanel = React.memo((props) => {
 					.consultant-panel-container .k-button {
 						transition: all 0.2s ease;
 						border-radius: 6px;
+					}
+					
+					/* Twemoji 전역 스타일 */
+					.twemoji {
+						width: 1em !important;
+						height: 1em !important;
+						vertical-align: -0.125em !important;
+						margin: 0 0.05em 0 0.1em !important;
 					}
 					.consultant-panel-container .k-button:hover {
 						box-shadow: 0 2px 4px rgba(0,0,0,0.1);

@@ -1342,7 +1342,7 @@ export const Checkup3TopBar = (props) => {
       <AppBar className="topbar" positionMode="static">
         <div className="topbar-inner">
           {/* 왼쪽 섹션: 환자 정보 */}
-          <div className="topbar-left">
+          <div className="topbar-left" style={{ flex: 2.3 }}>
             <div className="patient-info">
               <span className="patient-name">
                 {reportData?.patient_name ?? ""}
@@ -1362,7 +1362,6 @@ export const Checkup3TopBar = (props) => {
                   #{reportData.chart_number}
                 </span>
               )}
-              <span className="report-id">ID:{reportData?.id}</span>
               {renderStatusBadge()}
               <div className="meta-info">
                 <div className="meta-item checkup-date">
@@ -1407,7 +1406,7 @@ export const Checkup3TopBar = (props) => {
           </div>
 
           {/* 오른쪽 섹션: 액션 버튼 */}
-          <div className="topbar-right">
+          <div className="topbar-right" style={{ flex: 0.7 }}>
             <div className="action-buttons">
               {step === "checkup" && (
                 <>
@@ -1935,8 +1934,10 @@ export const Checkup3TopBar = (props) => {
         .action-buttons {
           display: flex;
           justify-content: flex-end;
-          gap: 12px;
+          gap: 12px !important;
           align-items: center;
+          flex-wrap: nowrap;
+          isolation: isolate;
         }
         
         .action-button {
@@ -1956,6 +1957,8 @@ export const Checkup3TopBar = (props) => {
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
           width: auto !important; /* 너비 자동 조정 */
           min-width: fit-content !important; /* 최소 너비를 콘텐츠에 맞춤 */
+          margin: 0 !important; /* 외부 마진 제거 */
+          flex-shrink: 0; /* 버튼이 축소되지 않도록 */
         }
         
         .action-button::before {
@@ -2017,9 +2020,10 @@ export const Checkup3TopBar = (props) => {
         /* Status Selectors - Modern Design */
         .status-selectors {
           display: flex;
-          gap: 16px;
+          gap: 16px !important;
           align-items: center;
           flex-wrap: nowrap;
+          isolation: isolate;
         }
         
         .status-selector {
@@ -2117,10 +2121,21 @@ export const Checkup3TopBar = (props) => {
           width: auto !important;
           min-width: fit-content !important;
           max-width: none !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
         }
         
         .action-button .k-button-text {
           white-space: nowrap;
+        }
+        
+        /* TopBar 내부 버튼들이 다른 컴포넌트의 스타일에 영향받지 않도록 보호 */
+        .topbar .action-buttons > * {
+          margin: 0 !important;
+        }
+        
+        .topbar .status-selectors .action-button {
+          margin: 0 !important;
         }
         
         /* 반응형 디자인 - Modern Approach */
@@ -2158,18 +2173,15 @@ export const Checkup3TopBar = (props) => {
         
         @media (max-width: 992px) {
           .topbar-inner {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 16px;
             padding: 16px;
           }
           
           .topbar-left {
-            width: 100%;
+            flex: 2.3 !important;
           }
           
           .topbar-right {
-            width: 100%;
+            flex: 0.7 !important;
           }
           
           .patient-info {
@@ -2212,6 +2224,22 @@ export const Checkup3TopBar = (props) => {
         }
         
         @media (max-width: 768px) {
+          .topbar-inner {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+          }
+          
+          .topbar-left {
+            flex: 1 !important;
+            width: 100%;
+          }
+          
+          .topbar-right {
+            flex: 1 !important;
+            width: 100%;
+          }
+          
           .topbar {
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
           }

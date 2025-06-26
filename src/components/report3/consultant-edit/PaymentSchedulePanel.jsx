@@ -19,6 +19,7 @@ import { Button } from "@progress/kendo-react-buttons";
 import { SvgIcon } from "@progress/kendo-react-common";
 import { calendarIcon } from "@progress/kendo-svg-icons";
 import { MessageDialog } from "components/common/MessageDialog";
+import { EmojiText } from 'components/common/EmojiText';
 import {
   useGet,
   usePut,
@@ -446,7 +447,7 @@ export const PaymentSchedulePanel = React.memo((props) => {
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <span style={{ fontSize: '20px' }}>💰</span>
+              <EmojiText style={{ fontSize: '20px' }}>💰</EmojiText>
             </div>
             <div style={{ 
               flex: 1,
@@ -561,14 +562,14 @@ export const PaymentSchedulePanel = React.memo((props) => {
                               className="edit-btn"
                               title="수정"
                             >
-                              ✎
+                              <EmojiText style={{ fontSize: '14px' }}>✏️</EmojiText>
                             </button>
                             <button
                               onClick={() => removeRecord(item)}
                               className="delete-btn"
                               title="삭제"
                             >
-                              🗑
+                              <EmojiText style={{ fontSize: '14px' }}>🗑️</EmojiText>
                             </button>
                           </div>
                         </td>
@@ -583,6 +584,13 @@ export const PaymentSchedulePanel = React.memo((props) => {
 
       <style>
         {`
+        /* Twemoji 크기와 정렬 */
+        .twemoji {
+          width: 1em;
+          height: 1em;
+          vertical-align: -0.125em;
+        }
+        
         /* 카드 스타일 */
         .payment-schedule-card {
           overflow: visible !important;
