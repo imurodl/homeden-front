@@ -1227,7 +1227,6 @@ export const Checkup3TopBar = (props) => {
 
   // 캡처 버튼 클릭 핸들러
   const handleCaptureClick = () => {
-    console.log('[Checkup3TopBar] handleCaptureClick 호출됨');
     // 현재 활성 탭 다시 확인
     const activeTab = document.querySelector('.k-tabstrip-tab.k-active');
     if (activeTab) {
@@ -1257,7 +1256,6 @@ export const Checkup3TopBar = (props) => {
         <CaptureOptionsModal
           visible={showCaptureModal}
           onClose={() => {
-            console.log('[Checkup3TopBar] CaptureOptionsModal onClose 호출됨');
             setShowCaptureModal(false);
           }}
           reportData={reportData}

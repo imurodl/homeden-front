@@ -36,23 +36,37 @@ export const CaptureOptionsModal = ({ visible, onClose, reportData, loginInfo, c
   }
 
   const captureOptions = [
-    { id: 'checkupImage', label: '검진 이미지', value: 'checkupImage' },
+    { id: 'fullContent', label: '전체 내용 (치료계획 + 수납일정 + 종료시기 + 검진이미지)', value: 'fullContent' },
     { id: 'treatmentPlan', label: '치료계획', value: 'treatmentPlan' },
-    { id: 'currentTab', label: `현재 탭 (${currentTabTitle || '상담 내용'})`, value: 'currentTab' },
-    { id: 'allTabs', label: '모든 상담 탭 (전달사항, 수납일정, 종료시기)', value: 'allTabs' }
+    { id: 'checkupImage', label: '검진 이미지', value: 'checkupImage' },
+    { id: 'currentTab', label: `현재 탭 (${currentTabTitle || '상담 내용'})`, value: 'currentTab' }
   ];
 
   const handleItemToggle = (itemId) => {
     setSelectedItems(prev => {
+      // 이미 선택된 항목을 다시 클릭하면 선택 해제
       if (prev.includes(itemId)) {
         return prev.filter(id => id !== itemId);
-      } else {
-        if (prev.length >= 3) {
-          alert('최대 3개까지만 선택할 수 있습니다.');
-          return prev;
-        }
-        return [...prev, itemId];
       }
+      
+      // 전체 내용을 선택하는 경우
+      if (itemId === 'fullContent') {
+        // 다른 모든 선택을 해제하고 전체 내용만 선택
+        return ['fullContent'];
+      }
+      
+      // 전체 내용이 이미 선택되어 있는 경우
+      if (prev.includes('fullContent')) {
+        // 전체 내용을 해제하고 새로운 항목만 선택
+        return [itemId];
+      }
+      
+      // 일반적인 경우
+      if (prev.length >= 3) {
+        alert('최대 3개까지만 선택할 수 있습니다.');
+        return prev;
+      }
+      return [...prev, itemId];
     });
   };
   
@@ -75,7 +89,7 @@ export const CaptureOptionsModal = ({ visible, onClose, reportData, loginInfo, c
         selectedItems,
         reportData,
         loginInfo,
-        showPrices: selectedItems.includes('treatmentPlan') ? showPrices : true
+        showPrices: (selectedItems.includes('treatmentPlan') || selectedItems.includes('fullContent')) ? showPrices : true
       });
 
       if (result.success) {
@@ -114,7 +128,7 @@ export const CaptureOptionsModal = ({ visible, onClose, reportData, loginInfo, c
           ))}
         </div>
 
-        {selectedItems.includes('treatmentPlan') && (
+        {(selectedItems.includes('treatmentPlan') || selectedItems.includes('fullContent')) && (
           <div style={{ 
             marginTop: '20px', 
             padding: '15px', 

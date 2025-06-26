@@ -459,7 +459,7 @@ export const performCapture = async (options) => {
       left: -9999px;
       top: 0;
       background: white;
-      width: 1200px;
+      width: 1400px;
     `;
     document.body.appendChild(captureContainer);
 
@@ -473,11 +473,46 @@ export const performCapture = async (options) => {
     divider.style.cssText = 'height: 20px; background: white;';
     captureContainer.appendChild(divider);
 
+    // 2열 레이아웃 컨테이너 생성
+    const twoColumnContainer = document.createElement('div');
+    twoColumnContainer.style.cssText = `
+      display: flex;
+      gap: 20px;
+      padding: 0 20px;
+      width: 100%;
+    `;
+    
+    // 좌측 컬럼 (검진 이미지 또는 치료계획)
+    const leftColumn = document.createElement('div');
+    leftColumn.style.cssText = `
+      flex: 1;
+      min-width: 0;
+    `;
+    
+    // 우측 컬럼 (상담 내용)
+    const rightColumn = document.createElement('div');
+    rightColumn.style.cssText = `
+      flex: 1;
+      min-width: 0;
+    `;
+    
+    // allTabs 처리를 위한 통합 컨텐츠 저장 변수
+    let integratedConsultContent = null;
+
     // 선택된 항목들 복사 및 추가
     for (const item of selectedItems) {
       let element = null;
 
       switch (item) {
+        case 'fullContent':
+          // 전체 내용 = 치료계획 + 통합 상담 내용
+          // 먼저 치료계획과 allTabs를 처리
+          const tempItems = ['treatmentPlan', 'allTabs'];
+          for (const tempItem of tempItems) {
+            selectedItems.push(tempItem);
+          }
+          continue; // fullContent 자체는 처리하지 않고 다음으로
+          
         case 'checkupImage':
           // 검진 이미지 영역 찾기 - Canvas를 제외하고 찾기
           element = document.querySelector('.panel-container');
@@ -612,57 +647,330 @@ export const performCapture = async (options) => {
             tabHeaders[currentSelectedIndex].click();
           }
           
-          console.log('수집된 탭 수:', tabContents.length);
-          
+                  
           if (tabContents.length === 0) {
             console.error('타겟 탭을 찾을 수 없습니다.');
             break;
           }
           
-          // 특별한 컨테이너 생성
-          const tabsContainer = document.createElement('div');
-          tabsContainer.style.cssText = 'width: 100%; background: white;';
+          // 통합된 상담 컨텐츠 생성
+          const integratedContainer = document.createElement('div');
+          integratedContainer.style.cssText = 'width: 100%; background: white;';
           
-          tabContents.forEach((tab, idx) => {
-            const tabSection = document.createElement('div');
-            tabSection.style.cssText = 'margin-bottom: 30px; page-break-inside: avoid;';
-            
-            // 탭 제목 추가
-            const tabTitle = document.createElement('h3');
-            tabTitle.textContent = tab.title;
-            tabTitle.style.cssText = `
-              background: #f5f5f5;
-              padding: 10px 15px;
-              margin: 0 0 15px 0;
-              border-left: 4px solid #667eea;
-              font-size: 16px;
-              font-weight: 600;
-              color: #333;
-            `;
-            tabSection.appendChild(tabTitle);
-            
-            // 탭 내용 추가
-            const contentWrapper = document.createElement('div');
-            // 수납일정과 종료시기는 패딩을 줄임
-            if (tab.title === '수납일정' || tab.title === '종료시기') {
-              contentWrapper.style.cssText = 'padding: 5px; overflow: hidden;';
-            } else {
-              contentWrapper.style.cssText = 'padding: 10px;';
-            }
-            contentWrapper.appendChild(tab.content);
-            tabSection.appendChild(contentWrapper);
-            
-            tabsContainer.appendChild(tabSection);
-            
-            // 구분선 추가 (마지막 제외)
-            if (idx < tabContents.length - 1) {
-              const divider = document.createElement('hr');
-              divider.style.cssText = 'border: 0; border-top: 1px solid #e0e0e0; margin: 20px 0;';
-              tabsContainer.appendChild(divider);
-            }
-          });
+          // 통합 상담 내용 제목
+          const mainTitle = document.createElement('h3');
+          mainTitle.textContent = '통합 상담 내용';
+          mainTitle.style.cssText = `
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            margin: 0 0 20px 0;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+          `;
+          integratedContainer.appendChild(mainTitle);
           
-          element = tabsContainer;
+          // 수납일정과 종료시기 내용 추출
+          const paymentTab = tabContents.find(tab => tab.title === '수납일정');
+          const endDateTab = tabContents.find(tab => tab.title === '종료시기');
+          
+          if (paymentTab || endDateTab) {
+            // 추가 정보 섹션
+            const additionalSection = document.createElement('div');
+            additionalSection.style.cssText = 'background: #f8f9fa; padding: 20px; border-radius: 8px;';
+            
+            // 수납일정 내용 추가
+            if (paymentTab) {
+              const paymentTitle = document.createElement('h4');
+              paymentTitle.textContent = '수납일정';
+              paymentTitle.style.cssText = `
+                color: #333;
+                font-size: 16px;
+                font-weight: 600;
+                margin: 0 0 15px 0;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #e0e0e0;
+              `;
+              additionalSection.appendChild(paymentTitle);
+              
+              // 수납일정 테이블 추출 - custom-schedule-table 클래스 사용
+              const paymentTable = paymentTab.content.querySelector('.custom-schedule-table');
+              if (paymentTable) {
+                const paymentWrapper = document.createElement('div');
+                paymentWrapper.style.cssText = 'margin-bottom: 20px; overflow-x: auto;';
+                
+                // 새로운 테이블 생성
+                const newTable = document.createElement('table');
+                newTable.style.cssText = 'width: 100%; border-collapse: collapse; font-size: 14px;';
+                
+                // 헤더 생성 (액션 컬럼 제외)
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                const headers = ['일정', '수납', '설명', '결제금액'];
+                headers.forEach(headerText => {
+                  const th = document.createElement('th');
+                  th.textContent = headerText;
+                  th.style.cssText = 'background: #f5f5f5; padding: 10px; text-align: left; border: 1px solid #ddd; font-weight: 600;';
+                  headerRow.appendChild(th);
+                });
+                
+                thead.appendChild(headerRow);
+                newTable.appendChild(thead);
+                
+                // 바디 생성 (데이터 행)
+                const tbody = document.createElement('tbody');
+                const dataRows = paymentTable.querySelectorAll('tbody tr');
+                
+                dataRows.forEach(row => {
+                  const newRow = document.createElement('tr');
+                  
+                  // 날짜
+                  const dateCell = row.querySelector('.date-cell .date-display');
+                  const dateTd = document.createElement('td');
+                  dateTd.textContent = dateCell ? dateCell.textContent : '';
+                  dateTd.style.cssText = 'padding: 10px; border: 1px solid #ddd;';
+                  newRow.appendChild(dateTd);
+                  
+                  // 수납 상태
+                  const statusCell = row.querySelector('.status-cell .payment-status');
+                  const statusTd = document.createElement('td');
+                  statusTd.textContent = statusCell ? statusCell.textContent : '';
+                  statusTd.style.cssText = 'padding: 10px; border: 1px solid #ddd;';
+                  if (statusCell && statusCell.classList.contains('completed')) {
+                    statusTd.style.color = '#10b981';
+                    statusTd.style.fontWeight = '600';
+                  } else {
+                    statusTd.style.color = '#f59e0b';
+                    statusTd.style.fontWeight = '600';
+                  }
+                  newRow.appendChild(statusTd);
+                  
+                  // 설명
+                  const descCell = row.querySelector('.description-cell .description-display');
+                  const descTd = document.createElement('td');
+                  descTd.textContent = descCell ? descCell.textContent : '';
+                  descTd.style.cssText = 'padding: 10px; border: 1px solid #ddd;';
+                  newRow.appendChild(descTd);
+                  
+                  // 결제금액
+                  const priceCell = row.querySelector('.price-cell .price-display');
+                  const priceTd = document.createElement('td');
+                  priceTd.textContent = priceCell ? priceCell.textContent : '';
+                  priceTd.style.cssText = 'padding: 10px; border: 1px solid #ddd; text-align: right; font-weight: 600;';
+                  newRow.appendChild(priceTd);
+                  
+                  tbody.appendChild(newRow);
+                });
+                
+                newTable.appendChild(tbody);
+                paymentWrapper.appendChild(newTable);
+                additionalSection.appendChild(paymentWrapper);
+              } else {
+                // 테이블이 없는 경우 빈 상태 메시지 확인
+                const emptyState = paymentTab.content.querySelector('.empty-state');
+                if (emptyState) {
+                  const emptyWrapper = document.createElement('div');
+                  emptyWrapper.style.cssText = 'padding: 20px; text-align: center; color: #6b7280;';
+                  emptyWrapper.textContent = '등록된 수납일정이 없습니다.';
+                  additionalSection.appendChild(emptyWrapper);
+                }
+              }
+            }
+            
+            // 종료시기 내용 추가
+            if (endDateTab) {
+              const endDateTitle = document.createElement('h4');
+              endDateTitle.textContent = '치료 종료시기';
+              endDateTitle.style.cssText = `
+                color: #333;
+                font-size: 16px;
+                font-weight: 600;
+                margin: 20px 0 15px 0;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #e0e0e0;
+              `;
+              additionalSection.appendChild(endDateTitle);
+              
+              // 종료시기 테이블 추출 - custom-schedule-table 클래스 사용
+              const scheduleTable = endDateTab.content.querySelector('.custom-schedule-table');
+              if (scheduleTable) {
+                const scheduleWrapper = document.createElement('div');
+                scheduleWrapper.style.cssText = 'overflow-x: auto;';
+                
+                // 새로운 테이블 생성
+                const newTable = document.createElement('table');
+                newTable.style.cssText = 'width: 100%; border-collapse: collapse; font-size: 14px;';
+                
+                // 헤더 생성 (액션 컬럼 제외)
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                const headers = ['일정', '설명'];
+                headers.forEach(headerText => {
+                  const th = document.createElement('th');
+                  th.textContent = headerText;
+                  th.style.cssText = 'background: #f5f5f5; padding: 10px; text-align: left; border: 1px solid #ddd; font-weight: 600;';
+                  if (headerText === '일정') {
+                    th.style.width = '150px';
+                  }
+                  headerRow.appendChild(th);
+                });
+                
+                thead.appendChild(headerRow);
+                newTable.appendChild(thead);
+                
+                // 바디 생성 (데이터 행)
+                const tbody = document.createElement('tbody');
+                const dataRows = scheduleTable.querySelectorAll('tbody tr');
+                
+                dataRows.forEach(row => {
+                  const newRow = document.createElement('tr');
+                  
+                  // 날짜
+                  const dateCell = row.querySelector('.date-cell .date-display');
+                  const dateTd = document.createElement('td');
+                  dateTd.textContent = dateCell ? dateCell.textContent : '';
+                  dateTd.style.cssText = 'padding: 10px; border: 1px solid #ddd;';
+                  newRow.appendChild(dateTd);
+                  
+                  // 설명
+                  const descCell = row.querySelector('.description-cell .description-display');
+                  const descTd = document.createElement('td');
+                  descTd.textContent = descCell ? descCell.textContent : '';
+                  descTd.style.cssText = 'padding: 10px; border: 1px solid #ddd;';
+                  newRow.appendChild(descTd);
+                  
+                  tbody.appendChild(newRow);
+                });
+                
+                newTable.appendChild(tbody);
+                scheduleWrapper.appendChild(newTable);
+                additionalSection.appendChild(scheduleWrapper);
+              } else {
+                // 테이블이 없는 경우 빈 상태 메시지 확인
+                const emptyState = endDateTab.content.querySelector('.empty-schedule-container');
+                if (emptyState) {
+                  const emptyWrapper = document.createElement('div');
+                  emptyWrapper.style.cssText = 'padding: 20px; text-align: center; color: #6b7280;';
+                  emptyWrapper.textContent = '등록된 치료 일정이 없습니다.';
+                  additionalSection.appendChild(emptyWrapper);
+                }
+              }
+            }
+            
+            integratedContainer.appendChild(additionalSection);
+          }
+          
+          // 검진 이미지 추가 (목업)
+          const imageSection = document.createElement('div');
+          imageSection.style.cssText = 'margin-top: 30px; padding: 20px; background: white; border: 1px solid #e0e0e0; border-radius: 8px;';
+          
+          // 검진 이미지 제목
+          const imageTitle = document.createElement('h4');
+          imageTitle.textContent = '검진 이미지';
+          imageTitle.style.cssText = `
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+          `;
+          imageSection.appendChild(imageTitle);
+          
+          // 이미지 컨테이너
+          const imagesContainer = document.createElement('div');
+          imagesContainer.style.cssText = 'display: flex; flex-direction: column; gap: 20px;';
+          
+          // 상악교합면 이미지 (목업)
+          const upperImageWrapper = document.createElement('div');
+          upperImageWrapper.style.cssText = 'text-align: center;';
+          
+          const upperImageTitle = document.createElement('h5');
+          upperImageTitle.textContent = '상악교합면';
+          upperImageTitle.style.cssText = `
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+          `;
+          upperImageWrapper.appendChild(upperImageTitle);
+          
+          const upperImage = document.createElement('div');
+          upperImage.style.cssText = `
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #999;
+          `;
+          upperImage.innerHTML = `
+            <div style="text-align: center;">
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <p style="margin-top: 10px;">상악교합면 이미지</p>
+            </div>
+          `;
+          upperImageWrapper.appendChild(upperImage);
+          
+          // 하악교합면 이미지 (목업)
+          const lowerImageWrapper = document.createElement('div');
+          lowerImageWrapper.style.cssText = 'text-align: center;';
+          
+          const lowerImageTitle = document.createElement('h5');
+          lowerImageTitle.textContent = '하악교합면';
+          lowerImageTitle.style.cssText = `
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+          `;
+          lowerImageWrapper.appendChild(lowerImageTitle);
+          
+          const lowerImage = document.createElement('div');
+          lowerImage.style.cssText = `
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #999;
+          `;
+          lowerImage.innerHTML = `
+            <div style="text-align: center;">
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <p style="margin-top: 10px;">하악교합면 이미지</p>
+            </div>
+          `;
+          lowerImageWrapper.appendChild(lowerImage);
+          
+          // 컨테이너에 추가
+          imagesContainer.appendChild(upperImageWrapper);
+          imagesContainer.appendChild(lowerImageWrapper);
+          
+          imageSection.appendChild(imagesContainer);
+          integratedContainer.appendChild(imageSection);
+          
+          integratedConsultContent = integratedContainer;
+          element = integratedContainer;
           break;
       }
 
@@ -710,12 +1018,36 @@ export const performCapture = async (options) => {
         // 스타일 조정
         clonedElement.style.cssText = `
           width: 100%;
-          margin-bottom: 20px;
           page-break-inside: avoid;
         `;
 
-        captureContainer.appendChild(clonedElement);
+        // 2열 레이아웃에 배치
+        if (item === 'treatmentPlan') {
+          // 치료계획은 좌측 컬럼에 추가
+          leftColumn.appendChild(clonedElement);
+        } else if (item === 'checkupImage') {
+          // 검진 이미지만 선택된 경우 좌측에, allTabs 또는 fullContent와 함께 선택된 경우는 통합 컨텐츠에 포함됨
+          if (!selectedItems.includes('allTabs') && !selectedItems.includes('fullContent')) {
+            leftColumn.appendChild(clonedElement);
+          }
+        } else if (item === 'currentTab' || item === 'allTabs') {
+          // 현재 탭 또는 통합 상담 내용은 우측 컬럼에 추가
+          rightColumn.appendChild(clonedElement);
+        }
       }
+    }
+    
+    // 2열 컨테이너에 컬럼 추가
+    if (leftColumn.childNodes.length > 0) {
+      twoColumnContainer.appendChild(leftColumn);
+    }
+    if (rightColumn.childNodes.length > 0) {
+      twoColumnContainer.appendChild(rightColumn);
+    }
+    
+    // 2열 레이아웃이 있는 경우에만 추가
+    if (twoColumnContainer.childNodes.length > 0) {
+      captureContainer.appendChild(twoColumnContainer);
     }
 
     // 전체 컨테이너 캡처
