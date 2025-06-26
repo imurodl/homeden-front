@@ -59,6 +59,7 @@ import {
 // QR 코드 모달 및 암호화 유틸리티 import
 import QRCodeModal from 'components/common/QRCodeModal';
 import { generateQuestionnaireLink } from 'utils/encryption';
+import { InviteLinkManage } from 'components/management/InviteLinkManage';
 
 export const ConsultReceive = () => {
   const navigate = useNavigate();
@@ -77,6 +78,9 @@ export const ConsultReceive = () => {
   const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
   const [currentQuestionnaireLink, setCurrentQuestionnaireLink] = useState('');
   const [selectedPatientForQR, setSelectedPatientForQR] = useState(null);
+  
+  // 초대 링크 모달 상태 추가
+  const [isInviteLinkModalOpen, setIsInviteLinkModalOpen] = useState(false);
   
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [gridData, setGridData] = useState({ data: [], total: 0 });
@@ -720,6 +724,13 @@ export const ConsultReceive = () => {
                       >
                         문진표 링크 생성
                       </Button>
+                      <Button 
+                        icon="user"
+                        themeColor="primary"
+                        onClick={() => setIsInviteLinkModalOpen(true)}
+                      >
+                        초대 링크 생성
+                      </Button>
                     </div>
                   </div>
 
@@ -1076,6 +1087,12 @@ export const ConsultReceive = () => {
         questionnaireLink={currentQuestionnaireLink}
         hospitalName={selectHospital?.name}
         patientName={selectedPatientForQR?.name}
+      />
+      
+      {/* 초대 링크 모달 */}
+      <InviteLinkManage 
+        isOpen={isInviteLinkModalOpen}
+        onClose={() => setIsInviteLinkModalOpen(false)}
       />
       
       <style>{`
