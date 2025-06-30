@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { logoUrl } from "data/defineDatas";
 import { useInView } from "react-intersection-observer";
 import homeImage from "assets/home.png";
+import moment from "moment";
 
 export const Home = () => {
   const navigate = useNavigate();
@@ -211,38 +212,44 @@ export const Home = () => {
 
       {/* 푸터 영역 */}
       <footer className="footer">
-        <div className="footer-content">
-          <div className="footer-logo">
+        <div className="footer-content modern-footer">
+          <div className="footer-logo-col">
             <img src={logoUrl} alt="홈덴 로고" />
+            <div className="footer-company-info">
+              <p><strong>주식회사 아이클로</strong></p>
+              <p><strong>대표이사: </strong> 김준배</p>
+              <p><strong>본사: </strong> 제주도 제주시 첨단로330 A동 C11호</p>
+              <p><strong>서울지사: </strong> 서울특별시 강서구 양천로 424 데시앙플렉스 지식산업센터 931-932호</p>
+              <p><strong>광주지사: </strong> 광주광역시 동구 금남로 193-22 광주AI창업캠프 1호 601호</p>
+              <p><strong>사업자등록번호: </strong> 423-88-01350</p>
+              <p><strong>통신판매신고번호: </strong> 2023-제주대륜-80</p>
+            </div>
           </div>
-          <div className="footer-links">
-            <div className="footer-column">
-              <h4>서비스</h4>
-              <ul>
-                <li>치과 검진</li>
-                <li>치과 상담</li>
-                <li>치료 계획</li>
-              </ul>
-            </div>
-            <div className="footer-column">
-              <h4>회사</h4>
-              <ul>
-                <li>소개</li>
-                <li>연락처</li>
-                <li>채용</li>
-              </ul>
-            </div>
-            <div className="footer-column">
-              <h4>법률</h4>
-              <ul>
-                <li>개인정보 보호정책</li>
-                <li>이용약관</li>
-              </ul>
+          {/* <div className="footer-links-col">
+            <h4>바로가기</h4>
+            <ul>
+              <li>서비스 소개</li>
+              <li>주요 기능</li>
+              <li>가격 안내</li>
+              <li>문의하기</li>
+            </ul>
+          </div> */}
+          <div className="footer-contact-col">
+            <h4>연락처</h4>
+            <div className="footer-contact-block">
+              <div className="footer-contact-item">
+                <span className="footer-contact-label">이메일</span>
+                <a href="mailto:info@iclcorp.com" className="footer-contact-link prominent">info@iclcorp.com</a>
+              </div>
+              <div className="footer-contact-item">
+                <span className="footer-contact-label">대표번호</span>
+                <a href="tel:070-4147-2804" className="footer-contact-link prominent">070-4147-2804</a>
+              </div>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>&copy; 2023 홈덴. 모든 권리 보유.</p>
+          <p>&copy; {moment().format('YYYY')} 아이클로. 모든 권리 보유.</p>
         </div>
       </footer>
 
@@ -839,6 +846,141 @@ export const Home = () => {
 
           .footer-links {
             gap: 2rem;
+          }
+        }
+
+        .footer-contact {
+          margin-top: 0.5rem;
+        }
+        .footer-contact-item {
+          margin-bottom: 1.2rem;
+        }
+        .footer-contact-label {
+          display: block;
+          font-weight: 600;
+          color: #fff;
+          margin-bottom: 0.2rem;
+        }
+        .footer-contact-link {
+          color: #ff7e6b;
+          text-decoration: none;
+          font-size: 1.05rem;
+          font-weight: 500;
+          transition: color 0.2s;
+        }
+        .footer-contact-link:hover {
+          color: #ffb199;
+        }
+
+        /* Modern Footer Layout */
+        .modern-footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 2.5rem;
+        }
+        .footer-logo-col {
+          flex: 1.5;
+          min-width: 220px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .footer-logo-col img {
+          height: 2.2rem;
+          margin-bottom: 1.2rem;
+        }
+        .footer-company-info p {
+          margin: 0 0 0.5rem 0;
+          font-size: 0.97rem;
+          color: #e0e6f7;
+        }
+        .footer-links-col {
+          flex: 1;
+          min-width: 150px;
+          text-align: center;
+        }
+        .footer-links-col h4 {
+          font-size: 1.1rem;
+          margin-bottom: 1.1rem;
+          font-weight: 700;
+          color: #fff;
+        }
+        .footer-links-col ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+        .footer-links-col li {
+          margin-bottom: 0.7rem;
+          font-size: 1rem;
+          color: rgba(255,255,255,0.8);
+          cursor: pointer;
+          transition: color 0.2s;
+        }
+        .footer-links-col li:hover {
+          color: #ffb199;
+        }
+        .footer-contact-col {
+          flex: 1.2;
+          min-width: 210px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+        }
+        .footer-contact-col h4 {
+          min-width: 200px;
+          font-size: 1.1rem;
+          margin-bottom: 1.1rem;
+          font-weight: 700;
+          color: #fff;
+        }
+        .footer-contact-block {
+          // background: rgba(255,255,255,0.07);
+          // border: 1.5px solid #3e4257;
+          border-radius: 1.1rem;
+          // padding: 1.2rem 1.5rem 1.1rem 1.5rem;
+          min-width: 200px;
+          // box-shadow: 0 2px 12px 0 rgba(0,0,0,0.04);
+        }
+        .footer-contact-item {
+          margin-bottom: 1.1rem;
+        }
+        .footer-contact-item:last-child {
+          margin-bottom: 0;
+        }
+        .footer-contact-label {
+          display: block;
+          font-weight: 600;
+          color: #bfc7e3;
+          margin-bottom: 0.18rem;
+          font-size: 0.98rem;
+        }
+        .footer-contact-link.prominent {
+          color: #ff7e6b;
+          text-decoration: none;
+          font-size: 1.13rem;
+          font-weight: 700;
+          letter-spacing: 0.01em;
+          transition: color 0.2s;
+          display: inline-block;
+        }
+        .footer-contact-link.prominent:hover {
+          color: #ffb199;
+        }
+        @media (max-width: 900px) {
+          .modern-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 2.2rem;
+          }
+          .footer-contact-col {
+            align-items: flex-start;
+            margin-top: 1.5rem;
+          }
+          .footer-contact-block {
+            min-width: 0;
+            width: 100%;
           }
         }
       `}</style>
