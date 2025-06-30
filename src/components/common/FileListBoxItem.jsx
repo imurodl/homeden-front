@@ -9,12 +9,24 @@ import React from 'react';
 import Enumerable from "linq";
 import { InputSeparator, InputSuffix, TextBox,InputClearValue } from '@progress/kendo-react-inputs';
 import { SvgIcon } from '@progress/kendo-react-common';
-import { cancelIcon, clipboardTextIcon, pencilIcon } from "@progress/kendo-svg-icons";
+import { 
+  cancelIcon, 
+  clipboardTextIcon, 
+  pencilIcon,
+  eyeIcon,
+  trashIcon,
+  uploadIcon,
+  fileIcon,
+  filePdfIcon,
+  swapHorizontalIcon,
+  refreshIcon
+} from "@progress/kendo-svg-icons";
 import { Button } from '@progress/kendo-react-buttons';
 import { ListBox, ListBoxToolbar, processListBoxData } from '@progress/kendo-react-listbox';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { updateDocument,isEmptyObject, isExistItemObjectArray} from 'libs';
 import { MessageDialog } from 'components/common/MessageDialog';
+import { Window } from '@progress/kendo-react-dialogs';
 
 const EMPTY_VALUE = "";
 const SELECTED_FIELD = 'selected';
@@ -28,12 +40,13 @@ const CardItem = props => {
     onUpload,
     isUploading,
     selectedItem,
+    onPreviewPDF,
     ...others
   } = props;
 
   // 파일 형식에 따른 아이콘 선택
   const getFileTypeIcon = (filename) => {
-    return { icon: clipboardTextIcon, color: '#e53935' }; // 항상 PDF 아이콘 (빨간색)
+    return { icon: filePdfIcon, color: '#dc2626' }; // PDF 아이콘 (빨간색)
   };
 
   const handleFileClick = () => {
@@ -47,8 +60,14 @@ const CardItem = props => {
     const fileExtension = dataItem?.file?.filename.split('.').pop().toLowerCase();
     
     if (fileExtension === 'pdf') {
-      // PDF인 경우 새 탭에서 열기
-      window.open(dataItem?.file?.file_url, '_blank');
+      // PDF인 경우 모달로 미리보기
+      if (onPreviewPDF) {
+        onPreviewPDF({
+          visible: true,
+          url: dataItem?.file?.file_url,
+          title: dataItem?.title || '문서 미리보기'
+        });
+      }
     } else {
       // 그 외 파일은 다운로드
       const link = document.createElement('a');
@@ -61,9 +80,9 @@ const CardItem = props => {
   };
 
   // 파일이 있는 경우 파일 아이콘 정보 가져오기
-  const fileIcon = dataItem?.file?.file_id 
+  const fileIconInfo = dataItem?.file?.file_id 
     ? getFileTypeIcon(dataItem?.file?.filename)
-    : { icon: clipboardTextIcon, color: '#616161' };
+    : { icon: fileIcon, color: '#9ca3af' };
     
   // 삭제 버튼 핸들러
   const handleDelete = (e) => {
@@ -91,11 +110,11 @@ const CardItem = props => {
           {/* 파일 업로드 상태 표시 - 아이콘 클릭 시 파일 업로드/변경 */}
           {dataItem?.file?.file_id ? (
             <div className="file-status uploaded" onClick={handleUpload} title="클릭하여 파일 변경">
-              <SvgIcon icon={pencilIcon} size="small" style={{color: '#4a5568'}} />
+              <SvgIcon icon={uploadIcon} size="small" style={{color: '#3b82f6'}} />
             </div>
           ) : (
             <div className="file-status not-uploaded" onClick={handleUpload} title="클릭하여 파일 업로드">
-              <SvgIcon icon={clipboardTextIcon} size="small" />
+              <SvgIcon icon={uploadIcon} size="small" style={{color: '#9ca3af'}} />
             </div>
           )}
         </div>
@@ -113,7 +132,7 @@ const CardItem = props => {
                 onClick={handleFileClick} 
                 title={dataItem?.file?.file_url ? "미리보기" : "저장후 미리보기가 가능합니다"}
               >
-                <SvgIcon icon={clipboardTextIcon} size="small" style={{marginRight: '4px'}} />
+                <SvgIcon icon={eyeIcon} size="small" style={{marginRight: '4px'}} />
                 {dataItem?.file?.file_url ? "미리보기" : "저장후 미리보기 가능"}
               </div>
               <div 
@@ -122,7 +141,7 @@ const CardItem = props => {
                 onMouseDown={(e) => e.stopPropagation()} 
                 title="문서 삭제"
               >
-                <SvgIcon icon={cancelIcon} size="small" />
+                <SvgIcon icon={trashIcon} size="small" style={{color: '#ef4444'}} />
               </div>
             </div>
           </div>
@@ -159,6 +178,7 @@ export const FileListBoxItem = (props) => {
   const [selectItem, setSelectItem] = React.useState(null);
   const inputRef = React.useRef(null);
   const [isUploading, setIsUploading] = React.useState(false);
+  const [previewModal, setPreviewModal] = React.useState({visible: false, url: '', title: ''});
 
   /* listbox 형태의 데이터 생성 */
   React.useEffect(() => {
@@ -283,6 +303,9 @@ export const FileListBoxItem = (props) => {
       alert("파일이 없습니다.");
       return;
     }
+    
+    // 파일 선택 후 input value 초기화 (같은 파일 재선택 가능하도록)
+    e.target.value = '';
 
     try {
       // 업로드 진행 중 상태로 변경
@@ -334,6 +357,11 @@ export const FileListBoxItem = (props) => {
           title: "업로드 완료", 
           msg: "문서가 성공적으로 업로드되었습니다."
         });
+        
+        // 스크롤 방지를 위해 현재 포커스된 요소의 포커스 제거
+        if (document.activeElement) {
+          document.activeElement.blur();
+        }
       } else {
         throw new Error("파일 ID를 받지 못했습니다.");
       }
@@ -446,6 +474,7 @@ export const FileListBoxItem = (props) => {
             onUpload={handleUpload}
             isUploading={isUploading}
             selectedItem={selectItem}
+            onPreviewPDF={setPreviewModal}
           />
         ))}
       </div>
@@ -748,6 +777,29 @@ export const FileListBoxItem = (props) => {
         }
       `}
       </style>
+      
+      {/* PDF 미리보기 모달 */}
+      {previewModal.visible && (
+        <Window 
+          title={previewModal.title}
+          onClose={() => setPreviewModal({visible: false, url: '', title: ''})}
+          width={Math.min(window.innerWidth * 0.8, 1000)}
+          height={Math.min(window.innerHeight * 0.8, 700)}
+          draggable={true}
+          resizable={true}
+        >
+          <iframe 
+            src={previewModal.url}
+            width="100%"
+            height="100%"
+            style={{
+              border: 'none',
+              borderRadius: '4px'
+            }}
+            title="PDF Preview"
+          />
+        </Window>
+      )}
     </>
   );
 }

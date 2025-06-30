@@ -14,12 +14,13 @@ import {
 import { EditorCustom2 } from 'components/common/EditorCustom2';
 import { SaveButton } from './SaveButton';
 import { EmojiText } from 'components/common/EmojiText';
+import { usePut } from 'libs';
 
 
 
 /* 치료 항목 리스트 정보 */
 export const ContractualPrecautionsEditor = React.memo((props) => {
-  const {data, onUpdate, onChange} = props;
+  const {data, onUpdate, onChange, consultantId} = props;
   const editorRef = React.useRef(null);
   const [editorContent, setEditorContent] = React.useState(data || '');
   const [initialContent, setInitialContent] = React.useState(data || '');
@@ -27,6 +28,25 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSaved, setIsSaved] = React.useState(false);
   const [hasChanges, setHasChanges] = React.useState(false);
+  // useQueryClient 제거 - 쿼리 무효화하지 않음
+  
+  // 개별 API mutation
+  const { mutate: updateContractualPrecautions } = usePut(
+    [`updateContractualPrecautions`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        console.log("계약안내 저장 성공");
+        // 쿼리 무효화 제거 - 페이지 새로고침 방지
+      } else {
+        console.error("계약안내 저장 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("계약안내 저장 오류:", error);
+    }
+  );
 
   // 초기 데이터 설정 (한 번만)
   React.useEffect(() => {
@@ -72,15 +92,38 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
   
   /* 저장 처리 */
   const handleSave = async () => {
-    if (!onUpdate || !hasChanges) return;
+    if (!hasChanges) return;
     
     setIsLoading(true);
     try {
-      await onUpdate(editorContent);
-      setInitialContent(editorContent); // 저장 성공 시 초기값 업데이트
-      setIsSaved(true);
-      setHasChanges(false);
-      setTimeout(() => setIsSaved(false), 2500);
+      // consultantId가 있으면 개별 API 사용
+      if (consultantId) {
+        const apiUrl = `/v1/dentist/checkup3-report/report/consultant/${consultantId}/contractual-precautions`;
+        await new Promise((resolve, reject) => {
+          updateContractualPrecautions({
+            url: apiUrl,
+            body: {
+              contractual_precautions: editorContent
+            }
+          }, {
+            onSuccess: () => {
+              setInitialContent(editorContent);
+              setIsSaved(true);
+              setHasChanges(false);
+              setTimeout(() => setIsSaved(false), 2500);
+              resolve();
+            },
+            onError: reject
+          });
+        });
+      } else if (onUpdate) {
+        // 기존 콜백 사용 (하위 호환성)
+        await onUpdate(editorContent);
+        setInitialContent(editorContent);
+        setIsSaved(true);
+        setHasChanges(false);
+        setTimeout(() => setIsSaved(false), 2500);
+      }
     } catch (error) {
       console.error('계약안내 저장 실패:', error);
     } finally {

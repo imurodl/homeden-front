@@ -154,15 +154,16 @@ export const captureElement = async (element, options = {}) => {
   await waitForImages();
 
   const defaultOptions = {
-    scale: 2, // 고해상도
+    scale: Math.max(window.devicePixelRatio * 3, 3), // 화질 선명도 향상 (최소 3배)
     useCORS: false, // CORS 비활성화
     allowTaint: true, // tainted canvas 허용
     backgroundColor: '#ffffff',
     logging: false,
     windowWidth: element.scrollWidth,
     windowHeight: element.scrollHeight,
-    imageTimeout: 15000, // 이미지 로딩 타임아웃 15초
+    imageTimeout: 0, // 이미지 로딩 타임아웃 제거로 품질 향상
     foreignObjectRendering: false, // foreignObject 렌더링 비활성화
+    removeContainer: false, // 컨테이너 유지로 렌더링 품질 향상
     onclone: (clonedDoc) => {
       // 클론된 문서에서 스크롤 영역 확장
       if (element.id) {
@@ -270,7 +271,10 @@ export const downloadCanvasAsImage = async (canvas, filename) => {
     const newCanvas = document.createElement('canvas');
     newCanvas.width = canvas.width;
     newCanvas.height = canvas.height;
-    const newCtx = newCanvas.getContext('2d');
+    const newCtx = newCanvas.getContext('2d', { 
+      alpha: false,  // 투명도 제거로 성능 향상
+      willReadFrequently: true  // 성능 최적화
+    });
     
     // 흰색 배경 설정
     newCtx.fillStyle = '#ffffff';
@@ -285,7 +289,7 @@ export const downloadCanvasAsImage = async (canvas, filename) => {
       return directDownload(canvas, filename);
     }
     
-    // Blob 생성 및 다운로드
+    // Blob 생성 및 다운로드 - PNG 최고 품질
     return new Promise((resolve, reject) => {
       newCanvas.toBlob((blob) => {
         if (blob) {
@@ -294,7 +298,7 @@ export const downloadCanvasAsImage = async (canvas, filename) => {
         } else {
           // toBlob 실패시 dataURL 방식 시도
           try {
-            const dataUrl = newCanvas.toDataURL('image/png');
+            const dataUrl = newCanvas.toDataURL('image/png', 1.0);
             const blob = dataURLtoBlob(dataUrl);
             saveAs(blob, filename);
             resolve();
@@ -302,7 +306,7 @@ export const downloadCanvasAsImage = async (canvas, filename) => {
             reject(error);
           }
         }
-      }, 'image/png', 0.95);
+      }, 'image/png', 1.0); // PNG 최고 품질
     });
   } catch (error) {
     console.error('Canvas 다운로드 실패:', error);
@@ -452,7 +456,7 @@ export const performCapture = async (options) => {
     `;
     document.body.appendChild(loadingDiv);
 
-    // 캡처할 요소들을 하나의 컨테이너로 모으기
+    // 캡처할 요소들을 하나의 컨테이너로 모으기 - 선명한 화질을 위한 설정
     const captureContainer = document.createElement('div');
     captureContainer.style.cssText = `
       position: absolute;
@@ -460,6 +464,13 @@ export const performCapture = async (options) => {
       top: 0;
       background: white;
       width: 1400px;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "kern" 1;
+      font-kerning: normal;
     `;
     document.body.appendChild(captureContainer);
 
@@ -1050,14 +1061,23 @@ export const performCapture = async (options) => {
       captureContainer.appendChild(twoColumnContainer);
     }
 
-    // 전체 컨테이너 캡처
+    // 전체 컨테이너 캡처 - 화질 선명도 최대 설정
+    const scale = Math.max(window.devicePixelRatio * 3, 3); // 최소 3배, Retina는 6배
     const canvas = await html2canvas(captureContainer, {
-      scale: 2,
+      scale: scale,
       backgroundColor: '#ffffff',
       logging: false,
       useCORS: true,
       allowTaint: false,
-      foreignObjectRendering: false
+      foreignObjectRendering: false,
+      windowWidth: captureContainer.scrollWidth,
+      windowHeight: captureContainer.scrollHeight,
+      width: captureContainer.scrollWidth,
+      height: captureContainer.scrollHeight,
+      x: 0,
+      y: 0,
+      imageTimeout: 0, // 이미지 로딩 타임아웃 제거
+      removeContainer: false // 컨테이너 유지로 렌더링 품질 향상
     });
 
     // 컨테이너 제거
@@ -1066,7 +1086,7 @@ export const performCapture = async (options) => {
     // 파일명 생성 및 다운로드
     const filename = generateFilename(reportData?.patient_name || '환자');
     
-    // Canvas를 Blob으로 변환하여 다운로드
+    // Canvas를 Blob으로 변환하여 다운로드 - 최고 품질 설정
     canvas.toBlob((blob) => {
       if (blob) {
         saveAs(blob, filename);
@@ -1078,7 +1098,7 @@ export const performCapture = async (options) => {
       if (document.body.contains(loadingDiv)) {
         document.body.removeChild(loadingDiv);
       }
-    }, 'image/png');
+    }, 'image/png', 1.0); // PNG는 손실이 없으므로 품질 파라미터가 무시되지만 명시적으로 1.0 설정
 
     return { success: true };
   } catch (error) {

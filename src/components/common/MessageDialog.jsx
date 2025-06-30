@@ -33,7 +33,12 @@ export const MessageDialog = (props) => {
 	return (
 		<>
 		{msg?.visible && (
-			<Dialog width={msg?.isHtml ? 800 : 350} title={<TitleBar />} onClose={()=>setMsg({visible:false})}>
+			<Dialog 
+				width={msg?.isHtml ? 800 : 350} 
+				title={<TitleBar />} 
+				onClose={()=>setMsg({visible:false})}
+				preventFocusOnOpen={true}
+			>
 				<>
 				<div className='d-flex flex-column justify-content-center' style={{minHeight:`100px`, maxHeight: `600px`, overflowY: 'auto'}} >
 	  	 	 		{msg?.isHtml ? (

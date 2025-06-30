@@ -14,13 +14,34 @@ import { TextArea } from "@progress/kendo-react-inputs";
 import { SvgIcon } from "@progress/kendo-react-common";
 import { commentIcon, clipboardCheckIcon, pencilIcon } from "@progress/kendo-svg-icons";
 import { SaveButton } from "./SaveButton";
+import { usePut } from "libs";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const ConsultantMessagePanel = React.memo((props) => {
-  const { messages = [], memo, onMemoChange, onMemoSave, width, height } = props;
+  const { messages = [], memo, onMemoChange, onMemoSave, width, height, consultantId } = props;
   const [initialMemo, setInitialMemo] = React.useState(memo);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSaved, setIsSaved] = React.useState(false);
   const [hasChanges, setHasChanges] = React.useState(false);
+  // useQueryClient 제거 - 쿼리 무효화하지 않음
+  
+  // 개별 API mutation
+  const { mutate: updateConsultantMemo } = usePut(
+    [`updateConsultantMemo`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        console.log("전달사항 저장 성공");
+        // 쿼리 무효화 제거 - 페이지 새로고침 방지
+      } else {
+        console.error("전달사항 저장 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("전달사항 저장 오류:", error);
+    }
+  );
   
   // 초기 메모 설정
   React.useEffect(() => {
@@ -34,15 +55,38 @@ export const ConsultantMessagePanel = React.memo((props) => {
   
   // 저장 처리
   const handleSave = async () => {
-    if (!onMemoSave || !hasChanges) return;
+    if (!hasChanges) return;
     
     setIsLoading(true);
     try {
-      await onMemoSave(memo);
-      setInitialMemo(memo); // 저장 성공 시 초기값 업데이트
-      setIsSaved(true);
-      setHasChanges(false);
-      setTimeout(() => setIsSaved(false), 2500);
+      // consultantId가 있으면 개별 API 사용
+      if (consultantId) {
+        const apiUrl = `/v1/dentist/checkup3-report/report/consultant/${consultantId}/consultant-memo`;
+        await new Promise((resolve, reject) => {
+          updateConsultantMemo({
+            url: apiUrl,
+            body: {
+              consultant_memo: memo
+            }
+          }, {
+            onSuccess: () => {
+              setInitialMemo(memo);
+              setIsSaved(true);
+              setHasChanges(false);
+              setTimeout(() => setIsSaved(false), 2500);
+              resolve();
+            },
+            onError: reject
+          });
+        });
+      } else if (onMemoSave) {
+        // 기존 콜백 사용 (하위 호환성)
+        await onMemoSave(memo);
+        setInitialMemo(memo);
+        setIsSaved(true);
+        setHasChanges(false);
+        setTimeout(() => setIsSaved(false), 2500);
+      }
     } catch (error) {
       console.error('메모 저장 실패:', error);
     } finally {
