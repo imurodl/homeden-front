@@ -36,14 +36,18 @@ export const userSideItems = [
     route: "/main/changePasspord",
     selected: false,
   },
-  {
-    name: "userGuide",
-    text: "사용 가이드",
-    type: "image",
-    image: "guide_icon.png",
-    route: "/main/guide",
-    selected: false,
-  },
+
+  // hide user guide for now
+  // 지금은 사용자 가이드를 숨깁니다
+  // {
+  //   name: "userGuide",
+  //   text: "사용 가이드",
+  //   type: "image",
+  //   image: "guide_icon.png",
+  //   route: "/main/guide",
+  //   selected: false,
+  // },
+
   {
     name: "productInfo",
     text: "상품 정보",

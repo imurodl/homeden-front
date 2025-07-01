@@ -1,16 +1,40 @@
-export const psMD = `The KendoReact Editor allows your users to edit markdown in a familiar, user-friendly way.
-The Editor provides core editing engine, which includes text formatting, hyperlinks, lists and more. The component **outputs identical Markdown** across all major browsers, follows accessibility standards, and provides API for content manipulation.
+export const psMD = `# 개인정보처리방침
 
-Features include:
+홈덴 커넥트(이하 "회사")는 이용자의 개인정보를 중요시하며, 관련 법령을 준수하여 개인정보를 안전하게 관리합니다.
 
-* Text formatting
+## 1. 수집하는 개인정보 항목 및 수집방법
+- 필수항목: 이름, 연락처, 이메일, 병원정보, 진단/상담 데이터 등
+- 수집방법: 회원가입, 서비스 이용, 상담, 이벤트 등
 
-* Bulleted and numbered lists
+## 2. 개인정보의 수집 및 이용목적
+- 회원 관리, 본인확인, 서비스 제공(스마트 검진, AI 진단, CRM 등)
+- 고객상담, 공지사항 전달, 마케팅 및 이벤트 안내(동의 시)
 
-* Hyperlinks
+## 3. 개인정보의 보유 및 이용기간
+- 회원 탈퇴 시 또는 법정 보유기간 경과 시까지
 
-* Images ![KendoReact Editor Markdown Smile image](https://prosemirror.net/img/smiley.png "Smile")
+## 4. 개인정보의 제3자 제공 및 위탁
+- 원칙적으로 외부에 제공하지 않음(단, 법령에 따라 제공 가능)
+- 서비스 운영을 위한 일부 업무 위탁(예: 클라우드 서버, 문자 발송 등)
 
-* Cross-browser support
+## 5. 이용자의 권리와 행사방법
+- 개인정보 열람, 정정, 삭제, 처리정지 요청 가능
 
-* Identical output across browsers`;
+## 6. 개인정보 보호책임자
+- 담당자: 고객센터 (support@iclocorp.com)
+
+---
+
+## 서비스 제공기간, 교환, 환불, 취소 규정
+
+- **서비스 제공기간:** 유료 결제 시 선택한 기간(월간/연간) 동안 제공
+- **교환/환불정책:**  
+  - 결제 후 7일 이내 미사용 시 전액 환불  
+  - 서비스 이용 후 환불은 불가(단, 서비스 장애 등 회사 귀책 시 환불 가능)
+- **취소규정:**  
+  - 정기결제 해지 시 다음 결제일부터 서비스 중단  
+  - 해지/환불 문의: 고객센터 또는 support@iclocorp.com
+
+---
+
+본 방침은 2024년 6월 1일부터 적용됩니다.`;
