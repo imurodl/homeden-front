@@ -68,6 +68,7 @@ import Questionnaire from "./pages/Questionnaire";
 import QuestionnaireComplete from "./pages/QuestionnaireComplete";
 
 import ConfigProvider from "./components/common/ConfigProvider.jsx";
+import ProductInfo from "./components/ProductInfo";
 
 /* 사용자 정의 다국어 메시지 로드 */
 loadMessages(koMessages, "ko-KR");
@@ -112,6 +113,7 @@ const App = () => {
             <Route path="/main/hospital" element={<Hospital />} />
             <Route path="/main/view/:id" element={<MdViewPage />} />
             <Route path="/main/guide" element={<Guide />} />
+            <Route path="/main/product-info" element={<ProductInfo />} />
 
             <Route path="/main/dashboard" element={<Dashboard />} />
             <Route path="/main/management" element={<Management />} />

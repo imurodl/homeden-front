@@ -44,6 +44,14 @@ export const userSideItems = [
     route: "/main/guide",
     selected: false,
   },
+  {
+    name: "productInfo",
+    text: "상품 정보",
+    type: "image",
+    image: "product_info_icon.png",
+    route: "/main/product-info",
+    selected: false,
+  },
   { separator: true },
   {
     name: "createHospital",
