@@ -16,27 +16,92 @@ import { DENTAL_DOCUMENT_NAMES } from 'data/defineDatas';
 import { SvgIcon } from '@progress/kendo-react-common';
 import { clockIcon, checkIcon } from '@progress/kendo-svg-icons';
 import { EmojiText } from 'components/common/EmojiText';
+import { usePut } from 'libs';
+import { debounce } from 'lodash';
 
 
 /* 발급 서류 리스트 판넬 */
 export const DocumentListEditor = React.memo((props) => {
-  const {data, width, onUpdate} = props;
+  const {data, width, onUpdate, consultantId, onDocumentsChange} = props;
   const [isLoading, setIsLoading] = React.useState(false);
   const [showSavedIcon, setShowSavedIcon] = React.useState(false);
+  const [localDocuments, setLocalDocuments] = React.useState(data || []);
+  
+  // 개별 API mutation
+  const { mutate: updateDocuments } = usePut(
+    [`updateDocuments`],
+    [],
+    0,
+    (data) => {
+      if (data?.success && data?.code === "0000") {
+        console.log("발급서류 저장 성공");
+        setShowSavedIcon(true);
+        setTimeout(() => setShowSavedIcon(false), 2000);
+        // 전역 상태 업데이트
+        if (onDocumentsChange) {
+          onDocumentsChange(localDocuments);
+        }
+      } else {
+        console.error("발급서류 저장 실패:", data?.message);
+      }
+    },
+    (error) => {
+      console.error("발급서류 저장 오류:", error);
+    }
+  );
+  
+  // 디바운싱된 저장 함수  
+  const debouncedSave = React.useMemo(
+    () => debounce((documents) => {
+      if (consultantId) {
+        setIsLoading(true);
+        const apiUrl = `/v1/dentist/checkup3-report/report/consultant/${consultantId}/documents`;
+        updateDocuments({
+          url: apiUrl,
+          body: {
+            documents: JSON.stringify(documents)  // 배열을 문자열로 변환
+          }
+        }, {
+          onSuccess: () => {
+            // 성공 시 전역 상태 업데이트
+            if (onDocumentsChange) {
+              onDocumentsChange(documents);
+            }
+          },
+          onSettled: () => {
+            setIsLoading(false);
+          }
+        });
+      }
+    }, 1000),
+    [consultantId, updateDocuments, onDocumentsChange]
+  );
+  
+  // data prop이 변경될 때 로컬 상태 업데이트
+  React.useEffect(() => {
+    setLocalDocuments(data || []);
+  }, [data]);
   
   // 자동 저장 처리
   const handleAutoSave = async (newData) => {
-    if (!onUpdate) return;
+    // 로컬 상태 업데이트
+    setLocalDocuments(newData);
     
-    setIsLoading(true);
-    try {
-      await onUpdate(newData);
-      setShowSavedIcon(true);
-      setTimeout(() => setShowSavedIcon(false), 2000);
-    } catch (error) {
-      console.error('발급서류 저장 실패:', error);
-    } finally {
-      setIsLoading(false);
+    // consultantId가 있으면 개별 API 사용
+    if (consultantId) {
+      debouncedSave(newData);
+    } else if (onUpdate) {
+      // 기존 콜백 사용 (하위 호환성)
+      setIsLoading(true);
+      try {
+        await onUpdate(newData);
+        setShowSavedIcon(true);
+        setTimeout(() => setShowSavedIcon(false), 2000);
+      } catch (error) {
+        console.error('발급서류 저장 실패:', error);
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -201,7 +266,7 @@ export const DocumentListEditor = React.memo((props) => {
             <FileListBoxItem 
               dropDownLabel={"발급 서류 선택"} 
               defaultDatas={DENTAL_DOCUMENT_NAMES} 
-              datas={data}
+              datas={localDocuments}
               textField={"title"}
               onUpdate={handleAutoSave}
             />

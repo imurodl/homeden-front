@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dialog } from '@progress/kendo-react-dialogs';
 import { Button } from '@progress/kendo-react-buttons';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
-import { HiUserGroup, HiSparkles } from 'react-icons/hi2';
+import { HiUserGroup } from 'react-icons/hi2';
 import { FaHandsClapping } from 'react-icons/fa6';
 import { useGet, getFormatDate } from 'libs';
 
@@ -101,8 +101,8 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
     <Dialog
       title=""
       onClose={onClose}
-      width="95vw"
-      height="90vh"
+      width="90vw"
+      height="85vh"
       className="staff-intro-modal"
     >
       <div className="modal-content">
@@ -386,9 +386,10 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         .staff-container {
           flex: 1;
           display: flex;
-          padding: 40px;
-          gap: 40px;
+          padding: 30px;
+          gap: 30px;
           overflow: hidden;
+          min-height: 0;
         }
 
         /* 의료진 섹션 (65%) */
@@ -411,7 +412,27 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           border-radius: 20px;
           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
           position: relative;
-          overflow: hidden;
+          overflow-y: auto;
+          overflow-x: hidden;
+        }
+        
+        /* 스크롤바 스타일링 */
+        .staff-card::-webkit-scrollbar {
+          width: 8px;
+        }
+        
+        .staff-card::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 4px;
+        }
+        
+        .staff-card::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 4px;
+        }
+        
+        .staff-card::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
         }
 
         /* 의료진 카드 */
@@ -455,10 +476,11 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           display: flex;
           flex-direction: column;
           justify-content: flex-start;
-          gap: 24px;
-          padding: 50px;
-          overflow: hidden;
+          gap: 20px;
+          padding: 30px 40px;
+          overflow: visible;
           position: relative;
+          min-height: 0;
         }
 
         .staff-name {
@@ -481,7 +503,7 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         .staff-introduction-wrapper {
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 16px;
           flex-shrink: 0;
         }
 
@@ -491,12 +513,12 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         }
 
         .staff-motto {
-          font-size: 24px;
+          font-size: 18px;
           font-weight: 800;
           color: #1e40af;
           line-height: 1.4;
           margin: 0;
-          padding: 20px 24px;
+          padding: 14px 18px;
           background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
           border-left: 6px solid #3b82f6;
           border-radius: 12px;
@@ -525,14 +547,14 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         }
 
         .staff-education {
-          margin-top: 20px;
-          padding: 24px;
+          margin-top: auto;
+          padding: 20px;
           background: rgba(241, 245, 249, 0.8);
           border-radius: 12px;
           border-left: 4px solid #3b82f6;
-          flex-shrink: 1;
-          overflow: hidden;
-          min-height: 0;
+          flex-shrink: 0;
+          overflow: visible;
+          max-height: none;
         }
 
         .staff-education h4 {
@@ -543,11 +565,13 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         }
 
         .staff-education p {
-          font-size: 15px;
+          font-size: 14px;
           color: #64748b;
-          line-height: 1.8;
+          line-height: 1.7;
           margin: 0;
           white-space: pre-line;
+          overflow: visible;
+          display: block;
         }
 
         /* 직원 카드 */
@@ -616,12 +640,12 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         }
 
         .staff-member-motto {
-          font-size: 20px;
+          font-size: 18px;
           font-weight: 800;
           color: #9333ea;
           line-height: 1.4;
           margin: 0;
-          padding: 16px 20px;
+          padding: 14px 18px;
           background: linear-gradient(135deg, #fae8ff 0%, #f3e8ff 100%);
           border-left: 5px solid #a855f7;
           border-radius: 10px;
@@ -642,9 +666,9 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
         }
 
         .staff-member-introduction {
-          font-size: 18px;
+          font-size: 16px;
           color: #475569;
-          line-height: 1.8;
+          line-height: 1.7;
           margin: 0;
           white-space: pre-line;
         }
@@ -713,11 +737,36 @@ export const StaffIntroModal = ({ isOpen, onClose, hospitalId, patientName }) =>
           margin: auto;
         }
 
+        /* 작은 화면을 위한 스크롤 개선 */
+        @media (max-height: 800px) {
+          .staff-container {
+            padding: 20px;
+            gap: 20px;
+          }
+          
+          .staff-details {
+            padding: 20px 30px;
+            gap: 16px;
+          }
+          
+          .staff-education {
+            padding: 16px;
+          }
+          
+          .staff-motto {
+            font-size: 16px;
+            padding: 12px 16px;
+          }
+          
+          .staff-name {
+            font-size: 32px;
+          }
+        }
+        
         /* 반응형 디자인 */
         @media (max-width: 1400px) {
-          .doctor-card {
-            padding: 40px;
-            gap: 40px;
+          .staff-details {
+            padding: 25px 35px;
           }
 
           .staff-name {

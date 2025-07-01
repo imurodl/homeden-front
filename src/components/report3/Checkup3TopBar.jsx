@@ -16,12 +16,14 @@ import {
   saveIcon,
   checkOutlineIcon,
   envelopIcon,
+  cameraIcon,
 } from "@progress/kendo-svg-icons";
 import { Button } from "@progress/kendo-react-buttons";
 import { DropDownList } from "@progress/kendo-react-dropdowns";
 import { MessageDialog } from "components/common/MessageDialog";
 import { Dialog } from "@progress/kendo-react-dialogs";
 import { StaffIntroModal } from "./StaffIntroModal";
+import { CaptureOptionsModal } from "./capture/CaptureOptionsModal";
 
 import {
   usePut,
@@ -48,6 +50,7 @@ export const Checkup3TopBar = (props) => {
     hasUnsavedChanges,
     hasMissingToothSelection,
     hasMissingTreatmentSelection,
+    showPrices = false, // ConsultantEditPanel에서 전달받는 가격 표시 상태
   } = props;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -56,6 +59,8 @@ export const Checkup3TopBar = (props) => {
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState(null);
   const [showStaffIntroModal, setShowStaffIntroModal] = React.useState(false);
+  const [showCaptureModal, setShowCaptureModal] = React.useState(false);
+  const [currentTabTitle, setCurrentTabTitle] = React.useState("");
 
   /* 문진 조회 */
   const {
@@ -1212,6 +1217,24 @@ export const Checkup3TopBar = (props) => {
     }, 300);
   };
 
+  // 현재 활성 탭 감지
+  React.useEffect(() => {
+    const activeTab = document.querySelector('.k-tabstrip-tab.k-active');
+    if (activeTab) {
+      setCurrentTabTitle(activeTab.textContent || '');
+    }
+  }, []);
+
+  // 캡처 버튼 클릭 핸들러
+  const handleCaptureClick = () => {
+    // 현재 활성 탭 다시 확인
+    const activeTab = document.querySelector('.k-tabstrip-tab.k-active');
+    if (activeTab) {
+      setCurrentTabTitle(activeTab.textContent || '');
+    }
+    setShowCaptureModal(true);
+  };
+
   return (
     <>
       <MessageDialog
@@ -1227,6 +1250,20 @@ export const Checkup3TopBar = (props) => {
         hospitalId={reportData?.hospital_id}
         patientName={reportData?.patient_name}
       />
+
+      {/* 캡처 옵션 모달 */}
+      {showCaptureModal && (
+        <CaptureOptionsModal
+          visible={showCaptureModal}
+          onClose={() => {
+            setShowCaptureModal(false);
+          }}
+          reportData={reportData}
+          loginInfo={loginInfo}
+          currentTabTitle={currentTabTitle}
+          pageShowPrices={showPrices}
+        />
+      )}
 
       {/* 저장 확인 대화상자 */}
       {showConfirmDialog && (
@@ -1620,6 +1657,19 @@ export const Checkup3TopBar = (props) => {
                     저장
                   </Button>
                 </div>
+              )}
+              
+              {/* 캡처 버튼 - 상담하기 페이지에서만 표시 */}
+              {step === "consultant" && (
+                <Button
+                  className="action-button capture-button"
+                  icon={cameraIcon}
+                  onClick={handleCaptureClick}
+                  title="페이지 캡처"
+                  style={{ marginLeft: '8px' }}
+                >
+                  캡처
+                </Button>
               )}
             </div>
           </div>
@@ -2015,6 +2065,15 @@ export const Checkup3TopBar = (props) => {
         
         .contract-button:hover {
           background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        }
+        
+        .capture-button {
+          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+          color: white;
+        }
+        
+        .capture-button:hover {
+          background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
         }
         
         /* Status Selectors - Modern Design */

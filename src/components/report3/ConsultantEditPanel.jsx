@@ -401,7 +401,7 @@ export const ConsultantEditPanel = React.memo((props) => {
     if (!checkup3Data?.id) return;
     
     const body = {
-      contractual_precautions: content ? JSON.stringify(content) : null,
+      contractual_precautions: content || "",  // 빈 문자열 유지
       // 다른 필수 필드들도 포함
       consultant_memo: checkup3Data?.consultant_memo || "",
       documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
@@ -1538,6 +1538,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               memo={checkup3Data?.consultant_memo ?? ""}
               onMemoChange={handleTextChange}
               onMemoSave={handleMemoSave}
+              consultantId={checkup3Data?.id}
               width={"100%"}
               height={"100%"}
             />
@@ -1557,6 +1558,14 @@ export const ConsultantEditPanel = React.memo((props) => {
               width={"100%"}
               height={"100%"}
               onUpdate={handleDocumentSave}
+              consultantId={checkup3Data?.id}
+              onDocumentsChange={(newDocuments) => {
+                // 전역 상태 업데이트
+                setCheckup3Data({
+                  ...checkup3Data,
+                  documents: newDocuments
+                });
+              }}
             />
           </TabStripTab>
           
@@ -1587,6 +1596,7 @@ export const ConsultantEditPanel = React.memo((props) => {
               })()}
               onUpdate={handleContractualPrecautionsSave}
               onChange={updateContractualPrecautions}
+              consultantId={checkup3Data?.id}
             />
           </TabStripTab>
           

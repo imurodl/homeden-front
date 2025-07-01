@@ -184,8 +184,20 @@ export const Checkup3Consultant = () => {
               : JSON.parse(consultant_messages),
           contractual_precautions:
             contractual_precautions === "" || !contractual_precautions
-              ? {}
-              : JSON.parse(contractual_precautions),
+              ? ""
+              : (() => {
+                  try {
+                    // 이미 문자열인 경우 그대로 반환
+                    if (typeof contractual_precautions === 'string' && !contractual_precautions.startsWith('{') && !contractual_precautions.startsWith('[')) {
+                      return contractual_precautions;
+                    }
+                    // JSON 문자열인 경우 파싱 시도
+                    return JSON.parse(contractual_precautions);
+                  } catch (e) {
+                    // 파싱 실패 시 문자열로 반환
+                    return contractual_precautions;
+                  }
+                })(),
           documents:
             documents === "" || !documents ? [] : JSON.parse(documents),
           treatment_plan:
@@ -597,11 +609,7 @@ export const Checkup3Consultant = () => {
         // ❌ 절대 추가하면 안 됨: agree_contract: 0 또는 agree_contract: checkup3Data?.agree_contract
         
         consultant_memo: checkup3Data?.consultant_memo ?? "",
-        contractual_precautions: isEmptyObject(
-          checkup3Data?.contractual_precautions
-        )
-          ? null
-          : JSON.stringify(checkup3Data?.contractual_precautions),
+        contractual_precautions: checkup3Data?.contractual_precautions || "",
         documents: isEmptyObject(checkup3Data?.documents)
           ? null
           : JSON.stringify(checkup3Data?.documents),
