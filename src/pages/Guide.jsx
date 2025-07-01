@@ -4,10 +4,10 @@ import React, { useState, lazy, Suspense } from 'react';
 const guideComponents = {
   'start-intro': lazy(() => import('../components/guide/IntroContent').then(module => ({ default: module.IntroContent }))),
   'start-signup': lazy(() => import('../components/guide/StartSignup').then(module => ({ default: module.StartSignup }))),
-  'management-members': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.ManagementMembers }))),
-  'management-hospital': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.ManagementHospital }))),
-  'management-treatment': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.ManagementTreatment }))),
-  'management-settings': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.ManagementSettings }))),
+  'management-members': lazy(() => import('../components/guide/ManagementMembers').then(module => ({ default: module.ManagementMembers }))),
+  'management-hospital': lazy(() => import('../components/guide/ManagementHospital').then(module => ({ default: module.ManagementHospital }))),
+  'management-treatment': lazy(() => import('../components/guide/ManagementTreatment').then(module => ({ default: module.ManagementTreatment }))),
+  'management-settings': lazy(() => import('../components/guide/ManagementSettings').then(module => ({ default: module.ManagementSettings }))),
   'questionnaire': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.Questionnaire }))),
   'consultation': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.Consultation }))),
   'smart-checkup-upload': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupUpload }))),
@@ -135,7 +135,7 @@ export const Guide = () => {
 const styles = {
   container: {
     display: 'flex',
-    height: 'calc(100vh - 60px)', // Adjust 60px based on your header height
+    height: 'calc(100vh - 60px)',
     fontFamily: 'sans-serif',
   },
   sidebar: {
