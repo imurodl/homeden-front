@@ -401,7 +401,7 @@ export const ConsultantEditPanel = React.memo((props) => {
     if (!checkup3Data?.id) return;
     
     const body = {
-      contractual_precautions: content || null,  // 이미 문자열이므로 JSON.stringify 제거
+      contractual_precautions: content || "",  // 빈 문자열 유지
       // 다른 필수 필드들도 포함
       consultant_memo: checkup3Data?.consultant_memo || "",
       documents: checkup3Data?.documents ? JSON.stringify(checkup3Data.documents) : null,
