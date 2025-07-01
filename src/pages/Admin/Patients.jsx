@@ -28,6 +28,13 @@ const INITIAL_SORT = [ { field: "name", dir: "acs"}];
 /* 환자 리스트 정보 */
 export const Patients = () => {
   const [msg, setMsg] = React.useState({visible:false});
+  // Add pagination state
+  // 페이지네이션 상태 추가
+  const [dataState, setDataState] = React.useState({
+    skip: 0,
+    take: 10, // default page size
+    sort: INITIAL_SORT,
+  });
 
   /* 환자 조회 */
   const { data, isLoading } = useGet(`/v1/admin/patient/list`,[`allPatientList`],0,true,false);
@@ -45,6 +52,12 @@ export const Patients = () => {
       return [];
   }, [data]);
 
+  // Reset pagination when data changes
+  // 데이터 변경 시 페이지네이션 초기화
+  React.useEffect(() => {
+    setDataState(prev => ({ ...prev, skip: 0 }));
+  }, [gridData.length]);
+
   if(isLoading) {
     return (
       <FullLoading />
@@ -60,6 +73,8 @@ export const Patients = () => {
           <InlineEditGrid 
             dataItemKey={DATA_ITEM_KEY}
             initialSort={INITIAL_SORT}
+            initialDataState={dataState}
+            onDataStateChange={e => setDataState(e.dataState)}
             width={'auto'}
             isShowToolBar={false}
             totalFilterable={false}

@@ -1007,32 +1007,131 @@ export const ConsultReceive = () => {
                   {gridData.total > 0 && (
                     <div style={{ 
                       marginTop: '24px', 
-                      paddingTop: '24px',
-                      borderTop: '1px solid #e5e7eb',
-                      display: 'flex',
-                      justifyContent: 'center'
+                      display: 'flex', 
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      gap: '8px'
                     }}>
-                      <ButtonGroup>
-                        <Button
-                          icon="arrow-left"
-                          disabled={dataState.skip === 0}
-                          onClick={() => setDataState(prev => ({ ...prev, skip: Math.max(0, prev.skip - prev.take) }))}
-                        />
-                        {Array.from({ length: Math.ceil(gridData.total / dataState.take) }, (_, i) => (
-                          <Button
-                            key={i}
-                            selected={dataState.skip === i * dataState.take}
-                            onClick={() => setDataState(prev => ({ ...prev, skip: i * prev.take }))}
-                          >
-                            {i + 1}
-                          </Button>
-                        ))}
-                        <Button
-                          icon="arrow-right"
-                          disabled={dataState.skip + dataState.take >= gridData.total}
-                          onClick={() => setDataState(prev => ({ ...prev, skip: prev.skip + prev.take }))}
-                        />
-                      </ButtonGroup>
+                      <Button
+                        onClick={() => setDataState(prev => ({ ...prev, skip: Math.max(0, prev.skip - prev.take) }))}
+                        disabled={dataState.skip === 0}
+                        fillMode="outline"
+                        size="small"
+                        style={{
+                          padding: '6px 12px',
+                          fontSize: '14px',
+                          borderColor: dataState.skip === 0 ? '#e5e7eb' : '#d1d5db',
+                          color: dataState.skip === 0 ? '#9ca3af' : '#374151'
+                        }}
+                      >
+                        이전
+                      </Button>
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        {(() => {
+                          const pageNumbers = [];
+                          const maxPagesToShow = 5;
+                          const totalPages = Math.ceil(gridData.total / dataState.take);
+                          const currentPage = Math.floor(dataState.skip / dataState.take) + 1;
+                          let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                          let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                          if (endPage - startPage < maxPagesToShow - 1) {
+                            startPage = Math.max(1, endPage - maxPagesToShow + 1);
+                          }
+                          if (startPage > 1) {
+                            pageNumbers.push(
+                              <Button
+                                key={1}
+                                onClick={() => setDataState(prev => ({ ...prev, skip: 0 }))}
+                                fillMode="flat"
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  color: '#374151'
+                                }}
+                              >
+                                1
+                              </Button>
+                            );
+                            if (startPage > 2) {
+                              pageNumbers.push(
+                                <span key="dots1" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                              );
+                            }
+                          }
+                          for (let i = startPage; i <= endPage; i++) {
+                            pageNumbers.push(
+                              <Button
+                                key={i}
+                                onClick={() => setDataState(prev => ({ ...prev, skip: (i - 1) * prev.take }))}
+                                selected={currentPage === i}
+                                fillMode={currentPage === i ? "solid" : "flat"}
+                                themeColor={currentPage === i ? "primary" : undefined}
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  backgroundColor: currentPage === i ? '#3b82f6' : 'transparent',
+                                  color: currentPage === i ? 'white' : '#374151',
+                                  fontWeight: currentPage === i ? '600' : '400'
+                                }}
+                              >
+                                {i}
+                              </Button>
+                            );
+                          }
+                          if (endPage < totalPages) {
+                            if (endPage < totalPages - 1) {
+                              pageNumbers.push(
+                                <span key="dots2" style={{ padding: '0 8px', color: '#9ca3af' }}>...</span>
+                              );
+                            }
+                            pageNumbers.push(
+                              <Button
+                                key={totalPages}
+                                onClick={() => setDataState(prev => ({ ...prev, skip: (totalPages - 1) * prev.take }))}
+                                fillMode="flat"
+                                size="small"
+                                style={{
+                                  minWidth: '36px',
+                                  height: '36px',
+                                  padding: '0',
+                                  fontSize: '14px',
+                                  color: '#374151'
+                                }}
+                              >
+                                {totalPages}
+                              </Button>
+                            );
+                          }
+                          return pageNumbers;
+                        })()}
+                      </div>
+                      <Button
+                        onClick={() => setDataState(prev => ({ ...prev, skip: prev.skip + prev.take }))}
+                        disabled={dataState.skip + dataState.take >= gridData.total}
+                        fillMode="outline"
+                        size="small"
+                        style={{
+                          padding: '6px 12px',
+                          fontSize: '14px',
+                          borderColor: dataState.skip + dataState.take >= gridData.total ? '#e5e7eb' : '#d1d5db',
+                          color: dataState.skip + dataState.take >= gridData.total ? '#9ca3af' : '#374151'
+                        }}
+                      >
+                        다음
+                      </Button>
+                      <span style={{ 
+                        marginLeft: '16px',
+                        fontSize: '14px',
+                        color: '#6b7280'
+                      }}>
+                        {Math.floor(dataState.skip / dataState.take) + 1} / {Math.ceil(gridData.total / dataState.take)} 페이지
+                      </span>
                     </div>
                   )}
                 </CardBody>
