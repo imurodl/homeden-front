@@ -609,11 +609,7 @@ export const Checkup3Consultant = () => {
         // ❌ 절대 추가하면 안 됨: agree_contract: 0 또는 agree_contract: checkup3Data?.agree_contract
         
         consultant_memo: checkup3Data?.consultant_memo ?? "",
-        contractual_precautions: isEmptyObject(
-          checkup3Data?.contractual_precautions
-        )
-          ? null
-          : JSON.stringify(checkup3Data?.contractual_precautions),
+        contractual_precautions: checkup3Data?.contractual_precautions || "",
         documents: isEmptyObject(checkup3Data?.documents)
           ? null
           : JSON.stringify(checkup3Data?.documents),

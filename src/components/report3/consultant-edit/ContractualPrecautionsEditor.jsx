@@ -50,8 +50,19 @@ export const ContractualPrecautionsEditor = React.memo((props) => {
 
   // 초기 데이터 설정 (한 번만)
   React.useEffect(() => {
-    setEditorContent(data || '');
-    setInitialContent(data || '');
+    if (data) {
+      setEditorContent(data);
+      setInitialContent(data);
+      
+      // 기본값이 있는 경우 상위 컴포넌트에 자동으로 전달
+      // 이렇게 하면 병원 설정의 기본값이 환자 데이터에 포함됨
+      if (onChange && typeof onChange === 'function') {
+        onChange(data);
+      }
+    } else {
+      setEditorContent('');
+      setInitialContent('');
+    }
   }, []); // 빈 배열로 마운트 시 한 번만 실행
   
   // 변경사항 감지
