@@ -10,9 +10,9 @@ const guideComponents = {
   'management-settings': lazy(() => import('../components/guide/ManagementSettings').then(module => ({ default: module.ManagementSettings }))),
   'questionnaire': lazy(() => import('../components/guide/QuestionnaireGuide').then(module => ({ default: module.QuestionnaireGuide }))),
   'consultation': lazy(() => import('../components/guide/DentalConsultGuide').then(module => ({ default: module.default }))),
-  'smart-checkup-upload': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupUpload }))),
-  'smart-checkup-list': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupList }))),
-  'smart-checkup-edit': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupEdit }))),
+  'smart-checkup-upload': lazy(() => import('../components/guide/SmartCheckupUpload').then(module => ({ default: module.default }))),
+  'smart-checkup-list': lazy(() => import('../components/guide/SmartCheckupList').then(module => ({ default: module.default }))),
+  'smart-checkup-edit': lazy(() => import('../components/guide/SmartCheckupEdit').then(module => ({ default: module.default }))),
   'smart-checkup-plan': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupPlan }))),
   'smart-checkup-notes': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupNotes }))),
   'smart-checkup-consult': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupConsult }))),
@@ -49,17 +49,17 @@ const guideMenuData = [
     id: 'smart-checkup',
     title: '스마트 검진',
     children: [
-      { id: 'smart-checkup-upload', title: '사진 업로드' },
-      { id: 'smart-checkup-list', title: '스마트검진 환자목록 확인' },
-      { id: 'smart-checkup-edit', title: '검진수정' },
-      { id: 'smart-checkup-plan', title: '치료계획 설정' },
-      { id: 'smart-checkup-notes', title: '상담 전달 사항' },
-      { id: 'smart-checkup-consult', title: '상담하기' },
-      { id: 'smart-checkup-payment', title: '수납 일정' },
-      { id: 'smart-checkup-end-date', title: '예상 치료 종료 시기' },
-      { id: 'smart-checkup-contract', title: '계약상 주의사항' },
-      { id: 'smart-checkup-warranty', title: '치료보증 안내 및 발급' },
-      { id: 'smart-checkup-complete', title: '상담완료·계약서 전송' }
+      { id: 'smart-checkup-upload', title: '1. 사진 업로드' },
+      { id: 'smart-checkup-list', title: '2. 스마트검진 환자목록 확인' },
+      { id: 'smart-checkup-edit', title: '3. 검진수정' },
+      { id: 'smart-checkup-plan', title: '4. 치료계획 설정' },
+      { id: 'smart-checkup-notes', title: '5. 상담 전달 사항' },
+      { id: 'smart-checkup-consult', title: '6. 상담하기' },
+      { id: 'smart-checkup-payment', title: '7. 수납 일정' },
+      { id: 'smart-checkup-end-date', title: '8. 예상 치료 종료 시기' },
+      { id: 'smart-checkup-contract', title: '9. 계약상 주의사항' },
+      { id: 'smart-checkup-warranty', title: '10. 치료보증 안내 및 발급' },
+      { id: 'smart-checkup-complete', title: '11. 상담완료·계약서 전송' }
     ]
   }
 ];
@@ -128,6 +128,32 @@ const consultationToc = [
   { id: 'open', text: '2. 답변대기 상태 상담 열기' },
   { id: 'write', text: '3. 상담 답변 작성하기' },
   { id: 'complete', text: "4. 저장하면 상태가 '답변완료'로 자동 변경" },
+];
+
+// Table of Contents for SmartCheckupUpload
+const smartCheckupUploadToc = [
+  { id: 'intro', text: '1. 사진 업로드' },
+  { id: 'procedure', text: '홈덴 앱 사용자 절차' },
+  { id: 'method', text: '촬영 방법' },
+  { id: 'upload-method', text: '사진 업로드 방법' },
+  { id: 'after-patient', text: '이후 환자 핸드폰에서' },
+  { id: 'flow', text: '업로드 완료 시 흐름' },
+  { id: 'caution', text: '유의사항' },
+];
+
+// Table of Contents for SmartCheckupList
+const smartCheckupListToc = [
+  { id: 'intro', text: '스마트검진 환자목록 확인' },
+];
+
+// Table of Contents for SmartCheckupEdit
+const smartCheckupEditToc = [
+  { id: 'intro', text: '3. 검진수정' },
+  { id: 'screen', text: '화면 구성' },
+  { id: 'tools', text: '도구 기능' },
+  { id: 'treatment-type', text: '치료 유형 설정' },
+  { id: 'materials', text: '치료 자료 보기 및 항목별 설명' },
+  { id: 'after-diagnosis', text: '진단 이후 프로세스' },
 ];
 
 function scrollToAnchor(id) {
@@ -208,7 +234,7 @@ export const Guide = () => {
           </div>
         </main>
         {/* Right: TOC (for all guide pages with content) */}
-        {(activeItem === 'start-intro' || activeItem === 'start-signup' || activeItem === 'management-members' || activeItem === 'management-hospital' || activeItem === 'management-treatment' || activeItem === 'management-settings' || activeItem === 'questionnaire' || activeItem === 'consultation') && (
+        {(activeItem === 'start-intro' || activeItem === 'start-signup' || activeItem === 'management-members' || activeItem === 'management-hospital' || activeItem === 'management-treatment' || activeItem === 'management-settings' || activeItem === 'questionnaire' || activeItem === 'consultation' || activeItem === 'smart-checkup-upload' || activeItem === 'smart-checkup-list' || activeItem === 'smart-checkup-edit') && (
           <aside style={styles.tocSidebar}>
             <div style={styles.tocHeader}>콘텐츠</div>
             <nav>
@@ -220,7 +246,10 @@ export const Guide = () => {
                   activeItem === 'management-treatment' ? treatmentToc :
                   activeItem === 'management-settings' ? settingsToc :
                   activeItem === 'questionnaire' ? questionnaireToc :
-                  consultationToc).map(item => (
+                  activeItem === 'consultation' ? consultationToc :
+                  activeItem === 'smart-checkup-upload' ? smartCheckupUploadToc :
+                  activeItem === 'smart-checkup-list' ? smartCheckupListToc :
+                  smartCheckupEditToc).map(item => (
                   <li
                     key={item.id}
                     style={{ ...styles.tocItem, ...(item.level === 2 ? styles.tocItemSub : {}) }}
