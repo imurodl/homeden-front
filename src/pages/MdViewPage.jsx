@@ -44,7 +44,7 @@ const PrivacyPolicyContent = () => (
     </ul>
     <h4>6. 개인정보 보호책임자</h4>
     <ul>
-      <li>담당자: 고객센터 (support@iclocorp.com)</li>
+      <li>담당자: 고객센터 (info@iclocorp.com)</li>
     </ul>
     <br />
     <h4>서비스 제공기간, 교환, 환불, 취소 규정</h4>

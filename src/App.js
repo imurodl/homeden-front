@@ -98,6 +98,7 @@ const App = () => {
           <Route path="/" element={<Home />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
+          <Route path="/guide" element={<Guide />} />
           <Route
             path="/questionnaire/:encryptedHospitalId/:questionnaireId"
             element={<Questionnaire />}

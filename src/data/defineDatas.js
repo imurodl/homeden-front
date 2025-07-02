@@ -44,8 +44,9 @@ export const userSideItems = [
   //   text: "사용 가이드",
   //   type: "image",
   //   image: "guide_icon.png",
-  //   route: "/main/guide",
+  //   route: "/guide",
   //   selected: false,
+  //   openInNewTab: true,
   // },
 
   {

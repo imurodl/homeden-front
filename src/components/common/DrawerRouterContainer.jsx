@@ -163,6 +163,12 @@ const CustomDrawItem2 = (props) => {
 	const handleLeftSelect = ev => {
 		const selectMenuProps = ev?.itemTarget?.props;
 
+		// Open in new tab if specified
+		if (selectMenuProps?.openInNewTab && selectMenuProps?.route) {
+			window.open(selectMenuProps.route, '_blank', 'noopener,noreferrer');
+			return;
+		}
+
 		if(selectMenuProps?.route !== "" ) {
 			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE",selectMenuProps?.route);
 			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX",selectMenuProps?.index);
@@ -177,6 +183,14 @@ const CustomDrawItem2 = (props) => {
 		if(selectMenuProps?.name === "signOut" ) {
 			logout({url:`/v1/member/auth/logout`,body:{}});
 		} 
+		
+		// Open in new tab if specified
+		if (selectMenuProps?.openInNewTab && selectMenuProps?.route) {
+			window.open(selectMenuProps.route, '_blank', 'noopener,noreferrer');
+			toggleRight();
+			return;
+		}
+		
 		if(selectMenuProps?.route !== "" ) {
 			//window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE",selectMenuProps?.route);
 			window.localStorage.setItem("HOMEDEN_ACCESS_CURRENT_PAGE_INDEX","100"); // 오른쪽 메뉴 선택시 현재 페이지 인덱스 100으로 설정(선택 표시 제거)

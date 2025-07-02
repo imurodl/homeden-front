@@ -64,6 +64,20 @@ const guideMenuData = [
   }
 ];
 
+// Table of Contents for IntroContent
+const introToc = [
+  { id: 'what-is-homden', text: '🔍 홈덴 & 홈덴 커넥트란?' },
+  { id: 'main-features', text: '💡 홈덴 커넥트 주요 기능' },
+  { id: 'pricing', text: '💰 유료 기능 안내' },
+];
+
+function scrollToAnchor(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 // Main Guide Component
 export const Guide = () => {
   const [activeItem, setActiveItem] = useState('start-intro');
@@ -85,122 +99,252 @@ export const Guide = () => {
   };
   
   return (
-    <div style={styles.container}>
-      <aside style={styles.sidebar}>
-        <div style={styles.sidebarHeader}>
-          <h2>가이드 목록</h2>
-        </div>
-        <nav style={styles.nav}>
-          <ul>
-            {guideMenuData.map(item => (
-              <li key={item.id} style={styles.navItem}>
-                <div 
-                  style={item.children ? styles.parentItem : styles.singleItem(activeItem === item.id)} 
-                  onClick={() => item.children ? handleParentClick(item.id) : handleItemClick(item.id)}
-                >
-                  {item.title}
-                  {item.children && <span style={styles.arrow(expandedItems.includes(item.id))}>▼</span>}
-                </div>
-                {item.children && expandedItems.includes(item.id) && (
-                  <ul style={styles.nestedNav}>
-                    {item.children.map(child => (
-                      <li 
-                        key={child.id} 
-                        style={styles.childItem(activeItem === child.id)} 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleItemClick(child.id);
-                        }}
-                      >
-                        {child.title}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
-      <main style={styles.content}>
-        <Suspense fallback={<div>Loading...</div>}>
-          {renderContent()}
-        </Suspense>
-      </main>
+    <div style={styles.outerContainer}>
+      <div style={styles.container}>
+        {/* Left: Menu */}
+        <aside style={styles.sidebar}>
+          <div style={styles.sidebarHeader}>
+            <div style={styles.headerContent}>
+              <h2 style={styles.headerTitle}>가이드 목록</h2>
+            </div>
+          </div>
+          <nav style={styles.nav}>
+            <ul style={styles.navList}>
+              {guideMenuData.map(item => (
+                <li key={item.id} style={styles.navItem}>
+                  <div 
+                    style={item.children ? styles.parentItem : styles.singleItem(activeItem === item.id)} 
+                    onClick={() => item.children ? handleParentClick(item.id) : handleItemClick(item.id)}
+                  >
+                    <span style={styles.itemText}>{item.title}</span>
+                    {item.children && <span style={styles.arrow(expandedItems.includes(item.id))}>▼</span>}
+                  </div>
+                  {item.children && expandedItems.includes(item.id) && (
+                    <ul style={styles.nestedNav}>
+                      {item.children.map(child => (
+                        <li 
+                          key={child.id} 
+                          style={styles.childItem(activeItem === child.id)} 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleItemClick(child.id);
+                          }}
+                        >
+                          {child.title}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+        {/* Center: Content */}
+        <main style={styles.content}>
+          <div style={styles.contentWrapper}>
+            <Suspense fallback={<div style={styles.loading}>Loading...</div>}>
+              {renderContent()}
+            </Suspense>
+          </div>
+        </main>
+        {/* Right: TOC (only for start-intro) */}
+        {activeItem === 'start-intro' && (
+          <aside style={styles.tocSidebar}>
+            <div style={styles.tocHeader}>콘텐츠</div>
+            <nav>
+              <ul style={styles.tocList}>
+                {introToc.map(item => (
+                  <li
+                    key={item.id}
+                    style={{ ...styles.tocItem, ...(item.level === 2 ? styles.tocItemSub : {}) }}
+                    onClick={() => scrollToAnchor(item.id)}
+                  >
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
+      </div>
     </div>
   );
 };
 
 // Styles for the main guide layout
 const styles = {
+  outerContainer: {
+    width: '100%',
+    minHeight: '100vh',
+    background: '#fff',
+    display: 'block',
+  },
   container: {
     display: 'flex',
-    height: 'calc(100vh - 60px)',
-    fontFamily: 'sans-serif',
+    maxWidth: '1400px',
+    margin: '0 auto',
+    minHeight: '100vh',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    backgroundColor: '#ffffff',
+    boxSizing: 'border-box',
   },
   sidebar: {
-    width: '280px',
-    borderRight: '1px solid #e0e0e0',
-    backgroundColor: '#f9fafb',
+    width: '320px',
+    borderRight: '1px solid #e5e7eb',
+    backgroundColor: '#f8fafc',
     display: 'flex',
     flexDirection: 'column',
+    boxShadow: '2px 0 8px rgba(0, 0, 0, 0.05)',
   },
   sidebarHeader: {
-    padding: '20px',
-    borderBottom: '1px solid #e0e0e0',
-    fontSize: '18px',
-    fontWeight: '600',
+    padding: '32px 24px 24px',
+    borderBottom: '1px solid #e5e7eb',
+    backgroundColor: '#ffffff',
+  },
+  headerContent: {
+    textAlign: 'center',
+  },
+  headerTitle: {
+    fontSize: '28px',
+    fontWeight: '700',
+    margin: '0 0 8px 0',
+    color: '#1f2937',
+    letterSpacing: '-0.025em',
+  },
+  headerSubtitle: {
+    fontSize: '14px',
+    color: '#6b7280',
+    margin: '0',
+    fontWeight: '400',
   },
   nav: {
     flex: 1,
     overflowY: 'auto',
-    padding: '10px 0',
+    padding: '16px 0',
+  },
+  navList: {
+    margin: '0',
+    padding: '0',
+    listStyle: 'none',
   },
   navItem: {
     listStyle: 'none',
+    margin: '0',
   },
   parentItem: {
-    padding: '12px 20px',
-    fontWeight: 'bold',
+    padding: '0',
+    fontWeight: '600',
     cursor: 'pointer',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    color: '#333',
+    color: '#374151',
     userSelect: 'none',
+    fontSize: '15px',
+    borderBottom: '1px solid #f3f4f6',
+    transition: 'all 0.2s ease',
   },
   singleItem: (isActive) => ({
-    padding: '12px 20px',
-    fontWeight: isActive ? 'bold' : 'normal',
+    padding: '12px 0',
+    fontWeight: isActive ? '600' : '500',
     cursor: 'pointer',
-    backgroundColor: isActive ? '#e9ecef' : 'transparent',
-    color: isActive ? '#007bff' : '#333',
-    borderLeft: isActive ? '3px solid #007bff' : '3px solid transparent',
-    paddingLeft: '17px',
+    backgroundColor: isActive ? '#eff6ff' : 'transparent',
+    color: isActive ? '#2563eb' : '#374151',
+    borderLeft: isActive ? '4px solid #2563eb' : '4px solid transparent',
+    fontSize: '15px',
+    transition: 'all 0.2s ease',
   }),
   nestedNav: {
-    paddingLeft: '0',
+    margin: '0',
+    padding: '0',
     listStyle: 'none',
-    backgroundColor: '#fff',
+    backgroundColor: '#ffffff',
+    borderTop: '1px solid #f3f4f6',
   },
   childItem: (isActive) => ({
-    padding: '10px 20px 10px 35px',
+    padding: '12px 24px 12px 48px',
     cursor: 'pointer',
-    backgroundColor: isActive ? '#e9f7ff' : 'transparent',
-    color: isActive ? '#007bff' : '#495057',
-    fontWeight: isActive ? '500' : 'normal',
-    borderLeft: isActive ? '3px solid #007bff' : '3px solid transparent',
-    paddingLeft: '32px',
-    transition: 'all 0.2s',
+    backgroundColor: isActive ? '#eff6ff' : 'transparent',
+    color: isActive ? '#2563eb' : '#6b7280',
+    fontWeight: isActive ? '500' : '400',
+    borderLeft: isActive ? '4px solid #2563eb' : '4px solid transparent',
+    fontSize: '14px',
+    transition: 'all 0.2s ease',
+    borderBottom: '1px solid #f9fafb',
   }),
   arrow: (isExpanded) => ({
-    transition: 'transform 0.2s',
+    transition: 'transform 0.2s ease',
     transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-    fontSize: '10px',
+    fontSize: '12px',
+    color: '#9ca3af',
+    marginRight: '16px',
   }),
   content: {
     flex: 1,
-    padding: '40px',
+    padding: '0',
     overflowY: 'auto',
-  }
+    backgroundColor: '#ffffff',
+  },
+  contentWrapper: {
+    maxWidth: '900px',
+    margin: '0 auto',
+    padding: '48px 32px',
+  },
+  loading: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '200px',
+    fontSize: '16px',
+    color: '#6b7280',
+  },
+  itemText: {
+    flex: '1',
+    padding: '16px 24px',
+    fontWeight: 'inherit',
+    cursor: 'pointer',
+    color: 'inherit',
+    userSelect: 'none',
+    transition: 'all 0.2s ease',
+  },
+  tocSidebar: {
+    width: '260px',
+    minWidth: '200px',
+    background: '#fcfcfd',
+    borderLeft: '1px solid #e5e7eb',
+    padding: '32px 24px',
+    position: 'sticky',
+    top: 0,
+    height: '100vh',
+    boxShadow: '-2px 0 8px rgba(0,0,0,0.03)',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  tocHeader: {
+    fontWeight: '700',
+    fontSize: '15px',
+    letterSpacing: '0.08em',
+    color: '#22223b',
+    marginBottom: '18px',
+  },
+  tocList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  tocItem: {
+    fontSize: '15px',
+    color: '#4b5563',
+    marginBottom: '10px',
+    cursor: 'pointer',
+    padding: '4px 0',
+    borderRadius: '4px',
+    transition: 'background 0.15s',
+  },
+  tocItemSub: {
+    fontSize: '14px',
+    color: '#6b7280',
+    marginLeft: '18px',
+  },
 }; 
