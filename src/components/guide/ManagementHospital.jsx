@@ -14,7 +14,7 @@ export function ManagementHospital() {
       </div>
 
       {/* 1. 병원 로고 업로드 */}
-      <section style={styles.section}>
+      <section id="logo" style={styles.section}>
         <div style={styles.subTitle}>① 병원 로고 업로드</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: 병원 소개 페이지 관리 {'>'} "병원 로고" 영역
@@ -29,7 +29,7 @@ export function ManagementHospital() {
       </section>
 
       {/* 2. 병원 소개 사진 등록 */}
-      <section style={styles.section}>
+      <section id="photo" style={styles.section}>
         <div style={styles.subTitle}>② 병원 소개 사진 등록</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: "병원 소개 사진" 영역
@@ -45,7 +45,7 @@ export function ManagementHospital() {
       </section>
 
       {/* 3. 병원 소개 문구 입력 */}
-      <section style={styles.section}>
+      <section id="desc" style={styles.section}>
         <div style={styles.subTitle}>③ 병원 소개 문구 입력</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: "병원 소개 문구" 항목
@@ -66,7 +66,7 @@ export function ManagementHospital() {
       </section>
 
       {/* 4. 진료시간/휴무일 입력 */}
-      <section style={styles.section}>
+      <section id="time" style={styles.section}>
         <div style={styles.subTitle}>④ 진료시간 / 휴무일 입력</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.icon}>📝</span>작성 예시:
@@ -82,7 +82,7 @@ export function ManagementHospital() {
       </section>
 
       {/* 5. 의료진 소개 입력 */}
-      <section style={styles.section}>
+      <section id="staff" style={styles.section}>
         <div style={styles.subTitle}>⑤ 의료진 소개 입력</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.icon}>✍️</span>작성 예시:
@@ -113,7 +113,7 @@ export function ManagementHospital() {
       </section>
 
       {/* 6. 위치 및 교통 정보 입력 */}
-      <section style={styles.section}>
+      <section id="location" style={styles.section}>
         <div style={styles.subTitle}>⑥ 위치 및 교통 정보 입력</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.icon}>✍️</span>작성 예시:

@@ -9,7 +9,7 @@ export function ManagementSettings() {
       </div>
 
       {/* 1. 상담 전달사항 체크박스 관리 */}
-      <section style={styles.section}>
+      <section id="checkbox" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 1. 상담 전달사항 체크박스 관리</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>위치:</span> 좌측 상담
@@ -36,7 +36,7 @@ export function ManagementSettings() {
       </section>
 
       {/* 2. 상담 전달사항 상용구 관리 */}
-      <section style={styles.section}>
+      <section id="phrase" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 2. 상담 전달사항 상용구 관리</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>위치:</span> 좌측 하단
@@ -64,7 +64,7 @@ export function ManagementSettings() {
       </section>
 
       {/* 3. 계약상 주의사항 관리 */}
-      <section style={styles.section}>
+      <section id="contract" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 3. 계약상 주의사항 관리 -오류로 인한 수정필요</div>
         <div style={{marginBottom: 6}}>
           위치: 우측 영역

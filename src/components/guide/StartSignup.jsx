@@ -4,7 +4,7 @@ export const StartSignup = () => (
   <div style={styles.contentContainer}>
     <h1 style={styles.mainTitle}>🖥️ 홈덴 커넥트 병원 회원가입 안내</h1>
 
-    <section style={styles.section}>
+    <section id="step1" style={styles.section}>
       <h2 style={styles.stepTitle}>
         <span style={styles.checkmark}>✅</span> STEP 1. 회원 유형 선택 및 기본 정보 입력
       </h2>
@@ -29,7 +29,7 @@ export const StartSignup = () => (
       </ul>
     </section>
 
-    <section style={styles.section}>
+    <section id="step2" style={styles.section}>
       <h2 style={styles.stepTitle}>
         <span style={styles.checkmark}>✅</span> STEP 2. 의사 정보 및 자격 증빙 입력
       </h2>
@@ -45,7 +45,7 @@ export const StartSignup = () => (
       />
     </section>
 
-    <section style={styles.section}>
+    <section id="step3" style={styles.section}>
       <h2 style={styles.stepTitle}>
         <span style={styles.checkmark}>✅</span> STEP 3. 병원(의료기관) 정보 등록
       </h2>
@@ -79,7 +79,7 @@ export const StartSignup = () => (
       </div>
     </section>
 
-    <section style={styles.section}>
+    <section id="step4" style={styles.section}>
       <h2 style={styles.stepTitle}>4. 추가정보 입력</h2>
       <p style={styles.description}>: 요양기관번호, 이메일, 사업자등록번호 사업자등록증 파일 첨부 후 [등록] 클릭</p>
       <img 
@@ -89,7 +89,7 @@ export const StartSignup = () => (
       />
     </section>
 
-    <p style={styles.warning}>
+    <p id="signup-warning" style={styles.warning}>
       📌 홈덴 커넥트 가입 후, 병원 정보 및 자격 서류 제출이 완료되면 내부 관리자 검토를 통해 승인 절차가 진행됩니다.
     </p>
   </div>

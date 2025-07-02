@@ -8,7 +8,7 @@ const guideComponents = {
   'management-hospital': lazy(() => import('../components/guide/ManagementHospital').then(module => ({ default: module.ManagementHospital }))),
   'management-treatment': lazy(() => import('../components/guide/ManagementTreatment').then(module => ({ default: module.ManagementTreatment }))),
   'management-settings': lazy(() => import('../components/guide/ManagementSettings').then(module => ({ default: module.ManagementSettings }))),
-  'questionnaire': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.Questionnaire }))),
+  'questionnaire': lazy(() => import('../components/guide/QuestionnaireGuide').then(module => ({ default: module.QuestionnaireGuide }))),
   'consultation': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.Consultation }))),
   'smart-checkup-upload': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupUpload }))),
   'smart-checkup-list': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupList }))),
@@ -69,6 +69,57 @@ const introToc = [
   { id: 'what-is-homden', text: '🔍 홈덴 & 홈덴 커넥트란?' },
   { id: 'main-features', text: '💡 홈덴 커넥트 주요 기능' },
   { id: 'pricing', text: '💰 유료 기능 안내' },
+];
+
+// Table of Contents for StartSignup
+const signupToc = [
+  { id: 'step1', text: 'STEP 1. 회원 유형 선택 및 기본 정보 입력' },
+  { id: 'step2', text: 'STEP 2. 의사 정보 및 자격 증빙 입력' },
+  { id: 'step3', text: 'STEP 3. 병원(의료기관) 정보 등록' },
+  { id: 'step4', text: 'STEP 4. 추가정보 입력' },
+];
+
+// Table of Contents for ManagementMembers
+const membersToc = [
+  { id: 'request', text: '1. 신규 소속 요청 방법' },
+  { id: 'list', text: '2. 병원에서 소속 멤버 목록 확인' },
+  { id: 'detail', text: '3. 멤버 상세 정보 확인 및 관리자 권한 부여' },
+  { id: 'warning', text: '주의사항' },
+];
+
+// Table of Contents for ManagementHospital
+const hospitalToc = [
+  { id: 'logo', text: '① 병원 로고 업로드' },
+  { id: 'photo', text: '② 병원 소개 사진 등록' },
+  { id: 'desc', text: '③ 병원 소개 문구 입력' },
+  { id: 'time', text: '④ 진료시간/휴무일 입력' },
+  { id: 'staff', text: '⑤ 의료진 소개 입력' },
+  { id: 'location', text: '⑥ 위치 및 교통 정보 입력' },
+];
+
+// Table of Contents for ManagementTreatment
+const treatmentToc = [
+  { id: 'item', text: '① 치료 항목 선택' },
+  { id: 'detail', text: '② 치료 상세 정보 입력' },
+  { id: 'option', text: '③ 치료 옵션 설정' },
+  { id: 'media', text: '④ 이미지 & 영상 추가' },
+  { id: 'save', text: '⑤ 저장하기' },
+];
+
+// Table of Contents for ManagementSettings
+const settingsToc = [
+  { id: 'checkbox', text: '1. 상담 전달사항 체크박스 관리' },
+  { id: 'phrase', text: '2. 상담 전달사항 상용구 관리' },
+  { id: 'contract', text: '3. 계약상 주의사항 관리' },
+];
+
+// Table of Contents for Questionnaire
+const questionnaireToc = [
+  { id: 'link', text: '1. 문진표 링크 생성하기' },
+  { id: 'upload', text: '2. 문진표 작성 후 업로드되면?' },
+  { id: 'flow', text: '흐름 요약' },
+  { id: 'invite', text: '3. 홈덴 초대 링크 생성' },
+  { id: 'patient-link', text: '환자는 이 링크를 클릭하면?' },
 ];
 
 function scrollToAnchor(id) {
@@ -148,13 +199,19 @@ export const Guide = () => {
             </Suspense>
           </div>
         </main>
-        {/* Right: TOC (only for start-intro) */}
-        {activeItem === 'start-intro' && (
+        {/* Right: TOC (for all guide pages with content) */}
+        {(activeItem === 'start-intro' || activeItem === 'start-signup' || activeItem === 'management-members' || activeItem === 'management-hospital' || activeItem === 'management-treatment' || activeItem === 'management-settings' || activeItem === 'questionnaire') && (
           <aside style={styles.tocSidebar}>
             <div style={styles.tocHeader}>콘텐츠</div>
             <nav>
               <ul style={styles.tocList}>
-                {introToc.map(item => (
+                {(activeItem === 'start-intro' ? introToc :
+                  activeItem === 'start-signup' ? signupToc :
+                  activeItem === 'management-members' ? membersToc :
+                  activeItem === 'management-hospital' ? hospitalToc :
+                  activeItem === 'management-treatment' ? treatmentToc :
+                  activeItem === 'management-settings' ? settingsToc :
+                  questionnaireToc).map(item => (
                   <li
                     key={item.id}
                     style={{ ...styles.tocItem, ...(item.level === 2 ? styles.tocItemSub : {}) }}
