@@ -9,7 +9,7 @@ const guideComponents = {
   'management-treatment': lazy(() => import('../components/guide/ManagementTreatment').then(module => ({ default: module.ManagementTreatment }))),
   'management-settings': lazy(() => import('../components/guide/ManagementSettings').then(module => ({ default: module.ManagementSettings }))),
   'questionnaire': lazy(() => import('../components/guide/QuestionnaireGuide').then(module => ({ default: module.QuestionnaireGuide }))),
-  'consultation': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.Consultation }))),
+  'consultation': lazy(() => import('../components/guide/DentalConsultGuide').then(module => ({ default: module.default }))),
   'smart-checkup-upload': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupUpload }))),
   'smart-checkup-list': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupList }))),
   'smart-checkup-edit': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupEdit }))),
@@ -122,6 +122,14 @@ const questionnaireToc = [
   { id: 'patient-link', text: '환자는 이 링크를 클릭하면?' },
 ];
 
+// Table of Contents for Dental Consultation
+const consultationToc = [
+  { id: 'list', text: '1. 치아 상담 목록 확인' },
+  { id: 'open', text: '2. 답변대기 상태 상담 열기' },
+  { id: 'write', text: '3. 상담 답변 작성하기' },
+  { id: 'complete', text: "4. 저장하면 상태가 '답변완료'로 자동 변경" },
+];
+
 function scrollToAnchor(id) {
   const el = document.getElementById(id);
   if (el) {
@@ -200,7 +208,7 @@ export const Guide = () => {
           </div>
         </main>
         {/* Right: TOC (for all guide pages with content) */}
-        {(activeItem === 'start-intro' || activeItem === 'start-signup' || activeItem === 'management-members' || activeItem === 'management-hospital' || activeItem === 'management-treatment' || activeItem === 'management-settings' || activeItem === 'questionnaire') && (
+        {(activeItem === 'start-intro' || activeItem === 'start-signup' || activeItem === 'management-members' || activeItem === 'management-hospital' || activeItem === 'management-treatment' || activeItem === 'management-settings' || activeItem === 'questionnaire' || activeItem === 'consultation') && (
           <aside style={styles.tocSidebar}>
             <div style={styles.tocHeader}>콘텐츠</div>
             <nav>
@@ -211,7 +219,8 @@ export const Guide = () => {
                   activeItem === 'management-hospital' ? hospitalToc :
                   activeItem === 'management-treatment' ? treatmentToc :
                   activeItem === 'management-settings' ? settingsToc :
-                  questionnaireToc).map(item => (
+                  activeItem === 'questionnaire' ? questionnaireToc :
+                  consultationToc).map(item => (
                   <li
                     key={item.id}
                     style={{ ...styles.tocItem, ...(item.level === 2 ? styles.tocItemSub : {}) }}
