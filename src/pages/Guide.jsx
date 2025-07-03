@@ -149,11 +149,11 @@ const smartCheckupListToc = [
 // Table of Contents for SmartCheckupEdit
 const smartCheckupEditToc = [
   { id: 'intro', text: '3. 검진수정' },
-  { id: 'screen', text: '화면 구성' },
-  { id: 'tools', text: '도구 기능' },
-  { id: 'treatment-type', text: '치료 유형 설정' },
-  { id: 'materials', text: '치료 자료 보기 및 항목별 설명' },
-  { id: 'after-diagnosis', text: '진단 이후 프로세스' },
+  // { id: 'screen', text: '화면 구성' },
+  // { id: 'tools', text: '도구 기능' },
+  // { id: 'treatment-type', text: '치료 유형 설정' },
+  // { id: 'materials', text: '치료 자료 보기 및 항목별 설명' },
+  // { id: 'after-diagnosis', text: '진단 이후 프로세스' },
 ];
 
 function scrollToAnchor(id) {
