@@ -131,7 +131,18 @@ export const PatientDetailCards = ({ patient }) => {
             </div>
             <div style={{ display: 'flex', marginBottom: '8px' }}>
               <div style={{ minWidth: '80px', fontWeight: 'bold' }}>임신여부:</div>
-              <div>{patient.pregnancy ? '예' : '아니오'}</div>
+              {/* <div>{patient.pregnancy ? '예' : '아니오'}</div> */}
+              {/* 임신여부: 실제 답변 문자열(pregnancy_status) 표시 및 주의 필요시 경고 아이콘 노출 (수정) */}
+              <div>
+                {patient.pregnancy_status
+                  ? <>
+                      {patient.pregnancy_status}
+                      {(patient.pregnancy_status === '임신 가능성 있음' || patient.pregnancy_status === '임신 중') && (
+                        <span style={{ color: '#eab308', marginLeft: 6 }}>⚠️</span>
+                      )}
+                    </>
+                  : (patient.pregnancy ? '예' : '아니오')}
+              </div>
             </div>
             <div style={{ display: 'flex', marginBottom: '8px' }}>
               <div style={{ minWidth: '80px', fontWeight: 'bold' }}>주의사항:</div>
