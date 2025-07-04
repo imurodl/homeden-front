@@ -60,6 +60,19 @@ const PatientFilterPanel = ({
     setSelected(e.selected);
   };
 
+  // DropDownList를 위한 커스텀 onChange 핸들러
+  const handleDropdownChange = (fieldName) => (e) => {
+    console.log(`DropDown 변경: ${fieldName} = ${e.target.value}`);
+    
+    // 올바른 이벤트 구조로 onFilterChange 호출
+    onFilterChange({
+      target: {
+        name: fieldName,
+        value: e.target.value
+      }
+    });
+  };
+
   const patientTypeOptions = ['전체', '신환', '구환', 'Implant 환자', '교정 환자', '미백 환자'];
   const visitPathOptions = ['전체', '인터넷(사랑니)', '인터넷(검색어적어주세요)', '환자소개', '지인소개', '간판보고', '기타'];
   const doctorOptions = ['전체', '박대웅', '공성배', '김지현', '이승훈'];
@@ -102,7 +115,7 @@ const PatientFilterPanel = ({
                   name="patientType"
                   data={patientTypeOptions}
                   value={filters.patientType}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('patientType')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -112,7 +125,7 @@ const PatientFilterPanel = ({
                   name="visitPath"
                   data={visitPathOptions}
                   value={filters.visitPath}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('visitPath')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -122,7 +135,7 @@ const PatientFilterPanel = ({
                   name="recentVisitDate"
                   data={recentVisitOptions}
                   value={filters.recentVisitDate}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('recentVisitDate')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -132,7 +145,7 @@ const PatientFilterPanel = ({
                   name="patientAge"
                   data={patientAgeOptions}
                   value={filters.patientAge}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('patientAge')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -161,7 +174,7 @@ const PatientFilterPanel = ({
                   name="doctor"
                   data={doctorOptions}
                   value={filters.doctor}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('doctor')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -171,7 +184,7 @@ const PatientFilterPanel = ({
                   name="visitCount"
                   data={visitCountOptions}
                   value={filters.visitCount}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('visitCount')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -181,7 +194,7 @@ const PatientFilterPanel = ({
                   name="patientType2"
                   data={patientType2Options}
                   value={filters.patientType2}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('patientType2')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -191,7 +204,7 @@ const PatientFilterPanel = ({
                   name="lastTreatment"
                   data={lastTreatmentOptions}
                   value={filters.lastTreatment}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('lastTreatment')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -201,7 +214,7 @@ const PatientFilterPanel = ({
                   name="dentalhygienist"
                   data={dentalhygienistOptions}
                   value={filters.dentalhygienist}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('dentalhygienist')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>
@@ -211,7 +224,7 @@ const PatientFilterPanel = ({
                   name="vipPatient"
                   data={['전체', 'VIP만']}
                   value={filters.vipPatient}
-                  onChange={onFilterChange}
+                  onChange={handleDropdownChange('vipPatient')}
                   style={commonDropdownStyle}
                 />
               </FilterItem>

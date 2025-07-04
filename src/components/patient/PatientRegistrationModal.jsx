@@ -16,6 +16,8 @@ import { Window } from '@progress/kendo-react-dialogs';
 import { Input } from '@progress/kendo-react-inputs';
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { Button } from '@progress/kendo-react-buttons';
+import { useSelectHospitalStore } from 'libs';
+import { apiPost } from 'libs/apis/api';
 
 // 유효성 검사 함수들
 const isValidResidentId = (value) => {
@@ -40,59 +42,231 @@ const getCurrentKoreanTime = () => {
 export const PatientRegistrationModal = ({
   isOpen,
   onClose,
-  onSave
+  onSave,
+  showExcelUpload = true,  // 기본값 true
+  showIndividualForm = true // 기본값 true
 }) => {
+  const { selectHospital } = useSelectHospitalStore();
+
   // 윈도우 크기 상태
   const [windowSize, setWindowSize] = useState({
     width: 1000,
     height: 850
   });
 
-  // 환자 정보 상태
+  // 환자 정보 상태 - API 스키마에 맞게 수정
   const [inputData, setInputData] = useState({
     name: '',
-    resident_id: '', // 챠트번호로 사용
-    phone: '',
+    chartNumber: '',
+    mobileNumber: '',
     gender: '',
-    referral_source: '',
-    chart_number: '',
-    // 새로운 필드
-    visit_purpose: '',
-    birth_date: '',
-    first_visit_date: '',
-    recent_visit_date: '',
-    doctor_in_charge: '',
-    is_vip: '', // VIP 텍스트로 변경
-    medical_conditions: '' // 전신질환 텍스트로 변경
+    referralSource: '',
+    patientType1: '',
+    patientType2: '',
+    birthday: '',
+    firstVisitDate: '',
+    lastVisitDate: '',
+    age: '',
+    address: '',
+    guardianName: '',
+    guardianPhone: '',
+    insuranceType: false,
+    autoRecall: false,
+    nextAppointment: '',
+    patientTags: '',
+    memo: '',
+    privacyConsent: true,
+    smsConsent: true,
+    zipcode: '',
+    contentSearch: '',
+    customerTendency: ''
   });
   
   // 유효성 검사 오류 상태
   const [validationErrors, setValidationErrors] = useState({});
   
   // 엑셀 업로드 상태
+  const [selectedExcelFile, setSelectedExcelFile] = useState(null);
   const [excelUploadStatus, setExcelUploadStatus] = useState(null);
   const [excelUploadErrors, setExcelUploadErrors] = useState([]);
+  
+  // 개별 환자 등록 로딩 상태
+  const [isRegisteringPatient, setIsRegisteringPatient] = useState(false);
+  
+  // 엑셀 일괄 등록 로딩 상태
+  const [isBulkUploading, setIsBulkUploading] = useState(false);
+  
+  // 개별 환자 등록 처리
+  const handleRegisterIndividualPatient = async () => {
+    try {
+      setIsRegisteringPatient(true);
+      
+      // 유효성 검사
+      const errors = {};
+      
+      if (!inputData.name) {
+        errors.name = '이름은 필수 입력 항목입니다';
+      }
+      
+      if (!inputData.mobileNumber) {
+        errors.mobileNumber = '전화번호는 필수 입력 항목입니다';
+      } else if (!isValidKoreanPhoneNumber(inputData.mobileNumber)) {
+        errors.mobileNumber = '유효하지 않은 전화번호입니다. 예) 010-1234-5678';
+      }
+      
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        return;
+      }
+      
+      // API 요청 데이터 준비
+      const requestData = {
+        name: inputData.name,
+        chartNumber: inputData.chartNumber || null,
+        phoneNumber: inputData.mobileNumber ? inputData.mobileNumber.replace(/-/g, '') : '',
+        gender: inputData.gender === '남' ? 1 : inputData.gender === '여' ? 2 : null,
+        referralSource: inputData.referralSource || null,
+        visitPurpose: inputData.patientType1 || null,
+        systemicDisease: inputData.memo || null,
+        birthday: inputData.birthday || null,
+      };
+
+      console.log('=== 전화번호 디버깅 ===');
+      console.log('원본 전화번호 (inputData.mobileNumber):', inputData.mobileNumber);
+      console.log('하이픈 제거 후 전화번호:', inputData.mobileNumber ? inputData.mobileNumber.replace(/-/g, '') : '');
+      console.log('최종 requestData.mobileNumber:', requestData.mobileNumber);
+      console.log('=== 개별 환자 등록 요청 데이터 ===');
+      console.log(JSON.stringify(requestData, null, 2));
+      
+      // API 호출
+      const result = await apiPost({
+        url: `/v1/member/questionnaire/hospital/${selectHospital.id}/patient`,
+        body: requestData
+      });
+      
+      console.log('개별 환자 등록 응답:', result);
+      
+      if (result?.success) {
+        alert('환자 등록이 완료되었습니다.');
+        onSave(result.data);
+        handleCloseModal();
+      } else {
+        alert('환자 등록에 실패했습니다: ' + (result?.message || '알 수 없는 오류'));
+      }
+      
+    } catch (error) {
+      console.error('개별 환자 등록 중 오류 발생:', error);
+      alert('환자 등록 실패: ' + (error.message || '네트워크 오류'));
+    } finally {
+      setIsRegisteringPatient(false);
+    }
+  };
+  
+  // 엑셀 파일 선택 처리
+  const handleExcelFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    setSelectedExcelFile(file);
+    setExcelUploadStatus(null);
+    setExcelUploadErrors([]);
+    
+    if (file) {
+      console.log('엑셀 파일 선택됨:', file.name);
+    }
+  };
+
+  // 엑셀 일괄 등록 처리
+  const handleBulkUploadPatients = async () => {
+    if (!selectedExcelFile) {
+      alert('업로드할 엑셀 파일을 선택하세요.');
+      return;
+    }
+
+    try {
+      setIsBulkUploading(true);
+      
+      const formData = new FormData();
+      formData.append('file', selectedExcelFile);
+
+      console.log('엑셀 일괄 등록 시작:', selectedExcelFile.name);
+      console.log('엑셀 파일 정보:', {
+        name: selectedExcelFile.name,
+        type: selectedExcelFile.type,
+        size: selectedExcelFile.size,
+        lastModified: new Date(selectedExcelFile.lastModified).toISOString()
+      });
+      
+      // 엑셀 업로드는 multipart/form-data이므로 별도로 axios 직접 사용
+      const response = await fetch(`${process.env.REACT_APP_BACK_END_API_URL}/common/v1/member/patient-crm/hospital/${selectHospital.id}/bulk-upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('HOMEDEN_ACCESS_TOKEN')}`
+        },
+        body: formData
+      });
+      
+      const result = await response.json();
+      console.log('엑셀 일괄 등록 응답:', result);
+      
+      if (result?.code === "0000") {
+        setExcelUploadStatus({ success: true, message: '엑셀 데이터가 성공적으로 등록되었습니다.' });
+        onSave(result.data);
+        // 파일 선택 초기화
+        setSelectedExcelFile(null);
+        if (document.querySelector('.excel-file-input')) {
+          document.querySelector('.excel-file-input').value = '';
+        }
+      } else {
+        setExcelUploadStatus({ success: false, message: '엑셀 등록에 실패했습니다: ' + (result?.message || '알 수 없는 오류') });
+      }
+      
+    } catch (error) {
+      console.error('엑셀 일괄 등록 중 오류 발생:', error);
+      setExcelUploadStatus({ success: false, message: '엑셀 등록에 실패했습니다: ' + (error.message || '네트워크 오류') });
+    } finally {
+      setIsBulkUploading(false);
+    }
+  };
+  
+  // 엑셀 템플릿 다운로드
+  const downloadExcelTemplate = () => {
+    alert('엑셀 템플릿 다운로드 기능이 구현되어야 합니다. (향후 추가 예정)');
+  };
   
   // 모달 초기화 함수
   const resetModal = () => {
     setInputData({
       name: '',
-      resident_id: '',
-      phone: '',
+      chartNumber: '',
+      mobileNumber: '',
       gender: '',
-      referral_source: '',
-      chart_number: '',
-      visit_purpose: '',
-      birth_date: '',
-      first_visit_date: '',
-      recent_visit_date: '',
-      doctor_in_charge: '',
-      is_vip: '',
-      medical_conditions: ''
+      referralSource: '',
+      patientType1: '',
+      patientType2: '',
+      birthday: '',
+      firstVisitDate: '',
+      lastVisitDate: '',
+      age: '',
+      address: '',
+      guardianName: '',
+      guardianPhone: '',
+      insuranceType: false,
+      autoRecall: false,
+      nextAppointment: '',
+      patientTags: '',
+      memo: '',
+      privacyConsent: true,
+      smsConsent: true,
+      zipcode: '',
+      contentSearch: '',
+      customerTendency: ''
     });
     setValidationErrors({});
+    setSelectedExcelFile(null);
     setExcelUploadStatus(null);
     setExcelUploadErrors([]);
+    if (document.querySelector('.excel-file-input')) {
+      document.querySelector('.excel-file-input').value = '';
+    }
   };
   
   // 모달 닫기 처리
@@ -114,55 +288,8 @@ export const PatientRegistrationModal = ({
       return;
     }
     
-    // 주민등록번호 처리 및 성별 추론
-    if (name === 'resident_id') {
-      let formattedValue = value.replace(/[^0-9-]/g, '');
-      if (formattedValue.length > 6 && !formattedValue.includes('-')) {
-        formattedValue = `${formattedValue.slice(0, 6)}-${formattedValue.slice(6, 13)}`;
-      }
-      
-      // 성별 추론 (주민번호 뒷자리 첫번째 숫자로)
-      let gender = '';
-      const genderDigit = formattedValue.length >= 8 ? formattedValue.charAt(7) : '';
-      if (['1', '3', '5', '7', '9'].includes(genderDigit)) {
-        gender = '남';
-      } else if (['2', '4', '6', '8', '0'].includes(genderDigit)) {
-        gender = '여';
-      }
-      
-      setInputData(prev => ({
-        ...prev,
-        resident_id: formattedValue,
-        gender: gender || prev.gender
-      }));
-      
-      // 유효성 검사
-      if (formattedValue.length === 14) {
-        if (!isValidResidentId(formattedValue)) {
-          setValidationErrors(prev => ({
-            ...prev,
-            resident_id: '유효하지 않은 주민등록번호입니다'
-          }));
-        } else {
-          setValidationErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.resident_id;
-            return newErrors;
-          });
-        }
-      } else {
-        setValidationErrors(prev => {
-          const newErrors = { ...prev };
-          delete newErrors.resident_id;
-          return newErrors;
-        });
-      }
-      
-      return;
-    }
-    
     // 전화번호 자동 하이픈 처리
-    else if (name === 'phone') {
+    if (name === 'mobileNumber' || name === 'guardianPhone') {
       let digits = value.replace(/[^0-9]/g, '');
       let formattedValue = '';
       
@@ -176,183 +303,57 @@ export const PatientRegistrationModal = ({
       
       setInputData(prev => ({
         ...prev,
-        phone: formattedValue
+        [name]: formattedValue
       }));
       
       // 유효성 검사
       if (formattedValue && !isValidKoreanPhoneNumber(formattedValue)) {
         setValidationErrors(prev => ({
           ...prev,
-          phone: '유효하지 않은 전화번호입니다. 예) 010-1234-5678'
+          [name]: '유효하지 않은 전화번호입니다. 예) 010-1234-5678'
         }));
       } else {
         setValidationErrors(prev => {
           const newErrors = { ...prev };
-          delete newErrors.phone;
+          delete newErrors[name];
           return newErrors;
         });
       }
       
       return;
     }
-    
-    // 일반 필드 처리 (드롭다운 포함)
-    else {
+
+    // 나이 필드 - 숫자만 입력 허용
+    if (name === 'age') {
+      const numericValue = value.replace(/[^0-9]/g, '');
       setInputData(prev => ({
         ...prev,
-        [name]: value
+        age: numericValue ? parseInt(numericValue) : ''
       }));
+      return;
     }
-  };
-
-  // 날짜 변경 처리 함수
-  const handleDateChange = (name, value) => {
+    
+    // 일반 필드 처리 (드롭다운 포함)
     setInputData(prev => ({
       ...prev,
       [name]: value
     }));
   };
 
-  // 기존 환자 조회 함수 (임시 모의 구현)
+  // 기존 환자 조회 함수
   const fetchPatientByChartNumber = async () => {
     try {
-      if (!inputData.chart_number) {
-        alert('챠트번호를 입력하세요');
+      if (!inputData.chartNumber) {
+        alert('차트번호를 입력하세요');
         return;
       }
 
       // TODO: 실제 백엔드 연동 시 구현
-      // 임시로 더미 데이터 반환
-      const dummyPatient = {
-        name: '홍길동',
-        gender: '남',
-        referral_source: '인터넷 검색',
-        mobile_number: '010-1234-5678',
-      };
-      
-      // 조회된 데이터로 입력 폼 업데이트
-      setInputData(prev => ({
-        ...prev,
-        name: dummyPatient.name || '',
-        gender: dummyPatient.gender || '',
-        referral_source: dummyPatient.referral_source || '',
-        phone: dummyPatient.mobile_number || '',
-        // 주민번호 필드에 챠트번호 설정
-        resident_id: inputData.chart_number
-      }));
-      
-      alert(`${dummyPatient.name} 환자의 데이터를 불러왔습니다 (임시 데이터)`);
+      alert('기존 환자 조회 기능은 향후 구현 예정입니다.');
     } catch (error) {
-      console.error('구환 데이터 조회 중 오류 발생:', error);
-      alert('구환 데이터 조회 실패');
+      console.error('기존 환자 조회 중 오류 발생:', error);
+      alert('기존 환자 조회 실패');
     }
-  };
-  
-  // 환자 데이터 추가 처리 (임시 모의 구현)
-  const handleAddPatient = async () => {
-    try {
-      // 유효성 검사
-      const errors = {};
-      
-      if (inputData.resident_id && inputData.resident_id.length === 14) {
-        if (!isValidResidentId(inputData.resident_id)) {
-          errors.resident_id = '유효하지 않은 주민등록번호입니다';
-        }
-      }
-      
-      if (inputData.phone && !isValidKoreanPhoneNumber(inputData.phone)) {
-        errors.phone = '유효하지 않은 전화번호입니다. 예) 010-1234-5678';
-      }
-      
-      if (Object.keys(errors).length > 0) {
-        setValidationErrors(errors);
-        return;
-      }
-      
-      // 실제 구현 시 주민번호 중복 체크 필요
-      console.log('구환 데이터 추가 시도 중...');
-      
-      // 구환 데이터 - 필수 필드만 포함
-      const koreanTime = getCurrentKoreanTime();
-      console.log('한국 시간으로 설정된 시간:', koreanTime);
-      
-      const patientData = {
-        id: Date.now(), // 임시 ID
-        name: inputData.name || `구환 ${Math.floor(Math.random() * 1000)}`,
-        created_at: koreanTime,
-        at_clinic: true,
-        consent: true,
-        resident_id: inputData.resident_id || `T${Math.floor(Math.random() * 10000000).toString().padStart(7, '0')}`,
-        gender: inputData.gender || '남',
-        phone: inputData.phone || '',
-        address: '',
-        has_private_insurance: false,
-        private_insurance_period: '',
-        insurance_company: '',
-        emergency_contact_name: '',
-        emergency_contact_relation: '',
-        emergency_contact_phone: '',
-        visit_reason: '',
-        treatment_area: '',
-        referral_source: inputData.referral_source || '',
-        referrer_name: '',
-        referrer_phone: '',
-        referrer_birth_year: '',
-        last_visit: '',
-        medications: '',
-        other_medication: '',
-        medical_conditions: '',
-        other_condition: '',
-        allergies: '',
-        other_allergy: '',
-        pregnancy_status: '',
-        pregnancy_week: '',
-        smoking_status: '',
-        smoking_amount: '',
-        dental_fears: '',
-        additional_info: '',
-        submitted_at: koreanTime
-      };
-
-      console.log('추가할 데이터:', patientData);
-      
-      // TODO: 백엔드 API 연동 코드로 변경 필요
-      // 임시로 성공했다고 가정
-      setTimeout(() => {
-        console.log('데이터 추가 성공 (임시):', patientData);
-        alert('구환 데이터가 추가되었습니다! (임시 기능)');
-        onSave(patientData);
-        handleCloseModal();
-      }, 500);
-    } catch (error) {
-      console.error('구환 데이터 추가 중 오류 발생:', error);
-      alert('구환 데이터 추가 실패');
-    }
-  };
-  
-  // 엑셀 파일 업로드 처리 (임시 구현)
-  const handleExcelUpload = async (e) => {
-    const file = e.target.files?.[0];
-    setExcelUploadStatus(null);
-    setExcelUploadErrors([]);
-    
-    if (!file) return;
-    
-    try {
-      setExcelUploadStatus({ success: false, message: '엑셀 파일 파싱 중...' });
-      
-      // 임시 구현 - 실제로는 파일을 처리하지 않음
-      setTimeout(() => {
-        setExcelUploadStatus({ success: true, message: '엑셀 데이터가 성공적으로 저장되었습니다. (임시 기능)' });
-      }, 1500);
-    } catch (err) {
-      setExcelUploadStatus({ success: false, message: '엑셀 업로드 실패: ' + (err.message || '알 수 없는 오류') });
-    }
-  };
-  
-  // 엑셀 템플릿 다운로드 (임시 구현)
-  const downloadExcelTemplate = () => {
-    alert('엑셀 템플릿 다운로드 기능이 구현되어야 합니다. (향후 추가 예정)');
   };
   
   // 모달이 닫혀있을 때는 아무것도 렌더링하지 않음
@@ -399,226 +400,218 @@ export const PatientRegistrationModal = ({
               </CardHeader>
 
               <CardBody className='p-3 card-body-scrollable'> 
-                <div className="mb-4 d-flex justify-content-end">
-                  <div className="chart-search-container">
-                    <Input
-                      type="text"
-                      name="chart_number"
-                      value={inputData.chart_number}
-                      onChange={handleInputChange}
-                      placeholder="챠트번호 입력"
-                      style={{ width: '200px' }}
-                    />
-                    <Button
-                      themeColor="success"
-                      fillMode="solid"
-                      onClick={fetchPatientByChartNumber}
-                      className="ml-2"
-                    >
-                      구환 데이터 조회
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="form-grid">
-                  {/* 첫째 행: 이름, 챠트번호, 성별, 생년월일 */}
-                  <div className="form-group">
-                    <label className="form-label">이름 <span className="required-mark">*</span></label>
-                    <Input
-                      type="text"
-                      name="name"
-                      value={inputData.name}
-                      onChange={handleInputChange}
-                      placeholder="이름을 입력하세요"
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">챠트번호</label>
-                    <Input
-                      type="text"
-                      name="resident_id"
-                      value={inputData.resident_id}
-                      onChange={handleInputChange}
-                      placeholder="챠트번호를 입력하세요"
-                      maxLength={14}
-                      validityStyles={validationErrors.resident_id ? false : true}
-                      valid={!validationErrors.resident_id}
-                    />
-                    {validationErrors.resident_id && (
-                      <div className="error-message">{validationErrors.resident_id}</div>
-                    )}
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">성별</label>
-                    <DropDownList
-                      name="gender"
-                      value={inputData.gender}
-                      onChange={(e) => handleInputChange({
-                        target: {
-                          name: 'gender',
-                          value: e.target.value
-                        }
-                      })}
-                      data={['남', '여']}
-                      defaultItem="성별 선택"
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">생년월일</label>
-                    <Input
-                      type="date"
-                      name="birth_date"
-                      value={inputData.birth_date}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  {/* 둘째 행: 전화번호, 내원경로, 내원목적, 전신질환 */}
-                  <div className="form-group">
-                    <label className="form-label">전화번호 <span className="required-mark">*</span></label>
-                    <Input
-                      type="text"
-                      name="phone"
-                      value={inputData.phone}
-                      onChange={handleInputChange}
-                      placeholder="전화번호를 입력하세요 (예: 010-1234-5678)"
-                      maxLength={13}
-                      validityStyles={validationErrors.phone ? false : true}
-                      valid={!validationErrors.phone}
-                    />
-                    {validationErrors.phone && (
-                      <div className="error-message">{validationErrors.phone}</div>
-                    )}
-                    <div className="form-hint">하이픈(-)은 자동으로 입력됩니다</div>
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">내원경로</label>
-                    <DropDownList
-                      name="referral_source"
-                      value={inputData.referral_source}
-                      onChange={(e) => handleInputChange({
-                        target: {
-                          name: 'referral_source',
-                          value: e.target.value
-                        }
-                      })}
-                      data={['인터넷 검색', 'SNS', '지인 소개', '가까운 위치', '간판/현수막', '광고', '기타']}
-                      defaultItem="내원경로 선택"
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">내원목적</label>
-                    <DropDownList
-                      name="visit_purpose"
-                      value={inputData.visit_purpose}
-                      onChange={(e) => handleInputChange({
-                        target: {
-                          name: 'visit_purpose',
-                          value: e.target.value
-                        }
-                      })}
-                      data={['일반검진', '치통', '충치치료', '임플란트 상담', '교정상담', '미백', '기타']}
-                      defaultItem="내원목적 선택"
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">전신질환</label>
-                    <Input
-                      type="text"
-                      name="medical_conditions"
-                      value={inputData.medical_conditions}
-                      onChange={handleInputChange}
-                      placeholder="전신질환 입력"
-                    />
-                  </div>
-                  
-                  {/* 셋째 행: 최초내원일, 최근내원일, 담당의, VIP */}
-                  <div className="form-group">
-                    <label className="form-label">최초내원일</label>
-                    <Input
-                      type="date"
-                      name="first_visit_date"
-                      value={inputData.first_visit_date}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">최근내원일</label>
-                    <Input
-                      type="date"
-                      name="recent_visit_date"
-                      value={inputData.recent_visit_date}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">담당의</label>
-                    <DropDownList
-                      name="doctor_in_charge"
-                      value={inputData.doctor_in_charge}
-                      onChange={(e) => handleInputChange({
-                        target: {
-                          name: 'doctor_in_charge',
-                          value: e.target.value
-                        }
-                      })}
-                      data={['김의사', '이의사', '박의사', '정의사', '최의사']}
-                      defaultItem="담당의 선택"
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label className="form-label">VIP</label>
-                    <Input
-                      type="text"
-                      name="is_vip"
-                      value={inputData.is_vip}
-                      onChange={handleInputChange}
-                      placeholder="VIP 정보 입력"
-                    />
-                  </div>
-                </div>
-                
-                <div className="section-divider">
-                  <span>데이터 업로드</span>
-                </div>
-                
-                <div className="excel-section">
-                  <h5 className="excel-title">구환 CRM을 위한 데이터 엑셀 업로드</h5>
-                  <div className="excel-warning">파일을 선택하면 즉시 업로드 및 저장이 진행됩니다. 신중히 선택해 주세요.</div>
-                  
-                  <div className="excel-upload-container">
-                    <input
-                      type="file"
-                      accept=".xlsx, .xls"
-                      onChange={handleExcelUpload}
-                      className="excel-file-input"
-                    />
-                    <div className="excel-template-link">
-                      엑셀 템플릿은 <button type="button" className="template-download-btn" onClick={downloadExcelTemplate}>여기서 다운로드</button>할 수 있습니다.
+                {/* 입력 폼 전체 영역 */}
+                {showIndividualForm && (
+                  <>
+                    <div className="mb-4 d-flex justify-content-end">
+                      <div className="chart-search-container">
+                        <Input
+                          type="text"
+                          name="chartNumber"
+                          value={inputData.chartNumber}
+                          onChange={handleInputChange}
+                          placeholder="차트번호 입력"
+                          style={{ width: '200px' }}
+                        />
+                        <Button
+                          themeColor="success"
+                          fillMode="solid"
+                          onClick={fetchPatientByChartNumber}
+                          className="ml-2"
+                        >
+                          기존 환자 조회
+                        </Button>
+                      </div>
                     </div>
-                  </div>
 
-                  {excelUploadStatus && (
-                    <div className={`excel-status ${excelUploadStatus.success ? 'success' : 'error'}`}>
-                      {excelUploadStatus.message}
+                    <div className="form-grid">
+                      {/* 첫째 행: 이름, 차트번호, 성별, 생년월일 */}
+                      <div className="form-group">
+                        <label className="form-label">이름 <span className="required-mark">*</span></label>
+                        <Input
+                          type="text"
+                          name="name"
+                          value={inputData.name}
+                          onChange={handleInputChange}
+                          placeholder="이름을 입력하세요"
+                          validityStyles={validationErrors.name ? false : true}
+                          valid={!validationErrors.name}
+                        />
+                        {validationErrors.name && (
+                          <div className="error-message">{validationErrors.name}</div>
+                        )}
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">차트번호</label>
+                        <Input
+                          type="text"
+                          name="chartNumber"
+                          value={inputData.chartNumber}
+                          onChange={handleInputChange}
+                          placeholder="차트번호를 입력하세요"
+                        />
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">성별</label>
+                        <DropDownList
+                          name="gender"
+                          value={inputData.gender}
+                          onChange={(e) => handleInputChange({
+                            target: {
+                              name: 'gender',
+                              value: e.target.value
+                            }
+                          })}
+                          data={['남', '여']}
+                          defaultItem="성별 선택"
+                        />
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">생년월일</label>
+                        <Input
+                          type="date"
+                          name="birthday"
+                          value={inputData.birthday}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                      
+                      {/* 둘째 행: 전화번호, 내원경로, 내원목적, 전신질환 */}
+                      <div className="form-group">
+                        <label className="form-label">전화번호 <span className="required-mark">*</span></label>
+                        <Input
+                          type="text"
+                          name="mobileNumber"
+                          value={inputData.mobileNumber}
+                          onChange={handleInputChange}
+                          placeholder="전화번호를 입력하세요 (예: 010-1234-5678)"
+                          maxLength={13}
+                          validityStyles={validationErrors.mobileNumber ? false : true}
+                          valid={!validationErrors.mobileNumber}
+                        />
+                        {validationErrors.mobileNumber && (
+                          <div className="error-message">{validationErrors.mobileNumber}</div>
+                        )}
+                        <div className="form-hint">하이픈(-)은 자동으로 입력됩니다</div>
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">내원경로</label>
+                        <DropDownList
+                          name="referralSource"
+                          value={inputData.referralSource}
+                          onChange={(e) => handleInputChange({
+                            target: {
+                              name: 'referralSource',
+                              value: e.target.value
+                            }
+                          })}
+                          data={['인터넷 검색', 'SNS', '지인 소개', '가까운 위치', '간판/현수막', '광고', '기타']}
+                          defaultItem="내원경로 선택"
+                        />
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">내원목적</label>
+                        <DropDownList
+                          name="patientType1"
+                          value={inputData.patientType1}
+                          onChange={(e) => handleInputChange({
+                            target: {
+                              name: 'patientType1',
+                              value: e.target.value
+                            }
+                          })}
+                          data={['일반검진', '치통', '충치치료', '임플란트 상담', '교정상담', '미백', '기타']}
+                          defaultItem="내원목적 선택"
+                        />
+                      </div>
+                      
+                      <div className="form-group">
+                        <label className="form-label">전신질환</label>
+                        <Input
+                          type="text"
+                          name="memo"
+                          value={inputData.memo}
+                          onChange={handleInputChange}
+                          placeholder="전신질환 입력"
+                        />
+                      </div>
+                      
                     </div>
-                  )}
-                  
-                  {excelUploadErrors.length > 0 && (
-                    <ul className="excel-errors">
-                      {excelUploadErrors.map((err, i) => <li key={i}>{err}</li>)} 
-                    </ul>
-                  )}
-                </div>
+
+                    {/* 개별 등록 버튼 */}
+                    <div className="individual-register-section">
+                      <Button 
+                        onClick={handleRegisterIndividualPatient}
+                        themeColor="primary"
+                        fillMode="solid"
+                        disabled={Object.keys(validationErrors).length > 0 || isRegisteringPatient}
+                        style={{ width: '200px', height: '40px' }}
+                      >
+                        {isRegisteringPatient ? '등록 중...' : '개별 환자 등록'}
+                      </Button>
+                    </div>
+                  </>
+                )}
+                
+                {showExcelUpload && (
+                  <>
+                    <div className="section-divider">
+                      <span>엑셀 일괄 등록</span>
+                    </div>
+                    
+                    <div className="excel-section">
+                      <h5 className="excel-title">구환 CRM을 위한 데이터 엑셀 업로드</h5>
+                      <div className="excel-warning">파일을 선택한 후 '엑셀 일괄 등록' 버튼을 클릭하세요.</div>
+                      
+                      <div className="excel-upload-container">
+                        <input
+                          type="file"
+                          accept=".xlsx, .xls"
+                          onChange={handleExcelFileSelect}
+                          className="excel-file-input"
+                        />
+                        {selectedExcelFile && (
+                          <div className="selected-file-info">
+                            선택된 파일: {selectedExcelFile.name}
+                          </div>
+                        )}
+                        <div className="excel-template-link">
+                          엑셀 템플릿은 <button type="button" className="template-download-btn" onClick={downloadExcelTemplate}>여기서 다운로드</button>할 수 있습니다.
+                        </div>
+                      </div>
+
+                      {/* 엑셀 일괄 등록 버튼 */}
+                      <div className="excel-register-section">
+                        <Button 
+                          onClick={handleBulkUploadPatients}
+                          themeColor="success"
+                          fillMode="solid"
+                          disabled={!selectedExcelFile || isBulkUploading}
+                          style={{ width: '200px', height: '40px' }}
+                        >
+                          {isBulkUploading ? '업로드 중...' : '엑셀 일괄 등록'}
+                        </Button>
+                      </div>
+
+                      {excelUploadStatus && (
+                        <div className={`excel-status ${excelUploadStatus.success ? 'success' : 'error'}`}>
+                          {excelUploadStatus.message}
+                        </div>
+                      )}
+                      
+                      {excelUploadErrors.length > 0 && (
+                        <ul className="excel-errors">
+                          {excelUploadErrors.map((err, i) => <li key={i}>{err}</li>)} 
+                        </ul>
+                      )}
+                    </div>
+                  </>
+                )}
               </CardBody>
             </Card>
 
@@ -629,15 +622,7 @@ export const PatientRegistrationModal = ({
                 fillMode="solid"
                 className="mr-2"
               >
-                취소
-              </Button>
-              <Button 
-                onClick={handleAddPatient}
-                themeColor="primary"
-                fillMode="solid"
-                disabled={Object.keys(validationErrors).length > 0}
-              >
-                등록하기
+                닫기
               </Button>
             </div>
           </div>
@@ -785,6 +770,16 @@ export const PatientRegistrationModal = ({
             font-size: 13px;
             cursor: pointer;
           }
+
+          .individual-register-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+          }
           
           .section-divider {
             display: flex;
@@ -841,10 +836,18 @@ export const PatientRegistrationModal = ({
             width: 100%;
             margin-bottom: 8px;
           }
+
+          .selected-file-info {
+            color: #28a745;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: 500;
+          }
           
           .excel-template-link {
             font-size: 12px;
             color: #6c757d;
+            margin-bottom: 12px;
           }
           
           .template-download-btn {
@@ -854,6 +857,16 @@ export const PatientRegistrationModal = ({
             border: none;
             padding: 0;
             cursor: pointer;
+          }
+
+          .excel-register-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
           }
           
           .excel-status {
@@ -922,7 +935,9 @@ export const PatientRegistrationModal = ({
 PatientRegistrationModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  onSave: PropTypes.func.isRequired
+  onSave: PropTypes.func.isRequired,
+  showExcelUpload: PropTypes.bool,
+  showIndividualForm: PropTypes.bool
 };
 
-export default PatientRegistrationModal; 
+export default PatientRegistrationModal;
