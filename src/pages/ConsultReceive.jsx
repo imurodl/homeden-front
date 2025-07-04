@@ -59,6 +59,7 @@ import {
 // QR 코드 모달 및 암호화 유틸리티 import
 import QRCodeModal from 'components/common/QRCodeModal';
 import { generateQuestionnaireLink } from 'utils/encryption';
+import PatientRegistrationModal from '../components/patient/PatientRegistrationModal';
 import { InviteLinkManage } from 'components/management/InviteLinkManage';
 
 export const ConsultReceive = () => {
@@ -104,8 +105,8 @@ export const ConsultReceive = () => {
     treatmentStatusFilter: ''
   });
   
-
   const [expandedPatientId, setExpandedPatientId] = useState(null);
+  const [isPatientRegistrationModalOpen, setIsPatientRegistrationModalOpen] = useState(false);
 
   // 데이터 로드 (실제 API 호출)
   useEffect(() => {
@@ -151,7 +152,7 @@ export const ConsultReceive = () => {
               medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
               pregnancy_status: patient.answers.find(a => a.id === 'q21')?.answer || '',
               pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
-              smoking: patient.answers.find(a => a.id === 'q23')?.answer !== '비흡연',
+              smoking: patient.answers.find(a => a.id === 'q23')?.answer === '흡연' || patient.answers.find(a => a.id === 'q23')?.answer === '예',
               insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || ''
             }));
             
@@ -325,7 +326,6 @@ export const ConsultReceive = () => {
     });
   };
 
-
   // 문진요청 발송 핸들러
   const handleSendQuestionnaire = () => {
     setIsQuestionnaireDialogOpen(false);
@@ -342,6 +342,71 @@ export const ConsultReceive = () => {
     setPatients(updatedPatients);
   };
 
+  // 구환등록 모달 저장 핸들러
+  const handlePatientRegistrationSave = async (newPatient) => {
+    console.log('개별환자 등록 성공:', newPatient);
+    
+    // API 등록 성공 후 환자 목록 다시 불러오기
+    if (selectHospitalId && selectHospitalIsLinked) {
+      setIsLoading(true);
+      
+      try {
+        const response = await getQuestionnaireAnswers(selectHospitalId);
+        if (response.code === '0000' && response.data) {
+          // API 응답 데이터를 그리드에 맞게 변환
+          const transformedData = response.data.map(patient => ({
+            id: patient.id,
+            name: patient.name,
+            phone_number: patient.phoneNumber,
+            gender: patient.gender === 1 ? '남성' : '여성',
+            birth_date: new Date(patient.birthday),
+            age: new Date().getFullYear() - new Date(patient.birthday).getFullYear(),
+            age_group: Math.floor((new Date().getFullYear() - new Date(patient.birthday).getFullYear()) / 10) * 10 + "대",
+            referral_source: patient.answers.find(a => a.id === 'q13')?.answer || '기타',
+            has_visit: true,
+            visit_area: patient.answers.find(a => a.id === 'q12')?.answer?.[0] || '',
+            has_insurance: patient.answers.find(a => a.id === 'q6')?.answer === '가입했어요',
+            insurance_period: patient.answers.find(a => a.id === 'q7')?.answer || '',
+            caution: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '',
+            status: patient.consultStatus ? '3' : '2', // 상담연결: 3, 작성완료: 2
+            created_at: new Date(patient.created),
+            note: patient.answers.find(a => a.id === 'q27')?.answer || '',
+            registrant: '시스템',
+            consultant: patient.consultantName,
+            consultation_result: patient.consultResult === 1 ? '전체동의' : 
+                               patient.consultResult === 2 ? '부분동의' : 
+                               patient.consultResult === 3 ? '미동의' : '',
+            has_consultation: !!patient.consultantId,
+            consultation_id: patient.consultantId,
+            // 추가 세부 정보
+            address: patient.answers.find(a => a.id === 'q5')?.answer || '',
+            email: patient.answers.find(a => a.id === 'q28')?.answer || '',
+            emergency_contact: patient.answers.find(a => a.id === 'q29')?.answer || '',
+            visit_purpose: patient.answers.find(a => a.id === 'q11')?.answer || '',
+            allergies: patient.answers.find(a => a.id === 'q20')?.answer?.[0] || '없음',
+            medical_history: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '없음',
+            medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
+            pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
+            smoking: patient.answers.find(a => a.id === 'q23')?.answer === '흡연' || patient.answers.find(a => a.id === 'q23')?.answer === '예',
+            insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || ''
+          }));
+          
+          setPatients(transformedData);
+          
+          // 그리드 데이터 처리
+          const processedData = process(transformedData, dataState);
+          setGridData({
+            data: processedData.data,
+            total: transformedData.length
+          });
+        }
+      } catch (err) {
+        console.error('환자 목록 재조회 실패:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
 
   // 문진표 링크 생성 핸들러
   const handleGenerateQuestionnaireLink = (patient) => {
@@ -725,6 +790,13 @@ export const ConsultReceive = () => {
                       >
                         문진표 링크 생성
                       </Button>
+                      <Button 
+                       icon="user-add" 
+                       themeColor="primary" 
+                       onClick={() => setIsPatientRegistrationModalOpen(true)}
+                     >
+                       개별 환자 등록
+                     </Button>
                       <Button 
                         icon="user"
                         themeColor="primary"
@@ -1159,7 +1231,6 @@ export const ConsultReceive = () => {
         </CardBody>
       </Card>
 
-
       {/* 문진요청 다이얼로그 */}
       {isQuestionnaireDialogOpen && (
         <Dialog title="문진요청 발송" onClose={() => setIsQuestionnaireDialogOpen(false)} width={400}>
@@ -1179,6 +1250,13 @@ export const ConsultReceive = () => {
         </Dialog>
       )}
 
+     {/* 개별 환자 등록 모달 */}
+     <PatientRegistrationModal 
+       isOpen={isPatientRegistrationModalOpen} 
+       onClose={() => setIsPatientRegistrationModalOpen(false)}
+       onSave={handlePatientRegistrationSave}
+       showExcelUpload={false}
+     />
 
       {/* QR 코드 모달 */}
       <QRCodeModal 

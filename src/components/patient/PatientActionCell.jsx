@@ -1,12 +1,17 @@
-import React from 'react';
-import { Button } from '@progress/kendo-react-buttons';
+import React, { useState } from 'react';
+import { Button, ButtonGroup } from '@progress/kendo-react-buttons';
+import PatientDetailModal from './PatientDetailModal';
 
 const PatientActionCell = (props) => {
+  const [showDetailModal, setShowDetailModal] = useState(false);
   const { dataItem } = props;
   
-  const handleDetail = () => {
-    console.log('상세 정보 보기:', dataItem);
-    // 실제로는 상세 페이지로 이동하는 로직 구현
+  const handleDetailClick = () => {
+    setShowDetailModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowDetailModal(false);
   };
   
   const handleMessage = () => {
@@ -34,64 +39,40 @@ const PatientActionCell = (props) => {
   
   return (
     <td>
-      <div className="d-flex flex-wrap gap-1">
-        <Button 
-          look="flat" 
-          onClick={handleDetail} 
-          themeColor="info"
-          style={{
-            ...buttonStyle,
-            backgroundColor: '#e3f2fd',
-            color: '#2196f3',
-            borderColor: '#bbdefb'
-          }}
+      <ButtonGroup>
+        <Button
+          themeColor="primary"
+          fillMode="outline"
+          size="small"
+          onClick={handleDetailClick}
         >
-          <i className="k-icon k-i-info" style={{ marginRight: '3px', fontSize: '12px' }}></i>
+          <i className="k-icon k-i-eye" style={{ marginRight: '4px' }}></i>
           상세
         </Button>
-        <Button 
-          look="flat" 
-          onClick={handleMessage} 
-          themeColor="warning"
-          style={{
-            ...buttonStyle,
-            backgroundColor: '#fff8e1',
-            color: '#ffc107',
-            borderColor: '#ffecb3'
-          }}
-        >
-          <i className="k-icon k-i-comment" style={{ marginRight: '3px', fontSize: '12px' }}></i>
-          메시지
-        </Button>
-        <Button 
-          look="flat" 
-          onClick={handleMedicalInfo} 
-          themeColor="success"
-          style={{
-            ...buttonStyle,
-            backgroundColor: '#e8f5e9',
-            color: '#4caf50',
-            borderColor: '#c8e6c9'
-          }}
-        >
-          <i className="k-icon k-i-file-txt" style={{ marginRight: '3px', fontSize: '12px' }}></i>
-          문진정보
-        </Button>
-        <Button 
-          look="flat" 
-          onClick={handleConsultation} 
+        <Button
           themeColor="primary"
-          style={{
-            ...buttonStyle,
-            backgroundColor: '#e1f5fe',
-            color: '#03a9f4',
-            borderColor: '#b3e5fc'
-          }}
+          fillMode="outline"
+          size="small"
         >
-          <i className="k-icon k-i-list-numbered" style={{ marginRight: '3px', fontSize: '12px' }}></i>
-          상담관리
+          <i className="k-icon k-i-edit" style={{ marginRight: '4px' }}></i>
+          수정
         </Button>
-      </div>
+        <Button
+          themeColor="primary"
+          fillMode="outline"
+          size="small"
+        >
+          <i className="k-icon k-i-calendar" style={{ marginRight: '4px' }}></i>
+          예약
+        </Button>
+      </ButtonGroup>
+
+      {showDetailModal && (
+        <PatientDetailModal
+          patient={dataItem}
+          onClose={handleCloseModal}
+        />
+      )}
     </td>
   );
 };
