@@ -34,6 +34,192 @@ import {
   useLoginInfoStore
 } from 'libs';
 
+// Mock data for orthodontic diary
+const mockOrthoDiaryData = [
+  {
+    ortho_diary_id: 1,
+    patient_name: "김철수",
+    patient_birthday: "1995-03-15",
+    child_name: "김민준",
+    child_birthday: "2015-06-20",
+    start_date: "2024-01-15",
+    finish_date: "2025-07-15",
+    status: "진행",
+    total_price: 5000000,
+    expected_price_per_month: 300000,
+    remaining_price: 3500000,
+    treatment_material_names: ["세라믹 브라켓", "투명 교정 장치"]
+  },
+  {
+    ortho_diary_id: 2,
+    patient_name: "이영희",
+    patient_birthday: "1988-07-22",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2024-03-10",
+    finish_date: null,
+    status: "신청",
+    total_price: 4500000,
+    expected_price_per_month: 250000,
+    remaining_price: 4500000,
+    treatment_material_names: ["메탈 브라켓"]
+  },
+  {
+    ortho_diary_id: 3,
+    patient_name: "박지민",
+    patient_birthday: "1992-11-08",
+    child_name: "박서연",
+    child_birthday: "2016-02-14",
+    start_date: "2023-11-20",
+    finish_date: "2025-05-20",
+    status: "완료",
+    total_price: 6000000,
+    expected_price_per_month: 350000,
+    remaining_price: 0,
+    treatment_material_names: ["인비절라인", "리테이너"]
+  },
+  {
+    ortho_diary_id: 4,
+    patient_name: "정수진",
+    patient_birthday: "1990-05-30",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2024-02-01",
+    finish_date: null,
+    status: "진행",
+    total_price: 5500000,
+    expected_price_per_month: 320000,
+    remaining_price: 4000000,
+    treatment_material_names: ["세라믹 브라켓", "미니 스크류"]
+  },
+  {
+    ortho_diary_id: 5,
+    patient_name: "최민호",
+    patient_birthday: "1985-09-12",
+    child_name: "최지우",
+    child_birthday: "2014-12-25",
+    start_date: "2024-04-05",
+    finish_date: null,
+    status: "신청",
+    total_price: 4800000,
+    expected_price_per_month: 280000,
+    remaining_price: 4800000,
+    treatment_material_names: ["투명 교정 장치"]
+  },
+  {
+    ortho_diary_id: 6,
+    patient_name: "김하늘",
+    patient_birthday: "1993-01-18",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2023-09-15",
+    finish_date: null,
+    status: "진행",
+    total_price: 5200000,
+    expected_price_per_month: 300000,
+    remaining_price: 2000000,
+    treatment_material_names: ["데이몬 브라켓", "파워체인"]
+  },
+  {
+    ortho_diary_id: 7,
+    patient_name: "임서윤",
+    patient_birthday: "1987-04-05",
+    child_name: "임도윤",
+    child_birthday: "2015-08-10",
+    start_date: "2024-01-20",
+    finish_date: null,
+    status: "환불",
+    total_price: 5800000,
+    expected_price_per_month: 340000,
+    remaining_price: 5800000,
+    treatment_material_names: ["세라믹 브라켓", "투명 교정 장치"]
+  },
+  {
+    ortho_diary_id: 8,
+    patient_name: "송미래",
+    patient_birthday: "1991-12-03",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2024-05-01",
+    finish_date: null,
+    status: "신청",
+    total_price: 4600000,
+    expected_price_per_month: 270000,
+    remaining_price: 4600000,
+    treatment_material_names: ["메탈 브라켓"]
+  },
+  {
+    ortho_diary_id: 9,
+    patient_name: "강준혁",
+    patient_birthday: "1989-06-28",
+    child_name: "강시우",
+    child_birthday: "2016-11-15",
+    start_date: "2023-12-10",
+    finish_date: "2025-06-10",
+    status: "완료",
+    total_price: 5500000,
+    expected_price_per_month: 320000,
+    remaining_price: 0,
+    treatment_material_names: ["인비절라인"]
+  },
+  {
+    ortho_diary_id: 10,
+    patient_name: "윤채원",
+    patient_birthday: "1994-08-17",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2024-03-25",
+    finish_date: null,
+    status: "진행",
+    total_price: 5000000,
+    expected_price_per_month: 290000,
+    remaining_price: 3700000,
+    treatment_material_names: ["세라믹 브라켓", "리테이너"]
+  },
+  {
+    ortho_diary_id: 11,
+    patient_name: "홍서준",
+    patient_birthday: "1986-10-09",
+    child_name: "홍예준",
+    child_birthday: "2015-03-05",
+    start_date: "2024-02-15",
+    finish_date: null,
+    status: "환불",
+    total_price: 5300000,
+    expected_price_per_month: 310000,
+    remaining_price: 5300000,
+    treatment_material_names: ["데이몬 브라켓"]
+  },
+  {
+    ortho_diary_id: 12,
+    patient_name: "장민서",
+    patient_birthday: "1992-02-24",
+    child_name: null,
+    child_birthday: null,
+    start_date: "2024-04-20",
+    finish_date: null,
+    status: "신청",
+    total_price: 4700000,
+    expected_price_per_month: 275000,
+    remaining_price: 4700000,
+    treatment_material_names: ["투명 교정 장치", "미니 스크류"]
+  },
+  {
+    ortho_diary_id: 13,
+    patient_name: "오지은",
+    patient_birthday: "1990-11-30",
+    child_name: "오하은",
+    child_birthday: "2016-07-12",
+    start_date: "2023-10-05",
+    finish_date: "2025-04-05",
+    status: "완료",
+    total_price: 5600000,
+    expected_price_per_month: 330000,
+    remaining_price: 0,
+    treatment_material_names: ["인비절라인", "파워체인", "리테이너"]
+  }
+];
+
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "created", dir: "desc"}]; //등록일 최신순으로 정렬
 const INITIAL_DATA_STATE = {
@@ -42,17 +228,12 @@ const INITIAL_DATA_STATE = {
 	skip: 0,
 };
 
-// 교정일기 상태 정의 (스마트 검진 상태를 교정일기용으로 변경)
+// 교정일기 상태 정의
 const STATUS_DEF = {
-  0:'교정일기 신청',
-	1:'작성중',
-  2:'전송완료',
-  12:'상담중',
-  22:'상담완료',
-  122:'치료중',
-  222:'치료종결',
-  322:'치료중단',
-  422:'환불',
+  '신청': '신청',
+  '진행': '진행',
+  '완료': '완료',
+  '환불': '환불'
 }
 
 // 상담동의 상태 정의
@@ -73,68 +254,33 @@ const StatusCustomCellGrid = props => {
   const {dataItem} = props;
   const getBadgeStyle = (status) => {
     switch(status) {
-      case 0: //교정일기 신청
+      case '신청':
         return { 
           backgroundColor: '#e8f5e9', 
           color: '#388e3c',
           boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
           border: '1px solid #c8e6c9'
         };
-      case 1: //작성중
-        return { 
-          backgroundColor: '#ffeae5', 
-          color: '#c72600',
-          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
-          border: '1px solid #ffccbc'
-        };
-      case 2: //전송완료
-        return { 
-          backgroundColor: '#f5f5f5', 
-          color: '#5a5a5a',
-          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
-          border: '1px solid #e0e0e0'
-        };
-      case 12: //상담중
-        return { 
-          backgroundColor: '#f8e8f9', 
-          color: '#600071',
-          boxShadow: '0 2px 4px rgba(96, 0, 113, 0.15)',
-          border: '1px solid #e1bee7'
-        };
-      case 22: //상담완료
-        return { 
-          backgroundColor: '#f5f5f5', 
-          color: '#5a5a5a',
-          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
-          border: '1px solid #e0e0e0'
-        };
-      case 122: //치료중
+      case '진행':
         return { 
           backgroundColor: '#e3f2fd', 
-          color: '#353535',
-          boxShadow: '0 2px 4px rgba(53, 53, 53, 0.1)',
+          color: '#1976d2',
+          boxShadow: '0 2px 4px rgba(25, 118, 210, 0.15)',
           border: '1px solid #bbdefb'
-        };  
-      case 222: //치료완료
-        return { 
-          backgroundColor: '#e0f7fa', 
-          color: '#222730',
-          boxShadow: '0 2px 4px rgba(34, 39, 48, 0.1)',
-          border: '1px solid #b2ebf2'
         };
-      case 322: //치료중단
+      case '완료':
         return { 
-          backgroundColor: '#ffeae5', 
-          color: '#c72600',
-          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
-          border: '1px solid #ffccbc'
+          backgroundColor: '#f5f5f5', 
+          color: '#5a5a5a',
+          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
+          border: '1px solid #e0e0e0'
         };
-      case 422: //환불
+      case '환불':
         return { 
-          backgroundColor: '#b70000', 
-          color: 'white',
-          boxShadow: '0 2px 4px rgba(183, 0, 0, 0.25)',
-          border: '1px solid #8d0000'
+          backgroundColor: '#fee2e2', 
+          color: '#dc2626',
+          boxShadow: '0 2px 4px rgba(220, 38, 38, 0.15)',
+          border: '1px solid #fecaca'
         };
       default:
         return { 
@@ -147,7 +293,7 @@ const StatusCustomCellGrid = props => {
   };
   return (
     <td {...props.tdProps} colSpan={1} style={{textAlign: 'center'}}>
-     <BadgeSpan colorStyle={getBadgeStyle(dataItem?.total_status)} text={STATUS_DEF[dataItem?.total_status]} />
+     <BadgeSpan colorStyle={getBadgeStyle(dataItem?.status)} text={dataItem?.status || '-'} />
     </td>
   );
 };
@@ -157,26 +303,33 @@ const StatusCustomCell = props => {
   const {dataItem} = props;
   const getBadgeStyle = (status) => {
     switch(status) {
-      case 0: //교정일기 신청
+      case '신청':
         return { 
           backgroundColor: '#e8f5e9', 
           color: '#388e3c',
           boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
           border: '1px solid #c8e6c9'
         };
-      case 1: //작성중
+      case '진행':
         return { 
-          backgroundColor: '#ffeae5', 
-          color: '#c72600',
-          boxShadow: '0 2px 4px rgba(199, 38, 0, 0.15)',
-          border: '1px solid #ffccbc'
+          backgroundColor: '#e3f2fd', 
+          color: '#1976d2',
+          boxShadow: '0 2px 4px rgba(25, 118, 210, 0.15)',
+          border: '1px solid #bbdefb'
         };
-      case 2: //전송완료
+      case '완료':
         return { 
           backgroundColor: '#f5f5f5', 
           color: '#5a5a5a',
           boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
           border: '1px solid #e0e0e0'
+        };
+      case '환불':
+        return { 
+          backgroundColor: '#fee2e2', 
+          color: '#dc2626',
+          boxShadow: '0 2px 4px rgba(220, 38, 38, 0.15)',
+          border: '1px solid #fecaca'
         };
       default:
         return { 
@@ -188,8 +341,24 @@ const StatusCustomCell = props => {
     }
   };
   return (
-    <BadgeSpan colorStyle={getBadgeStyle(dataItem?.total_status)} text={STATUS_DEF[dataItem?.total_status]} />
+    <BadgeSpan colorStyle={getBadgeStyle(dataItem?.status)} text={dataItem?.status || '-'} />
   );
+};
+
+// 상태별 테두리 색상 가져오기 함수
+const getStatusBorderColor = (status) => {
+  switch(status) {
+    case '신청':
+      return '#388e3c'; // 신청 상태의 텍스트 색상과 동일
+    case '진행':
+      return '#1976d2'; // 진행 상태의 텍스트 색상과 동일
+    case '완료':
+      return '#5a5a5a'; // 완료 상태의 텍스트 색상과 동일
+    case '환불':
+      return '#dc2626'; // 환불 상태의 텍스트 색상과 동일
+    default:
+      return '#e5e7eb';
+  }
 };
 
 /* 상담동의 상태 표시 Cell - Grid 전용 */
@@ -268,29 +437,10 @@ const DurationCell = props => {
 const CommandCell = props => {
   const { dataItem } = props;
   const navigate = useNavigate();
-  const [msg, setMsg] = React.useState({visible:false});
-  const {loginInfo} = useLoginInfoStore();
 
-  /* 교정일기 상태 수정 (스마트 검진 API 사용 - 추후 변경) */
-  const { mutate: updateOrthodonticStatus} = usePut([`updateOrthodonticStatus`], [], 0, 
-    (data) => {
-      if(data?.success && data?.code === "0000") {
-        navigate(`/main/orthodontic-diary-upload/${dataItem?.id}`);
-      } else {
-        setMsg({visible: true,title:"상태 변경",msg:data?.message});
-      }  
-    }, 
-    (error) => setMsg({visible: true, title:`상태 변경`,msg:`상태 변경에 실패했습니다`})
-  );
-  
   /* 교정일기 작성 페이지 이동 */
   const goOrthodonticDiaryWrite = () => {
-    if(!dataItem?.checkup_status || dataItem?.checkup_status === 0) {
-      // 임시로 스마트 검진 API 사용 - 추후 교정일기 API로 변경
-      updateOrthodonticStatus({url:`/v1/dentist/checkup3-report/report/checkup-status/${dataItem?.id}`,body:{ checkup_status: 1}});
-    } else {
-      navigate(`/main/orthodontic-diary-upload/${dataItem?.id}`);
-    }
+    navigate(`/main/orthodontic-diary-upload/${dataItem?.id}`);
   }
 
   /* 교정일기 보기 페이지 이동 */
@@ -300,91 +450,67 @@ const CommandCell = props => {
 
   return (
   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-    <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-    {(dataItem?.checkup_status === 0 && dataItem?.consultant_status === 0) && (
+    {dataItem?.status === '신청' && (
       <Button 
         onClick={goOrthodonticDiaryWrite} 
         themeColor="success"
-        size="small"
+        size="medium"
         style={{ 
           display: 'flex',
           alignItems: 'center',
-          gap: '4px'
+          gap: '4px',
+          fontSize: '14px',
+          padding: '8px 16px'
         }}
       >
         <span>📷</span> 일기 작성
       </Button>
     )}
-    {(dataItem?.checkup_status === 1) && (
-      <>
-        <Button 
-          onClick={goOrthodonticDiaryView} 
-          themeColor="info"
-          size="small"
-          style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}
-        >
-          <EyeIcon size={14} style={{ marginRight: '4px' }} /> 일기 보기
-        </Button>
-        <Button 
-          onClick={goOrthodonticDiaryWrite} 
-          themeColor="primary"
-          size="small"
-          style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}
-        >
-          <EditIcon size={14} style={{ marginRight: '4px' }} /> 작성 계속
-        </Button>
-      </>
-    )}
-    {(dataItem?.checkup_status === 2) && (
-      <>
-        <Button 
-          onClick={goOrthodonticDiaryView} 
-          themeColor="info"
-          size="small"
-          style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}
-        >
-          <EyeIcon size={14} style={{ marginRight: '4px' }} /> 일기 보기
-        </Button>
-        <Button 
-          onClick={goOrthodonticDiaryWrite} 
-          themeColor="primary"
-          size="small"
-          style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}
-        >
-          <EditIcon size={14} style={{ marginRight: '4px' }} /> 일기 작성
-        </Button>
-      </>
+    {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '환불') && (
+      <Button 
+        onClick={goOrthodonticDiaryView} 
+        themeColor="info"
+        size="medium"
+        style={{ 
+          display: 'flex',
+          alignItems: 'center',
+          gap: '4px',
+          fontSize: '14px',
+          padding: '8px 16px'
+        }}
+      >
+        <EyeIcon size={16} style={{ marginRight: '4px' }} /> 일기 보기
+      </Button>
     )}
   </div>
   );
 };
 
 // 필터 컴포넌트
-const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters }) => {
-  // 기간 옵션 정의
-  const periodOptions = [
-    { text: '전체 기간', value: 'all' },
-    { text: '오늘', value: 'today' },
-    { text: '이번주', value: 'thisWeek' },
-    { text: '이번달', value: 'thisMonth' },
-    { text: '지난달', value: 'lastMonth' }
-  ];
+const FilterPanel = ({ filters, setFilters }) => {
+  // 동적으로 재료 옵션 생성 - 모든 고유한 재료를 추출
+  const extractUniqueMaterials = () => {
+    const materialsSet = new Set();
+    mockOrthoDiaryData.forEach(item => {
+      if (item.treatment_material_names && Array.isArray(item.treatment_material_names)) {
+        item.treatment_material_names.forEach(material => {
+          materialsSet.add(material);
+        });
+      }
+    });
+    const sortedMaterials = Array.from(materialsSet).sort();
+    return [
+      { text: '재료 선택', value: '', disabled: true },
+      ...sortedMaterials.map(material => ({ text: material, value: material }))
+    ];
+  };
+  
+  const materialOptions = extractUniqueMaterials();
+  
+  // 필터 변경 처리 (즉시 적용)
+  const handleFilterChange = (field, value) => {
+    setFilters({ ...filters, [field]: value });
+  };
   
   return (
     <Card style={{ 
@@ -407,7 +533,7 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters }) =>
             }}>🔍</span>
             <Input 
               value={filters.patientName} 
-              onChange={(e) => setFilters({ ...filters, patientName: e.target.value })}
+              onChange={(e) => handleFilterChange('patientName', e.target.value)}
               placeholder="환자명 검색" 
               style={{ 
                 paddingLeft: '32px',
@@ -421,32 +547,27 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters }) =>
             />
           </div>
           
-          {/* 필터 드롭다운들 */}
-          <DropDownList 
-            data={periodOptions} 
-            textField="text"
-            dataItemKey="value"
-            value={periodOptions.find(p => p.value === filters.period) || periodOptions[0]}
-            onChange={(e) => setFilters({ ...filters, period: e.target.value.value })}
-            style={{ 
-              height: '36px',
-              width: '150px',
-              fontSize: '13px',
-              flexShrink: 0
-            }}
-          />
-          
+          {/* 상태 필터 */}
           <DropDownList 
             data={[
-              { text: '전체상태', value: '' },
-              { text: '교정일기 신청', value: '0' },
-              { text: '작성중', value: '1' },
-              { text: '전송완료', value: '2' }
+              { text: '상태 선택', value: '', disabled: true },
+              { text: '신청', value: '신청' },
+              { text: '진행', value: '진행' },
+              { text: '완료', value: '완료' },
+              { text: '환불', value: '환불' }
             ]} 
             textField="text"
             dataItemKey="value"
-            value={filters.status ? { text: STATUS_DEF[filters.status], value: filters.status } : { text: '전체상태', value: '' }}
-            onChange={(e) => setFilters({ ...filters, status: e.target.value.value })}
+            itemRender={(li, itemProps) => {
+              const itemChildren = <span>{itemProps.dataItem.text}</span>;
+              return React.cloneElement(li, li.props, itemChildren);
+            }}
+            value={filters.status ? { text: filters.status, value: filters.status } : { text: '상태 선택', value: '' }}
+            onChange={(e) => {
+              if (e.target.value && e.target.value.value !== '') {
+                handleFilterChange('status', e.target.value.value);
+              }
+            }}
             style={{ 
               height: '36px',
               width: '150px',
@@ -455,35 +576,52 @@ const FilterPanel = ({ filters, setFilters, onApplyFilters, onClearFilters }) =>
             }}
           />
           
-          {/* 필터 액션 버튼 */}
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 }}>
-            <Button 
-              onClick={onClearFilters} 
-              fillMode="outline"
-              style={{ 
-                height: '36px',
-                padding: '0 12px',
-                borderColor: '#e5e7eb',
-                color: '#6b7280',
-                fontSize: '13px'
-              }}
-            >
-              초기화
-            </Button>
-            <Button 
-              onClick={onApplyFilters} 
-              themeColor="primary"
-              style={{ 
-                height: '36px',
-                padding: '0 16px',
-                backgroundColor: '#3b82f6',
-                border: 'none',
-                fontSize: '13px'
-              }}
-            >
-              적용
-            </Button>
-          </div>
+          {/* 재료 필터 */}
+          <DropDownList 
+            data={materialOptions} 
+            textField="text"
+            dataItemKey="value"
+            itemRender={(li, itemProps) => {
+              const itemChildren = <span>{itemProps.dataItem.text}</span>;
+              return React.cloneElement(li, li.props, itemChildren);
+            }}
+            value={filters.material ? materialOptions.find(m => m.value === filters.material) : materialOptions[0]}
+            onChange={(e) => {
+              if (e.target.value && e.target.value.value !== '') {
+                handleFilterChange('material', e.target.value.value);
+              }
+            }}
+            style={{ 
+              height: '36px',
+              width: '180px',
+              fontSize: '13px',
+              flexShrink: 0
+            }}
+          />
+          
+          {/* 초기화 버튼 */}
+          <Button
+            onClick={() => setFilters({ patientName: '', status: '', material: '' })}
+            themeColor="base"
+            fillMode="flat"
+            style={{ 
+              height: '36px',
+              padding: '0 16px',
+              fontSize: '13px',
+              fontWeight: '500',
+              color: '#6b7280',
+              backgroundColor: 'transparent',
+              border: '1px solid #e5e7eb',
+              borderRadius: '6px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            <span style={{ fontSize: '12px' }}>↻</span> 초기화
+          </Button>
         </div>
       </CardBody>
     </Card>
@@ -500,11 +638,8 @@ export const OrthodonticDiary = () => {
   const [filters, setFilters] = React.useState({
     patientName: '',
     status: '',
-    period: 'all'
+    material: ''
   });
-  
-  // 필터 적용 여부 상태
-  const [isFiltersApplied, setIsFiltersApplied] = React.useState(false);
   
   // 카드 확장 상태
   const [expandedPatientId, setExpandedPatientId] = React.useState(null);
@@ -513,130 +648,58 @@ export const OrthodonticDiary = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
 
-  /* 스마트 검진 데이터 조회 (추후 교정일기 API로 변경) */
-  const { data, isLoading } = useGet(`/v1/dentist/checkup3-report/report-list-summary1/${selectHospital?.id}`,[`getOrthodonticDiary`,selectHospital?.id],0,true,false);
-  
-  // 필터 적용 함수
-  const handleApplyFilters = () => {
-    setIsFiltersApplied(true);
-    setCurrentPage(1);
-  };
+  // Mock data 사용 (API 준비 전)
+  const [isLoading, setIsLoading] = React.useState(false);
 
-  // 필터 초기화 함수
-  const handleClearFilters = () => {
-    setFilters({
-      patientName: '',
-      status: '',
-      period: 'all'
+  const gridDatas = React.useMemo(() => {
+    // Mock 데이터 사용
+    let filteredData = mockOrthoDiaryData.map((data) => {
+      return {
+        ...data,
+        id: data.ortho_diary_id,
+        start_date_formatted: getFormatDate(data.start_date, "yyyy/MM/dd"),
+        finish_date_formatted: getFormatDate(data.finish_date, "yyyy/MM/dd"),
+        total_price_formatted: convertKoreanPrice(data.total_price),
+        expected_price_formatted: convertKoreanPrice(data.expected_price_per_month),
+        remaining_price_formatted: convertKoreanPrice(data.remaining_price),
+        created: new Date().toISOString() // 임시로 현재 날짜 사용
+      };
     });
-    setIsFiltersApplied(false);
-    setCurrentPage(1);
-  };
-
-  // 날짜 필터 기간 계산 함수
-  const getDateRangeByPeriod = (period) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
     
-    const endDate = new Date();
-    endDate.setHours(23, 59, 59, 999);
-    
-    let startDate = new Date();
-    
-    switch(period) {
-      case 'today':
-        startDate.setHours(0, 0, 0, 0);
-        break;
-      case 'thisWeek':
-        startDate.setDate(today.getDate() - today.getDay());
-        startDate.setHours(0, 0, 0, 0);
-        break;
-      case 'thisMonth':
-        startDate.setDate(1);
-        startDate.setHours(0, 0, 0, 0);
-        break;
-      case 'lastMonth':
-        startDate.setMonth(today.getMonth() - 1);
-        startDate.setDate(1);
-        startDate.setHours(0, 0, 0, 0);
-        
-        endDate.setMonth(today.getMonth());
-        endDate.setDate(0);
-        endDate.setHours(23, 59, 59, 999);
-        break;
-      default:
-        return null;
-    }
-    
-    return { startDate, endDate };
-  };
-  
-  const gridDatas = React.useMemo( 
-  () => {
-    if(data?.success && data?.data) {      
-      let filteredData = data?.data.map((data) => {
-        // 교정 시작일 (임시로 created 사용 - 추후 실제 필드로 변경)
-        const orthodonticStartDate = data?.created || new Date().toISOString();
-        
-        return {
-          ...data,
-          orthodontic_start_date: orthodonticStartDate,
-          orthodontic_start_date_formatted: getFormatDate(orthodonticStartDate, "yyyy/MM/dd"),
-          diagnosis_price: convertKoreanPrice(data?.treatment_plan_total_price || 0),
-          treatment_plan_price: convertKoreanPrice(data?.treatment_plan_price),
-          treatment_plan_final_price: convertKoreanPrice(data?.treatment_plan_final_price),
-          total_status: data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100,
-          total_status_name: STATUS_DEF[data?.checkup_status + data?.consultant_status*10 + data?.treatment_status*100],
-          agree_contract_name: agreeContractStatusDef[data?.agree_contract]??'미동의',
-          agree_status_name: agreeStatusDef[data?.agree_status]??'미동의',
-          checkup_status: data?.checkup_status??0,
-          consultant_status: data?.consultant_status??0,
-          treatment_status: data?.treatment_status??0,  
-          created_date: getFormatDate(data?.created, "yyyy/MM/dd"),
-          created: data?.created,
-          updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
+    // 필터 적용
+    filteredData = filteredData.filter(item => {
+      // 환자명 필터 (환자명과 자녀이름 모두 검색)
+      if(filters.patientName) {
+        const searchTerm = filters.patientName.toLowerCase();
+        const patientMatch = item.patient_name && item.patient_name.toLowerCase().includes(searchTerm);
+        const childMatch = item.child_name && item.child_name.toLowerCase().includes(searchTerm);
+        if(!patientMatch && !childMatch) {
+          return false;
         }
-      });
-      
-      // 필터 적용
-      if(isFiltersApplied) {
-        filteredData = filteredData.filter(item => {
-          // 환자명 필터
-          if(filters.patientName && (item.patient_name == null || !String(item.patient_name).includes(filters.patientName))) {
-            return false;
-          }
-          
-          // 상태 필터
-          if(filters.status && (item.checkup_status == null || item.checkup_status.toString() !== filters.status)) {
-            return false;
-          }
-          
-          // 기간 필터
-          if(filters.period && filters.period !== 'all') {
-            const dateRange = getDateRangeByPeriod(filters.period);
-            if(dateRange) {
-              const itemDate = new Date(item.created);
-              if(itemDate < dateRange.startDate || itemDate > dateRange.endDate) {
-                return false;
-              }
-            }
-          }
-          
-          return true;
-        });
       }
       
-      // 시간순 정렬 (최신순)
-      filteredData.sort((a, b) => {
-        const dateA = new Date(a.created);
-        const dateB = new Date(b.created);
-        return dateB - dateA;
-      });
+      // 상태 필터
+      if(filters.status && item.status !== filters.status) {
+        return false;
+      }
       
-      return filteredData;
-    }   
-    return [];
-}, [data, filters, isFiltersApplied]);
+      // 재료 필터
+      if(filters.material && !item.treatment_material_names.includes(filters.material)) {
+        return false;
+      }
+      
+      return true;
+    });
+    
+    // 시작일 기준 정렬 (최신순)
+    filteredData.sort((a, b) => {
+      const dateA = new Date(a.start_date);
+      const dateB = new Date(b.start_date);
+      return dateB - dateA;
+    });
+    
+    return filteredData;
+  }, [filters]);
 
   // 페이지네이션을 위한 데이터 계산
   const paginatedData = React.useMemo(() => {
@@ -711,19 +774,9 @@ export const OrthodonticDiary = () => {
               <CardBody style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>오늘 신청</p>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>신청</p>
                     <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
-                      {(() => {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        const tomorrow = new Date(today);
-                        tomorrow.setDate(tomorrow.getDate() + 1);
-                        
-                        return gridDatas.filter(p => {
-                          const createdDate = new Date(p.created);
-                          return createdDate >= today && createdDate < tomorrow;
-                        }).length;
-                      })()}
+                      {gridDatas.filter(p => p.status === '신청').length}
                     </p>
                   </div>
                   <div style={{ 
@@ -750,9 +803,9 @@ export const OrthodonticDiary = () => {
               <CardBody style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>작성중</p>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>진행</p>
                     <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
-                      {gridDatas.filter(p => p.checkup_status === 1).length}
+                      {gridDatas.filter(p => p.status === '진행').length}
                     </p>
                   </div>
                   <div style={{ 
@@ -779,9 +832,9 @@ export const OrthodonticDiary = () => {
               <CardBody style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전송 완료</p>
+                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>완료</p>
                     <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
-                      {gridDatas.filter(p => p.checkup_status === 2).length}
+                      {gridDatas.filter(p => p.status === '완료').length}
                     </p>
                   </div>
                   <div style={{ 
@@ -803,8 +856,6 @@ export const OrthodonticDiary = () => {
           <FilterPanel 
             filters={filters} 
             setFilters={setFilters}
-            onApplyFilters={handleApplyFilters}
-            onClearFilters={handleClearFilters}
           />
           
           {/* 환자 카드 목록 */}
@@ -850,12 +901,7 @@ export const OrthodonticDiary = () => {
                         style={{ 
                           transition: 'all 0.2s ease',
                           cursor: 'pointer',
-                          borderLeft: `4px solid ${
-                            patient.total_status === 2 ? '#10b981' : // 전송완료
-                            patient.total_status === 1 ? '#f59e0b' : // 작성중
-                            patient.total_status === 0 ? '#3b82f6' : // 신청
-                            '#e5e7eb'
-                          }`,
+                          borderLeft: `4px solid ${getStatusBorderColor(patient.status)}`,
                           boxShadow: isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
                           transform: 'translateY(0)'
                         }}
@@ -876,14 +922,15 @@ export const OrthodonticDiary = () => {
                         <CardBody style={{ padding: '20px' }}>
                           <div style={{ 
                             display: 'flex',
-                            flexWrap: 'wrap',
+                            flexWrap: 'nowrap',
                             gap: '20px',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            width: '100%'
+                            width: '100%',
+                            overflow: 'hidden'
                           }}>
                             {/* 환자 기본 정보 */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '0 0 auto', minWidth: '250px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: '200px' }}>
                               <div style={{ 
                                 width: '48px', 
                                 height: '48px', 
@@ -902,64 +949,72 @@ export const OrthodonticDiary = () => {
                                   fontWeight: '600',
                                   color: '#111827',
                                   marginBottom: '4px',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '8px',
                                   margin: 0,
                                   lineHeight: '24px'
                                 }}>
-                                  <span>{patient.patient_name || '-'}</span>
-                                  <StatusCustomCell dataItem={patient} />
+                                  {patient.patient_name}
                                 </h3>
                                 <p style={{ fontSize: '14px', color: '#6b7280', margin: 0, lineHeight: '20px' }}>
-                                  <MobilePhoneIcon size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> {patient.patient_phone || '-'}
+                                  {patient.child_name ? `자녀: ${patient.child_name}` : ''}
                                 </p>
                               </div>
                             </div>
 
-                            {/* 교정 정보 */}
-                            <div style={{ display: 'flex', gap: '20px', flex: '0 0 auto', alignItems: 'center' }}>
-                              <div>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>교정 시작일</p>
-                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px' }}>
-                                  {patient.orthodontic_start_date_formatted || '-'}
-                                </p>
-                              </div>
-                              <div>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>진행기간</p>
-                                <p style={{ fontSize: '16px', color: '#1e40af', fontWeight: '700', margin: 0, lineHeight: '22px' }}>
-                                  {calculateDuration(patient.orthodontic_start_date)}
-                                </p>
-                              </div>
-                              <div>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>신청일</p>
-                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px' }}>
-                                  {patient.created_date || '-'}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* 담당의사 정보 */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '0 0 auto' }}>
-                              <div style={{ 
-                                width: '32px', 
-                                height: '32px', 
-                                backgroundColor: '#e0e7ff',
-                                borderRadius: '50%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0
-                              }}>
-                                <UserMdIcon size={20} color="#374151" />
-                              </div>
-                              <p style={{ fontSize: '14px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '32px' }}>
-                                {patient.dentist_name || '-'}
+                            {/* 생년월일 */}
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>생년월일</p>
+                              <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
+                                {patient.child_name ? 
+                                  getFormatDate(patient.child_birthday, "yyyy.MM.dd") : 
+                                  getFormatDate(patient.patient_birthday, "yyyy.MM.dd")
+                                }
                               </p>
                             </div>
 
+                            {/* 상태 */}
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '80px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상태</p>
+                              <StatusCustomCell dataItem={patient} />
+                            </div>
+
+                            {/* 금액 정보 */}
+                            <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                              <div style={{ width: '100px' }}>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>총 비용</p>
+                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {patient.total_price_formatted}
+                                </p>
+                              </div>
+                              <div style={{ width: '100px' }}>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>예상월비</p>
+                                <p style={{ fontSize: '16px', color: '#1e40af', fontWeight: '700', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {patient.expected_price_formatted}
+                                </p>
+                              </div>
+                              <div style={{ width: '100px' }}>
+                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>남은 금액</p>
+                                <p style={{ fontSize: '16px', color: patient.remaining_price > 0 ? '#dc2626' : '#059669', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {patient.remaining_price_formatted}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* 재료 정보 */}
+                            <div style={{ minWidth: '150px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>재료</p>
+                              <div style={{ fontSize: '14px', color: '#374151' }}>
+                                {(() => {
+                                  const materials = patient.treatment_material_names;
+                                  if (!materials || materials.length === 0) return '-';
+                                  if (materials.length === 1) return materials[0];
+                                  if (materials.length === 2) return `${materials[0]}, ${materials[1]}`;
+                                  return `${materials[0]} 외 ${materials.length - 1}개`;
+                                })()}
+                              </div>
+                            </div>
+
                             {/* 액션 버튼 */}
-                            <div style={{ flex: '0 0 auto' }}>
+                            <div style={{ flexShrink: 0 }}>
                               <CommandCell dataItem={patient} />
                             </div>
                           </div>
@@ -971,24 +1026,18 @@ export const OrthodonticDiary = () => {
                               paddingTop: '20px',
                               borderTop: '1px solid #e5e7eb'
                             }}>
-                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
                                 <div>
-                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>상담동의</p>
-                                  <AgreeStatusCustomCellGrid dataItem={patient} />
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>치료 시작일</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.start_date ? patient.start_date.replace(/-/g, '.') : '-'}
+                                  </p>
                                 </div>
                                 <div>
-                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>계약동의</p>
-                                  <BadgeSpan 
-                                    colorStyle={{
-                                      backgroundColor: patient.agree_contract === 1 ? '#e8f5e9' : '#ffeae5',
-                                      color: patient.agree_contract === 1 ? '#388e3c' : '#c72600',
-                                      border: patient.agree_contract === 1 ? '1px solid #c8e6c9' : '1px solid #ffccbc',
-                                      boxShadow: patient.agree_contract === 1 ? 
-                                        '0 2px 4px rgba(56, 142, 60, 0.15)' : 
-                                        '0 2px 4px rgba(199, 38, 0, 0.15)'
-                                    }}
-                                    text={patient.agree_contract_name || '미동의'}
-                                  />
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>치료 종료 예정일</p>
+                                  <p style={{ fontSize: '14px', color: '#374151' }}>
+                                    {patient.finish_date ? patient.finish_date.replace(/-/g, '.') : '-'}
+                                  </p>
                                 </div>
                               </div>
                             </div>
@@ -1151,3 +1200,5 @@ export const OrthodonticDiary = () => {
     </>
   );
 }
+
+export default OrthodonticDiary;
