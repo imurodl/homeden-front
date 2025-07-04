@@ -152,7 +152,7 @@ export const ConsultReceive = () => {
               medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
               pregnancy_status: patient.answers.find(a => a.id === 'q21')?.answer || '',
               pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
-              smoking: patient.answers.find(a => a.id === 'q23')?.answer !== '비흡연',
+              smoking: patient.answers.find(a => a.id === 'q23')?.answer === '흡연' || patient.answers.find(a => a.id === 'q23')?.answer === '예',
               insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || ''
             }));
             
@@ -387,7 +387,7 @@ export const ConsultReceive = () => {
             medical_history: patient.answers.find(a => a.id === 'q19')?.answer?.[0] || '없음',
             medications: patient.answers.find(a => a.id === 'q18')?.answer?.[0] || '없음',
             pregnancy: patient.answers.find(a => a.id === 'q21')?.answer === '예',
-            smoking: patient.answers.find(a => a.id === 'q23')?.answer !== '비흡연',
+            smoking: patient.answers.find(a => a.id === 'q23')?.answer === '흡연' || patient.answers.find(a => a.id === 'q23')?.answer === '예',
             insurance_company: patient.answers.find(a => a.id === 'q8')?.answer || ''
           }));
           
