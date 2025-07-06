@@ -19,7 +19,9 @@
 		editMode, imageSizeHeightBase, drawDataMode,
 		pageType,
 		imageWarnings,
-		placeholderImage
+		placeholderImage,
+		selectData: propsSelectData,
+		onDataChange
 	} = props;
 
 	//const [loading, setLoading] = React.useState(false);
@@ -123,6 +125,8 @@
 					selectImage={selectImage} 
 					drawSize={drawSize} backImage={backImage} editMode={editMode} origin={origin} backImageScale={backImageScale} 
 					pageType={pageType}
+					selectData={propsSelectData}
+					onDataChange={onDataChange}
 				/>
 			) : placeholderImg && (
 				<div style={{ position: 'relative', width: backImageScale.width, height: backImageScale.height }}>

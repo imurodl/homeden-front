@@ -100,3 +100,36 @@ export const useCheckupDataStore = create(set => ({
 	}
 })); 
 
+
+
+/**
+ * 교정일기 이미지 데이터를 임시로 저장하는 스토어
+ * sessionStorage 용량 문제를 해결하기 위해 메모리에 저장
+ */
+export const useOrthodonticDiaryImageStore = create((set, get) => ({
+  diaryImages: {},
+  
+  setDiaryImages: (diaryId, images) => {
+    console.log('Setting diary images:', diaryId, images);
+    set((state) => ({
+      diaryImages: {
+        ...state.diaryImages,
+        [diaryId]: images
+      }
+    }));
+  },
+  
+  getDiaryImages: (diaryId) => {
+    const images = get().diaryImages[diaryId] || {};
+    console.log('Getting diary images:', diaryId, images);
+    return images;
+  },
+  
+  clearDiaryImages: (diaryId) => set((state) => {
+    const newDiaryImages = { ...state.diaryImages };
+    delete newDiaryImages[diaryId];
+    return { diaryImages: newDiaryImages };
+  }),
+  
+  clearAllDiaryImages: () => set({ diaryImages: {} })
+}));

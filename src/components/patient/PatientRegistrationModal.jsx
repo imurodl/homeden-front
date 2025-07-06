@@ -18,6 +18,7 @@ import { DropDownList } from '@progress/kendo-react-dropdowns';
 import { Button } from '@progress/kendo-react-buttons';
 import { useSelectHospitalStore } from 'libs';
 import { apiPost } from 'libs/apis/api';
+import axios from 'axios';
 
 // 유효성 검사 함수들
 const isValidResidentId = (value) => {
@@ -195,16 +196,20 @@ export const PatientRegistrationModal = ({
         lastModified: new Date(selectedExcelFile.lastModified).toISOString()
       });
       
-      // 엑셀 업로드는 multipart/form-data이므로 별도로 axios 직접 사용
-      const response = await fetch(`${process.env.REACT_APP_BACK_END_API_URL}/common/v1/member/patient-crm/hospital/${selectHospital.id}/bulk-upload`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('HOMEDEN_ACCESS_TOKEN')}`
-        },
-        body: formData
-      });
+      // 엑셀 업로드를 위한 axios 설정
+      const token = localStorage.getItem('HOMEDEN_ACCESS_TOKEN');
+      const response = await axios.post(
+        `${process.env.REACT_APP_BACK_END_API_URL}/common/v1/member/patient-crm/hospital/${selectHospital.id}/bulk-upload`,
+        formData,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        }
+      );
       
-      const result = await response.json();
+      const result = response.data;
       console.log('엑셀 일괄 등록 응답:', result);
       
       if (result?.code === "0000") {

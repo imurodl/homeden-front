@@ -22,7 +22,8 @@ import {
   useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore,useSelectHospitalIdStore,
   FullLoading, 
   getFormatDate,
-  isEmptyObject
+  isEmptyObject,
+  useOrthodonticDiaryImageStore
 } from 'libs';
 
 import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
@@ -72,7 +73,21 @@ const PHOTO_TYPES = {
 };
 
 export const OrthodonticDiaryCheckup = () => {
-  const {id} = useParams();
+  const {id: paramId} = useParams();
+  // ID가 없으면 sessionStorage에서 확인
+  const id = React.useMemo(() => {
+    if (paramId) return paramId;
+    
+    // sessionStorage에서 최근 업로드한 교정일기 ID 확인
+    const storedMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    if (storedMeta) {
+      const meta = JSON.parse(storedMeta);
+      return meta.diaryId;
+    }
+    
+    return null;
+  }, [paramId]);
+  
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const {loginInfo} = useLoginInfoStore();
@@ -86,7 +101,6 @@ export const OrthodonticDiaryCheckup = () => {
   const [drawEditMode, setDrawEditMode] = React.useState(false);
   const [splitterPanes, setSplitterPanes] = React.useState(FRAME_PANE);
   const [msg, setMsg] = React.useState({visible:false});
-  const [imageList, setImageList] = React.useState([]);
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);
   const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null});
@@ -95,7 +109,12 @@ export const OrthodonticDiaryCheckup = () => {
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
-    setCurrentSelectReportType('checkup_result');
+    // 약간의 지연을 주어 다른 초기화가 완료된 후 실행
+    const timer = setTimeout(() => {
+        setCurrentSelectReportType('checkup_result');
+    }, 100);
+    
+    return () => clearTimeout(timer);
   }, [setCurrentSelectReportType]);
 
 	const onSplitterChange = (event) => {
@@ -150,82 +169,136 @@ export const OrthodonticDiaryCheckup = () => {
     setTreatmentItemList(totalItemList);
   }, [totalItemList, setTreatmentItemList]);
 
-  /* 교정일기 데이터 조회 */
-  const { data, isLoading } = useGet(`/v1/dentist/orthodontic-diary/${id}`,[`getOrthodonticDiaryCheckup`,id],0,true,false);
+  /* Zustand store에서 사진 데이터 불러오기 */
+  const [isLoading, setIsLoading] = React.useState(true);
+  const { getDiaryImages } = useOrthodonticDiaryImageStore();
+  const diaryImages = React.useMemo(() => {
+    return getDiaryImages(id);
+  }, [id, getDiaryImages]);
+  
+  /* sessionStorage에서 기존 검진 데이터 불러오기 */
+  const [existingCheckupData, setExistingCheckupData] = React.useState(null);
+  
+  React.useEffect(() => {
+    // sessionStorage에서 기존 검진 데이터 확인
+    const storedCheckup = sessionStorage.getItem('orthodontic_diary_checkup');
+    if (storedCheckup) {
+      const parsedCheckup = JSON.parse(storedCheckup);
+      if (parsedCheckup.diaryId === id) {
+        setExistingCheckupData(parsedCheckup);
+      }
+    }
+    
+    // diaryImages가 없으면 로딩 상태 유지
+    if (!diaryImages || Object.keys(diaryImages).length === 0) {
+      return;
+    }
+    
+    setIsLoading(false);
+  }, [id, diaryImages]);
   
   // 교정일기 데이터를 checkup3 형식으로 변환
   const reportData = React.useMemo(() => {
-      if(data?.success && data?.data) {
-        const orthodonticData = data.data;
+      if(diaryImages && Object.keys(diaryImages).length > 0) {
+        // 사진 데이터를 checkup3 형식으로 변환
+        const checkupImages = {};
+        const additionalImages = [];
         
-        // 교정일기 데이터가 있는 경우
-        if (orthodonticData) {
-          // 사진 데이터를 checkup3 형식으로 변환
-          const checkupImages = {};
-          const additionalImages = [];
-          
-          if (orthodonticData.photos && Array.isArray(orthodonticData.photos)) {
-            orthodonticData.photos.forEach(photo => {
-              if(['upper_occlusal', 'frontal', 'right_buccal', 'left_buccal', 'lower_occlusal'].includes(photo.type)) {
-                // 구강 내 사진은 checkup_image로
-                checkupImages[photo.type] = {
-                  file_id: photo.id,
-                  file_url: photo.url,
-                  size: photo.size || "",
-                  type: photo.type
-                };
-              } else if(['panoramic', 'cephalometric'].includes(photo.type)) {
-                // X-ray 이미지는 additional_image로
-                additionalImages.push({
-                  file_id: photo.id,
-                  filename: photo.type,
-                  size: photo.size || "",
-                  file_url: photo.url,
-                  image_type: "xray"
-                });
-              }
+        // diaryImages는 {type: photoData} 형식
+        Object.entries(diaryImages).forEach(([type, photo]) => {
+          if(['upper_occlusal', 'frontal', 'right_buccal', 'left_buccal', 'lower_occlusal'].includes(type)) {
+            // 구강 내 사진은 checkup_image로
+            checkupImages[type] = {
+              file_id: photo.id || `temp_${Date.now()}_${type}`,
+              file_url: photo.url || photo.preview,
+              size: photo.size || "",
+              type: type
+            };
+          } else if(['panoramic', 'cephalometric'].includes(type)) {
+            // X-ray 이미지는 additional_image로
+            additionalImages.push({
+              file_id: photo.id || `temp_${Date.now()}_${type}`,
+              filename: type,
+              size: photo.size || "",
+              file_url: photo.url || photo.preview,
+              image_type: "xray"
             });
           }
-          
-          // checkup3 형식으로 데이터 구성
-          const newData = {
-            id: orthodonticData.id,
-            patient_id: orthodonticData.patient_id,
-            patient_name: orthodonticData.patient_name,
-            patient_phone: orthodonticData.patient_phone,
-            orthodontic_start_date: orthodonticData.orthodontic_start_date,
-            checkup_status: orthodonticData.checkup_status || 0,
-            consultant_status: orthodonticData.consultant_status || 0,
-            additional_image: additionalImages,
-            ai_report: orthodonticData.ai_result || {},
-            checkup_image: checkupImages,
-            checkup_result: orthodonticData.checkup_result || {},
-            consultant_messages: {consultant_check_items:[],consultant_boilerplate_texts:[]},
-            contractual_precautions: {},
-            documents: [],
-            treatment_plan: orthodonticData.treatment_plan || [],
-            treatment_plan_final: [],
-            updated: getFormatDate(orthodonticData.updated,"yyyy/MM/dd"),
-            created: getFormatDate(orthodonticData.created,"yyyy/MM/dd"),
+        });
+        
+        // 각 이미지에 대한 기본 검진 데이터 구조 생성
+        const initCheckupData = () => {
+          const data = {};
+          Object.keys(checkupImages).forEach(imageType => {
+            // 기존 검진 데이터가 있으면 사용, 없으면 빈 구조 생성
+            if (existingCheckupData?.checkupResult?.[imageType]) {
+              data[imageType] = existingCheckupData.checkupResult[imageType];
+            } else {
+              data[imageType] = {
+                crown: [],
+                resin: [],
+                inlay: [],
+                implant: []
+              };
+            }
+          });
+          return data;
+        };
+
+        // sessionStorage에서 환자 정보 가져오기
+        const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+        let patientInfo = {
+          patient_id: "temp_patient_id",
+          patient_name: "홍길동",
+          patient_phone: "010-0000-0000"
+        };
+        
+        if (storedPatient) {
+          const parsedPatient = JSON.parse(storedPatient);
+          patientInfo = {
+            patient_id: parsedPatient.patient_id || "temp_patient_id",
+            patient_name: parsedPatient.patient_name || parsedPatient.parent_name || "홍길동",
+            patient_phone: parsedPatient.patient_phone || "010-0000-0000"
           };
-          
-          return {...newData};
         }
-      } else {
-        setMsg({visible: true,title:"교정일기 데이터 조회",msg:data?.message});
+        
+        // checkup3 형식으로 데이터 구성
+        const newData = {
+          id: id,
+          patient_id: patientInfo.patient_id,
+          patient_name: patientInfo.patient_name,
+          patient_phone: patientInfo.patient_phone,
+          orthodontic_start_date: new Date().toISOString(),
+          checkup_status: existingCheckupData ? 2 : 1,  // 기존 데이터가 있으면 완료 상태
+          consultant_status: 0,
+          additional_image: existingCheckupData?.additionalImages || additionalImages,
+          ai_report: existingCheckupData?.aiReport || initCheckupData(),
+          checkup_image: checkupImages,
+          checkup_result: existingCheckupData?.checkupResult || initCheckupData(),
+          consultant_messages: {consultant_check_items:[],consultant_boilerplate_texts:[]},
+          contractual_precautions: {},
+          documents: [],
+          treatment_plan: existingCheckupData?.treatmentPlan || [],
+          treatment_plan_final: [],
+          updated: getFormatDate(new Date(),"yyyy/MM/dd"),
+          created: getFormatDate(new Date(),"yyyy/MM/dd"),
+        };
+        
+        return {...newData};
       }
  
       return {};       
       
-  }, [data]);
+  }, [diaryImages, id, existingCheckupData]);
 
-  /* 초기 데이터 저장 */
+  /* 초기 데이터 저장 - 최초 1회만 실행 */
   React.useEffect(() => {
-    if (reportData && reportData.id) {
+    if (reportData && Object.keys(reportData).length > 0 && !checkup3Data?.id) {
       setCheckup3Data(reportData);
       setOriginalCheckup3Data(JSON.stringify(reportData));
+      setHasUnsavedChanges(false);
     }
-  }, [reportData, setCheckup3Data]);
+  }, [reportData, checkup3Data?.id, setCheckup3Data]);
 
   /* 변경사항 추적 */
   React.useEffect(() => {
@@ -280,11 +353,7 @@ export const OrthodonticDiaryCheckup = () => {
   React.useEffect(()=>{
     if(!isEmptyObject(reportData)) {
       /* 권한 체크 (소속 의사만 수정 가능) */
-      if(!selectHospitalIsLinked || loginInfo?.member_type !== "D") {
-        setIsOpenPermission(false);
-      } else {
-        setIsOpenPermission(true);
-      }
+      setIsOpenPermission(selectHospitalIsLinked && loginInfo?.member_type === "D");
     }
   },[reportData, selectHospitalIsLinked, loginInfo?.member_type]);
 
@@ -294,9 +363,13 @@ export const OrthodonticDiaryCheckup = () => {
   },[currentSelectReportType]);
 
   /* 체크업 이미지 리스트 만들기 */
-  const convertCheckupImageList = (images) => {
-    const newImageList = Object.entries(images??{})
-      .filter(([_, value]) => value && Object.keys(value).length > 0)
+  const convertCheckupImageList = (images, filterType) => {
+    if (!images || Object.keys(images).length === 0) {
+      return [];
+    }
+    
+    return Object.entries(images)
+      .filter(([key, value]) => value && Object.keys(value).length > 0 && (!filterType || key === filterType))
       .map(([key, value]) => ({
         file_id: value?.file_id ?? 0,
         filename: key,
@@ -304,13 +377,16 @@ export const OrthodonticDiaryCheckup = () => {
         file_url: value?.file_url ?? "",
         image_type: "notEmpty"
       }));
-    return newImageList;
   }
 
-  /* 체크업 이미지 리스트 만들기 */
-  React.useEffect(()=>{
-    setImageList(convertCheckupImageList(checkup3Data?.checkup_image));
-  },[checkup3Data?.checkup_image]);
+  /* 상악/하악 이미지 분리 */
+  const upperOcclusalImages = React.useMemo(() => {
+    return convertCheckupImageList(checkup3Data?.checkup_image, 'upper_occlusal');
+  }, [checkup3Data?.checkup_image]);
+
+  const lowerOcclusalImages = React.useMemo(() => {
+    return convertCheckupImageList(checkup3Data?.checkup_image, 'lower_occlusal');
+  }, [checkup3Data?.checkup_image]);
 
   /* 치아번호 불일치 확인 */
   React.useEffect(() => {
@@ -387,8 +463,19 @@ export const OrthodonticDiaryCheckup = () => {
       return a.code.localeCompare(b.code);
     });
 
-    // 교정일기 저장 (임시 - 실제 API로 변경 필요)
+    // 교정일기 검진 데이터 sessionStorage에 저장
     if(checkup3Data) {
+      
+      const checkupDataForStorage = {
+        diaryId: id,
+        checkupResult: checkup3Data.checkup_result,
+        aiReport: checkup3Data.ai_report,
+        treatmentPlan: newTreatmentPlan,
+        additionalImages: checkup3Data.additional_image,
+        updatedAt: new Date().toISOString()
+      };
+      
+      sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupDataForStorage));
       
       // 저장 후 비교 페이지로 이동
       setMsg({
@@ -420,7 +507,34 @@ export const OrthodonticDiaryCheckup = () => {
     }
   };
 
-  if (isLoading || isLoading2) {return (<FullLoading />)} 
+  /* 이미지 데이터 변경 핸들러 */
+  const handleImageDataChange = React.useCallback((imageType, drawData, lines) => {
+    // checkup3Data 업데이트
+    const updatedData = { ...checkup3Data };
+    if (!updatedData.checkup_result) {
+      updatedData.checkup_result = {};
+    }
+    updatedData.checkup_result[imageType] = drawData;
+    setCheckup3Data(updatedData);
+    setHasUnsavedChanges(true);
+  }, [checkup3Data, setCheckup3Data]);
+
+  if (!id) {
+    return (
+      <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
+        <CardBody className='p-0 d-flex flex-wrap justify-content-center align-items-center'>
+          <div style={{textAlign: 'center'}}>
+            <h3>교정일기 ID를 찾을 수 없습니다.</h3>
+            <Button onClick={() => navigate('/main/orthodontic-diary')} themeColor="primary" style={{marginTop: '20px'}}>
+              목록으로 돌아가기
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+    );
+  }
+  
+  if (isLoading || isLoading2 || !checkup3Data) {return (<FullLoading />)} 
   return  (
     <>
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
@@ -473,7 +587,7 @@ export const OrthodonticDiaryCheckup = () => {
                   drawEditMode={drawEditMode} 
                   imageListEditMode={false} 
                   showZoomEnable={false}
-                  images={imageList}
+                  images={upperOcclusalImages}
                   boardWidth={"100%"} 
                   boardHeight={IMAGE_PANEL_HEIGHT}
                   imagePath={""}
@@ -483,6 +597,8 @@ export const OrthodonticDiaryCheckup = () => {
                   pageType="checkup"
                   imageWarnings={imageWarnings}
                   isShowFileName={true}
+                  boardId="upper_occlusal"
+                  onDataChange={(drawData, lines) => handleImageDataChange('upper_occlusal', drawData, lines)}
                 />
               </div>
             </div>
@@ -513,7 +629,7 @@ export const OrthodonticDiaryCheckup = () => {
                   drawEditMode={drawEditMode} 
                   imageListEditMode={false} 
                   showZoomEnable={false}
-                  images={imageList}
+                  images={lowerOcclusalImages}
                   boardWidth={"100%"} 
                   boardHeight={IMAGE_PANEL_HEIGHT}
                   imagePath={""}
@@ -523,6 +639,8 @@ export const OrthodonticDiaryCheckup = () => {
                   pageType="checkup"
                   imageWarnings={imageWarnings}
                   isShowFileName={true}
+                  boardId="lower_occlusal"
+                  onDataChange={(drawData, lines) => handleImageDataChange('lower_occlusal', drawData, lines)}
                 />
               </div>
             </div>
@@ -539,27 +657,6 @@ export const OrthodonticDiaryCheckup = () => {
               </div>
             </div>
           </Splitter>
-          
-          {/* 액션 버튼 영역 */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            padding: '20px',
-            borderTop: '1px solid #e5e7eb',
-            backgroundColor: '#f9fafb'
-          }}>
-            <Button
-              onClick={() => navigate(`/main/orthodontic-diary-compare/${id}`)}
-              themeColor="primary"
-              size="large"
-              style={{ minWidth: '120px' }}
-              disabled={!checkup3Data?.checkup_result || Object.keys(checkup3Data.checkup_result).length === 0}
-            >
-              <SvgIcon icon={eyeIcon} size="small" style={{ marginRight: '8px' }} />
-              비교 페이지
-            </Button>
-          </div>
         </>
       ) : (
         <div style={{width:"100%",height:"100%",display:"flex",justifyContent:"center",alignItems:"center"}}>

@@ -112,91 +112,89 @@ export const CheckupDataEditPanel = (props) => {
 			<div className="panel-content">
 				{/* 카드 섹션 */}
 				<div className="checkup-items-container">
-					{(selectData && Object.keys(selectData).length > 0) &&
-						Object.entries(selectData).map(([key, value], index) => 
-							DRAW_INFO_ITEMS.includes(key) && (
-								<div 
-									className="checkup-item-card" 
-									key={index} 
-									style={{ borderLeft: `8px solid ${DR_CHECKUP_COLORS[key]}` }}
-								>
-									<div className="item-content">
-										<div className="item-name">{defItemNameKor[key]}</div>
+					{DETECTION_TYPES.map((key, index) => (
+						<div 
+							className="checkup-item-card" 
+							key={index} 
+							style={{ borderLeft: `8px solid ${DR_CHECKUP_COLORS[key]}` }}
+						>
+							<div className="item-content">
+								<div className="item-name">{defItemNameKor[key]}</div>
+								
+								{/* AI 검출 결과일 때는 갯수 표시와 영상 버튼 */}
+								{currentSelectReportType === 'ai_report' && (
+									<div className="ai-result-container">
+										{/* 영상 정보 버튼 */}
+										<button 
+											className="shape-button video-button"
+											onClick={() => handleInfoClick(key)}
+											title="영상 정보 보기"
+											style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}10` }} 
+										>
+											<div 
+												className="video-icon" 
+												style={{ 
+													color: DR_CHECKUP_COLORS[key],
+													borderColor: DR_CHECKUP_COLORS[key]
+												}}
+											>
+												<svg 
+													width="16" 
+													height="16" 
+													viewBox="0 0 24 24" 
+													fill="none" 
+													stroke="currentColor" 
+													strokeWidth="2" 
+													strokeLinecap="round" 
+													strokeLinejoin="round"
+												>
+													<polygon points="5 3 19 12 5 21 5 3"></polygon>
+												</svg>
+											</div>
+										</button>
+										<div className="item-count" style={{ backgroundColor: DR_CHECKUP_COLORS[key] }}>
+											{detectionCounts[key] || 0}
+										</div>
+									</div>
+								)}
 										
-										{/* AI 검출 결과일 때는 갯수 표시와 영상 버튼 */}
-										{currentSelectReportType === 'ai_report' && (
-											<div className="ai-result-container">
-												{/* 영상 정보 버튼 */}
+								{/* Dentist 검진일 때는 도형 아이콘과 개수 표시 */}
+								{currentSelectReportType === 'checkup_result' && (
+									<div className="shape-buttons">
+										{editMode && (
+											<>
 												<button 
-													className="shape-button video-button"
-													onClick={() => handleInfoClick(key)}
-													title="영상 정보 보기"
-													style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}10` }} 
+													className="shape-button rect-button"
+													onClick={() => handleShapeClick('rect', key)}
+													title="사각형 추가"
+													style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }} 
 												>
 													<div 
-														className="video-icon" 
+														className="rect-icon" 
 														style={{ 
-															color: DR_CHECKUP_COLORS[key],
+															backgroundColor: DR_CHECKUP_COLORS[key],
 															borderColor: DR_CHECKUP_COLORS[key]
 														}}
 													>
-														<svg 
-															width="16" 
-															height="16" 
-															viewBox="0 0 24 24" 
-															fill="none" 
-															stroke="currentColor" 
-															strokeWidth="2" 
-															strokeLinecap="round" 
-															strokeLinejoin="round"
-														>
-															<polygon points="5 3 19 12 5 21 5 3"></polygon>
-														</svg>
+														{/* 네모 아이콘 내부에 개수 표시 */}
+														<span className="shape-count">{detectionCounts[key] || 0}</span>
 													</div>
 												</button>
-												<div className="item-count" style={{ backgroundColor: DR_CHECKUP_COLORS[key] }}>
-													{value?.length || 0}
-												</div>
-											</div>
-										)}
-										
-										{/* Dentist 검진일 때는 도형 아이콘과 개수 표시 */}
-										{currentSelectReportType === 'checkup_result' && (
-											<div className="shape-buttons">
-												{editMode && (
-													<>
-														<button 
-															className="shape-button rect-button"
-															onClick={() => handleShapeClick('rect', key)}
-															title="사각형 추가"
-															style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }} 
-														>
-															<div 
-																className="rect-icon" 
-																style={{ 
-																	backgroundColor: DR_CHECKUP_COLORS[key],
-																	borderColor: DR_CHECKUP_COLORS[key]
-																}}
-															>
-																{/* 네모 아이콘 내부에 개수 표시 */}
-																<span className="shape-count">{detectionCounts[key] || 0}</span>
-															</div>
-														</button>
-														<button 
-															className="shape-button circle-button"
-															onClick={() => handleShapeClick('circle', key)}
-															title="원형 추가"
-															style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }}
-														>
-															<div 
-																className="circle-icon"
-																style={{ 
-																	backgroundColor: DR_CHECKUP_COLORS[key],
-																	borderColor: DR_CHECKUP_COLORS[key]
-																}}
-															>
-																{/* 원형 아이콘 내부에 개수 표시 */}
-																<span className="shape-count">{detectionCounts[key] || 0}</span>
+												<button 
+													className="shape-button circle-button"
+													onClick={() => handleShapeClick('circle', key)}
+													title="원형 추가"
+													style={{ backgroundColor: `${DR_CHECKUP_COLORS[key]}20` }}
+												>
+													<div 
+														className="circle-icon"
+														style={{ 
+															backgroundColor: DR_CHECKUP_COLORS[key],
+															borderColor: DR_CHECKUP_COLORS[key]
+														}}
+													>
+														{/* 원형 아이콘 내부에 개수 표시 */}
+														<span className="shape-count">{detectionCounts[key] || 0}</span>
 															</div>
 														</button>
 													</>
@@ -204,7 +202,7 @@ export const CheckupDataEditPanel = (props) => {
 												{/* 비편집 모드일 때는 검출 개수만 표시 */}
 												{!editMode && (
 													<div className="item-count" style={{ backgroundColor: DR_CHECKUP_COLORS[key] }}>
-														{value?.length || 0}
+														{detectionCounts[key] || 0}
 													</div>
 												)}
 												{/* 영상 정보 버튼 추가 - 편집 모드 여부와 상관없이 항상 표시 */}
@@ -237,32 +235,25 @@ export const CheckupDataEditPanel = (props) => {
 												</button>
 											</div>
 										)}
-									</div>
-									
-									{/* AI 검출 결과 && 편집 모드일 때만 드롭다운 버튼 표시 */}
-									{currentSelectReportType === 'ai_report' && editMode && (
-										<div className="button-container">
-											<DropDownButton 
-												className="add-button"
-												fillMode="flat"
-												themeColor="primary"
-												icon={plusIcon}
-												items={['rect', 'circle']}
-												onItemClick={(e) => clickAddButtonItem(e, key)}
-												text="추가"
-											/>
-										</div>
-									)}
+							</div>
+							
+							{/* AI 검출 결과 && 편집 모드일 때만 드롭다운 버튼 표시 */}
+							{currentSelectReportType === 'ai_report' && editMode && (
+								<div className="button-container">
+									<DropDownButton 
+										className="add-button"
+										fillMode="flat"
+										themeColor="primary"
+										icon={plusIcon}
+										items={['rect', 'circle']}
+										onItemClick={(e) => clickAddButtonItem(e, key)}
+										text="추가"
+									/>
 								</div>
-							)
-						)
-					}
-					
-					{(!selectData || Object.keys(selectData).length === 0) && (
-						<div className="empty-state">
-							검진 항목이 없습니다. 이미지를 선택하거나 검진 데이터를 추가해주세요.
+							)}
 						</div>
-					)}
+					))}
+					
 				</div>
 			</div>
 			

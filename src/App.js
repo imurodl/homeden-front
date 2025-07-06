@@ -58,10 +58,12 @@ import {
   PatientCRM,
   Test,
   OrthodonticDiary,
+  OrthodonticDiaryDashboard,
   OrthodonticDiaryUpload,
   OrthodonticDiaryCheckup,
   OrthodonticDiaryCompare,
   OrthodonticDiaryView,
+  OrthodonticDiarySummary,
   Guide,
 } from "./pages";
 import Questionnaire from "./pages/Questionnaire";
@@ -145,6 +147,10 @@ const App = () => {
               element={<OrthodonticDiary />}
             />
             <Route
+              path="/main/orthodontic-diary-dashboard/:patientId"
+              element={<OrthodonticDiaryDashboard />}
+            />
+            <Route
               path="/main/orthodontic-diary-upload/:id"
               element={<OrthodonticDiaryUpload />}
             />
@@ -159,6 +165,10 @@ const App = () => {
             <Route
               path="/main/orthodontic-diary-view/:diaryId"
               element={<OrthodonticDiaryView />}
+            />
+            <Route
+              path="/main/orthodontic-diary-summary/:diaryId"
+              element={<OrthodonticDiarySummary />}
             />
 
             <Route path="/main/patients" element={<Patients />} />

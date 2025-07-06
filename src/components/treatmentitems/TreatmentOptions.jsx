@@ -51,6 +51,7 @@ export const TreatmentOptions = (props) => {
   const [msg, setMsg] = React.useState({visible:false});
   const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
   const [currentOptionDatas, setCurrentOptionDatas] = React.useState([]);
+  const [deleteConfirm, setDeleteConfirm] = React.useState({visible: false, data: null});
 
 
   /* 선택 아이템의 옵션만 필터링 */
@@ -83,13 +84,34 @@ export const TreatmentOptions = (props) => {
   /* 옵션 삭제 */
   const { mutate: deleteOption} = useDelete([`deleteOption`], [], 0, 
     (data) =>deleteSuccess(data), 
-    (error) => setMsg({visible: true, title:`옵션 삭제`,msg:`옵션 삭제에 실패했습니다`})
+    (error) => {
+      // 외래 키 제약 조건 에러 체크
+      if(error?.response?.data?.message?.includes("foreign key constraint")) {
+        setMsg({
+          visible: true, 
+          title: `옵션 삭제 불가`,
+          msg: `이 옵션은 병원에서 사용 중이므로 삭제할 수 없습니다.\n먼저 병원에서 해당 옵션을 제거한 후 삭제해 주세요.`
+        });
+      } else {
+        setMsg({visible: true, title:`옵션 삭제`,msg:`옵션 삭제에 실패했습니다`});
+      }
+    }
   );
   const deleteSuccess = (data) => {
     if(data?.success) {
       queryClient.invalidateQueries({ queryKey: [`treatmentoptionlist`] }); //요청 리스트 무효화하고 다시 조회
+      setMsg({visible: true, title:"옵션 삭제", msg:"옵션이 성공적으로 삭제되었습니다.", isSuccess: true});
     } else {
-      setMsg({visible: true,title:"옵션 삭제",msg:data?.message});
+      // 백엔드에서 에러 메시지로 응답하는 경우
+      if(data?.message?.includes("foreign key constraint")) {
+        setMsg({
+          visible: true,
+          title: "옵션 삭제 불가",
+          msg: "이 옵션은 병원에서 사용 중이므로 삭제할 수 없습니다.\n먼저 병원에서 해당 옵션을 제거한 후 삭제해 주세요."
+        });
+      } else {
+        setMsg({visible: true,title:"옵션 삭제",msg:data?.message});
+      }
     }
   }
 
@@ -119,7 +141,19 @@ export const TreatmentOptions = (props) => {
 
   // 항목 삭제 (api 호출)
   const onDelete = (data) => {
-    deleteOption(`/v1/admin/checkup-report3/treatment-option/${data?.code}`);
+    // 삭제 확인 다이얼로그 표시
+    setDeleteConfirm({
+      visible: true,
+      data: data
+    });
+  }
+
+  // 삭제 확인 후 실제 삭제 수행
+  const confirmDelete = () => {
+    if(deleteConfirm.data) {
+      deleteOption(`/v1/admin/checkup-report3/treatment-option/${deleteConfirm.data?.code}`);
+    }
+    setDeleteConfirm({visible: false, data: null});
   }
 
   // 항목 수정 (api 호출)
@@ -201,6 +235,17 @@ export const TreatmentOptions = (props) => {
   return  (
     <div> 
       <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
+      <MessageDialog 
+        msg={{
+          visible: deleteConfirm.visible,
+          title: "옵션 삭제 확인",
+          msg: `"${deleteConfirm.data?.name}" 옵션을 삭제하시겠습니까?\n\n⚠️ 주의: 병원에서 사용 중인 옵션은 삭제할 수 없습니다.`,
+          isConfirm: true
+        }}
+        setMsg={(newMsg) => setDeleteConfirm({...deleteConfirm, visible: newMsg.visible})}
+        onOk={confirmDelete}
+        onCancel={() => setDeleteConfirm({visible: false, data: null})}
+      />
       {/* 치료 옵션 리스트 */}
       <Card className='my-2' >
         <CardHeader style={{backgroundColor: "var(--light) !important"}}>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Grid, GridColumn, GridToolbar } from '@progress/kendo-react-grid';
 import { filterBy } from '@progress/kendo-data-query';
 import { TabStrip, TabStripTab } from '@progress/kendo-react-layout';
@@ -12,9 +12,12 @@ import PatientFilterPanel from '../components/patient/PatientFilterPanel';
 import PatientStatCards from '../components/patient/PatientStatCards';
 import PatientActionCell from '../components/patient/PatientActionCell';
 import PatientRegistrationModal from '../components/patient/PatientRegistrationModal';
+import RecommendedPatientGroups from '../components/patient/RecommendedPatientGroups';
+import MessageSendModal from '../components/patient/MessageSendModal';
 import { PageHeader } from '../components/common/PageHeader';
 import { useSelectHospitalStore } from 'libs';
 import { useGet, FullLoading } from 'libs';
+import { styles } from '../styles/patientCRM.styles';
 
 const PatientCRM = () => {
   const { selectHospital } = useSelectHospitalStore();
@@ -23,6 +26,8 @@ const PatientCRM = () => {
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [selectedPatients, setSelectedPatients] = useState([]);
+  const [showMessageModal, setShowMessageModal] = useState(false);
   
   // 구환등록 모달 상태 추가
   const [isPatientRegistrationModalOpen, setIsPatientRegistrationModalOpen] = useState(false);
@@ -143,6 +148,44 @@ const PatientCRM = () => {
     }
   }, [selectHospital?.id, refetchPatients]);
 
+  // 디바운스 훅
+  const useDebounce = (value, delay) => {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+    
+    useEffect(() => {
+      const handler = setTimeout(() => {
+        setDebouncedValue(value);
+      }, delay);
+      
+      return () => {
+        clearTimeout(handler);
+      };
+    }, [value, delay]);
+    
+    return debouncedValue;
+  };
+  
+  // 검색어 디바운싱
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  
+  // 검색어 하이라이트 함수
+  const highlightText = (text, searchTerm) => {
+    if (!searchTerm || !text) return text;
+    
+    const regex = new RegExp(`(${searchTerm})`, 'gi');
+    const parts = text.toString().split(regex);
+    
+    return parts.map((part, index) =>
+      regex.test(part) ? (
+        <span key={index} style={{ backgroundColor: '#fef3c7', fontWeight: '600' }}>
+          {part}
+        </span>
+      ) : (
+        part
+      )
+    );
+  };
+  
   // 검색어와 필터 적용
   useEffect(() => {
     let result = [...patients];
@@ -150,15 +193,15 @@ const PatientCRM = () => {
     console.log('필터링 시작:', {
       totalPatients: patients.length,
       filters,
-      searchTerm
+      searchTerm: debouncedSearchTerm
     });
     
-    // 검색어 필터링
-    if (searchTerm) {
+    // 검색어 필터링 (디바운스된 검색어 사용)
+    if (debouncedSearchTerm) {
       result = result.filter(patient =>
-        patient.name.includes(searchTerm) ||
-        patient.chartNumber.includes(searchTerm) ||
-        patient.phone.includes(searchTerm)
+        patient.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        patient.chartNumber.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        patient.phone.includes(debouncedSearchTerm)
       );
       console.log('검색어 필터링 후:', result.length);
     }
@@ -312,7 +355,7 @@ const PatientCRM = () => {
     
     console.log('최종 필터링 결과:', result.length);
     setFilteredData(result);
-  }, [searchTerm, filters, patients]);
+  }, [debouncedSearchTerm, filters, patients]);
 
   // 필터 초기화
   const resetFilters = () => {
@@ -427,8 +470,67 @@ const PatientCRM = () => {
   const appliedFiltersCount = getAppliedFiltersCount();
 
   // 로딩 상태 처리
+  // 스켈레톤 로더 컴포넌트
+  const SkeletonLoader = () => (
+    <div style={{ padding: '24px' }}>
+      {/* 헤더 스켈레톤 */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <div>
+          <div style={{ height: '32px', width: '120px', backgroundColor: '#e5e7eb', borderRadius: '8px', marginBottom: '8px' }} />
+          <div style={{ height: '20px', width: '200px', backgroundColor: '#f3f4f6', borderRadius: '6px' }} />
+        </div>
+        <div style={{ height: '40px', width: '120px', backgroundColor: '#e5e7eb', borderRadius: '8px' }} />
+      </div>
+      
+      {/* 필터 스켈레톤 */}
+      <div style={{ backgroundColor: '#f9fafb', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+          {[1, 2, 3, 4].map(i => (
+            <div key={i}>
+              <div style={{ height: '16px', width: '60px', backgroundColor: '#e5e7eb', borderRadius: '4px', marginBottom: '8px' }} />
+              <div style={{ height: '38px', backgroundColor: '#f3f4f6', borderRadius: '8px' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      {/* 통계 카드 스켈레톤 */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        {[1, 2, 3, 4].map(i => (
+          <div key={i} style={{ backgroundColor: '#ffffff', borderRadius: '12px', padding: '20px', border: '1px solid #e5e7eb' }}>
+            <div style={{ width: '48px', height: '48px', backgroundColor: '#f3f4f6', borderRadius: '12px', margin: '0 auto 12px' }} />
+            <div style={{ height: '16px', width: '80px', backgroundColor: '#e5e7eb', borderRadius: '4px', margin: '0 auto 8px' }} />
+            <div style={{ height: '32px', width: '60px', backgroundColor: '#f3f4f6', borderRadius: '6px', margin: '0 auto' }} />
+          </div>
+        ))}
+      </div>
+      
+      {/* 테이블 스켈레톤 */}
+      <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+        <div style={{ padding: '20px', borderBottom: '1px solid #f3f4f6', backgroundColor: '#fafbfc' }}>
+          <div style={{ height: '24px', width: '120px', backgroundColor: '#e5e7eb', borderRadius: '6px' }} />
+        </div>
+        <div style={{ padding: '20px' }}>
+          {[1, 2, 3, 4, 5].map(i => (
+            <div key={i} style={{ display: 'flex', gap: '16px', marginBottom: '16px', paddingBottom: '16px', borderBottom: '1px solid #f3f4f6' }}>
+              <div style={{ height: '20px', width: '100px', backgroundColor: '#f3f4f6', borderRadius: '4px' }} />
+              <div style={{ height: '20px', width: '80px', backgroundColor: '#f3f4f6', borderRadius: '4px' }} />
+              <div style={{ height: '20px', width: '120px', backgroundColor: '#f3f4f6', borderRadius: '4px' }} />
+              <div style={{ height: '20px', width: '100px', backgroundColor: '#f3f4f6', borderRadius: '4px' }} />
+              <div style={{ height: '20px', flex: 1, backgroundColor: '#f3f4f6', borderRadius: '4px' }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+  
   if (isPatientLoading || isStatsLoading) {
-    return <FullLoading />;
+    return (
+      <Card className="card-container" style={styles.card}>
+        <SkeletonLoader />
+      </Card>
+    );
   }
 
   // 병원이 선택되지 않은 경우
@@ -451,170 +553,314 @@ const PatientCRM = () => {
 
   return (
     <>
-      <Card className="card-container">
-        <PageHeader 
-          hospitalName={selectHospital?.name} 
-          pageTitle="구환 CRM" 
-        />
-        
-        <CardBody className="d-flex flex-column align-items-start">
-          {/* 환자 필터링 패널 - 직접 표시 */}
-          <Card style={{ width: '100%', marginBottom: '20px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' }}>
-            <CardBody className="p-2">
-              <PatientFilterPanel 
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                resetFilters={resetFilters}
-                showAdvancedFilters={showAdvancedFilters}
-                setShowAdvancedFilters={setShowAdvancedFilters}
-              />
-            </CardBody>
-          </Card>
-          
-          {/* 환자 통계 카드 - 콤팩트한 디자인으로 변경 */}
-          <Card style={{ width: '100%', marginBottom: '15px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-            <div className="d-flex align-items-center px-3 py-2">
-              <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: '#2c3e50', margin: '0', display: 'flex', alignItems: 'center' }}>
-                <i className="k-icon k-i-chart-bar-column" style={{ marginRight: '6px', color: '#27ae60', fontSize: '0.9rem' }}></i>
-                환자 통계
-              </h3>
+      <Card className="card-container" style={styles.card}>
+        <div style={styles.pageHeader}>
+          <div>
+            <h1 style={styles.pageTitle}>구환 CRM</h1>
+            <div style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '4px' }}>
+              {selectHospital?.name}
             </div>
-            <CardBody className="p-2">
-              <PatientStatCards stats={statsData} />
-            </CardBody>
-          </Card>
+          </div>
+          <Button
+            themeColor="primary"
+            onClick={() => setIsPatientRegistrationModalOpen(true)}
+            style={styles.button.primary}
+          >
+            <i className="k-icon k-i-user-add" style={{ marginRight: '6px' }}></i>
+            구환 등록
+          </Button>
+        </div>
+        
+        <CardBody style={{ padding: '24px', backgroundColor: '#f9fafb' }}>
+          {/* 환자 필터링 패널 */}
+          <div style={styles.filterSection}>
+            <PatientFilterPanel 
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              resetFilters={resetFilters}
+              showAdvancedFilters={showAdvancedFilters}
+              setShowAdvancedFilters={setShowAdvancedFilters}
+              appliedFiltersCount={appliedFiltersCount}
+            />
+          </div>
+          
+          {/* 추천 환자 그룹 */}
+          <div style={{ marginBottom: '24px' }}>
+            <h3 style={{ 
+              fontSize: '1.125rem', 
+              fontWeight: '700', 
+              color: '#111827', 
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}>
+              <i className="k-icon k-i-lightbulb" style={{ color: '#f59e0b' }}></i>
+              추천 환자 그룹
+            </h3>
+            <RecommendedPatientGroups onGroupClick={(groupId) => {
+              console.log('선택된 그룹:', groupId);
+              // TODO: 해당 그룹의 환자만 필터링하여 표시
+              alert(`${groupId} 그룹 필터링 기능은 추후 구현 예정입니다.`);
+            }} />
+          </div>
           
           {/* 환자 목록 */}
-          <Card style={{ width: '100%', marginBottom: '20px', backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' }}>
-            <CardTitle>
-              <div className="d-flex justify-content-between align-items-center m-3">
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 'bold', color: '#2c3e50', marginBottom: '0' }}>
-                  <i className="k-icon k-i-table" style={{ marginRight: '8px', color: '#9b59b6' }}></i>
-                  환자 목록
-                </h3>
-                <div className="d-flex align-items-center gap-3">
-                  <span style={{ 
-                    backgroundColor: '#3498db', 
-                    color: 'white', 
-                    padding: '4px 12px', 
-                    borderRadius: '20px', 
-                    fontSize: '0.85rem', 
-                    fontWeight: '500'
-                  }}>
-                    총 {filteredData.length}명
-                  </span>
-                </div>
-              </div>
-            </CardTitle>
-            <CardBody>
+          <div style={styles.tableSection}>
+            <div style={styles.tableHeader}>
+              <h3 style={styles.tableTitle}>
+                <i className="k-icon k-i-table" style={styles.icon.medium}></i>
+                환자 목록
+              </h3>
+              <span style={styles.tableBadge}>
+                총 {filteredData.length}명
+              </span>
+            </div>
               <Grid
                 data={filteredData}
-                style={{ 
-                  height: '500px', 
-                  border: 'none', 
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                  borderRadius: '8px',
-                  overflow: 'hidden'
+                style={styles.grid.container}
+                rowHeight={48}
+                selectedField="selected"
+                onSelectionChange={(event) => {
+                  const newSelectedPatients = event.dataItems.filter(item => item.selected);
+                  setSelectedPatients(newSelectedPatients);
+                  setFilteredData(event.dataItems);
                 }}
-                rowHeight={46}
-                headerClassName="k-grid-header"
               >
                 <GridToolbar>
-                  <div className="d-flex justify-content-between w-100 align-items-center">
+                  <div style={{ ...styles.grid.toolbar, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      총 <strong>{filteredData.length}</strong>명의 환자
+                      필터 적용: <strong>{appliedFiltersCount}</strong>개 | 검색 결과: <strong>{filteredData.length}</strong>명
                     </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <Button 
-                        icon="user-add" 
-                        themeColor="primary" 
-                        onClick={() => setIsPatientRegistrationModalOpen(true)}
-                      >
-                        구환 등록
-                      </Button>
-                      <Button 
-                        icon="refresh" 
-                        themeColor="primary" 
-                        fillMode="outline"
-                        size="small"
-                        onClick={refetchPatients}
-                        disabled={isPatientLoading}
-                      >
-                        새로고침
-                      </Button>
-                    </div>
+                    <Button 
+                      themeColor="primary" 
+                      fillMode="outline"
+                      onClick={refetchPatients}
+                      disabled={isPatientLoading}
+                      style={{ ...styles.button.secondary, ...styles.button.small }}
+                    >
+                      <i className="k-icon k-i-refresh" style={{ marginRight: '4px' }}></i>
+                      새로고침
+                    </Button>
                   </div>
                 </GridToolbar>
-                <GridColumn field="chartNumber" title="차트번호" width="120px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="selected"
+                  width="50px"
+                  headerSelectionValue={
+                    filteredData.findIndex(dataItem => !dataItem.selected) === -1
+                  }
+                  headerStyle={styles.grid.header}
+                  style={{ textAlign: 'center', ...styles.grid.cell }}
                 />
-                <GridColumn field="name" title="이름" width="100px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="chartNumber" 
+                  title="차트번호" 
+                  width="100px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
+                  cell={(props) => (
+                    <td style={styles.grid.cell}>
+                      {highlightText(props.dataItem.chartNumber, debouncedSearchTerm)}
+                    </td>
+                  )}
                 />
-                <GridColumn field="phone" title="전화번호" width="150px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="name" 
+                  title="이름" 
+                  width="100px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
+                  cell={(props) => (
+                    <td style={styles.grid.cell}>
+                      {highlightText(props.dataItem.name, debouncedSearchTerm)}
+                    </td>
+                  )}
                 />
-                <GridColumn field="patientType" title="환자유형" width="150px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="phone" 
+                  title="전화번호" 
+                  width="140px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
+                  cell={(props) => (
+                    <td style={styles.grid.cell}>
+                      {highlightText(props.dataItem.phone, debouncedSearchTerm)}
+                    </td>
+                  )}
                 />
-                <GridColumn field="recentVisitDate" title="최근내원일" width="120px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="patientType" 
+                  title="환자유형" 
+                  width="100px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
+                  cell={(props) => (
+                    <td style={styles.grid.cell}>
+                      <span style={{
+                        backgroundColor: props.dataItem.patientType === '신환' ? styles.colors.infoLight : styles.colors.successLight,
+                        color: props.dataItem.patientType === '신환' ? styles.colors.info : styles.colors.success,
+                        padding: '4px 12px',
+                        borderRadius: '16px',
+                        fontSize: '0.75rem',
+                        fontWeight: '600'
+                      }}>
+                        {props.dataItem.patientType}
+                      </span>
+                    </td>
+                  )}
                 />
-                <GridColumn field="doctor" title="담당의사" width="120px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="recentVisitDate" 
+                  title="최근내원일" 
+                  width="120px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
                 />
-                <GridColumn field="visitPath" title="내원경로" width="200px" 
-                  headerClassName="grid-header-cell"
-                  className="grid-cell" 
+                <GridColumn 
+                  field="doctor" 
+                  title="담당의사" 
+                  width="100px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
+                />
+                <GridColumn 
+                  field="visitPath" 
+                  title="내원경로" 
+                  width="150px"
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
                 />
                 <GridColumn 
                   title="액션" 
-                  width="300px"
-                  cell={PatientActionCell}
-                  headerClassName="grid-header-cell"
-                  className="grid-cell"
+                  width="240px"
+                  cell={(props) => <PatientActionCell {...props} styles={styles} />}
+                  headerStyle={styles.grid.header}
+                  style={styles.grid.cell}
                 />
               </Grid>
-            </CardBody>
-            <style>
-              {`
-                .k-grid-header th {
-                  background-color: #f1f5f9;
-                  color: #475569;
-                  font-weight: 600;
-                  font-size: 0.9rem;
-                  padding: 10px 8px;
-                }
-                .k-grid tbody tr {
-                  transition: background-color 0.2s;
-                }
-                .k-grid tbody tr:nth-child(even) {
-                  background-color: #f8fafc;
-                }
-                .k-grid tbody tr:hover {
-                  background-color: #e6f7ff;
-                }
-                .grid-cell {
-                  vertical-align: middle;
-                  font-size: 0.95rem;
-                  color: #334155;
-                }
-                .grid-header-cell {
-                  text-align: left;
-                }
-              `}
-            </style>
-          </Card>
+          </div>
         </CardBody>
       </Card>
+      
+      <style>
+        {`
+          /* Kendo Grid 커스텀 스타일 */
+          .k-grid-header th {
+            background-color: ${styles.colors.gray[50]} !important;
+            color: ${styles.colors.gray[700]} !important;
+            font-weight: 700 !important;
+            font-size: 0.875rem !important;
+            padding: 14px 20px !important;
+            border-bottom: 2px solid ${styles.colors.gray[200]} !important;
+            letter-spacing: -0.01em !important;
+            text-align: left !important;
+          }
+          
+          .k-grid tbody tr {
+            transition: background-color 0.2s ease !important;
+            border-bottom: 1px solid ${styles.colors.gray[100]} !important;
+          }
+          
+          .k-grid tbody tr:nth-child(even) {
+            background-color: ${styles.colors.gray[50]} !important;
+          }
+          
+          .k-grid tbody tr:hover {
+            background-color: ${styles.colors.gray[50]} !important;
+          }
+          
+          .k-grid tbody td {
+            padding: 14px 20px !important;
+            font-size: 0.875rem !important;
+            color: ${styles.colors.gray[900]} !important;
+            vertical-align: middle !important;
+          }
+          
+          .k-grid-toolbar {
+            background-color: ${styles.colors.gray[50]} !important;
+            border-bottom: 1px solid ${styles.colors.gray[200]} !important;
+            padding: 12px 24px !important;
+          }
+          
+          /* 애니메이션 효과 */
+          @keyframes fadeIn {
+            from {
+              opacity: 0;
+              transform: translateY(10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+          
+          .card-container {
+            animation: fadeIn 0.3s ease-out;
+          }
+          
+          /* 버튼 호버 효과 */
+          .k-button:hover {
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+          }
+        `}
+      </style>
+      
+      {/* 선택된 환자 표시 바 */}
+      {selectedPatients.length > 0 && (
+        <div style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: '#ffffff',
+          borderTop: '1px solid #e5e7eb',
+          padding: '16px 24px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          boxShadow: '0 -4px 6px -1px rgba(0, 0, 0, 0.1)',
+          zIndex: 1000
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <span style={{ fontSize: '0.875rem', color: '#374151' }}>
+              선택된 환자: <strong>{selectedPatients.length}명</strong>
+            </span>
+            <Button
+              onClick={() => {
+                setSelectedPatients([]);
+                setFilteredData(filteredData.map(item => ({ ...item, selected: false })));
+              }}
+              style={{
+                backgroundColor: 'transparent',
+                color: '#6b7280',
+                border: 'none',
+                padding: '4px 8px',
+                fontSize: '0.75rem',
+                cursor: 'pointer'
+              }}
+            >
+              선택 해제
+            </Button>
+          </div>
+          <Button
+            themeColor="primary"
+            onClick={() => setShowMessageModal(true)}
+            style={{
+              ...styles.button.primary,
+              padding: '10px 24px',
+              fontSize: '0.875rem',
+              fontWeight: '600'
+            }}
+          >
+            <i className="k-icon k-i-email" style={{ marginRight: '8px' }}></i>
+            메시지 보내기
+          </Button>
+        </div>
+      )}
 
       {/* 구환 등록 모달 */}
       <PatientRegistrationModal 
@@ -624,6 +870,15 @@ const PatientCRM = () => {
         showExcelUpload={true}
         showIndividualForm={false}
       />
+      
+      {/* 메시지 발송 모달 */}
+      {showMessageModal && (
+        <MessageSendModal
+          isOpen={showMessageModal}
+          onClose={() => setShowMessageModal(false)}
+          selectedPatients={selectedPatients}
+        />
+      )}
     </>
   );
 };

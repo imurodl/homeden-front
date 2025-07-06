@@ -24,6 +24,7 @@ import { Button } from "@progress/kendo-react-buttons";
 import { MessageDialog } from "components/common/MessageDialog";
 import { Dialog, DialogActionsBar } from "@progress/kendo-react-dialogs";
 import { Chip } from "@progress/kendo-react-buttons";
+import { Switch } from "@progress/kendo-react-inputs";
 
 import {
   usePut,
@@ -46,6 +47,8 @@ export const OrthodonticTopBar = (props) => {
     onSave,
     step,
     hasUnsavedChanges,
+    sendToPatient,
+    onSendToPatientChange,
   } = props;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -54,6 +57,25 @@ export const OrthodonticTopBar = (props) => {
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState(null);
   const [showProcessOverview, setShowProcessOverview] = React.useState(false);
+  
+  // sessionStorage에서 환자 정보 가져오기
+  const [patientInfo, setPatientInfo] = React.useState({
+    patient_name: "홍길동",
+    patient_birthdate: "1999-04-01",
+    orthodontic_start_date: "2025-06-10"
+  });
+  
+  React.useEffect(() => {
+    const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+    if (storedPatient) {
+      const parsedPatient = JSON.parse(storedPatient);
+      setPatientInfo({
+        patient_name: parsedPatient.child_name || parsedPatient.patient_name || parsedPatient.parent_name || "홍길동",
+        patient_birthdate: parsedPatient.patient_birthdate || "1999-04-01",
+        orthodontic_start_date: parsedPatient.orthodontic_start_date || "2025-06-10"
+      });
+    }
+  }, []);
 
   /* 저장 확인 다이얼로그 처리 */
   const handleNavigationWithConfirm = (action) => {
@@ -98,7 +120,7 @@ export const OrthodonticTopBar = (props) => {
   };
 
   /* 환자에게 전송 */
-  const sendToPatient = async () => {
+  const handleSendToPatient = async () => {
     try {
       // 임시 전송 로직
       setMsg({ 
@@ -265,9 +287,9 @@ export const OrthodonticTopBar = (props) => {
           padding: '12px 24px'
         }}
       >
-        <div className="d-flex align-items-center justify-content-between w-100">
+        <div className="d-flex align-items-center justify-content-between w-100" style={{ flexWrap: 'wrap', gap: '16px' }}>
           {/* 왼쪽: 환자 정보 및 진행 상태 */}
-          <div className="d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center" style={{ gap: '20px', flexWrap: 'wrap', minWidth: 0 }}>
             {/* 뒤로가기 버튼 */}
             <Button
               onClick={() => handleNavigationWithConfirm(goToList)}
@@ -278,98 +300,104 @@ export const OrthodonticTopBar = (props) => {
               <SvgIcon icon={arrowLeftIcon} size="medium" />
             </Button>
 
+            {/* 회차 표시 */}
+            <div style={{ 
+              backgroundColor: '#ec4899',
+              color: 'white',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              fontSize: '14px',
+              fontWeight: '600'
+            }}>
+              {diaryData?.times || 1}회차
+            </div>
+
             {/* 환자 정보 */}
-            <div className="d-flex align-items-center gap-2">
-              <span style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>
-                {diaryData?.patient_name || '-'}
+            <div className="d-flex align-items-center" style={{ gap: '8px' }}>
+              <span style={{ fontSize: '16px', fontWeight: '500', color: '#374151', whiteSpace: 'nowrap' }}>
+                {patientInfo.patient_name}
               </span>
-              <span style={{ fontSize: '14px', color: '#6b7280' }}>
-                ({diaryData?.patient_phone || '-'})
+              <span style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
+                {getFormatDate(patientInfo.patient_birthdate, 'yy.MM.dd')}
               </span>
             </div>
 
             {/* 구분선 */}
             <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
 
-            {/* 진행 상태 */}
-            <BadgeSpan
-              colorStyle={getStatusBadgeStyle()}
-              text={orthodonticStatusDef[diaryData?.checkup_status || 0]}
-            />
-
-            {/* 교정 시작일 */}
-            <div style={{ fontSize: '14px', color: '#6b7280' }}>
-              교정 시작: {diaryData?.created ? getFormatDate(diaryData.created, "yyyy/MM/dd") : '-'}
+            {/* 치료시작일 */}
+            <div style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
+              치료시작일: {getFormatDate(patientInfo.orthodontic_start_date, 'yy.MM.dd')}
             </div>
           </div>
 
           {/* 중앙: 단계 표시 */}
-          <div className="d-flex align-items-center gap-2">
-              <div className={`step-indicator ${step === 'upload' ? 'active' : diaryData?.checkup_status > 0 ? 'completed' : ''}`}>
-                <span className="step-number">1</span>
-                <span className="step-text">사진 업로드</span>
+          <div className="d-flex align-items-center gap-2" style={{ flexWrap: 'nowrap', overflowX: 'auto', flex: '1 1 auto', justifyContent: 'center' }}>
+              <div style={{
+                padding: '8px 20px',
+                backgroundColor: step === 'upload' ? '#fbbf24' : diaryData?.checkup_status > 0 ? '#10b981' : '#f3f4f6',
+                color: step === 'upload' ? 'white' : diaryData?.checkup_status > 0 ? 'white' : '#9ca3af',
+                borderRadius: '20px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                사진 업로드
               </div>
-              <div className="step-arrow">
-                <SvgIcon icon={chevronRightIcon} size="small" />
+              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
+              <div style={{
+                padding: '8px 20px',
+                backgroundColor: step === 'checkup' ? '#fbbf24' : (step === 'compare' || step === 'complete') ? '#10b981' : '#f3f4f6',
+                color: step === 'checkup' ? 'white' : (step === 'compare' || step === 'complete') ? 'white' : '#9ca3af',
+                borderRadius: '20px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                AI 검진
               </div>
-              <div className={`step-indicator ${step === 'checkup' ? 'active' : (step === 'compare' || step === 'complete') ? 'completed' : ''}`}>
-                <span className="step-number">2</span>
-                <span className="step-text">AI 검진</span>
+              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
+              <div style={{
+                padding: '8px 20px',
+                backgroundColor: step === 'compare' ? '#fbbf24' : (step === 'summary' || step === 'complete') ? '#10b981' : '#f3f4f6',
+                color: step === 'compare' ? 'white' : (step === 'summary' || step === 'complete') ? 'white' : '#9ca3af',
+                borderRadius: '20px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                비교/코멘트
               </div>
-              <div className="step-arrow">
-                <SvgIcon icon={chevronRightIcon} size="small" />
-              </div>
-              <div className={`step-indicator ${step === 'compare' ? 'active' : step === 'complete' ? 'completed' : ''}`}>
-                <span className="step-number">3</span>
-                <span className="step-text">비교/코멘트</span>
-              </div>
-              <div className="step-arrow">
-                <SvgIcon icon={chevronRightIcon} size="small" />
-              </div>
-              <div className={`step-indicator ${step === 'complete' ? 'active completed' : ''}`}>
-                <span className="step-number">4</span>
-                <span className="step-text">전송완료</span>
+              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
+              <div style={{
+                padding: '8px 20px',
+                backgroundColor: step === 'summary' ? '#fbbf24' : step === 'complete' ? '#10b981' : '#f3f4f6',
+                color: step === 'summary' ? 'white' : step === 'complete' ? 'white' : '#9ca3af',
+                borderRadius: '20px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                저장
               </div>
           </div>
 
           {/* 오른쪽: 액션 버튼 */}
-          <div className="d-flex align-items-center gap-2">
-            {/* 전체 과정 보기 버튼 */}
-            <Button
-              onClick={() => setShowProcessOverview(true)}
-              fillMode="flat"
-              size="small"
-              className="process-overview-button"
-              title="전체 과정 보기"
-            >
-              <SvgIcon icon={infoCircleIcon} size="medium" />
-            </Button>
-            
-            <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
-            {/* 저장 버튼 */}
-            {step !== 'complete' && (
-              <Button
-                onClick={onSave}
-                disabled={!hasUnsavedChanges}
-                themeColor="primary"
-                fillMode="outline"
-                className="action-button"
-              >
-                <SvgIcon icon={saveIcon} size="small" />
-                <span style={{ marginLeft: '6px' }}>저장</span>
-              </Button>
-            )}
-
+          <div className="d-flex align-items-center" style={{ gap: '12px', flexWrap: 'wrap' }}>
             {/* 단계별 버튼 */}
             {step === 'upload' && (
-              <Button
-                onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
-                themeColor="primary"
-                className="action-button primary"
-              >
-                <span style={{ marginRight: '6px' }}>AI 검진 시작</span>
-                <SvgIcon icon={chevronRightIcon} size="small" />
-              </Button>
+              <>
+                <Button
+                  onClick={() => navigate(-1)}
+                  fillMode="outline"
+                  className="action-button"
+                >
+                  작성 취소
+                </Button>
+                <Button
+                  onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
+                  themeColor="primary"
+                  className="action-button primary"
+                >
+                  다음
+                </Button>
+              </>
             )}
 
             {step === 'checkup' && (
@@ -386,7 +414,6 @@ export const OrthodonticTopBar = (props) => {
                   onClick={() => handleNavigationWithConfirm(goToCompare)}
                   themeColor="primary"
                   className="action-button primary"
-                  disabled={!diaryData?.checkup_result || Object.keys(diaryData.checkup_result).length === 0}
                 >
                   <span style={{ marginRight: '6px' }}>비교 페이지</span>
                   <SvgIcon icon={chevronRightIcon} size="small" />
@@ -405,12 +432,12 @@ export const OrthodonticTopBar = (props) => {
                   <span style={{ marginLeft: '6px' }}>이전 단계</span>
                 </Button>
                 <Button
-                  onClick={sendToPatient}
+                  onClick={() => navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`)}
                   themeColor="primary"
-                  className="action-button primary pulse"
+                  className="action-button primary"
                 >
-                  <SvgIcon icon={envelopIcon} size="small" />
-                  <span style={{ marginLeft: '6px' }}>환자에게 전송</span>
+                  <span style={{ marginRight: '6px' }}>다음</span>
+                  <SvgIcon icon={chevronRightIcon} size="small" />
                 </Button>
               </>
             )}
@@ -424,6 +451,52 @@ export const OrthodonticTopBar = (props) => {
                 <SvgIcon icon={checkOutlineIcon} size="small" />
                 <span style={{ marginLeft: '6px' }}>목록으로</span>
               </Button>
+            )}
+
+            {step === 'summary' && (
+              <>
+                {/* 환자 전송 여부 토글 */}
+                <div style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '0 12px'
+                }}>
+                  <span style={{ 
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    color: '#374151'
+                  }}>
+                    환자 전송
+                  </span>
+                  <Switch
+                    checked={sendToPatient}
+                    onChange={(e) => onSendToPatientChange?.(e.value)}
+                    onLabel="전송"
+                    offLabel="미전송"
+                    size="medium"
+                  />
+                </div>
+                
+                <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
+                
+                <Button
+                  onClick={() => navigate(`/main/orthodontic-diary-compare/${diaryData?.id}`)}
+                  fillMode="outline"
+                  className="action-button"
+                >
+                  <SvgIcon icon={arrowLeftIcon} size="small" />
+                  <span style={{ marginLeft: '6px' }}>이전</span>
+                </Button>
+                <Button
+                  onClick={onSave}
+                  themeColor="primary"
+                  className="action-button primary"
+                >
+                  <SvgIcon icon={saveIcon} size="small" />
+                  <span style={{ marginLeft: '6px' }}>저장</span>
+                </Button>
+              </>
             )}
           </div>
         </div>

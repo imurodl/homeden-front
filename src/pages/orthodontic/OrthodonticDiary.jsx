@@ -23,6 +23,7 @@ import {
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
+import { OrthodonticDiaryDialog } from 'components/orthodontic/OrthodonticDiaryDialog';
 import { 
   useGet, usePut,
   useSelectHospitalStore,
@@ -56,13 +57,13 @@ const mockOrthoDiaryData = [
     patient_birthday: "1988-07-22",
     child_name: null,
     child_birthday: null,
-    start_date: "2024-03-10",
+    start_date: null,
     finish_date: null,
     status: "신청",
-    total_price: 4500000,
-    expected_price_per_month: 250000,
-    remaining_price: 4500000,
-    treatment_material_names: ["메탈 브라켓"]
+    total_price: null,
+    expected_price_per_month: null,
+    remaining_price: null,
+    treatment_material_names: []
   },
   {
     ortho_diary_id: 3,
@@ -98,13 +99,13 @@ const mockOrthoDiaryData = [
     patient_birthday: "1985-09-12",
     child_name: "최지우",
     child_birthday: "2014-12-25",
-    start_date: "2024-04-05",
+    start_date: null,
     finish_date: null,
     status: "신청",
-    total_price: 4800000,
-    expected_price_per_month: 280000,
-    remaining_price: 4800000,
-    treatment_material_names: ["투명 교정 장치"]
+    total_price: null,
+    expected_price_per_month: null,
+    remaining_price: null,
+    treatment_material_names: []
   },
   {
     ortho_diary_id: 6,
@@ -118,7 +119,7 @@ const mockOrthoDiaryData = [
     total_price: 5200000,
     expected_price_per_month: 300000,
     remaining_price: 2000000,
-    treatment_material_names: ["데이몬 브라켓", "파워체인"]
+    treatment_material_names: ["데이몬 브라켓"]
   },
   {
     ortho_diary_id: 7,
@@ -140,13 +141,13 @@ const mockOrthoDiaryData = [
     patient_birthday: "1991-12-03",
     child_name: null,
     child_birthday: null,
-    start_date: "2024-05-01",
+    start_date: null,
     finish_date: null,
     status: "신청",
-    total_price: 4600000,
-    expected_price_per_month: 270000,
-    remaining_price: 4600000,
-    treatment_material_names: ["메탈 브라켓"]
+    total_price: null,
+    expected_price_per_month: null,
+    remaining_price: null,
+    treatment_material_names: []
   },
   {
     ortho_diary_id: 9,
@@ -196,13 +197,13 @@ const mockOrthoDiaryData = [
     patient_birthday: "1992-02-24",
     child_name: null,
     child_birthday: null,
-    start_date: "2024-04-20",
+    start_date: null,
     finish_date: null,
     status: "신청",
-    total_price: 4700000,
-    expected_price_per_month: 275000,
-    remaining_price: 4700000,
-    treatment_material_names: ["투명 교정 장치", "미니 스크류"]
+    total_price: null,
+    expected_price_per_month: null,
+    remaining_price: null,
+    treatment_material_names: []
   },
   {
     ortho_diary_id: 13,
@@ -438,21 +439,21 @@ const CommandCell = props => {
   const { dataItem } = props;
   const navigate = useNavigate();
 
-  /* 교정일기 작성 페이지 이동 */
-  const goOrthodonticDiaryWrite = () => {
-    navigate(`/main/orthodontic-diary-upload/${dataItem?.id}`);
+  /* 수첩 생성 페이지 이동 */
+  const goOrthodonticDiaryCreate = () => {
+    navigate(`/main/orthodontic-diary-create/${dataItem?.id}`);
   }
 
-  /* 교정일기 보기 페이지 이동 */
+  /* 수첩 보기 페이지 이동 */
   const goOrthodonticDiaryView = () => {
-    navigate(`/main/orthodontic-diary-view/${dataItem?.id}`);
+    navigate(`/main/orthodontic-diary-dashboard/${dataItem?.id}`);
   }
 
   return (
   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
     {dataItem?.status === '신청' && (
       <Button 
-        onClick={goOrthodonticDiaryWrite} 
+        onClick={goOrthodonticDiaryCreate} 
         themeColor="success"
         size="medium"
         style={{ 
@@ -463,7 +464,7 @@ const CommandCell = props => {
           padding: '8px 16px'
         }}
       >
-        <span>📷</span> 일기 작성
+        <span>📔</span> 수첩 생성
       </Button>
     )}
     {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '환불') && (
@@ -479,7 +480,7 @@ const CommandCell = props => {
           padding: '8px 16px'
         }}
       >
-        <EyeIcon size={16} style={{ marginRight: '4px' }} /> 일기 보기
+        <EyeIcon size={16} style={{ marginRight: '4px' }} /> 수첩 보기
       </Button>
     )}
   </div>
@@ -647,6 +648,10 @@ export const OrthodonticDiary = () => {
   // 페이지네이션 상태
   const [currentPage, setCurrentPage] = React.useState(1);
   const itemsPerPage = 10;
+  
+  // 모달 상태
+  const [showCreateDialog, setShowCreateDialog] = React.useState(false);
+  const [selectedPatient, setSelectedPatient] = React.useState(null);
 
   // Mock data 사용 (API 준비 전)
   const [isLoading, setIsLoading] = React.useState(false);
@@ -657,11 +662,11 @@ export const OrthodonticDiary = () => {
       return {
         ...data,
         id: data.ortho_diary_id,
-        start_date_formatted: getFormatDate(data.start_date, "yyyy/MM/dd"),
-        finish_date_formatted: getFormatDate(data.finish_date, "yyyy/MM/dd"),
-        total_price_formatted: convertKoreanPrice(data.total_price),
-        expected_price_formatted: convertKoreanPrice(data.expected_price_per_month),
-        remaining_price_formatted: convertKoreanPrice(data.remaining_price),
+        start_date_formatted: data.start_date ? getFormatDate(data.start_date, "yyyy/MM/dd") : '-',
+        finish_date_formatted: data.finish_date ? getFormatDate(data.finish_date, "yyyy/MM/dd") : '-',
+        total_price_formatted: data.total_price ? convertKoreanPrice(data.total_price) : '-',
+        expected_price_formatted: data.expected_price_per_month ? convertKoreanPrice(data.expected_price_per_month) : '-',
+        remaining_price_formatted: data.remaining_price !== null ? convertKoreanPrice(data.remaining_price) : '-',
         created: new Date().toISOString() // 임시로 현재 날짜 사용
       };
     });
@@ -714,6 +719,92 @@ export const OrthodonticDiary = () => {
   const handlePageChange = (page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  
+  // 수첩 생성 모달 열기
+  const handleOpenCreateDialog = (patient) => {
+    setSelectedPatient(patient);
+    setShowCreateDialog(true);
+  };
+  
+  // 수첩 생성 저장 핸들러
+  const handleSaveOrthodonticDiary = async (formData) => {
+    try {
+      // API 호출 로직
+      console.log('교정일기 생성:', formData);
+      
+      // 성공 시 모달 닫기
+      setShowCreateDialog(false);
+      setSelectedPatient(null);
+      
+      // 성공 메시지
+      setMsg({
+        visible: true,
+        title: '성공',
+        message: '교정일기가 성공적으로 생성되었습니다.',
+        type: 'success'
+      });
+      
+      // 데이터 새로고침 (필요시)
+      // refetchData();
+      
+    } catch (error) {
+      console.error('교정일기 생성 실패:', error);
+      setMsg({
+        visible: true,
+        title: '오류',
+        message: '교정일기 생성에 실패했습니다.',
+        type: 'error'
+      });
+    }
+  };
+  
+  /* 작업수행 Cell */
+  const CommandCell = props => {
+    const { dataItem } = props;
+    const navigate = useNavigate();
+
+    /* 수첩 보기 페이지 이동 */
+    const goOrthodonticDiaryView = () => {
+      navigate(`/main/orthodontic-diary-dashboard/${dataItem?.id}`);
+    }
+
+    return (
+      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+        {dataItem?.status === '신청' && (
+          <Button 
+            onClick={() => handleOpenCreateDialog(dataItem)} 
+            themeColor="success"
+            size="medium"
+            style={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '14px',
+              padding: '8px 16px'
+            }}
+          >
+            <span>📔</span> 수첩 생성
+          </Button>
+        )}
+        {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '환불') && (
+          <Button 
+            onClick={goOrthodonticDiaryView} 
+            themeColor="info"
+            size="medium"
+            style={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '14px',
+              padding: '8px 16px'
+            }}
+          >
+            <span>📔</span> 수첩 보기
+          </Button>
+        )}
+      </div>
+    );
   };
 
   if (isLoading) {return (<FullLoading />)} 
@@ -1166,6 +1257,20 @@ export const OrthodonticDiary = () => {
       )}
       </CardBody>
       </Card>
+      
+      {/* 교정일기 생성 모달 */}
+      {showCreateDialog && (
+        <OrthodonticDiaryDialog
+          isOpen={showCreateDialog}
+          onClose={() => {
+            setShowCreateDialog(false);
+            setSelectedPatient(null);
+          }}
+          mode="create"
+          diaryData={selectedPatient}
+          onSave={handleSaveOrthodonticDiary}
+        />
+      )}
       
       {/* 커스텀 스타일 */}
       <style jsx="true">{`
