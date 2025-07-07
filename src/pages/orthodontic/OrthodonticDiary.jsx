@@ -35,192 +35,6 @@ import {
   useLoginInfoStore
 } from 'libs';
 
-// Mock data for orthodontic diary
-const mockOrthoDiaryData = [
-  {
-    ortho_diary_id: 1,
-    patient_name: "김철수",
-    patient_birthday: "1995-03-15",
-    child_name: "김민준",
-    child_birthday: "2015-06-20",
-    start_date: "2024-01-15",
-    finish_date: "2025-07-15",
-    status: "진행",
-    total_price: 5000000,
-    expected_price_per_month: 300000,
-    remaining_price: 3500000,
-    treatment_material_names: ["세라믹 브라켓", "투명 교정 장치"]
-  },
-  {
-    ortho_diary_id: 2,
-    patient_name: "이영희",
-    patient_birthday: "1988-07-22",
-    child_name: null,
-    child_birthday: null,
-    start_date: null,
-    finish_date: null,
-    status: "신청",
-    total_price: null,
-    expected_price_per_month: null,
-    remaining_price: null,
-    treatment_material_names: []
-  },
-  {
-    ortho_diary_id: 3,
-    patient_name: "박지민",
-    patient_birthday: "1992-11-08",
-    child_name: "박서연",
-    child_birthday: "2016-02-14",
-    start_date: "2023-11-20",
-    finish_date: "2025-05-20",
-    status: "완료",
-    total_price: 6000000,
-    expected_price_per_month: 350000,
-    remaining_price: 0,
-    treatment_material_names: ["인비절라인", "리테이너"]
-  },
-  {
-    ortho_diary_id: 4,
-    patient_name: "정수진",
-    patient_birthday: "1990-05-30",
-    child_name: null,
-    child_birthday: null,
-    start_date: "2024-02-01",
-    finish_date: null,
-    status: "진행",
-    total_price: 5500000,
-    expected_price_per_month: 320000,
-    remaining_price: 4000000,
-    treatment_material_names: ["세라믹 브라켓", "미니 스크류"]
-  },
-  {
-    ortho_diary_id: 5,
-    patient_name: "최민호",
-    patient_birthday: "1985-09-12",
-    child_name: "최지우",
-    child_birthday: "2014-12-25",
-    start_date: null,
-    finish_date: null,
-    status: "신청",
-    total_price: null,
-    expected_price_per_month: null,
-    remaining_price: null,
-    treatment_material_names: []
-  },
-  {
-    ortho_diary_id: 6,
-    patient_name: "김하늘",
-    patient_birthday: "1993-01-18",
-    child_name: null,
-    child_birthday: null,
-    start_date: "2023-09-15",
-    finish_date: null,
-    status: "진행",
-    total_price: 5200000,
-    expected_price_per_month: 300000,
-    remaining_price: 2000000,
-    treatment_material_names: ["데이몬 브라켓"]
-  },
-  {
-    ortho_diary_id: 7,
-    patient_name: "임서윤",
-    patient_birthday: "1987-04-05",
-    child_name: "임도윤",
-    child_birthday: "2015-08-10",
-    start_date: "2024-01-20",
-    finish_date: null,
-    status: "환불",
-    total_price: 5800000,
-    expected_price_per_month: 340000,
-    remaining_price: 5800000,
-    treatment_material_names: ["세라믹 브라켓", "투명 교정 장치"]
-  },
-  {
-    ortho_diary_id: 8,
-    patient_name: "송미래",
-    patient_birthday: "1991-12-03",
-    child_name: null,
-    child_birthday: null,
-    start_date: null,
-    finish_date: null,
-    status: "신청",
-    total_price: null,
-    expected_price_per_month: null,
-    remaining_price: null,
-    treatment_material_names: []
-  },
-  {
-    ortho_diary_id: 9,
-    patient_name: "강준혁",
-    patient_birthday: "1989-06-28",
-    child_name: "강시우",
-    child_birthday: "2016-11-15",
-    start_date: "2023-12-10",
-    finish_date: "2025-06-10",
-    status: "완료",
-    total_price: 5500000,
-    expected_price_per_month: 320000,
-    remaining_price: 0,
-    treatment_material_names: ["인비절라인"]
-  },
-  {
-    ortho_diary_id: 10,
-    patient_name: "윤채원",
-    patient_birthday: "1994-08-17",
-    child_name: null,
-    child_birthday: null,
-    start_date: "2024-03-25",
-    finish_date: null,
-    status: "진행",
-    total_price: 5000000,
-    expected_price_per_month: 290000,
-    remaining_price: 3700000,
-    treatment_material_names: ["세라믹 브라켓", "리테이너"]
-  },
-  {
-    ortho_diary_id: 11,
-    patient_name: "홍서준",
-    patient_birthday: "1986-10-09",
-    child_name: "홍예준",
-    child_birthday: "2015-03-05",
-    start_date: "2024-02-15",
-    finish_date: null,
-    status: "환불",
-    total_price: 5300000,
-    expected_price_per_month: 310000,
-    remaining_price: 5300000,
-    treatment_material_names: ["데이몬 브라켓"]
-  },
-  {
-    ortho_diary_id: 12,
-    patient_name: "장민서",
-    patient_birthday: "1992-02-24",
-    child_name: null,
-    child_birthday: null,
-    start_date: null,
-    finish_date: null,
-    status: "신청",
-    total_price: null,
-    expected_price_per_month: null,
-    remaining_price: null,
-    treatment_material_names: []
-  },
-  {
-    ortho_diary_id: 13,
-    patient_name: "오지은",
-    patient_birthday: "1990-11-30",
-    child_name: "오하은",
-    child_birthday: "2016-07-12",
-    start_date: "2023-10-05",
-    finish_date: "2025-04-05",
-    status: "완료",
-    total_price: 5600000,
-    expected_price_per_month: 330000,
-    remaining_price: 0,
-    treatment_material_names: ["인비절라인", "파워체인", "리테이너"]
-  }
-];
-
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "created", dir: "desc"}]; //등록일 최신순으로 정렬
 const INITIAL_DATA_STATE = {
@@ -229,12 +43,12 @@ const INITIAL_DATA_STATE = {
 	skip: 0,
 };
 
-// 교정일기 상태 정의
+// 교정일기 상태 정의 (영어 -> 한글 매핑)
 const STATUS_DEF = {
-  '신청': '신청',
-  '진행': '진행',
-  '완료': '완료',
-  '환불': '환불'
+  'requested': '신청',
+  'draft': '진행',
+  'completed': '완료',
+  'refund': '환불'
 }
 
 // 상담동의 상태 정의
@@ -242,6 +56,11 @@ const agreeStatusDef = {
   0: '미동의',
   1: '부분동의',
   2: '전체동의'
+};
+
+// 상태 변환 헬퍼 함수
+const getKoreanStatus = (englishStatus) => {
+  return STATUS_DEF[englishStatus] || englishStatus;
 };
 
 // 계약동의 상태 정의
@@ -488,17 +307,19 @@ const CommandCell = props => {
 };
 
 // 필터 컴포넌트
-const FilterPanel = ({ filters, setFilters }) => {
+const FilterPanel = ({ filters, setFilters, data }) => {
   // 동적으로 재료 옵션 생성 - 모든 고유한 재료를 추출
   const extractUniqueMaterials = () => {
     const materialsSet = new Set();
-    mockOrthoDiaryData.forEach(item => {
-      if (item.treatment_material_names && Array.isArray(item.treatment_material_names)) {
-        item.treatment_material_names.forEach(material => {
-          materialsSet.add(material);
-        });
-      }
-    });
+    if (data?.data?.content) {
+      data.data.content.forEach(item => {
+        if (item.treatment_material_names && Array.isArray(item.treatment_material_names)) {
+          item.treatment_material_names.forEach(material => {
+            materialsSet.add(material);
+          });
+        }
+      });
+    }
     const sortedMaterials = Array.from(materialsSet).sort();
     return [
       { text: '재료 선택', value: '', disabled: true },
@@ -653,23 +474,39 @@ export const OrthodonticDiary = () => {
   const [showCreateDialog, setShowCreateDialog] = React.useState(false);
   const [selectedPatient, setSelectedPatient] = React.useState(null);
 
-  // Mock data 사용 (API 준비 전)
-  const [isLoading, setIsLoading] = React.useState(false);
+  /* 교정일기 데이터 조회 */
+  const { data, isLoading, refetch } = useGet(
+    selectHospital?.id ? `/v1/member/ortho-diary/hospital/${selectHospital.id}` : null,
+    [`orthodonticDiaryList`, selectHospital?.id],
+    0,
+    !!selectHospital?.id,
+    false
+  );
+  
+  // Log API response (optional - remove in production)
+  React.useEffect(() => {
+    if (data && !data.success) {
+      console.error('교정일기 API 오류:', data.message);
+    }
+  }, [data]);
 
   const gridDatas = React.useMemo(() => {
-    // Mock 데이터 사용
-    let filteredData = mockOrthoDiaryData.map((data) => {
-      return {
-        ...data,
-        id: data.ortho_diary_id,
-        start_date_formatted: data.start_date ? getFormatDate(data.start_date, "yyyy/MM/dd") : '-',
-        finish_date_formatted: data.finish_date ? getFormatDate(data.finish_date, "yyyy/MM/dd") : '-',
-        total_price_formatted: data.total_price ? convertKoreanPrice(data.total_price) : '-',
-        expected_price_formatted: data.expected_price_per_month ? convertKoreanPrice(data.expected_price_per_month) : '-',
-        remaining_price_formatted: data.remaining_price !== null ? convertKoreanPrice(data.remaining_price) : '-',
-        created: new Date().toISOString() // 임시로 현재 날짜 사용
-      };
-    });
+    // Check if API call was successful
+    if (data?.success && data?.data?.content) {
+      let filteredData = data.data.content.map((data) => {
+        return {
+          ...data,
+          id: data.ortho_diary_id,
+          status: STATUS_DEF[data.status] || data.status, // 영어 상태를 한글로 변환
+          start_date_formatted: data.start_date ? getFormatDate(data.start_date, "yyyy/MM/dd") : '-',
+          finish_date_formatted: data.finish_date ? getFormatDate(data.finish_date, "yyyy/MM/dd") : '-',
+          expected_finish_date_formatted: data.expected_finish_date ? getFormatDate(data.expected_finish_date, "yyyy/MM/dd") : '-',
+          total_price_formatted: data.total_price ? convertKoreanPrice(data.total_price) : '-',
+          expected_price_formatted: data.expected_price_per_month ? convertKoreanPrice(data.expected_price_per_month) : '-',
+          remaining_price_formatted: data.remaining_price !== null ? convertKoreanPrice(data.remaining_price) : '-',
+          created: new Date().toISOString() // 임시로 현재 날짜 사용
+        };
+      });
     
     // 필터 적용
     filteredData = filteredData.filter(item => {
@@ -696,15 +533,17 @@ export const OrthodonticDiary = () => {
       return true;
     });
     
-    // 시작일 기준 정렬 (최신순)
-    filteredData.sort((a, b) => {
-      const dateA = new Date(a.start_date);
-      const dateB = new Date(b.start_date);
-      return dateB - dateA;
-    });
-    
-    return filteredData;
-  }, [filters]);
+      // 시작일 기준 정렬 (최신순)
+      filteredData.sort((a, b) => {
+        const dateA = new Date(a.start_date || '1970-01-01');
+        const dateB = new Date(b.start_date || '1970-01-01');
+        return dateB - dateA;
+      });
+      
+      return filteredData;
+    }
+    return [];
+  }, [data, filters]);
 
   // 페이지네이션을 위한 데이터 계산
   const paginatedData = React.useMemo(() => {
@@ -713,7 +552,7 @@ export const OrthodonticDiary = () => {
     return gridDatas.slice(startIndex, endIndex);
   }, [gridDatas, currentPage, itemsPerPage]);
   
-  const totalPages = Math.ceil(gridDatas.length / itemsPerPage);
+  const totalPages = data?.data?.totalPages || Math.ceil(gridDatas.length / itemsPerPage);
   
   // 페이지 변경 핸들러
   const handlePageChange = (page) => {
@@ -838,7 +677,7 @@ export const OrthodonticDiary = () => {
                   <div>
                     <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전체 환자</p>
                     <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
-                      {gridDatas.length}
+                      {data?.data?.totalElements || 0}
                     </p>
                   </div>
                   <div style={{ 
@@ -947,6 +786,7 @@ export const OrthodonticDiary = () => {
           <FilterPanel 
             filters={filters} 
             setFilters={setFilters}
+            data={data}
           />
           
           {/* 환자 카드 목록 */}
@@ -969,7 +809,7 @@ export const OrthodonticDiary = () => {
                     fontSize: '14px',
                     fontWeight: 'normal',
                     marginLeft: '8px'
-                  }}>{gridDatas.length}명</span>
+                  }}>{data?.data?.totalElements || gridDatas.length}명</span>
                 </div>
               </div>
 
