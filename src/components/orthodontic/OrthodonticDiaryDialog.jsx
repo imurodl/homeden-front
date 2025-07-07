@@ -21,7 +21,7 @@ import {
   useLoginInfoStore
 } from 'libs';
 
-const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = null, onSave }) => {
+const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = null, onSave, isSaving = false }) => {
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
   
@@ -109,8 +109,25 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   // 저장 핸들러
   const handleSave = async () => {
     try {
+      // Validate required fields
+      if (!formData.treatmentStartDate) {
+        alert('치료 시작일을 선택해주세요.');
+        return;
+      }
+      
+      if (!formData.expectedMonths || formData.expectedMonths <= 0) {
+        alert('예상 개월 수를 입력해주세요.');
+        return;
+      }
+      
+      if (!formData.monthlyPayment || formData.monthlyPayment <= 0) {
+        alert('예상월비를 입력해주세요.');
+        return;
+      }
+      
+      // Call parent's save handler with form data
       await onSave(formData);
-      onClose();
+      // Note: Dialog will be closed by parent component on success
     } catch (error) {
       console.error('교정일기 저장 실패:', error);
     }
@@ -953,6 +970,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
             fillMode="outline"
             themeColor="base"
             style={{ minWidth: '100px' }}
+            disabled={isSaving}
           >
             취소
           </Button>
@@ -960,8 +978,9 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
             onClick={handleSave}
             themeColor="primary"
             style={{ minWidth: '100px' }}
+            disabled={isSaving}
           >
-            저장
+            {isSaving ? '저장 중...' : '저장'}
           </Button>
         </div>
       </div>

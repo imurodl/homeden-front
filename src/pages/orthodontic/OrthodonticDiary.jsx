@@ -483,6 +483,44 @@ export const OrthodonticDiary = () => {
     false
   );
   
+  /* 교정일기 정보 업데이트 mutation */
+  const { mutate: updateOrthodonticDiary, isLoading: isSaving } = usePut(
+    ['updateOrthodonticDiaryInfo'],
+    [],
+    0,
+    (response) => {
+      // Check if the response indicates success
+      if (response?.data?.success === false) {
+        // API returned an error
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: response.data.message || '교정일기 생성에 실패했습니다.'
+        });
+        return;
+      }
+      
+      // Success: close dialog, show message, refresh list
+      setShowCreateDialog(false);
+      setSelectedPatient(null);
+      setMsg({
+        visible: true,
+        title: '성공',
+        msg: '교정일기가 성공적으로 생성되었습니다.',
+        isSuccess: true
+      });
+      refetch(); // Refresh the list
+    },
+    (error) => {
+      // Error handling
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: '교정일기 생성에 실패했습니다.'
+      });
+    }
+  );
+  
   // Log API response (optional - remove in production)
   React.useEffect(() => {
     if (data && !data.success) {
@@ -569,31 +607,69 @@ export const OrthodonticDiary = () => {
   // 수첩 생성 저장 핸들러
   const handleSaveOrthodonticDiary = async (formData) => {
     try {
-      // API 호출 로직
-      console.log('교정일기 생성:', formData);
+      // Get orthodontic diary ID from selected patient
+      const orthoDiaryId = selectedPatient?.ortho_diary_id || selectedPatient?.id;
       
-      // 성공 시 모달 닫기
-      setShowCreateDialog(false);
-      setSelectedPatient(null);
+      if (!orthoDiaryId) {
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: '교정일기 ID를 찾을 수 없습니다.'
+        });
+        return;
+      }
       
-      // 성공 메시지
-      setMsg({
-        visible: true,
-        title: '성공',
-        message: '교정일기가 성공적으로 생성되었습니다.',
-        type: 'success'
+      // Transform dialog data to API format
+      const requestData = {
+        // Basic Information
+        start_date: formData.treatmentStartDate ? 
+          new Date(formData.treatmentStartDate).toISOString().split('T')[0] : 
+          new Date().toISOString().split('T')[0], // Default to today if not set
+        treatment_duration_months: formData.expectedMonths || 24,
+        expected_price_per_month: formData.monthlyPayment || 0,
+        precautions: formData.notice || "",
+        warranty: "", // Empty for now
+        
+        // Cost Items Array - Combine all cost-related items
+        ortho_diary_cost_items: [
+          // Estimates (positive amounts)
+          ...(formData.estimates || []).map(item => ({
+            label: item.name,  // Changed from item_name to label
+            amount: item.cost,
+            type: "ESTIMATE"   // Changed from item_type to type, removed is_discount
+          })),
+          // Discounts (marked as discount)
+          ...(formData.discounts || []).map(item => ({
+            label: item.name,  // Changed from item_name to label
+            amount: item.cost,
+            type: "DISCOUNT"   // Changed from item_type to type
+          })),
+          // Prepaid amount if exists
+          ...(formData.prepaidAmount > 0 ? [{
+            label: "기수납금액",
+            amount: formData.prepaidAmount,
+            type: "PREPAID"
+          }] : [])
+        ],
+        
+        // Treatment Material IDs - Extract material names as IDs for now
+        // TODO: Replace with actual material IDs from a lookup table
+        treatment_item_ids: (formData.materialsUsed || []).map(material => 
+          material.name // Using name as ID temporarily
+        )
+      };
+      
+      // Call the API
+      updateOrthodonticDiary({
+        url: `/v1/member/ortho-diary/${orthoDiaryId}/info`,
+        body: requestData
       });
       
-      // 데이터 새로고침 (필요시)
-      // refetchData();
-      
     } catch (error) {
-      console.error('교정일기 생성 실패:', error);
       setMsg({
         visible: true,
         title: '오류',
-        message: '교정일기 생성에 실패했습니다.',
-        type: 'error'
+        msg: '교정일기 생성에 실패했습니다.'
       });
     }
   };
@@ -1109,6 +1185,7 @@ export const OrthodonticDiary = () => {
           mode="create"
           diaryData={selectedPatient}
           onSave={handleSaveOrthodonticDiary}
+          isSaving={isSaving}
         />
       )}
       
