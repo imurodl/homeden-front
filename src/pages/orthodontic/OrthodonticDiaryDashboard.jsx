@@ -30,84 +30,26 @@ import {
   FullLoading,
   getFormatDate,
   convertKoreanPrice,
-  useLoginInfoStore
+  useLoginInfoStore,
+  useGet
 } from 'libs';
 
-// Mock 데이터
-const mockDiaryData = {
-  patient_id: 1,
-  patient_name: "이름",
-  patient_birthday: "1990-05-15",
-  child_name: "자녀이름", 
-  child_birthday: "2015-03-20",
-  parent_name: "홍길동",
-  status: "진행",
-  treatment_progress: 56,
-  start_date: "2025-06-10",
-  expected_end_date: "2026-06-10",
-  total_months: 24,
-  current_month: 1,
-  // 비용 정보
-  total_price: 4800000,
-  advance_payment: 4500000,
-  monthly_payment: 500000,
-  remaining_price: 500000,
-  installment_info: [
-    { date: "2025-06-10", amount: 100000, description: "12월 월비" },
-    { date: "2025-06-10", amount: 200000, description: "12월 월비" },
-    { date: "2025-06-10", amount: 200000, description: "12월 월비" }
-  ],
-  balance: 30000,
-  // 교정일기 목록
-  diaries: [
-    { 
-      id: 7, 
-      date: "2025-07-04", 
-      type: "정기검진", 
-      content: "치아 이동 상태 점검",
-      progress: 25, 
-      amount: 300000,
-      status: "completed"
-    },
-    { 
-      id: 6, 
-      date: "2025-07-08", 
-      type: "정기검진", 
-      content: "교정기 조정",
-      progress: 25, 
-      amount: 300000,
-      paid: 100000,
-      status: "partial"
-    },
-    { 
-      id: 5, 
-      date: "2025-07-08", 
-      type: "정기검진", 
-      content: "정기 체크업",
-      progress: 25, 
-      amount: 300000,
-      status: "unpaid"
-    },
-    { 
-      id: 4, 
-      date: "2025-07-08", 
-      type: "정기검진", 
-      content: "브라켓 교체",
-      progress: 25, 
-      amount: 300000,
-      status: "completed"
-    },
-    { 
-      id: 3, 
-      date: "2025-07-08", 
-      type: "정기검진", 
-      content: "정기 점검",
-      progress: 25, 
-      amount: 300000,
-      paid: 100000,
-      status: "partial"
-    }
-  ]
+// 교정일기 상태 정의 (영어 -> 한글 매핑)
+const STATUS_DEF = {
+  'requested': '신청',
+  'draft': '진행',
+  'completed': '완료',
+  'refund': '환불'
+};
+
+// 비용 타입 정의 (영어 -> 한글 매핑)
+const COST_TYPE_DEF = {
+  'ESTIMATE': '견적',
+  'DISCOUNT': '할인',
+  'ADDITIONAL': '추가',
+  'PAYMENT': '납입',
+  'PREPAID': '선납입',
+  'REFUND': '환불'
 };
 
 const OrthodonticDiaryDashboard = () => {
@@ -116,34 +58,143 @@ const OrthodonticDiaryDashboard = () => {
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
   
-  const [isLoading, setIsLoading] = useState(false);
   const [msg, setMsg] = useState({ visible: false });
-  const [diaryData, setDiaryData] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState('create'); // 'create' or 'edit'
   
-  // 데이터 로드
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        // Mock 데이터 사용
-        setDiaryData(mockDiaryData);
-      } catch (error) {
-        console.error('데이터 로드 실패:', error);
-        setMsg({
-          visible: true,
-          title: '오류',
-          message: '데이터를 불러오는데 실패했습니다.',
-          type: 'error'
-        });
-      } finally {
-        setIsLoading(false);
+  // API calls for orthodontic diary details
+  const { data: summaryData, isLoading: summaryLoading } = useGet(
+    patientId ? `/v1/member/ortho-diary/detail/${patientId}/summary` : null,
+    ['orthodonticDiarySummary', patientId],
+    0,
+    !!patientId,
+    false
+  );
+  
+  const { data: costsData, isLoading: costsLoading } = useGet(
+    patientId ? `/v1/member/ortho-diary/detail/${patientId}/costs` : null,
+    ['orthodonticDiaryCosts', patientId],
+    0,
+    !!patientId,
+    false
+  );
+  
+  const { data: timelineData, isLoading: timelineLoading } = useGet(
+    patientId ? `/v1/member/ortho-diary/detail/${patientId}/timeline` : null,
+    ['orthodonticDiaryTimeline', patientId],
+    0,
+    !!patientId,
+    false
+  );
+  
+  // Combine all loading states
+  const isLoading = summaryLoading || costsLoading || timelineLoading;
+  
+  // Transform and combine API data
+  const diaryData = React.useMemo(() => {
+    // Log any API errors but continue if we have partial data
+    if (summaryData && !summaryData.success) {
+      console.error('Summary API 오류:', summaryData);
+    }
+    if (costsData && !costsData.success) {
+      console.error('Costs API 오류:', costsData);
+    }
+    if (timelineData && !timelineData.success) {
+      console.error('Timeline API 오류:', timelineData);
+    }
+    
+    // Wait for at least costs data to be available
+    if (!costsData) {
+      return null;
+    }
+    
+    // If costs API failed, we can't show anything meaningful
+    if (!costsData?.success) {
+      return null;
+    }
+    
+    const summary = summaryData?.data;
+    const costs = costsData?.data;
+    const timeline = timelineData?.data;
+    
+    // Allow partial data - show what we have even if summary fails
+    if (!costs) {
+      return null;
+    }
+    
+    // Calculate treatment progress
+    let treatmentProgress = 0;
+    if (summary?.start_date && summary?.treatment_duration_months) {
+      const startDate = new Date(summary.start_date);
+      const today = new Date();
+      const totalDays = summary.treatment_duration_months * 30;
+      const elapsedDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+      
+      // If start date is in the future, progress is 0
+      if (elapsedDays < 0) {
+        treatmentProgress = 0;
+      } else {
+        treatmentProgress = Math.min(Math.round((elapsedDays / totalDays) * 100), 100);
       }
+    }
+    
+    // Group cost items by type
+    const costItemsByType = {
+      estimate: [],
+      discount: [],
+      additional: [],
+      payment: [],
+      prepaid: []
     };
     
-    fetchData();
-  }, [patientId]);
+    costs.cost_items?.forEach(item => {
+      const type = item.type?.toLowerCase();
+      if (costItemsByType[type]) {
+        costItemsByType[type].push(item);
+      }
+    });
+    
+    // Transform timeline data to diary entries
+    const diaries = timeline?.filter(entry => entry.is_visible)?.map((entry, index) => ({
+      id: entry.page_id,
+      date: entry.checkup_date,
+      type: '정기검진',
+      content: '',
+      progress: treatmentProgress,
+      amount: entry.additional_cost || 0,
+      paid: entry.payment_amount || 0,
+      status: entry.payment_amount >= entry.additional_cost ? 'completed' : 
+              entry.payment_amount > 0 ? 'partial' : 'unpaid'
+    })) || [];
+    
+    return {
+      // Patient info from summary (with fallbacks)
+      patient_id: patientId,
+      patient_name: summary?.patient_name || '환자명',
+      patient_birthday: summary?.patient_birthday || '',
+      child_name: summary?.child_name || '',
+      child_birthday: summary?.child_birthday || '',
+      status: STATUS_DEF[summary?.status] || summary?.status || '진행',
+      
+      // Treatment progress
+      treatment_progress: treatmentProgress,
+      start_date: summary?.start_date || '',
+      expected_end_date: summary?.expected_finish_date || '',
+      total_months: summary?.treatment_duration_months || 24,
+      
+      // Cost info
+      total_price: costs.total_cost || 0,
+      monthly_payment: costs.expected_monthly_cost || 0,
+      remaining_price: costs.remaining_cost || 0,
+      paid_amount: costs.paid_amount || 0,
+      
+      // Grouped cost items
+      costItemsByType,
+      
+      // Diary entries
+      diaries: diaries.reverse() // Show newest first
+    };
+  }, [summaryData, costsData, timelineData, patientId]);
   
   // 수첩 생성 핸들러
   const handleCreateDiary = () => {
@@ -165,19 +216,10 @@ const OrthodonticDiaryDashboard = () => {
         type: 'success'
       });
       
-      // 데이터 다시 로드
-      const fetchData = async () => {
-        setIsLoading(true);
-        try {
-          // Mock 데이터 사용
-          setDiaryData(mockDiaryData);
-        } catch (error) {
-          console.error('데이터 로드 실패:', error);
-        } finally {
-          setIsLoading(false);
-        }
-      };
-      fetchData();
+      // Close dialog
+      setIsDialogOpen(false);
+      
+      // Data will be automatically refreshed through React Query
     } catch (error) {
       console.error('교정일기 저장 실패:', error);
       setMsg({
@@ -191,15 +233,17 @@ const OrthodonticDiaryDashboard = () => {
   
   // 일기 작성 핸들러
   const handleCreateEntry = () => {
-    // Mock 데이터에서 환자 정보 저장
-    const patientInfo = {
-      patient_id: mockDiaryData.patient_id,
-      patient_name: mockDiaryData.patient_name || mockDiaryData.parent_name || "홍길동",
-      patient_phone: "010-0000-0000",
-      child_name: mockDiaryData.child_name,
-      parent_name: mockDiaryData.parent_name || "홍길동"
-    };
-    sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
+    // Use real data from API
+    if (diaryData) {
+      const patientInfo = {
+        patient_id: diaryData.patient_id,
+        patient_name: diaryData.patient_name || "홍길동",
+        patient_phone: "010-0000-0000",
+        child_name: diaryData.child_name,
+        parent_name: diaryData.patient_name || "홍길동"
+      };
+      sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
+    }
     
     navigate(`/main/orthodontic-diary-upload/${patientId}`);
   };
@@ -457,25 +501,21 @@ const OrthodonticDiaryDashboard = () => {
                       marginBottom: '16px'
                     }}>
                       <div style={{ fontSize: '16px', fontWeight: '600' }}>
-                        {getFormatDate(diaryData.start_date, "yy.MM.dd")}
+                        {diaryData.start_date ? 
+                          diaryData.start_date.slice(2).replace(/-/g, '.') : 
+                          '시작일'}
                       </div>
                       <div style={{ 
                         fontSize: '24px', 
-                        fontWeight: '700',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px'
+                        fontWeight: '700'
                       }}>
                         {diaryData.treatment_progress}%
-                        <span style={{ fontSize: '16px', fontWeight: '600' }}>
-                          {getFormatDate("2025-06-10", "yy.MM.dd")}
-                        </span>
                       </div>
                       <div style={{ 
                         fontSize: '20px', 
                         fontWeight: '700'
                       }}>
-                        {diaryData.total_months}개월 +30일
+                        {diaryData.total_months}개월
                       </div>
                     </div>
                     
@@ -519,11 +559,16 @@ const OrthodonticDiaryDashboard = () => {
                       justifyContent: 'space-between',
                       marginTop: '8px'
                     }}>
-                      <div style={{ fontSize: '14px', fontWeight: '500' }}>
+                      <div style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
                         치료 시작일
                       </div>
-                      <div style={{ fontSize: '14px', fontWeight: '500' }}>
+                      <div style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
                         치료종료 예상일
+                        <span style={{ marginLeft: '8px', color: '#374151' }}>
+                          {diaryData.expected_end_date ? 
+                            diaryData.expected_end_date.slice(2).replace(/-/g, '.') : 
+                            '-'}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -563,10 +608,10 @@ const OrthodonticDiaryDashboard = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {diaryData.diaries.map((diary) => (
+                        {diaryData.diaries.map((diary, index) => (
                           <tr key={diary.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                             <td style={{ padding: '16px 20px', fontSize: '14px', color: '#374151' }}>
-                              {diary.id}회차<br/>
+                              {diaryData.diaries.length - index}회차<br/>
                               <span style={{ fontSize: '12px', color: '#6b7280' }}>({diary.progress}%)</span>
                             </td>
                             <td style={{ padding: '16px 20px' }}>
@@ -656,59 +701,65 @@ const OrthodonticDiaryDashboard = () => {
                     </div>
                     
                     {/* 견적비용 */}
-                    <div style={{ 
-                      backgroundColor: '#f9fafb', 
-                      padding: '12px', 
-                      borderRadius: '8px',
-                      marginBottom: '12px'
-                    }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginBottom: '8px' }}>
-                        견적비용
+                    {diaryData.costItemsByType.estimate.length > 0 && (
+                      <div style={{ 
+                        backgroundColor: '#f9fafb', 
+                        padding: '12px', 
+                        borderRadius: '8px',
+                        marginBottom: '12px'
+                      }}>
+                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginBottom: '8px' }}>
+                          견적비용
+                        </div>
+                        {diaryData.costItemsByType.estimate.map((item, index) => (
+                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.estimate.length - 1 ? '6px' : 0 }}>
+                            <span style={{ color: '#374151' }}>{item.label}</span>
+                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                          </div>
+                        ))}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                        <span style={{ color: '#374151' }}>인비절라인</span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(4500000)}</span>
-                      </div>
-                    </div>
+                    )}
                     
                     {/* 할인비용 */}
-                    <div style={{ 
-                      backgroundColor: '#fef3c7', 
-                      padding: '12px', 
-                      borderRadius: '8px',
-                      marginBottom: '12px'
-                    }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#92400e', marginBottom: '8px' }}>
-                        할인비용
+                    {diaryData.costItemsByType.discount.length > 0 && (
+                      <div style={{ 
+                        backgroundColor: '#fef3c7', 
+                        padding: '12px', 
+                        borderRadius: '8px',
+                        marginBottom: '12px'
+                      }}>
+                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#92400e', marginBottom: '8px' }}>
+                          할인비용
+                        </div>
+                        {diaryData.costItemsByType.discount.map((item, index) => (
+                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.discount.length - 1 ? '6px' : 0 }}>
+                            <span style={{ color: '#78350f' }}>{item.label}</span>
+                            <span style={{ fontWeight: '600', color: '#dc2626' }}>-{convertKoreanPrice(item.amount)}</span>
+                          </div>
+                        ))}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                        <span style={{ color: '#78350f' }}>11월 이벤트</span>
-                        <span style={{ fontWeight: '600', color: '#dc2626' }}>-{convertKoreanPrice(500000)}</span>
-                      </div>
-                    </div>
+                    )}
                     
                     {/* 추가비용 */}
-                    <div style={{ 
-                      backgroundColor: '#fee2e2', 
-                      padding: '12px', 
-                      borderRadius: '8px'
-                    }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', marginBottom: '8px' }}>
-                        추가비용
+                    {diaryData.costItemsByType.additional.length > 0 && (
+                      <div style={{ 
+                        backgroundColor: '#fee2e2', 
+                        padding: '12px', 
+                        borderRadius: '8px'
+                      }}>
+                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', marginBottom: '8px' }}>
+                          추가비용
+                        </div>
+                        {diaryData.costItemsByType.additional.map((item, index) => (
+                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.additional.length - 1 ? '6px' : 0 }}>
+                            <span style={{ color: '#7f1d1d' }}>
+                              {item.created_at && <span style={{ fontSize: '12px', color: '#9ca3af' }}>{getFormatDate(item.created_at, "yy.MM.dd")}</span>} {item.label}
+                            </span>
+                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                          </div>
+                        ))}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
-                        <span style={{ color: '#7f1d1d' }}>
-                          <span style={{ fontSize: '12px', color: '#9ca3af' }}>25.07.01</span> 클리피씨
-                        </span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(200000)}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                        <span style={{ color: '#7f1d1d' }}>
-                          <span style={{ fontSize: '12px', color: '#9ca3af' }}>25.07.24</span> 스케일링
-                        </span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(100000)}</span>
-                      </div>
-                    </div>
+                    )}
                   </div>
                   
                   {/* 납입 금액 */}
@@ -716,29 +767,34 @@ const OrthodonticDiaryDashboard = () => {
                     <div style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#111827' }}>
                       납입 금액
                       <span style={{ float: 'right', color: '#059669', fontSize: '18px' }}>
-                        {convertKoreanPrice(500000)}
+                        {convertKoreanPrice(diaryData.paid_amount)}
                       </span>
                     </div>
-                    <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '8px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
-                        <span style={{ color: '#064e3b' }}>
-                          <span style={{ fontSize: '12px', color: '#6b7280' }}>25.06.10</span> 12월 월비
-                        </span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(100000)}</span>
+                    {(diaryData.costItemsByType.payment.length > 0 || diaryData.costItemsByType.prepaid.length > 0) && (
+                      <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '8px' }}>
+                        {diaryData.costItemsByType.payment.map((item, index) => (
+                          <div key={`payment-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
+                            <span style={{ color: '#064e3b' }}>
+                              {item.created_at && item.created_at !== '1970-01-01' && <span style={{ fontSize: '12px', color: '#6b7280' }}>{getFormatDate(item.created_at, "yy.MM.dd")} </span>}
+                              {item.label}
+                            </span>
+                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                          </div>
+                        ))}
+                        {diaryData.costItemsByType.prepaid.map((item, index) => (
+                          <div key={`prepaid-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.prepaid.length - 1 ? '6px' : 0 }}>
+                            <span style={{ color: '#064e3b' }}>
+                              {item.created_at && (
+                                <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                                  {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)} {/* Convert 2025-07-07 to 25.07.07 */}
+                                </span>
+                              )} {item.label}
+                            </span>
+                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                          </div>
+                        ))}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
-                        <span style={{ color: '#064e3b' }}>
-                          <span style={{ fontSize: '12px', color: '#6b7280' }}>25.06.10</span> 12월 월비
-                        </span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(200000)}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                        <span style={{ color: '#064e3b' }}>
-                          <span style={{ fontSize: '12px', color: '#6b7280' }}>25.06.10</span> 12월 월비
-                        </span>
-                        <span style={{ fontWeight: '600' }}>{convertKoreanPrice(200000)}</span>
-                      </div>
-                    </div>
+                    )}
                   </div>
                   
                   {/* 남은 금액 */}
@@ -753,7 +809,7 @@ const OrthodonticDiaryDashboard = () => {
                         남은 금액
                       </span>
                       <span style={{ fontSize: '20px', fontWeight: '700', color: '#dc2626' }}>
-                        {convertKoreanPrice(4300000)}
+                        {convertKoreanPrice(diaryData.remaining_price)}
                       </span>
                     </div>
                     <div style={{ 
@@ -765,7 +821,7 @@ const OrthodonticDiaryDashboard = () => {
                     }}>
                       <span style={{ fontSize: '14px', color: '#6b7280' }}>예상월비</span>
                       <span style={{ fontSize: '16px', fontWeight: '600', color: '#374151' }}>
-                        {convertKoreanPrice(30000)}
+                        {convertKoreanPrice(diaryData.monthly_payment)}
                       </span>
                     </div>
                   </div>
