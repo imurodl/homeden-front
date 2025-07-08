@@ -63,14 +63,14 @@ const OrthodonticDiaryView = () => {
     // 비교된 이미지들
     comparedImages: [
       {
-        type: 'upper_occlusal',
+        type: 'maxilla',
         label: '상악',
         currentImage: '/path/to/current/upper.jpg',
         previousImage: '/path/to/previous/upper.jpg',
         comment: '치아 배열이 많이 개선되었습니다. 특히 전치부의 정렬이 눈에 띄게 좋아졌습니다.'
       },
       {
-        type: 'lower_occlusal',
+        type: 'mandible',
         label: '하악',
         currentImage: '/path/to/current/lower.jpg',
         previousImage: '/path/to/previous/lower.jpg',

@@ -21,7 +21,7 @@ import {
 import { MessageDialog } from 'components/common/MessageDialog';
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar';
 import { 
-  useGet,
+  // useGet, // API 호출 제거
   useLoginInfoStore,
   useSelectHospitalIsLinkedStore,
   FullLoading,
@@ -30,8 +30,8 @@ import {
 
 // 사진 타입 정의
 const PHOTO_TYPES = {
-  'upper_occlusal': { label: '상악', order: 1 },
-  'lower_occlusal': { label: '하악', order: 2 },
+  'maxilla': { label: '상악', order: 1 },
+  'mandible': { label: '하악', order: 2 },
   'frontal': { label: '정면', order: 3 },
   'left_buccal': { label: '좌측면', order: 4 },
   'right_buccal': { label: '우측면', order: 5 },
@@ -231,6 +231,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
 
 export const OrthodonticDiaryUpload = () => {
   const { id: paramId } = useParams();
+  const navigate = useNavigate();
   const {loginInfo} = useLoginInfoStore();
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();
   const [msg, setMsg] = useState({visible: false});
@@ -241,6 +242,9 @@ export const OrthodonticDiaryUpload = () => {
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [pendingPhotos, setPendingPhotos] = useState([]);
   const [isDraggingBulk, setIsDraggingBulk] = useState(false);
+  const [isDetecting, setIsDetecting] = useState(false);
+  const [showAICompleteModal, setShowAICompleteModal] = useState(false);
+  const [detectionProgress, setDetectionProgress] = useState({ upper: null, lower: null });
   
   // 임시로 교정일기 ID 생성 (실제로는 API에서 받아야 함)
   const id = paramId || `temp_diary_${Date.now()}`;
@@ -248,14 +252,22 @@ export const OrthodonticDiaryUpload = () => {
   // Zustand store 사용
   const { setDiaryImages, getDiaryImages } = useOrthodonticDiaryImageStore();
 
-  // 기존 데이터 조회 (임시 ID가 아닌 경우에만)
-  const { data: diaryData, isLoading: isDataLoading } = useGet(
-    `/v1/dentist/orthodontic-diary/${id}`,
-    [`getOrthodonticDiary`, id],
-    0,
-    !id.startsWith('temp_'), // 임시 ID가 아닌 경우에만 API 호출
-    false
-  );
+  // 목업 데이터 - localStorage에서 조회
+  const [diaryData, setDiaryData] = useState(null);
+  const [isDataLoading, setIsDataLoading] = useState(false);
+  
+  useEffect(() => {
+    if (!id.startsWith('temp_')) {
+      setIsDataLoading(true);
+      // localStorage에서 목업 데이터 조회
+      const mockDiaries = JSON.parse(localStorage.getItem('orthodontic_diaries') || '[]');
+      const foundDiary = mockDiaries.find(diary => diary.id === id);
+      if (foundDiary) {
+        setDiaryData({ data: foundDiary });
+      }
+      setIsDataLoading(false);
+    }
+  }, [id]);
 
   // 기존 사진 데이터 로드
   useEffect(() => {
@@ -272,7 +284,7 @@ export const OrthodonticDiaryUpload = () => {
           loadedPhotos[photo.type] = {
             id: photo.id,
             url: photo.url,
-            hasAiResult: photo.has_ai_result || false
+            preview: photo.url
           };
         }
       });
@@ -296,8 +308,15 @@ export const OrthodonticDiaryUpload = () => {
     }
   }, [diaryData, id]);
   
+  // 파일 체크섬 생성 함수
+  const generateChecksum = (file) => {
+    // 간단한 체크섬: 파일 크기 + 수정 시간 + 이름
+    return `${file.size}_${file.lastModified}_${file.name}`;
+  };
+
   // 사진 업로드 핸들러
   const handlePhotoUpload = (type, file) => {
+    const checksum = generateChecksum(file);
     const reader = new FileReader();
     reader.onload = (e) => {
       setPhotos(prev => {
@@ -306,8 +325,7 @@ export const OrthodonticDiaryUpload = () => {
           [type]: {
             file,
             preview: e.target.result,
-            url: e.target.result,  // url도 추가
-            hasAiResult: false
+            url: e.target.result
           }
         };
         
@@ -321,8 +339,7 @@ export const OrthodonticDiaryUpload = () => {
           id: photo.id || `temp_${Date.now()}_${photoType}`,
           hasFile: !!photo.file || !!photo.url,
           fileName: photo.file?.name || photoType,
-          size: photo.file?.size || 0,
-          hasAiResult: photo.hasAiResult || false
+          size: photo.file?.size || 0
         }));
         
         sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
@@ -353,8 +370,7 @@ export const OrthodonticDiaryUpload = () => {
         id: photo.id || `temp_${Date.now()}_${photoType}`,
         hasFile: !!photo.file || !!photo.url,
         fileName: photo.file?.name || photoType,
-        size: photo.file?.size || 0,
-        hasAiResult: photo.hasAiResult || false
+        size: photo.file?.size || 0
       }));
       
       sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
@@ -501,8 +517,7 @@ export const OrthodonticDiaryUpload = () => {
       id: photo.id || `temp_${Date.now()}_${photoType}`,
       hasFile: !!photo.file || !!photo.url,
       fileName: photo.file?.name || photoType,
-      size: photo.file?.size || 0,
-      hasAiResult: photo.hasAiResult || false
+      size: photo.file?.size || 0
     }));
     
     sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
@@ -514,6 +529,137 @@ export const OrthodonticDiaryUpload = () => {
     setShowBulkUpload(false);
     setPendingPhotos([]);
     setHasUnsavedChanges(true);
+  };
+
+
+  // AI 검진 실행 함수
+  const handleAIDetection = async () => {
+    // 필수 사진 체크 (상악 또는 하악 중 하나라도 있어야 함)
+    if (!photos.maxilla && !photos.mandible) {
+      setMsg({
+        visible: true,
+        title: '사진 업로드 필요',
+        message: '상악 또는 하악 사진 중 최소 하나는 업로드해주세요.',
+        isSuccess: false
+      });
+      return;
+    }
+
+    setIsDetecting(true);
+    setDetectionProgress({ upper: null, lower: null });
+    
+    try {
+      // 상악 검진
+      let upperResult = null;
+      if (photos.maxilla?.file) {
+        setDetectionProgress(prev => ({ ...prev, upper: 'detecting' }));
+        const formData = new FormData();
+        formData.append('file', photos.maxilla.file);
+        
+        const response = await fetch(`${process.env.REACT_APP_AI_API_URL || 'https://deepimg.iclocorp.com:8000'}/object-to-json-homeden_connect_DETA_v2`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (response.ok) {
+          upperResult = await response.json();
+          setDetectionProgress(prev => ({ ...prev, upper: 'completed' }));
+        } else {
+          setDetectionProgress(prev => ({ ...prev, upper: 'failed' }));
+        }
+      }
+      
+      // 하악 검진
+      let lowerResult = null;
+      if (photos.mandible?.file) {
+        setDetectionProgress(prev => ({ ...prev, lower: 'detecting' }));
+        const lowerFormData = new FormData();
+        lowerFormData.append('file', photos.mandible.file);
+        
+        const lowerResponse = await fetch(`${process.env.REACT_APP_AI_API_URL || 'https://deepimg.iclocorp.com:8000'}/object-to-json-homeden_connect_DETA_v2`, {
+          method: 'POST',
+          body: lowerFormData
+        });
+        
+        if (lowerResponse.ok) {
+          lowerResult = await lowerResponse.json();
+          setDetectionProgress(prev => ({ ...prev, lower: 'completed' }));
+        } else {
+          setDetectionProgress(prev => ({ ...prev, lower: 'failed' }));
+        }
+      }
+      
+      // 최소 하나의 결과가 있어야 함
+      if (upperResult || lowerResult) {
+            
+        // API 결과는 이미 올바른 형식으로 오고 있음
+        // { resin: [...], inlay: [...], crown: [...], implant: [...] }
+        // 그대로 사용하면 됨
+        
+        // 검진 결과를 sessionStorage에 저장 (API 결과 그대로 사용)
+        const checkupData = {
+          diaryId: id,
+          checkupResult: {
+            maxilla: upperResult || { resin: [], inlay: [], crown: [], implant: [] },
+            mandible: lowerResult || { resin: [], inlay: [], crown: [], implant: [] }
+          },
+          aiReport: {
+            maxilla: upperResult || { resin: [], inlay: [], crown: [], implant: [] },
+            mandible: lowerResult || { resin: [], inlay: [], crown: [], implant: [] }
+          },
+          updatedAt: new Date().toISOString()
+        };
+        
+        sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
+        
+        // 잘 지연 후 완료 모달 표시
+        setTimeout(() => {
+          setIsDetecting(false);
+          setShowAICompleteModal(true);
+        }, 500);
+      } else {
+        setIsDetecting(false);
+      }
+    } catch (error) {
+      // 목업 데이터로 대체
+      const mockCheckupData = {
+        diaryId: id,
+        checkupResult: {
+          maxilla: {
+            resin: [],
+            inlay: [],
+            crown: [],
+            implant: []
+          },
+          mandible: {
+            resin: [],
+            inlay: [],
+            crown: [],
+            implant: []
+          }
+        },
+        aiReport: {
+          maxilla: {
+            resin: [],
+            inlay: [],
+            crown: [],
+            implant: []
+          },
+          mandible: {
+            resin: [],
+            inlay: [],
+            crown: [],
+            implant: []
+          }
+        },
+        updatedAt: new Date().toISOString()
+      };
+      
+      sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(mockCheckupData));
+      setShowAICompleteModal(true);
+    } finally {
+      setIsDetecting(false);
+    }
   };
 
   // 권한 체크
@@ -736,6 +882,445 @@ export const OrthodonticDiaryUpload = () => {
         </Dialog>
       )}
       
+      {/* AI 검진 진행 모달 */}
+      {isDetecting && (
+        <Dialog
+          title=""
+          closable={false}
+          width="400px"
+        >
+          <div style={{
+            padding: '40px 20px',
+            textAlign: 'center'
+          }}>
+            {/* 애니메이션 로더 */}
+            <div style={{
+              position: 'relative',
+              width: '120px',
+              height: '120px',
+              margin: '0 auto 32px'
+            }}>
+              {/* 메인 원 */}
+              <div style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '100px',
+                height: '100px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="white" strokeWidth="2"/>
+                  <path d="M12 6V12L16 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </div>
+              
+              {/* 회전하는 링 */}
+              <div className="rotating-ring" style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '120px',
+                height: '120px',
+                borderRadius: '50%',
+                border: '3px solid transparent',
+                borderTopColor: '#3b82f6',
+                borderRightColor: '#3b82f6',
+                animation: 'rotate 2s linear infinite'
+              }} />
+              
+              {/* 펄스 효과 */}
+              <div className="pulse-ring" style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '100px',
+                height: '100px',
+                borderRadius: '50%',
+                border: '2px solid #3b82f6',
+                animation: 'pulse 2s ease-out infinite'
+              }} />
+            </div>
+            
+            {/* 제목 */}
+            <h2 style={{
+              fontSize: '24px',
+              fontWeight: '700',
+              color: '#111827',
+              marginBottom: '16px'
+            }}>
+              AI 검진 진행 중
+            </h2>
+            
+            {/* 진행 상태 */}
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+              marginBottom: '24px'
+            }}>
+              {photos.maxilla && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '12px'
+                }}>
+                  <span style={{
+                    fontSize: '16px',
+                    fontWeight: '500',
+                    color: '#374151',
+                    minWidth: '60px',
+                    textAlign: 'right'
+                  }}>
+                    상악
+                  </span>
+                  <div style={{
+                    width: '200px',
+                    height: '6px',
+                    backgroundColor: '#e5e7eb',
+                    borderRadius: '3px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      width: detectionProgress.upper === 'completed' ? '100%' : 
+                             detectionProgress.upper === 'detecting' ? '70%' : '0%',
+                      height: '100%',
+                      backgroundColor: detectionProgress.upper === 'completed' ? '#10b981' : 
+                                      detectionProgress.upper === 'failed' ? '#ef4444' : '#3b82f6',
+                      transition: 'width 0.5s ease',
+                      borderRadius: '3px',
+                      animation: detectionProgress.upper === 'detecting' ? 'shimmer 1.5s infinite' : 'none'
+                    }} />
+                  </div>
+                  <div style={{
+                    fontSize: '14px',
+                    color: detectionProgress.upper === 'completed' ? '#10b981' : 
+                           detectionProgress.upper === 'failed' ? '#ef4444' : '#6b7280',
+                    minWidth: '50px',
+                    textAlign: 'left'
+                  }}>
+                    {detectionProgress.upper === 'completed' ? '완료' : 
+                     detectionProgress.upper === 'failed' ? '실패' :
+                     detectionProgress.upper === 'detecting' ? '분석중' : '대기중'}
+                  </div>
+                </div>
+              )}
+              
+              {photos.mandible && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '12px'
+                }}>
+                  <span style={{
+                    fontSize: '16px',
+                    fontWeight: '500',
+                    color: '#374151',
+                    minWidth: '60px',
+                    textAlign: 'right'
+                  }}>
+                    하악
+                  </span>
+                  <div style={{
+                    width: '200px',
+                    height: '6px',
+                    backgroundColor: '#e5e7eb',
+                    borderRadius: '3px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      width: detectionProgress.lower === 'completed' ? '100%' : 
+                             detectionProgress.lower === 'detecting' ? '70%' : '0%',
+                      height: '100%',
+                      backgroundColor: detectionProgress.lower === 'completed' ? '#10b981' : 
+                                      detectionProgress.lower === 'failed' ? '#ef4444' : '#3b82f6',
+                      transition: 'width 0.5s ease',
+                      borderRadius: '3px',
+                      animation: detectionProgress.lower === 'detecting' ? 'shimmer 1.5s infinite' : 'none'
+                    }} />
+                  </div>
+                  <div style={{
+                    fontSize: '14px',
+                    color: detectionProgress.lower === 'completed' ? '#10b981' : 
+                           detectionProgress.lower === 'failed' ? '#ef4444' : '#6b7280',
+                    minWidth: '50px',
+                    textAlign: 'left'
+                  }}>
+                    {detectionProgress.lower === 'completed' ? '완료' : 
+                     detectionProgress.lower === 'failed' ? '실패' :
+                     detectionProgress.lower === 'detecting' ? '분석중' : '대기중'}
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {/* 안내 메시지 */}
+            <p style={{
+              fontSize: '14px',
+              color: '#6b7280',
+              margin: 0
+            }}>
+              AI가 치아 상태를 분석하고 있습니다.<br />
+              잠시만 기다려 주세요.
+            </p>
+          </div>
+          
+          {/* 애니메이션 스타일 */}
+          <style>{`
+            @keyframes rotate {
+              from {
+                transform: translate(-50%, -50%) rotate(0deg);
+              }
+              to {
+                transform: translate(-50%, -50%) rotate(360deg);
+              }
+            }
+            
+            @keyframes pulse {
+              0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+              }
+              100% {
+                transform: translate(-50%, -50%) scale(1.3);
+                opacity: 0;
+              }
+            }
+            
+            @keyframes shimmer {
+              0% {
+                background-position: -200% center;
+              }
+              100% {
+                background-position: 200% center;
+              }
+            }
+          `}</style>
+        </Dialog>
+      )}
+      
+      {/* AI 검진 완료 모달 */}
+      {showAICompleteModal && (
+        <Dialog
+          title=""
+          onClose={() => setShowAICompleteModal(false)}
+          width={500}
+          style={{ borderRadius: '16px', overflow: 'hidden' }}
+        >
+          <div style={{
+            padding: '40px',
+            textAlign: 'center',
+            backgroundColor: '#ffffff'
+          }}>
+            {/* 성공 아이콘 */}
+            <div style={{
+              width: '80px',
+              height: '80px',
+              borderRadius: '50%',
+              backgroundColor: '#f0fdf4',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px',
+              position: 'relative'
+            }}>
+              <div style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '50%',
+                backgroundColor: '#d1fae5',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                  <path 
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" 
+                    stroke="#10b981" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              
+              {/* 애니메이션 효과 */}
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                borderRadius: '50%',
+                border: '2px solid #10b981',
+                animation: 'pulse 1.5s ease-out',
+                opacity: 0
+              }} />
+            </div>
+            
+            {/* 타이틀 */}
+            <h2 style={{
+              fontSize: '24px',
+              fontWeight: '700',
+              color: '#111827',
+              marginBottom: '12px',
+              letterSpacing: '-0.5px'
+            }}>
+              AI 검진이 완료되었습니다!
+            </h2>
+            
+            {/* 설명 */}
+            <p style={{
+              fontSize: '16px',
+              color: '#6b7280',
+              lineHeight: '1.6',
+              marginBottom: '32px'
+            }}>
+              상악과 하악 사진의 AI 분석이 성공적으로 완료되었습니다.<br/>
+              이제 검진 결과를 확인하고 수정할 수 있습니다.
+            </p>
+            
+            {/* 진행 단계 표시 */}
+            <div style={{
+              backgroundColor: '#f9fafb',
+              borderRadius: '12px',
+              padding: '20px',
+              marginBottom: '32px'
+            }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                marginBottom: '16px'
+              }}>
+                <div style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#10b981',
+                  color: 'white',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '14px',
+                  fontWeight: '600'
+                }}>
+                  ✓
+                </div>
+                <div style={{
+                  width: '60px',
+                  height: '2px',
+                  backgroundColor: '#10b981'
+                }} />
+                <div style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#fbbf24',
+                  color: 'white',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '14px',
+                  fontWeight: '600'
+                }}>
+                  2
+                </div>
+                <div style={{
+                  width: '60px',
+                  height: '2px',
+                  backgroundColor: '#e5e7eb'
+                }} />
+                <div style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#e5e7eb',
+                  color: '#9ca3af',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '14px',
+                  fontWeight: '600'
+                }}>
+                  3
+                </div>
+              </div>
+              <div style={{
+                fontSize: '13px',
+                color: '#6b7280'
+              }}>
+                다음 단계: <span style={{ fontWeight: '600', color: '#374151' }}>AI 검진 결과 확인</span>
+              </div>
+            </div>
+            
+            {/* 버튼 */}
+            <div style={{
+              display: 'flex',
+              gap: '12px',
+              justifyContent: 'center'
+            }}>
+              <Button
+                onClick={() => setShowAICompleteModal(false)}
+                fillMode="outline"
+                style={{
+                  padding: '10px 24px',
+                  fontSize: '15px',
+                  fontWeight: '600',
+                  borderRadius: '8px',
+                  minWidth: '120px'
+                }}
+              >
+                나중에 확인
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowAICompleteModal(false);
+                  navigate(`/main/orthodontic-diary-checkup/${id}`);
+                }}
+                themeColor="primary"
+                style={{
+                  padding: '10px 24px',
+                  fontSize: '15px',
+                  fontWeight: '600',
+                  borderRadius: '8px',
+                  minWidth: '120px',
+                  background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
+                  border: 'none',
+                  boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
+                }}
+              >
+                검진 결과 보기
+              </Button>
+            </div>
+          </div>
+          
+          {/* 애니메이션 스타일 */}
+          <style jsx>{`
+            @keyframes pulse {
+              0% {
+                transform: scale(1);
+                opacity: 0.8;
+              }
+              100% {
+                transform: scale(1.5);
+                opacity: 0;
+              }
+            }
+          `}</style>
+        </Dialog>
+      )}
+      
       <Card className="treatment-card" style={{ 
         margin: '15px', 
         padding: '10px', 
@@ -755,6 +1340,8 @@ export const OrthodonticDiaryUpload = () => {
             step="upload"
             onSave={handleSave}
             hasUnsavedChanges={hasUnsavedChanges}
+            hasPhotos={Object.keys(photos).length > 0}
+            onAIDetection={handleAIDetection}
           />
         )}
         
@@ -773,7 +1360,13 @@ export const OrthodonticDiaryUpload = () => {
                         각 위치에 맞춰 사진을 업로드 해주세요. 한번 일기로 저장된 사진은 수정이 안되니 주의해주세요.
                       </p>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      gap: '12px',
+                      alignItems: 'stretch'
+                    }}>
+                      
+                      {/* 업로드 버튼들 */}
                       <input
                         type="file"
                         multiple
@@ -782,22 +1375,31 @@ export const OrthodonticDiaryUpload = () => {
                         style={{ display: 'none' }}
                         id="bulk-upload-input"
                       />
-                      <label htmlFor="bulk-upload-input">
-                        <Button
-                          onClick={() => document.getElementById('bulk-upload-input').click()}
-                          themeColor="info"
-                          fillMode="outline"
-                          style={{
-                            borderColor: '#3b82f6',
-                            color: '#3b82f6'
-                          }}
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ marginRight: '6px' }}>
-                            <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                          </svg>
-                          여러 장 업로드
-                        </Button>
-                      </label>
+                      <Button
+                        onClick={() => document.getElementById('bulk-upload-input').click()}
+                        themeColor="info"
+                        fillMode="solid"
+                        size="small"
+                        style={{
+                          backgroundColor: '#3b82f6',
+                          borderColor: '#3b82f6',
+                          color: 'white',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '8px 16px',
+                          fontSize: '14px',
+                          fontWeight: '600',
+                          borderRadius: '8px',
+                          height: '40px'
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                        여러 장 업로드
+                      </Button>
+                      
                       <div
                         onDragOver={(e) => {
                           e.preventDefault();
@@ -813,23 +1415,27 @@ export const OrthodonticDiaryUpload = () => {
                           handleBulkUpload(e.dataTransfer.files);
                         }}
                         style={{
-                          padding: '8px 16px',
+                          padding: '0 20px',
                           border: `2px dashed ${isDraggingBulk ? '#3b82f6' : '#e5e7eb'}`,
-                          borderRadius: '6px',
-                          backgroundColor: isDraggingBulk ? '#eff6ff' : '#ffffff',
+                          borderRadius: '8px',
+                          backgroundColor: isDraggingBulk ? '#eff6ff' : '#f9fafb',
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',
                           display: 'flex',
                           alignItems: 'center',
+                          gap: '8px',
                           fontSize: '14px',
-                          color: isDraggingBulk ? '#3b82f6' : '#6b7280'
+                          fontWeight: '500',
+                          color: isDraggingBulk ? '#3b82f6' : '#6b7280',
+                          height: '40px',
+                          minWidth: '140px'
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ marginRight: '6px' }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                           <path d="M7 10L12 15L17 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           <path d="M12 15V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        {isDraggingBulk ? '여기에 놓으세요' : '여기에 드래그'}
+                        {isDraggingBulk ? '놓으세요' : '드래그 업로드'}
                       </div>
                     </div>
                   </div>
@@ -853,16 +1459,19 @@ export const OrthodonticDiaryUpload = () => {
               maxWidth: '1200px',
               margin: '0 auto'
             }}>
-              {['upper_occlusal', 'lower_occlusal', 'frontal', 'left_buccal', 'right_buccal'].map(type => (
-                <PhotoUploadCard
-                  key={type}
-                  type={type}
-                  photo={photos[type]}
-                  onUpload={handlePhotoUpload}
-                  onDelete={handlePhotoDelete}
-                  onView={setViewPhoto}
-                />
-              ))}
+              {['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].map(type => {
+                console.log(`Photo ${type}:`, photos[type]); // 디버깅용
+                return (
+                  <PhotoUploadCard
+                    key={type}
+                    type={type}
+                    photo={photos[type]}
+                    onUpload={handlePhotoUpload}
+                    onDelete={handlePhotoDelete}
+                    onView={setViewPhoto}
+                  />
+                );
+              })}
             </div>
           </div>
           

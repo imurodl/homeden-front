@@ -40,7 +40,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 
 	const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();  	//이미지에 사이즈에 영향을 주는 모든 크기 변경 토글
 	const {checkup3Data} = useCheckup3DataStore();                     						//작업 원내검진 데이터
-	const {setSelectData} = useCheckup3SelectDataStore();            							//선택된 리포트 데이터
+	const {selectData, setSelectData} = useCheckup3SelectDataStore();            							//선택된 리포트 데이터
 	const {currentSelectReportType, setCurrentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); 	//선택된 리포트 타입
 
 	const [splitterPanes, setSplitterPanes] = React.useState(panes);
@@ -56,7 +56,6 @@ export const Checkup3DrawBoard = React.memo((props) => {
 	// currentSelectReportType을 'checkup_result'로 설정하여 의사가 수정한 데이터가 보이도록 함
 	React.useEffect(() => {
 		if (data && !isEmptyObject(data)) {
-			console.log('Checkup3DrawBoard - Setting to checkup_result due to data prop');
 			setCurrentSelectReportType('checkup_result');
 		}
 	}, [data, setCurrentSelectReportType]);
@@ -157,6 +156,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 				{/* 선택 이미지 */}
 				<div className="image-panel-container">
 					<ImageBasicPanel 
+						key={`${selectImage?.filename}_${currentSelectReportType}`}
 						drawDataMode={drawDataMode}
 						selectImage={selectImage} 
 						editMode={drawEditMode} 
@@ -164,7 +164,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 						pageType={pageType}
 						imageWarnings={imageWarnings}
 						placeholderImage={placeholderImage}
-						selectData={boardId ? localSelectData : undefined}
+						selectData={boardId ? localSelectData : selectData}
 						onDataChange={onDataChange}
 						//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
 					/>

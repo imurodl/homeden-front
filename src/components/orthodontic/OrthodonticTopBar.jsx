@@ -49,6 +49,7 @@ export const OrthodonticTopBar = (props) => {
     hasUnsavedChanges,
     sendToPatient,
     onSendToPatientChange,
+    hasPhotos = false,  // 사진 업로드 여부
   } = props;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -384,18 +385,56 @@ export const OrthodonticTopBar = (props) => {
             {step === 'upload' && (
               <>
                 <Button
-                  onClick={() => navigate(-1)}
+                  onClick={() => {
+                    // 환자 대시보드로 이동
+                    let patientId = diaryData?.patient_id;
+                    
+                    // diaryData에 없으면 sessionStorage에서 확인
+                    if (!patientId) {
+                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+                      if (storedPatient) {
+                        const parsedPatient = JSON.parse(storedPatient);
+                        patientId = parsedPatient.patient_id;
+                      }
+                    }
+                    
+                    if (patientId) {
+                      navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+                    } else {
+                      // 환자 ID가 없으면 교정일기 목록으로
+                      navigate('/main/orthodontic-diary');
+                    }
+                  }}
                   fillMode="outline"
                   className="action-button"
                 >
                   작성 취소
                 </Button>
                 <Button
-                  onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
+                  onClick={() => {
+                    // 사진이 없으면 동작하지 않음
+                    if (!hasPhotos) {
+                      return;
+                    }
+                    
+                    // onAIDetection prop 호출 (OrthodonticDiaryUpload에서 전달)
+                    if (props.onAIDetection) {
+                      props.onAIDetection();
+                    }
+                  }}
                   themeColor="primary"
                   className="action-button primary"
+                  disabled={!hasPhotos}
                 >
-                  다음
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ marginRight: '8px' }}>
+                    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" 
+                      stroke="currentColor" 
+                      strokeWidth="2" 
+                      strokeLinecap="round" 
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  AI 검진
                 </Button>
               </>
             )}

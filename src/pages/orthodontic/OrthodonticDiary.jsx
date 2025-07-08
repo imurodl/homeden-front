@@ -253,59 +253,6 @@ const DurationCell = props => {
   );
 };
 
-/* 작업수행 Cell */
-const CommandCell = props => {
-  const { dataItem } = props;
-  const navigate = useNavigate();
-
-  /* 수첩 생성 페이지 이동 */
-  const goOrthodonticDiaryCreate = () => {
-    navigate(`/main/orthodontic-diary-create/${dataItem?.id}`);
-  }
-
-  /* 수첩 보기 페이지 이동 */
-  const goOrthodonticDiaryView = () => {
-    navigate(`/main/orthodontic-diary-dashboard/${dataItem?.id}`);
-  }
-
-  return (
-  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-    {dataItem?.status === '신청' && (
-      <Button 
-        onClick={goOrthodonticDiaryCreate} 
-        themeColor="success"
-        size="medium"
-        style={{ 
-          display: 'flex',
-          alignItems: 'center',
-          gap: '4px',
-          fontSize: '14px',
-          padding: '8px 16px'
-        }}
-      >
-        <span>📔</span> 수첩 생성
-      </Button>
-    )}
-    {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '환불') && (
-      <Button 
-        onClick={goOrthodonticDiaryView} 
-        themeColor="info"
-        size="medium"
-        style={{ 
-          display: 'flex',
-          alignItems: 'center',
-          gap: '4px',
-          fontSize: '14px',
-          padding: '8px 16px'
-        }}
-      >
-        <EyeIcon size={16} style={{ marginRight: '4px' }} /> 수첩 보기
-      </Button>
-    )}
-  </div>
-  );
-};
-
 // 필터 컴포넌트
 const FilterPanel = ({ filters, setFilters, data }) => {
   // 동적으로 재료 옵션 생성 - 모든 고유한 재료를 추출
