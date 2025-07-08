@@ -38,3 +38,6 @@ export * from "./test";
 
 // 교정일기 관련 페이지
 export * from "./orthodontic";
+
+// 구독 확인 페이지
+export { default as SubscriptionConfirm } from "./SubscriptionConfirm";

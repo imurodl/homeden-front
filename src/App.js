@@ -58,6 +58,7 @@ import {
   PatientCRM,
   Test,
   OrthodonticDiary,
+  SubscriptionConfirm,
   OrthodonticDiaryDashboard,
   OrthodonticDiaryUpload,
   OrthodonticDiaryCheckup,
@@ -100,6 +101,7 @@ const App = () => {
           <Route path="/" element={<Home />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
+          <Route path="/subscription-confirm" element={<SubscriptionConfirm />} />
           <Route path="/guide" element={<Guide />} />
           <Route
             path="/questionnaire/:encryptedHospitalId/:questionnaireId"
