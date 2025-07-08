@@ -23,14 +23,14 @@ function SmartCheckupEdit() {
           <li>크라운 3개</li>
           <li>임플란트 6개</li>
         </ul>
-        <img src="/front_resource/images/checkup_edit_page1.png" alt="검진수정 화면" style={styles.image} />
+        <img src="/front_resource/guide_page/checkup_edit_page1.png" alt="검진수정 화면" style={styles.image} />
         <div style={styles.greenCheckBox}>✔️ AI가 자동으로 감지한 항목은 <span style={styles.bold}>색상 박스</span>로 표시되며, 필요 시 수동으로 치료유형 변경, 박스 추가/삭제 가능함</div>
       </section>
 
       {/* 도구 기능 */}
       <section style={styles.section} id="tools">
         <div style={styles.stepTitle}>✏️ 도구 기능</div>
-        <img src="/front_resource/images/checkup_edit_page2.png" alt="도구 기능" style={styles.image} />
+        <img src="/front_resource/guide_page/checkup_edit_page2.png" alt="도구 기능" style={styles.image} />
         <ul style={styles.list}>
           <li><span style={styles.icon}>🖊️</span> <b>펜 도구:</b> 상단 툴바에서 펜 아이콘 클릭 → 직접 그리며 설명 가능</li>
           <li><span style={styles.icon}>🎨</span> <b>색상 변경:</b> 색상 아이콘 클릭 → 원하는 색 지정 후 적용</li>
@@ -67,14 +67,14 @@ function SmartCheckupEdit() {
       <section style={styles.section} id="materials">
         <div style={styles.stepTitle}>치료 관련 자료 보기 기능 안내 🦷</div>
         <div style={styles.blueText}>▶️ [화살표 버튼 클릭 시 활성화]</div>
-        <img src="/front_resource/images/checkup_edit_page3.png" alt="치료 유형 설정" style={styles.image} />
+        <img src="/front_resource/guide_page/checkup_edit_page3.png" alt="치료 유형 설정" style={styles.image} />
         <div style={styles.subTitle}>✅ 구성 항목별 설명</div>
         <ul style={styles.list}>
           <li><b>치료 관련 동영상</b><br/>선택한 치료 항목에 따라 관련된 설명 영상이 자동으로 재생됩니다.<br/>예를 들어, 환자에게 레진 치료가 필요한 경우, '홈덴 레진 치료' 영상이 연결되어 보여집니다.</li>
           <li><b>치료 설명</b><br/>환자에게 치료 전에 간단하게 전달할 수 있는 텍스트 설명이 제공됩니다. 설명에는 해당 치료가 필요한 상황, 치료 방식, 주의사항 등이 포함되어 있어 진료 전 안내용으로 활용하기 좋습니다.</li>
           <li><b>치료 사례</b><br/>병원에서 직접 등록한 치료 전·후 사진을 통해 실제 사례를 보여줄 수 있습니다.<br/><span style={styles.icon}>✍</span> 예를 들어, 인레이 또는 크라운 시술 전후 사진을 등록하면, 환자가 실제 치료 결과를 확인할 수 있어 신뢰도를 높일 수 있습니다.<br/><span style={styles.greenCheckBox}>✔️ 병원에서 사례 이미지를 등록하지 않은 경우, "치료 사례 이미지가 없습니다"라는 안내 문구가 표시됩니다.</span></li>
         </ul>
-        <img src="/front_resource/images/checkup_edit_page4.png" alt="치료 자료 보기" style={styles.image} />
+        <img src="/front_resource/guide_page/checkup_edit_page4.png" alt="치료 자료 보기" style={styles.image} />
         <div style={styles.note}>🏷️ 자료 등록 위치<br/>홈덴 커넥트 {'>'} ⚙️관리 {'>'} 치료 항목 및 옵션 설정 메뉴에서 치료 항목별 자료 등록 가능</div>
         <div style={styles.subTitle}>🎥 치료 자료 활용 예시 (체어사이드 설명)</div>
         <div style={styles.greenCheckBox}>✔️ 원장님 진료 전 체어타임 동안<br/>AI 분석 결과와 치료 정보를 활용해 환자에게 친절하게 설명 가능<br/>→ 라포 형성 & 환자 이해도 상승</div>
@@ -95,7 +95,7 @@ function SmartCheckupEdit() {
           환자 구강 사진과 AI 분석 내용을 확인한 뒤, <b>원장님이 최종 진단 내용을 직접 확인 및 수정하고 ‘저장’ 버튼을 눌러야</b> 다음 단계인 ‘치료계획 설정’ 화면으로 넘어갈 수 있습니다.
         </div>
         <div style={styles.greenCheckBox}>✔️ 원장님의 저장 작업이 완료되어야 이후 치료 항목 설정 및 상담 연동이 가능합니다</div>
-        <img src="/front_resource/images/checkup_edit_page5.png" alt="치료 자료 예시" style={styles.image} />
+        <img src="/front_resource/guide_page/checkup_edit_page5.png" alt="치료 자료 예시" style={styles.image} />
       </section>
     </div>
   );

@@ -16,7 +16,7 @@ function DentalConsultGuide() {
           <li>환자들이 홈덴 앱을 통해 등록한 상담 질문 목록이 표시됩니다.</li>
           <li><b>등록일, 환자명, 제목, 상태(답변대기/답변완료)</b> 등을 확인할 수 있습니다.</li>
         </ul>
-        <img src="/front_resource/images/dental_consult_page1.png" alt="치아 상담 목록" style={styles.image} />
+        <img src="/front_resource/guide_page/dental_consult_page1.png" alt="치아 상담 목록" style={styles.image} />
       </section>
 
       {/* 2. 답변대기 상태 상담 열기 */}
@@ -50,8 +50,8 @@ function DentalConsultGuide() {
           </tbody>
         </table>
         <div style={styles.tipBox}><span style={styles.tip}>✏️ 답변 작성 팁:</span> 전문용어보다는 환자가 이해하기 쉬운 말로 작성 권장</div>
-        <img src="/front_resource/images/dental_consult_page2.png" alt="상담 답변 작성 화면" style={styles.image} />
-        <img src="/front_resource/images/dental_consult_page3.png" alt="상담 답변 예시" style={styles.image} />
+        <img src="/front_resource/guide_page/dental_consult_page2.png" alt="상담 답변 작성 화면" style={styles.image} />
+        <img src="/front_resource/guide_page/dental_consult_page3.png" alt="상담 답변 예시" style={styles.image} />
       </section>
 
       {/* 4. 저장하면 상태가 답변완료로 자동 변경 */}
@@ -61,7 +61,7 @@ function DentalConsultGuide() {
           <li>하단 <b>[저장]</b> 버튼 클릭 시, 해당 상담의 상태가 → 자동으로 <b>답변완료</b>로 변경됩니다.</li>
           <li>환자는 홈덴 앱에서 실시간으로 답변 내용을 확인할 수 있으며, <span style={styles.red}>푸시 알림</span>이 자동 전송됩니다.</li>
         </ul>
-        <img src="/front_resource/images/dental_consult_page4.png" alt="답변완료 및 푸시알림" style={styles.image} />
+        <img src="/front_resource/guide_page/dental_consult_page4.png" alt="답변완료 및 푸시알림" style={styles.image} />
       </section>
 
       {/* 관리 팁 */}

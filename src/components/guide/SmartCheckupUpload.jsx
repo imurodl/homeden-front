@@ -33,7 +33,7 @@ function SmartCheckupUpload() {
           <li>② 병원용 핸드폰으로 촬영</li>
         </ul>
         <div style={{display:'flex', gap:16, flexWrap:'wrap', justifyContent:'center'}}>
-          <img src="/front_resource/images/photo_upload_page1.png" alt="촬영 방법 1" style={styles.image} />
+          <img src="/front_resource/guide_page/photo_upload_page1.png" alt="촬영 방법 1" style={styles.image} />
         </div>
       </section>
 
@@ -46,14 +46,14 @@ function SmartCheckupUpload() {
           <li>[스마트 검진] → [시작하기] 클릭</li>
           <li>"갤러리 업로드" 선택 → 상악 / 하악 사진 업로드</li>
         </ol>
-        <img src="/front_resource/images/photo-upload-page2.png" alt="촬영 방법 2" style={styles.image} />
+        <img src="/front_resource/guide_page/photo_upload_page2.png" alt="촬영 방법 2" style={styles.image} />
         <div style={styles.blueText}>병원 핸드폰으로 촬영한 경우 (홈덴 병원용 앱으로 업로드)</div>
         <ol style={styles.ol}>
           <li>홈덴 커넥트 병원용 앱 실행 → [이미지 업로드] 클릭</li>
           <li>구강 사진 선택 → 업로드 진행</li>
           <li>업로드 후 QR 코드 자동 생성</li>
         </ol>
-        <img src="/front_resource/images/photo_upload_page3.png" alt="환자 핸드폰 업로드" style={styles.image} />
+        <img src="/front_resource/guide_page/photo_upload_page3.png" alt="환자 핸드폰 업로드" style={styles.image} />
       </section>
 
       {/* 이후 환자 핸드폰에서 */}
@@ -64,7 +64,7 @@ function SmartCheckupUpload() {
           <li>[QR 업로드] 선택 → 병원에서 생성한 QR 코드 스캔</li>
           <li>자동으로 사진 연동 및 업로드 완료</li>
         </ol>
-        <img src="/front_resource/images/photo_upload_page4.png" alt="QR 업로드" style={styles.image} />
+        <img src="/front_resource/guide_page/photo_upload_page4.png" alt="QR 업로드" style={styles.image} />
       </section>
 
       {/* 업로드 완료 시 흐름 */}

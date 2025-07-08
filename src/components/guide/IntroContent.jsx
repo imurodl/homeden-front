@@ -68,7 +68,7 @@ export const IntroContent = () => (
     <h2 id="pricing" style={introStyles.h2}>💰 유료 기능 안내</h2>
     <p style={{textAlign: 'center', marginBottom: '20px'}}>치과 규모에 맞는 최적의 플랜을 선택하세요. 홈덴 커넥트는 월간 또는 연간 결제로 이용할 수 있으며, <br/> <span style={{color: '#e53e3e', fontWeight: 'bold'}}>연간 결제 시 20% 할인이 적용됩니다.</span></p>
 
-    <img src="/front_resource/images/prices_guide.png" alt="Pricing plans" style={introStyles.pricingImage} />
+    <img src="/front_resource/guide_page/prices_guide.png" alt="Pricing plans" style={introStyles.pricingImage} />
     
     <p style={introStyles.footerNote}>✔️ 연간 결제 시 약정 기준으로 할인이 적용됩니다. 자세한 내용은 고객 지원 또는 상담을 통해 확인해주세요.</p>
   </div>

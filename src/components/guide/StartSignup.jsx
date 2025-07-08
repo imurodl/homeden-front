@@ -11,7 +11,7 @@ export const StartSignup = () => (
       <p style={styles.description}>: 홈덴 커넥트 첫 화면에서 '신규가입'을 클릭해 주세요.</p>
       
       <img 
-        src="/front_resource/images/homepage_guide.png" 
+        src="/front_resource/guide_page/homepage_guide.png" 
         alt="홈덴 커넥트 첫 화면" 
         style={styles.image}
       />
@@ -39,7 +39,7 @@ export const StartSignup = () => (
       </ol>
       <p style={styles.redText}>제출 후 가입 완료 - 수정되야 할 부분 있음(주민번호 삭제필요)</p>
       <img 
-        src="/front_resource/images/profile_create.png" 
+        src="/front_resource/guide_page/profile_create.png" 
         alt="프로필 생성 화면" 
         style={styles.image}
       />
@@ -51,14 +51,14 @@ export const StartSignup = () => (
       </h2>
       <p>1. 우측 상단에 [마이페이지] → [의료기관] 클릭</p>
       <img 
-        src="/front_resource/images/profile_look.png" 
+        src="/front_resource/guide_page/profile_look.png" 
         alt="프로필 정보 화면" 
         style={styles.image}
       />
       
       <p>2. 의료기관 [신규등록] 클릭</p>
       <img 
-        src="/front_resource/images/medical_institution.png" 
+        src="/front_resource/guide_page/medical_institution.png" 
         alt="의료기관 메뉴" 
         style={styles.image}
       />
@@ -71,7 +71,7 @@ export const StartSignup = () => (
           <li>해당 병원이 검색이 되지 않는 경우, 직접 입력 가능</li>
         </ul>
         <img 
-        src="/front_resource/images/medical_management.png" 
+        src="/front_resource/guide_page/medical_management.png" 
         alt="의료기관 관리" 
         style={styles.image}
       />
@@ -83,7 +83,7 @@ export const StartSignup = () => (
       <h2 style={styles.stepTitle}>4. 추가정보 입력</h2>
       <p style={styles.description}>: 요양기관번호, 이메일, 사업자등록번호 사업자등록증 파일 첨부 후 [등록] 클릭</p>
       <img 
-        src="/front_resource/images/add_info_institution.png" 
+        src="/front_resource/guide_page/add_info_institution.png" 
         alt="추가 정보 입력" 
         style={styles.image}
       />

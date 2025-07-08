@@ -18,7 +18,7 @@ export function ManagementTreatment() {
           <li>예: resin(레진), crown(크라운), implant(임플란트) 등</li>
           <li>항목 클릭 시 해당 치료 항목에 대한 설정 화면이 열림</li>
         </ul>
-        <img src="/front_resource/images/treatment_items.png" alt="치료 항목 리스트" style={styles.image} />
+        <img src="/front_resource/guide_page/treatment_items.png" alt="치료 항목 리스트" style={styles.image} />
         <div style={styles.grayBox}>
           <span style={styles.icon}>✍️</span>현재 화면은 병원에서 치료 항목의 옵션/설명을 수정하는 용도입니다. 치료 항목 자체(예: '스케일링', '심미보철' 등)를 새로 추가하고 싶은 경우, 관리자에게 별도로 요청해주셔야 합니다.
         </div>

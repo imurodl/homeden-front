@@ -12,7 +12,7 @@ export function QuestionnaireGuide() {
       <section style={styles.section}>
         <div style={styles.stepTitle}><span style={styles.greenCheck}>✅</span> 1. 문진표 링크 생성하기</div>
         <div style={styles.pin}><span style={styles.red}>📍</span> 위치: 좌측 메뉴 {'>'} 문진접수 → 상단 우측 <b>[문진표 링크 생성]</b> 클릭</div>
-        <img src="/front_resource/images/munjin_page1.png" alt="문진표 링크 생성" style={styles.image} />
+        <img src="/front_resource/guide_page/munjin_page1.png" alt="문진표 링크 생성" style={styles.image} />
         <ul style={styles.list}>
           <li>병원 고유 문진 링크와 QR코드가 표시됨</li>
           <li>환자에게 전달하는 2가지 방법:
@@ -22,7 +22,7 @@ export function QuestionnaireGuide() {
             </ol>
           </li>
         </ul>
-        <img src="/front_resource/images/munjin_page2.png" alt="문진표 QR코드 및 링크" style={styles.image}/>
+        <img src="/front_resource/guide_page/munjin_page2.png" alt="문진표 QR코드 및 링크" style={styles.image}/>
       </section>
 
       {/* TIP & 2. 문진표 작성 후 업로드되면? */}
@@ -32,7 +32,7 @@ export function QuestionnaireGuide() {
         <ul style={styles.list}>
           <li>환자가 작성 완료하면, <b>자동으로 환자 목록에 등록</b>됩니다.</li>
         </ul>
-        <img src="/front_resource/images/munjin_page3.png" alt="문진표 업로드 후 환자 목록" style={styles.image} />
+        <img src="/front_resource/guide_page/munjin_page3.png" alt="문진표 업로드 후 환자 목록" style={styles.image} />
       </section>
 
       {/* 흐름 요약 */}
@@ -59,7 +59,7 @@ export function QuestionnaireGuide() {
           <li>자동으로 생성된 전용 초대 링크 복사</li>
         </ol>
         <div style={styles.note}>복사한 링크는 문자, SNS, 홈페이지 등 어디든 붙여넣어 공유할 수 있어요!</div>
-        <img src="/front_resource/images/munjin_page1.png" alt="초대 링크 생성" style={styles.image} />
+        <img src="/front_resource/guide_page/munjin_page1.png" alt="초대 링크 생성" style={styles.image} />
       </section>
 
       {/* 환자는 이 링크를 클릭하면? */}

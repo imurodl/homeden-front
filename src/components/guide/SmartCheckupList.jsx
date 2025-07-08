@@ -15,7 +15,7 @@ function SmartCheckupList() {
           <b>클릭 시 해당 작업 화면으로 바로 이동할 수 있습니다.</b>
         </li>
       </ul>
-      <img src="/front_resource/images/smartcheck_page1.png" alt="스마트검진 환자목록 화면" style={styles.image} />
+      <img src="/front_resource/guide_page/smartcheck_page1.png" alt="스마트검진 환자목록 화면" style={styles.image} />
     </div>
   );
 }
