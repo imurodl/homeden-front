@@ -48,7 +48,7 @@ const OrthodonticDiarySummary = () => {
   
   // sessionStorage에서 모든 데이터 불러오기
   useEffect(() => {
-    const photosData = sessionStorage.getItem('orthodontic_diary_photos');
+    const photosData = sessionStorage.getItem('orthodontic_diary_photos_meta');
     const checkupData = sessionStorage.getItem('orthodontic_diary_checkup');
     const compareData = sessionStorage.getItem('orthodontic_diary_compare');
     
@@ -76,8 +76,8 @@ const OrthodonticDiarySummary = () => {
     
     // 전체 사진들
     allImages: location.state?.allImages || [
-      { id: 1, type: '상악', typeKey: 'upper_occlusal' },
-      { id: 2, type: '하악', typeKey: 'lower_occlusal' },
+      { id: 1, type: '상악', typeKey: 'maxilla' },
+      { id: 2, type: '하악', typeKey: 'mandible' },
       { id: 3, type: '정면', typeKey: 'frontal' },
       { id: 4, type: '좌측면', typeKey: 'left_buccal' },
       { id: 5, type: '우측면', typeKey: 'right_buccal' },
@@ -161,9 +161,10 @@ const OrthodonticDiarySummary = () => {
       console.log('교정일기 최종 저장 데이터:', finalData);
       
       // 성공 시 sessionStorage 삭제
-      sessionStorage.removeItem('orthodontic_diary_photos');
+      sessionStorage.removeItem('orthodontic_diary_photos_meta');
       sessionStorage.removeItem('orthodontic_diary_checkup');
       sessionStorage.removeItem('orthodontic_diary_compare');
+      sessionStorage.removeItem('orthodontic_diary_patient');
       
       // 성공 메시지
       setMsg({

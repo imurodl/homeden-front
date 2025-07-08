@@ -3,7 +3,6 @@
  *-------------------------------------------------------------------------------------------
  * 교정일기 AI 검진 결과 페이지
  * Checkup3Report 구조를 기반으로 교정일기용으로 수정
- * 좌측: 구강 이미지 (AI 검출/Dentist 검진), 우측: X-ray 이미지 (읽기 전용)
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
@@ -18,8 +17,9 @@ import { Splitter } from "@progress/kendo-react-layout";
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
-  useGet,usePut,
-  useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore,useSelectHospitalIdStore,
+  // useGet, // API 호출 제거
+  usePut,
+  useLoginInfoStore, useSelectHospitalIsLinkedStore,
   FullLoading, 
   getFormatDate,
   isEmptyObject,
@@ -38,8 +38,7 @@ import {
 
 import { TreatmentItemInfo } from 'components/report3/consultant-edit';
 import { Button } from '@progress/kendo-react-buttons';
-import { videoExternalIcon, arrowLeftIcon, eyeIcon } from '@progress/kendo-svg-icons';
-import { SvgIcon } from "@progress/kendo-react-common";
+import { videoExternalIcon } from '@progress/kendo-svg-icons';
 
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
@@ -57,20 +56,6 @@ const IMAGE_PANE = [
 ];
 
 const IMAGE_PANEL_HEIGHT = "600px";
-
-// 엑스레이 예시 이미지 경로
-const XRAY_PLACEHOLDER_IMAGE = '/front_resource/images/chair.png';
-
-// 사진 타입 정의 (교정일기용)
-const PHOTO_TYPES = {
-  'upper_occlusal': '상악 교합면',
-  'frontal': '정면',
-  'right_buccal': '우측',
-  'left_buccal': '좌측',
-  'lower_occlusal': '하악 교합면',
-  'panoramic': 'Panoramic',
-  'cephalometric': 'Cephalometric'
-};
 
 export const OrthodonticDiaryCheckup = () => {
   const {id: paramId} = useParams();
@@ -91,7 +76,6 @@ export const OrthodonticDiaryCheckup = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const {loginInfo} = useLoginInfoStore();
-  const {selectHospital} = useSelectHospitalStore();
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();
   const [isOpenPermission, setIsOpenPermission] = React.useState(true); 
 
@@ -101,20 +85,14 @@ export const OrthodonticDiaryCheckup = () => {
   const [drawEditMode, setDrawEditMode] = React.useState(false);
   const [splitterPanes, setSplitterPanes] = React.useState(FRAME_PANE);
   const [msg, setMsg] = React.useState({visible:false});
-  const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);
   const [originalCheckup3Data, setOriginalCheckup3Data] = React.useState(null);
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null});
   const [imageWarnings, setImageWarnings] = React.useState({});
-  const {selectHospitalId} = useSelectHospitalIdStore();
+  const [currentImageLines, setCurrentImageLines] = React.useState({});
 
   // 페이지 진입 시 Dentist 검진 모드를 기본으로 설정
   React.useEffect(() => {
-    // 약간의 지연을 주어 다른 초기화가 완료된 후 실행
-    const timer = setTimeout(() => {
-        setCurrentSelectReportType('checkup_result');
-    }, 100);
-    
-    return () => clearTimeout(timer);
+    setCurrentSelectReportType('checkup_result');
   }, [setCurrentSelectReportType]);
 
 	const onSplitterChange = (event) => {
@@ -133,15 +111,32 @@ export const OrthodonticDiaryCheckup = () => {
   /* ====================================== API 호출 ========================================= */
   /* ========================================================================================= */
   
-  /* 치료 항목 조회 */
-  const getUrl2 = loginInfo?.member_type === "D" 
-    ? `/v1/dentist/treatment-item-category/${selectHospitalId}?user_id=${loginInfo?.id}`
-    : `/v1/public/treatment-item-category?hospital_code=${selectHospital?.hospital_code}`;
-  const getKey2 = loginInfo?.member_type === "D" 
-    ? [`getTreatmentItemCategory2`,'D',selectHospitalId,loginInfo?.id] 
-    : [`getTreatmentItemCategory2`,'P',selectHospital?.hospital_code];
+  /* 치료 항목 목업 데이터 */
+  const [data2, setData2] = React.useState(null);
+  const [isLoading2, setIsLoading2] = React.useState(false);
   
-  const { data: data2, isLoading: isLoading2 } = useGet(getUrl2, getKey2, 0, true, false);
+  React.useEffect(() => {
+    // 목업 데이터 설정
+    setIsLoading2(true);
+    const mockTreatmentItems = [
+      {
+        category_name: "교정 기본",
+        image_info: "[]",
+        info: '{}',
+        updated: new Date().toISOString(),
+        created: new Date().toISOString()
+      },
+      {
+        category_name: "교정 장치",
+        image_info: "[]",
+        info: '{}',
+        updated: new Date().toISOString(),
+        created: new Date().toISOString()
+      }
+    ];
+    setData2({ success: true, code: "0000", data: mockTreatmentItems });
+    setIsLoading2(false);
+  }, []);
   const totalItemList = React.useMemo(
     () => {
       if(data2?.success ) {
@@ -178,6 +173,7 @@ export const OrthodonticDiaryCheckup = () => {
   
   /* sessionStorage에서 기존 검진 데이터 불러오기 */
   const [existingCheckupData, setExistingCheckupData] = React.useState(null);
+  const [dataLoaded, setDataLoaded] = React.useState(false);
   
   React.useEffect(() => {
     // sessionStorage에서 기존 검진 데이터 확인
@@ -186,8 +182,14 @@ export const OrthodonticDiaryCheckup = () => {
       const parsedCheckup = JSON.parse(storedCheckup);
       if (parsedCheckup.diaryId === id) {
         setExistingCheckupData(parsedCheckup);
+        
+        // 직선 데이터 복원
+        if (parsedCheckup.lines) {
+          setCurrentImageLines(parsedCheckup.lines);
+        }
       }
     }
+    setDataLoaded(true);
     
     // diaryImages가 없으면 로딩 상태 유지
     if (!diaryImages || Object.keys(diaryImages).length === 0) {
@@ -197,16 +199,17 @@ export const OrthodonticDiaryCheckup = () => {
     setIsLoading(false);
   }, [id, diaryImages]);
   
+  
   // 교정일기 데이터를 checkup3 형식으로 변환
   const reportData = React.useMemo(() => {
-      if(diaryImages && Object.keys(diaryImages).length > 0) {
+      if(dataLoaded && diaryImages && Object.keys(diaryImages).length > 0) {
         // 사진 데이터를 checkup3 형식으로 변환
         const checkupImages = {};
         const additionalImages = [];
         
         // diaryImages는 {type: photoData} 형식
         Object.entries(diaryImages).forEach(([type, photo]) => {
-          if(['upper_occlusal', 'frontal', 'right_buccal', 'left_buccal', 'lower_occlusal'].includes(type)) {
+          if(['maxilla', 'frontal', 'right_buccal', 'left_buccal', 'mandible'].includes(type)) {
             // 구강 내 사진은 checkup_image로
             checkupImages[type] = {
               file_id: photo.id || `temp_${Date.now()}_${type}`,
@@ -226,21 +229,16 @@ export const OrthodonticDiaryCheckup = () => {
           }
         });
         
-        // 각 이미지에 대한 기본 검진 데이터 구조 생성
-        const initCheckupData = () => {
+        // 기본 빈 구조 생성
+        const createEmptyCheckupData = () => {
           const data = {};
-          Object.keys(checkupImages).forEach(imageType => {
-            // 기존 검진 데이터가 있으면 사용, 없으면 빈 구조 생성
-            if (existingCheckupData?.checkupResult?.[imageType]) {
-              data[imageType] = existingCheckupData.checkupResult[imageType];
-            } else {
-              data[imageType] = {
-                crown: [],
-                resin: [],
-                inlay: [],
-                implant: []
-              };
-            }
+          ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].forEach(imageType => {
+            data[imageType] = {
+              crown: [],
+              resin: [],
+              inlay: [],
+              implant: []
+            };
           });
           return data;
         };
@@ -263,6 +261,15 @@ export const OrthodonticDiaryCheckup = () => {
         }
         
         // checkup3 형식으로 데이터 구성
+        // AI 검출 결과 생성 또는 가져오기
+        let aiReportData = existingCheckupData?.aiReport || createEmptyCheckupData();
+        let checkupResultData = existingCheckupData?.checkupResult || null;
+        
+        // checkupResult가 없으면 aiReport 복사
+        if (!checkupResultData || isEmptyObject(checkupResultData)) {
+          checkupResultData = JSON.parse(JSON.stringify(aiReportData));
+        }
+        
         const newData = {
           id: id,
           patient_id: patientInfo.patient_id,
@@ -272,9 +279,9 @@ export const OrthodonticDiaryCheckup = () => {
           checkup_status: existingCheckupData ? 2 : 1,  // 기존 데이터가 있으면 완료 상태
           consultant_status: 0,
           additional_image: existingCheckupData?.additionalImages || additionalImages,
-          ai_report: existingCheckupData?.aiReport || initCheckupData(),
+          ai_report: aiReportData,
           checkup_image: checkupImages,
-          checkup_result: existingCheckupData?.checkupResult || initCheckupData(),
+          checkup_result: checkupResultData,  // 이미 ai_report로 초기화됨
           consultant_messages: {consultant_check_items:[],consultant_boilerplate_texts:[]},
           contractual_precautions: {},
           documents: [],
@@ -289,48 +296,16 @@ export const OrthodonticDiaryCheckup = () => {
  
       return {};       
       
-  }, [diaryImages, id, existingCheckupData]);
+  }, [diaryImages, id, existingCheckupData, dataLoaded]);
 
   /* 초기 데이터 저장 - 최초 1회만 실행 */
   React.useEffect(() => {
-    if (reportData && Object.keys(reportData).length > 0 && !checkup3Data?.id) {
-      setCheckup3Data(reportData);
+    if (reportData && Object.keys(reportData).length > 0 && !originalCheckup3Data) {
+      // 초기 데이터는 reportData를 그대로 저장
       setOriginalCheckup3Data(JSON.stringify(reportData));
-      setHasUnsavedChanges(false);
     }
-  }, [reportData, checkup3Data?.id, setCheckup3Data]);
+  }, [reportData, originalCheckup3Data]);
 
-  /* 변경사항 추적 */
-  React.useEffect(() => {
-    if (checkup3Data && originalCheckup3Data) {
-      if (!reportData?.id) {
-        return;
-      }
-      
-      if (reportData?.id !== checkup3Data?.id) {
-        return;
-      }
-      
-      const currentDataStr = JSON.stringify({
-        additional_image: checkup3Data.additional_image,
-        checkup_result: checkup3Data.checkup_result,
-        consultant_messages: checkup3Data.consultant_messages,
-        treatment_plan: checkup3Data.treatment_plan
-      });
-      
-      const originalDataObj = JSON.parse(originalCheckup3Data);
-      const originalDataStr = JSON.stringify({
-        additional_image: originalDataObj.additional_image,
-        checkup_result: originalDataObj.checkup_result,
-        consultant_messages: originalDataObj.consultant_messages,
-        treatment_plan: originalDataObj.treatment_plan
-      });
-      
-      if (currentDataStr !== originalDataStr) {
-        setHasUnsavedChanges(true);
-      }
-    }
-  }, [checkup3Data, originalCheckup3Data, reportData?.id]);
 
   /* 교정일기 검진 데이터 수정 */
   const { mutate: updateOrthodonticDiary} = usePut([`updateOrthodonticDiary`], [], 0, 
@@ -341,7 +316,6 @@ export const OrthodonticDiaryCheckup = () => {
     if(data?.success) {
       setMsg({visible: true,title:"검진 수정",msg:"검진 수정에 성공했습니다", isSuccess:true});
       queryClient.invalidateQueries({ queryKey: [`getOrthodonticDiaryCheckup`] });
-      setHasUnsavedChanges(false);
     } else {
       setMsg({visible: true,title:"항목 수정",msg:data?.message});
     }
@@ -359,7 +333,8 @@ export const OrthodonticDiaryCheckup = () => {
 
   /* 선택 리포트 데이터가 ai가 아니면 수정 모드 활성화 */
   React.useEffect(()=>{
-      setDrawEditMode((currentSelectReportType === "ai_report")? false:true);
+      const isEditMode = currentSelectReportType !== "ai_report";
+      setDrawEditMode(isEditMode);
   },[currentSelectReportType]);
 
   /* 체크업 이미지 리스트 만들기 */
@@ -381,12 +356,21 @@ export const OrthodonticDiaryCheckup = () => {
 
   /* 상악/하악 이미지 분리 */
   const upperOcclusalImages = React.useMemo(() => {
-    return convertCheckupImageList(checkup3Data?.checkup_image, 'upper_occlusal');
+    return convertCheckupImageList(checkup3Data?.checkup_image, 'maxilla');
   }, [checkup3Data?.checkup_image]);
 
   const lowerOcclusalImages = React.useMemo(() => {
-    return convertCheckupImageList(checkup3Data?.checkup_image, 'lower_occlusal');
+    return convertCheckupImageList(checkup3Data?.checkup_image, 'mandible');
   }, [checkup3Data?.checkup_image]);
+  
+  /* 초기 데이터 설정 - reportData가 준비되면 store에 설정 */
+  React.useEffect(() => {
+    if (reportData && Object.keys(reportData).length > 0) {
+      // 이미 reportData 생성 시 변환되어 있으므로 추가 변환 불필요
+      setCheckup3Data(reportData);
+    }
+  }, [reportData, setCheckup3Data]);
+
 
   /* 치아번호 불일치 확인 */
   React.useEffect(() => {
@@ -465,13 +449,13 @@ export const OrthodonticDiaryCheckup = () => {
 
     // 교정일기 검진 데이터 sessionStorage에 저장
     if(checkup3Data) {
-      
       const checkupDataForStorage = {
         diaryId: id,
         checkupResult: checkup3Data.checkup_result,
         aiReport: checkup3Data.ai_report,
         treatmentPlan: newTreatmentPlan,
         additionalImages: checkup3Data.additional_image,
+        lines: currentImageLines,  // 직선 데이터 추가
         updatedAt: new Date().toISOString()
       };
       
@@ -509,15 +493,45 @@ export const OrthodonticDiaryCheckup = () => {
 
   /* 이미지 데이터 변경 핸들러 */
   const handleImageDataChange = React.useCallback((imageType, drawData, lines) => {
+    // 직선 데이터 저장
+    if (lines !== undefined) {
+      setCurrentImageLines(prev => ({
+        ...prev,
+        [imageType]: lines || []
+      }));
+    }
+    
     // checkup3Data 업데이트
     const updatedData = { ...checkup3Data };
     if (!updatedData.checkup_result) {
       updatedData.checkup_result = {};
     }
-    updatedData.checkup_result[imageType] = drawData;
+    
+    // 드로잉 데이터와 직선 데이터를 함께 저장
+    updatedData.checkup_result[imageType] = {
+      ...drawData,
+      lines: lines || []
+    };
+    
     setCheckup3Data(updatedData);
-    setHasUnsavedChanges(true);
-  }, [checkup3Data, setCheckup3Data]);
+    
+    
+    // 기존 sessionStorage 데이터 가져오기
+    const storedCheckup = sessionStorage.getItem('orthodontic_diary_checkup');
+    let checkupDataForStorage = storedCheckup ? JSON.parse(storedCheckup) : {};
+    
+    // 업데이트된 데이터로 덮어쓰기 - 교정일기 형식 그대로 저장
+    checkupDataForStorage = {
+      ...checkupDataForStorage,
+      diaryId: id,
+      checkupResult: updatedData.checkup_result,
+      aiReport: updatedData.ai_report || checkup3Data.ai_report,
+      lines: currentImageLines,  // 직선 데이터 추가
+      updatedAt: new Date().toISOString()
+    };
+    
+    sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupDataForStorage));
+  }, [checkup3Data, setCheckup3Data, id]);
 
   if (!id) {
     return (
@@ -546,7 +560,7 @@ export const OrthodonticDiaryCheckup = () => {
           diaryData={reportData} 
           step={"checkup"} 
           onSave={onSave}
-          hasUnsavedChanges={hasUnsavedChanges}
+          hasUnsavedChanges={false}
         /> 
       }
       </CardHeader>		
@@ -582,6 +596,8 @@ export const OrthodonticDiaryCheckup = () => {
               </div>
               <div className="image-container">
                 <Checkup3DrawBoard 
+                  key={`upper_${currentSelectReportType}`}
+                  boardId="maxilla"
                   panes={IMAGE_PANE} 
                   panelOrientation={"vertical"} 
                   drawEditMode={drawEditMode} 
@@ -597,8 +613,7 @@ export const OrthodonticDiaryCheckup = () => {
                   pageType="checkup"
                   imageWarnings={imageWarnings}
                   isShowFileName={true}
-                  boardId="upper_occlusal"
-                  onDataChange={(drawData, lines) => handleImageDataChange('upper_occlusal', drawData, lines)}
+                  onDataChange={(drawData, lines) => handleImageDataChange('maxilla', drawData, lines)}
                 />
               </div>
             </div>
@@ -624,6 +639,8 @@ export const OrthodonticDiaryCheckup = () => {
               </div>
               <div className="image-container">
                 <Checkup3DrawBoard 
+                  key={`lower_${currentSelectReportType}`}
+                  boardId="mandible"
                   panes={IMAGE_PANE} 
                   panelOrientation={"vertical"} 
                   drawEditMode={drawEditMode} 
@@ -639,8 +656,7 @@ export const OrthodonticDiaryCheckup = () => {
                   pageType="checkup"
                   imageWarnings={imageWarnings}
                   isShowFileName={true}
-                  boardId="lower_occlusal"
-                  onDataChange={(drawData, lines) => handleImageDataChange('lower_occlusal', drawData, lines)}
+                  onDataChange={(drawData, lines) => handleImageDataChange('mandible', drawData, lines)}
                 />
               </div>
             </div>

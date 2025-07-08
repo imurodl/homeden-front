@@ -26,15 +26,14 @@ const getLinePoint = (points, origin, scale) => {
 }
 
 //shape 속성 반환
-const getShapeProps = (id, data, origin, scale, kind) => {
-
+const getShapeProps = (id, data, origin, scale, kind, selectImage) => {
 	if (data && data?.value?.shape_type === "rectangle") {
 		return {
 			id: id,
-			x: origin.x + (data?.value?.shape_value?.x*scale), 
-			y: origin.y + (data?.value?.shape_value?.y*scale), 
-			width:(data?.value?.shape_value.width)*scale, 
-			height:(data?.value?.shape_value.height)*scale, 
+			x: origin.x + (data?.value?.shape_value?.x * scale), 
+			y: origin.y + (data?.value?.shape_value?.y * scale), 
+			width: data?.value?.shape_value.width * scale, 
+			height: data?.value?.shape_value.height * scale, 
 			stroke: DR_CHECKUP_COLORS[kind]
 		};
 	} else if (data && data?.value?.shape_type === "circle") {
@@ -314,11 +313,12 @@ export const DrawShape = React.memo(
 
 	const shapeProps = React.useMemo( 
 		() => {
-			return getShapeProps(id, data, origin, scale, kind);
+			return getShapeProps(id, data, origin, scale, kind, selectImage);
 	}, [
 		data, 
 		origin, 
 		scale,
+		selectImage,
 		data?.value?.shape_type === 'Line' ? data?.value?.shape_value?.points?.length : undefined
 	]);
 

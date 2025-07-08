@@ -113,7 +113,6 @@ const boardId = props.boardId || (propsSelectData !== undefined); // boardId pro
 
 // 검출 항목 선택 핸들러를 먼저 정의
 const handleDrawItemSelect = (item) => {
-	console.log('Selected draw item:', item);
 	setSelectedDrawItem(item);
 	// 선택된 객체 초기화
 	setSelectShapeDataHelper(null);
@@ -166,14 +165,10 @@ const drawItemsMenu = DRAW_INFO_ITEMS.map(item => ({
 
 React.useEffect(()=>{
 	if(drawDataMode) {
-		console.log('ImageDraw - selectData received:', selectData);
-		console.log('ImageDraw - selectData etc field:', selectData?.etc);
-		console.log('ImageDraw - selectData lines field:', selectData?.lines);
 		setDrawData(selectData);
 		
 		// 저장된 직선 데이터 복원
 		if(selectData?.lines && Array.isArray(selectData.lines)) {
-			console.log('복원할 직선 데이터:', selectData.lines);
 			setLines(selectData.lines);
 		} else {
 			// 직선 데이터가 없으면 빈 배열로 초기화
