@@ -327,18 +327,93 @@ const ConsultationHistoryTable = ({
                       </div>
                     </div>
                     
-                    {/* 상담 메모 */}
-                    {consultation.consultMemo && (
-                      <div style={{ 
-                        marginTop: '16px',
-                        padding: '12px',
-                        backgroundColor: '#f9fafb',
-                        borderRadius: '6px'
-                      }}>
-                        <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>상담 메모</p>
-                        <p style={{ fontSize: '14px', color: '#374151', margin: 0 }}>
-                          {consultation.consultMemo}
-                        </p>
+                    {/* 상담 메모 및 발송 내역 섹션 */}
+                    {(consultation.consultMemo || consultation.happyCallSendStatus || consultation.nextVisitSendStatus) && (
+                      <div style={{ marginTop: '16px', display: 'flex', gap: '16px' }}>
+                        {/* 상담 메모 - 왼쪽 50% */}
+                        <div style={{ flex: '1' }}>
+                          <div style={{ 
+                            padding: '12px',
+                            backgroundColor: '#f9fafb',
+                            borderRadius: '6px',
+                            height: '100%'
+                          }}>
+                            <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '4px' }}>상담 메모</p>
+                            <p style={{ fontSize: '14px', color: '#374151', margin: 0 }}>
+                              {consultation.consultMemo || '메모 없음'}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        {/* 발송 내역 - 오른쪽 50% */}
+                        <div style={{ flex: '1' }}>
+                          <div style={{ 
+                            padding: '12px',
+                            backgroundColor: '#f0f9ff',
+                            borderRadius: '6px',
+                            height: '100%'
+                          }}>
+                            <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '8px' }}>메시지 발송 내역</p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                              {/* 상담 후 메시지 */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {consultation.happyCallSendStatus === 'sent' ? (
+                                  <>
+                                    <i className="k-icon k-i-check-circle" style={{ color: '#22c55e', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>상담 후 메시지</span>
+                                    <span style={{ fontSize: '12px', color: '#22c55e', marginLeft: 'auto' }}>
+                                      전송 완료 ({new Date(consultation.happyCallSentAt).toLocaleDateString('ko-KR')})
+                                    </span>
+                                  </>
+                                ) : consultation.happyCallMessage ? (
+                                  <>
+                                    <i className="k-icon k-i-warning-circle" style={{ color: '#f59e0b', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>상담 후 메시지</span>
+                                    <span style={{ fontSize: '12px', color: '#f59e0b', marginLeft: 'auto' }}>
+                                      미발송
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <i className="k-icon k-i-info-circle" style={{ color: '#6b7280', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>상담 후 메시지</span>
+                                    <span style={{ fontSize: '12px', color: '#6b7280', marginLeft: 'auto' }}>
+                                      메시지를 생성해주세요
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                              {/* 다음 방문 안내 */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {consultation.nextVisitSendStatus === 'sent' ? (
+                                  <>
+                                    <i className="k-icon k-i-check-circle" style={{ color: '#22c55e', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>다음 방문 안내</span>
+                                    <span style={{ fontSize: '12px', color: '#22c55e', marginLeft: 'auto' }}>
+                                      전송 완료 ({new Date(consultation.nextVisitSentAt).toLocaleDateString('ko-KR')})
+                                    </span>
+                                  </>
+                                ) : consultation.nextVisitMessage ? (
+                                  <>
+                                    <i className="k-icon k-i-warning-circle" style={{ color: '#f59e0b', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>다음 방문 안내</span>
+                                    <span style={{ fontSize: '12px', color: '#f59e0b', marginLeft: 'auto' }}>
+                                      미발송
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <i className="k-icon k-i-info-circle" style={{ color: '#6b7280', fontSize: '14px' }}></i>
+                                    <span style={{ fontSize: '13px', color: '#374151' }}>다음 방문 안내</span>
+                                    <span style={{ fontSize: '12px', color: '#6b7280', marginLeft: 'auto' }}>
+                                      메시지를 생성해주세요
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     )}
                   </CardBody>
