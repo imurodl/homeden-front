@@ -95,11 +95,11 @@ function SubscriptionConfirm() {
           label={
             <span style={styles.checkboxLabel}>
               위에 명시된 금액과 주기로 자동 결제됩니다. 가격은{' '} 
-              <a href="#" style={styles.termsLink}>이용약관</a>에 따라 변경될 수 있으며, 언제든지{' '}
-              <a href="#" style={styles.termsLink}>취소</a>할 수 있습니다.
+              <a href="/legal/terms" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>이용약관</a>에 따라 변경될 수 있으며, 언제든지{' '}
+              <a href="/legal/refund" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>취소</a>할 수 있습니다.
               구독 시 HomeDen의{' '}
-              <a href="#" style={styles.termsLink}>이용약관</a> 및{' '}
-              <a href="#" style={styles.termsLink}>개인정보처리방침</a>에 동의하게 되며,
+              <a href="/legal/terms" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>이용약관</a> 및{' '}
+              <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>개인정보처리방침</a>에 동의하게 되며,
               갱신 및 기타 구매에 대해 등록하신 결제 수단으로 청구됨을 인지하고 동의합니다.
             </span>
           }
