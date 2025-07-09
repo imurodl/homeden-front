@@ -26,7 +26,7 @@ export const useCheckup3SelectReportDataStore = create(set => ({
 
 /* 선택된 리포트 데이터 (ai or 검진)*/
 export const useCheckup3CurrentSelectReportTypeStore = create(set => ({
-	currentSelectReportType: "ai_report",
+	currentSelectReportType: "checkup_result",
 	setCurrentSelectReportType: (data) => {
 		set(state => ({ currentSelectReportType: data }))
 	}

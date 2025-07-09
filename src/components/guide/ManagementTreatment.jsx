@@ -9,7 +9,7 @@ export function ManagementTreatment() {
       </div>
 
       {/* 1. 치료 항목 선택 */}
-      <section style={styles.section}>
+      <section id="item" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> ① 치료 항목 선택</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: 좌측 "치료 항목" 리스트
@@ -18,14 +18,14 @@ export function ManagementTreatment() {
           <li>예: resin(레진), crown(크라운), implant(임플란트) 등</li>
           <li>항목 클릭 시 해당 치료 항목에 대한 설정 화면이 열림</li>
         </ul>
-        <img src="/front_resource/images/treatment_items.png" alt="치료 항목 리스트" style={styles.image} />
+        <img src="/front_resource/guide_page/treatment_items.png" alt="치료 항목 리스트" style={styles.image} />
         <div style={styles.grayBox}>
           <span style={styles.icon}>✍️</span>현재 화면은 병원에서 치료 항목의 옵션/설명을 수정하는 용도입니다. 치료 항목 자체(예: '스케일링', '심미보철' 등)를 새로 추가하고 싶은 경우, 관리자에게 별도로 요청해주셔야 합니다.
         </div>
       </section>
 
       {/* 2. 치료 상세 정보 입력 */}
-      <section style={styles.section}>
+      <section id="detail" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> ② 치료 상세 정보 입력</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: 우측 "상세 정보" 박스
@@ -53,7 +53,7 @@ export function ManagementTreatment() {
       </section>
 
       {/* 3. 치료 옵션 설정 */}
-      <section style={styles.section}>
+      <section id="option" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> ③ 치료 옵션 설정</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>📍</span>위치: 하단 "치료 옵션" 영역
@@ -76,7 +76,7 @@ export function ManagementTreatment() {
       </section>
 
       {/* 중요사항 */}
-      <section style={styles.section}>
+      <section id="important" style={styles.section}>
         <div style={{...styles.subTitle, color: '#e53e3e'}}><span>⚠️</span> 중요사항</div>
         <div style={styles.warningBox}>
           병원에서는 <span style={styles.bold}>직접 치료 옵션을 추가하거나 삭제할 수 없습니다.</span><br/>
@@ -87,7 +87,7 @@ export function ManagementTreatment() {
       </section>
 
       {/* 4. 이미지 & 영상 추가 */}
-      <section style={styles.section}>
+      <section id="media" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> ④ 이미지 & 영상 추가</div>
         <div style={{marginBottom: 6}}>우측 하단</div>
         <ul style={styles.list}>
@@ -108,7 +108,7 @@ export function ManagementTreatment() {
       </section>
 
       {/* 5. 저장하기 */}
-      <section style={styles.section}>
+      <section id="save" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> ⑤ 저장하기</div>
         <div style={{marginBottom: 6}}>
           모든 입력이 완료되면 우측 파란 [저장] 버튼 클릭

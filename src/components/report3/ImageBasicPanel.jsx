@@ -19,7 +19,9 @@
 		editMode, imageSizeHeightBase, drawDataMode,
 		pageType,
 		imageWarnings,
-		placeholderImage
+		placeholderImage,
+		selectData: propsSelectData,
+		onDataChange
 	} = props;
 
 	//const [loading, setLoading] = React.useState(false);
@@ -123,6 +125,8 @@
 					selectImage={selectImage} 
 					drawSize={drawSize} backImage={backImage} editMode={editMode} origin={origin} backImageScale={backImageScale} 
 					pageType={pageType}
+					selectData={propsSelectData}
+					onDataChange={onDataChange}
 				/>
 			) : placeholderImg && (
 				<div style={{ position: 'relative', width: backImageScale.width, height: backImageScale.height }}>
@@ -158,11 +162,16 @@
 		</div>
 	)
 },
-// memo 비교 함수: selectImage가 변경될 때만 리렌더링
+// memo 비교 함수: selectImage, selectData가 변경될 때 리렌더링
 (prevProps, nextProps) => {
 	// imageWarnings과 placeholderImage도 비교에 포함
 	if (prevProps.imageWarnings !== nextProps.imageWarnings || 
 		  prevProps.placeholderImage !== nextProps.placeholderImage) {
+		return false;
+	}
+	
+	// selectData 비교 추가
+	if (prevProps.selectData !== nextProps.selectData) {
 		return false;
 	}
 	

@@ -44,8 +44,9 @@ export const userSideItems = [
   //   text: "사용 가이드",
   //   type: "image",
   //   image: "guide_icon.png",
-  //   route: "/main/guide",
+  //   route: "/guide",
   //   selected: false,
+  //   openInNewTab: true,
   // },
 
   {
@@ -71,15 +72,17 @@ export const userSideItems = [
     name: "terms",
     text: "서비스 약관",
     type: "text",
-    route: "/main/view/tos",
+    route: "/legal/terms",
     selected: false,
+    openInNewTab: true,
   },
   {
-    name: "terms",
+    name: "privacy",
     text: "개인정보 보호정책",
     type: "text",
-    route: "/main/view/ps",
+    route: "/legal/privacy",
     selected: false,
+    openInNewTab: true,
   },
   { separator: true },
   {
@@ -129,7 +132,15 @@ export const leftSideItems = [
     selected: false,
     auth: ["A", "O", "D", "S"],
   },
-  // { name: 'orthodontic', text: '교정일기', type: 'image', image: 'ic_6.png', route: '/main/orthodontic-diary',  selected: false, auth:["A","O","D", "S"] },
+  {
+    name: "orthodontic",
+    text: "교정일기",
+    type: "image",
+    image: "ic_6.png",
+    route: "/main/orthodontic-diary",
+    selected: false,
+    auth: ["A", "O", "D", "S"],
+  },
   //{ name: 'c', text: '국가검진', type: 'image', image: 'national_exam_icon.svg', route: '/main/nationalcheckup',  selected: false, auth:["A","O","D"] },
   // { name: 'patientCRM', text: '구환 CRM', type: 'image', image: 'ic_3.png', route: '/main/patientcrm',  selected: false, auth:["A","O","D","S"] },
   {

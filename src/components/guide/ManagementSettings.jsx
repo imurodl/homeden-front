@@ -9,7 +9,7 @@ export function ManagementSettings() {
       </div>
 
       {/* 1. 상담 전달사항 체크박스 관리 */}
-      <section style={styles.section}>
+      <section id="checkbox" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 1. 상담 전달사항 체크박스 관리</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>위치:</span> 좌측 상담
@@ -28,15 +28,15 @@ export function ManagementSettings() {
           <li>기존 항목은 수정 없이 자동 저장됨</li>
           <li>실 사용자는 상담 화면에서 해당 항목 체크 가능</li>
         </ol>
-        <img src="/front_resource/images/counsil_keyword_manage.png" alt="상담 전달사항 체크박스 관리" style={styles.image} />
+        <img src="/front_resource/guide_page/counsil_keyword_manage.png" alt="상담 전달사항 체크박스 관리" style={styles.image} />
         <div style={{margin: '10px 0 0 0', fontWeight: 500}}>
           <span style={styles.icon}>✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
         </div>
-        <img src="/front_resource/images/treatment_result_manage1.png" alt="상담 전달사항 실제 반영" style={styles.image} />
+        <img src="/front_resource/guide_page/treatment_result_manage1.png" alt="상담 전달사항 실제 반영" style={styles.image} />
       </section>
 
       {/* 2. 상담 전달사항 상용구 관리 */}
-      <section style={styles.section}>
+      <section id="phrase" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 2. 상담 전달사항 상용구 관리</div>
         <div style={{marginBottom: 6}}>
           <span style={styles.pin}>위치:</span> 좌측 하단
@@ -56,15 +56,15 @@ export function ManagementSettings() {
           <li>문장 입력 → [추가] 버튼 클릭</li>
           <li>상담 중 드롭다운에서 선택 가능</li>
         </ol>
-        <img src="/front_resource/images/counsil_keyword_items.png" alt="상담 전달사항 상용구 관리" style={styles.image} />
+        <img src="/front_resource/guide_page/counsil_keyword_items.png" alt="상담 전달사항 상용구 관리" style={styles.image} />
         <div style={{margin: '10px 0 0 0', fontWeight: 500}}>
           <span style={styles.icon}>✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
         </div>
-        <img src="/front_resource/images/treatment_result_manage2.png" alt="상담 전달사항 상용구 실제 반영" style={styles.image} />
+        <img src="/front_resource/guide_page/treatment_result_manage2.png" alt="상담 전달사항 상용구 실제 반영" style={styles.image} />
       </section>
 
       {/* 3. 계약상 주의사항 관리 */}
-      <section style={styles.section}>
+      <section id="contract" style={styles.section}>
         <div style={styles.subTitle}><span style={styles.greenCheck}>✅</span> 3. 계약상 주의사항 관리 -오류로 인한 수정필요</div>
         <div style={{marginBottom: 6}}>
           위치: 우측 영역

@@ -13,9 +13,6 @@ export const ManagementTreatment = () => <Placeholder title="치료 항목 및 �
 export const ManagementSettings = () => <Placeholder title="의료기관 설정 관리" />;
 export const Questionnaire = () => <Placeholder title="문진" />;
 export const Consultation = () => <Placeholder title="치아 상담" />;
-export const SmartCheckupUpload = () => <Placeholder title="사진 업로드" />;
-export const SmartCheckupList = () => <Placeholder title="스마트검진 환자목록 확인" />;
-export const SmartCheckupEdit = () => <Placeholder title="검진수정" />;
 export const SmartCheckupPlan = () => <Placeholder title="치료계획 설정" />;
 export const SmartCheckupNotes = () => <Placeholder title="상담 전달 사항" />;
 export const SmartCheckupConsult = () => <Placeholder title="상담하기" />;

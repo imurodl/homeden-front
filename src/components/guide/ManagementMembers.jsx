@@ -9,32 +9,32 @@ export function ManagementMembers() {
       </div>
 
       {/* 1. 신규 소속 요청 방법 */}
-      <section style={styles.section}>
+      <section id="request" style={styles.section}>
         <div style={styles.stepTitle}><span style={styles.greenCheck}>✅</span> <span style={styles.bold}>1. 신규 소속 요청 방법</span></div>
-        <div style={styles.plusNote}>➕ 선생님이 먼저 ‘소속 요청’ 해주세요</div>
+        <div style={styles.plusNote}>➕ 선생님이 먼저 '소속 요청' 해주세요</div>
         <ul style={styles.list}>
           <li><span style={styles.blue}>홈덴 커넥트</span>에 회원가입 후 로그인</li>
           <li>상단 메뉴 <span style={styles.bold}>[의료기관]</span> 클릭</li>
           <li>병원 이름을 검색해서, <span style={styles.bold}>우측의 [소속요청]</span> 버튼을 눌러주세요.</li>
         </ul>
         <div style={styles.checkNote}>✔ 내가 우리 병원 소속이라는 걸 먼저 알려주는 과정입니다.</div>
-        <img src="/front_resource/images/medical_institution_add.png" alt="신규 소속 요청 방법" style={styles.image} />
+        <img src="/front_resource/guide_page/medical_institution_add.png" alt="신규 소속 요청 방법" style={styles.image} />
       </section>
 
       {/* 2. 병원에서 소속 멤버 목록 확인 */}
-      <section style={styles.section}>
+      <section id="list" style={styles.section}>
         <div style={styles.stepTitle}><span style={styles.greenCheck}>✅</span> <span style={styles.bold}>2. 병원에서 소속 멤버 목록 확인</span></div>
-        <div style={styles.plusNote}>➕ 원장님이 로그인해서 ‘승인’해 주세요</div>
+        <div style={styles.plusNote}>➕ 원장님이 로그인해서 '승인'해 주세요</div>
         <ul style={styles.list}>
           <li>병원에서 사용하는 <span style={styles.bold}>원장님 계정</span>으로 로그인</li>
           <li>좌측 메뉴에서 <span style={styles.bold}>[관리(톱니바퀴)] → [소속 멤버 관리]</span> 클릭</li>
-          <li>‘가입대기’ 상태로 표시된 실장님을 찾아 <span style={styles.bold}>[승인]</span> 버튼을 눌러주시면 연결 완료!</li>
+          <li>'가입대기' 상태로 표시된 실장님을 찾아 <span style={styles.bold}>[승인]</span> 버튼을 눌러주시면 연결 완료!</li>
         </ul>
-        <img src="/front_resource/images/medical_institution_management.png" alt="병원에서 소속 멤버 목록 확인" style={styles.image} />
+        <img src="/front_resource/guide_page/medical_institution_management.png" alt="병원에서 소속 멤버 목록 확인" style={styles.image} />
       </section>
 
       {/* 3. 멤버 상세 정보 확인 및 관리자 권한 부여 */}
-      <section style={styles.section}>
+      <section id="detail" style={styles.section}>
         <div style={styles.stepTitle}><span style={styles.greenCheck}>✅</span> <span style={styles.bold}>3. 멤버 상세 정보 확인 및 관리자 권한 부여</span></div>
         <ul style={styles.list}>
           <li>멤버 이름 왼쪽의 <span style={styles.bold}>[+ 버튼]</span> 클릭 시 상세 정보 확인 가능</li>
@@ -42,11 +42,11 @@ export function ManagementMembers() {
           <li>하단의 <span style={styles.bold}>[관리자 권한 부여]</span> 버튼 클릭 시 해당 멤버에게 관리자 권한 부여 가능</li>
         </ul>
         <div style={styles.pinNote}>📌 관리자 권한자만 병원 설정, 멤버 승인, 소속관리 등 가능</div>
-        <img src="/front_resource/images/medical_inquiry_management.png" alt="멤버 상세 정보 확인 및 관리자 권한 부여" style={styles.image} />
+        <img src="/front_resource/guide_page/medical_inquiry_management.png" alt="멤버 상세 정보 확인 및 관리자 권한 부여" style={styles.image} />
       </section>
 
       {/* 주의사항 */}
-      <section style={styles.warningSection}>
+      <section id="warning" style={styles.warningSection}>
         <div style={styles.warningTitle}><span>⚠️</span> <span style={styles.bold}>주의사항</span></div>
         <ul style={styles.warningList}>
           <li>권한은 <span style={styles.bold}>일반 → 관리자</span>만 가능하며, <span style={styles.bold}>관리자 → 일반</span>으로는 직접 변경 불가
@@ -66,10 +66,10 @@ export function ManagementMembers() {
             </ul>
           </li>
         </ul>
-        <img src="/front_resource/images/medical_institution_manag.png" alt="주의사항" style={styles.image} />
+        <img src="/front_resource/guide_page/medical_institution_manag.png" alt="주의사항" style={styles.image} />
       </section>
 
-      <div style={styles.info}>
+      <div id="info" style={styles.info}>
         <span style={styles.greenCheck}>✅</span>
         이 가이드는 HomeDen Connect 내 소속 멤버 설정 및 승인 절차를 쉽게 이해하고, 병원 내 인력 관리가 원활하게 이루어지도록 돕기 위한 목적입니다.
       </div>

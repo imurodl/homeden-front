@@ -26,15 +26,14 @@ const getLinePoint = (points, origin, scale) => {
 }
 
 //shape 속성 반환
-const getShapeProps = (id, data, origin, scale, kind) => {
-
+const getShapeProps = (id, data, origin, scale, kind, selectImage) => {
 	if (data && data?.value?.shape_type === "rectangle") {
 		return {
 			id: id,
-			x: origin.x + (data?.value?.shape_value?.x*scale), 
-			y: origin.y + (data?.value?.shape_value?.y*scale), 
-			width:(data?.value?.shape_value.width)*scale, 
-			height:(data?.value?.shape_value.height)*scale, 
+			x: origin.x + (data?.value?.shape_value?.x * scale), 
+			y: origin.y + (data?.value?.shape_value?.y * scale), 
+			width: data?.value?.shape_value.width * scale, 
+			height: data?.value?.shape_value.height * scale, 
 			stroke: DR_CHECKUP_COLORS[kind]
 		};
 	} else if (data && data?.value?.shape_type === "circle") {
@@ -64,13 +63,18 @@ const getShapeProps = (id, data, origin, scale, kind) => {
 
 /* shape 요소 설정 */
 const ShapeEl = React.memo((props) => {
-	const {selectImage, data, shapeRef, trRef, id, isSelected, kind, shapeProps, isEdit, isDrawing, changeShape, deleteShape} = props;
-	const {setSelectShapeData} = useSelectShapeDataStore();												//선택된 객체 데이터
+	const {selectImage, data, shapeRef, trRef, id, isSelected, kind, shapeProps, isEdit, isDrawing, changeShape, deleteShape, 
+		selectData: propsSelectData, selectShapeData: propsSelectShapeData, setSelectShapeData: propsSetSelectShapeData} = props;
+	const {setSelectShapeData: globalSetSelectShapeData} = useSelectShapeDataStore();												//선택된 객체 데이터
 	const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();               //작업 원내검진 데이터
-	const {selectData} = useCheckup3SelectDataStore();            								//선택된 리포트(이미지 단위) 데이터
+	const {selectData: globalSelectData} = useCheckup3SelectDataStore();          //선택된 리포트(이미지 단위) 데이터
 	const {currentSelectReportType} = useCheckup3CurrentSelectReportTypeStore(); 	//선택된 리포트 타입
 	const [deleteIcon] = useImage(`${process.env.PUBLIC_URL}/front_resource/delete.png`);
 	const [showDeleteButton, setShowDeleteButton] = React.useState(isSelected?true:false);
+	
+	// props로 받은 것들이 있으면 사용, 없으면 전역 상태 사용
+	const selectData = propsSelectData !== undefined ? propsSelectData : globalSelectData;
+	const setSelectShapeData = propsSetSelectShapeData || globalSetSelectShapeData;
 
 
 	/* 선택된 shape에 대한 이벤트 처리 */
@@ -301,18 +305,20 @@ const ShapeEl = React.memo((props) => {
 
 export const DrawShape = React.memo(
 	(props) => {
-	const {selectImage, kind, data, origin, id, scale, isSelected, isEdit, isDrawing, setIsDrawing, onChange, onDelete} = props;
+	const {selectImage, kind, data, origin, id, scale, isSelected, isEdit, isDrawing, setIsDrawing, onChange, onDelete, 
+		selectData, selectShapeData, setSelectShapeData} = props;
 	const shapeRef = React.useRef();
 	const trRef = React.useRef();
 
 
 	const shapeProps = React.useMemo( 
 		() => {
-			return getShapeProps(id, data, origin, scale, kind);
+			return getShapeProps(id, data, origin, scale, kind, selectImage);
 	}, [
 		data, 
 		origin, 
 		scale,
+		selectImage,
 		data?.value?.shape_type === 'Line' ? data?.value?.shape_value?.points?.length : undefined
 	]);
 
@@ -380,6 +386,9 @@ export const DrawShape = React.memo(
 			shapeProps={shapeProps} 
 			changeShape={changeShape} 
 			deleteShape={onDelete}
+			selectData={selectData}
+			selectShapeData={selectShapeData}
+			setSelectShapeData={setSelectShapeData}
 		/>
 	);
 

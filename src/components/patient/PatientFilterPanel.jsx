@@ -6,45 +6,6 @@ import { Checkbox } from '@progress/kendo-react-inputs';
 import { TabStrip, TabStripTab } from '@progress/kendo-react-layout';
 import { filterData } from '../../data/patientCRMData';
 
-const FilterGroup = ({ title, children, icon }) => {
-  const [expanded, setExpanded] = useState(false);
-  
-  return (
-    <div className="filter-group mb-2">
-      <div 
-        className="filter-group-header d-flex justify-content-between align-items-center p-2" 
-        style={{ 
-          backgroundColor: '#f0f4f8', 
-          borderRadius: '4px',
-          cursor: 'pointer',
-          borderLeft: '3px solid #3498db'
-        }}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <span style={{ fontSize: '0.9rem', fontWeight: '600', color: '#334155' }}>
-          <i className={`k-icon k-i-${icon}`} style={{ marginRight: '8px', color: '#3498db' }}></i>
-          {title}
-        </span>
-        <i className={`k-icon k-i-arrow-chevron-${expanded ? 'up' : 'down'}`} style={{ color: '#64748b' }}></i>
-      </div>
-      {expanded && (
-        <div className="filter-group-content p-2">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-};
-
-const FilterItem = ({ label, children }) => (
-  <div className="filter-item px-1 py-0" style={{ minWidth: '160px' }}>
-    <label className="form-label" style={{ fontSize: '0.8rem', color: '#555', fontWeight: '500', marginBottom: '2px' }}>
-      {label}
-    </label>
-    {children}
-  </div>
-);
-
 const PatientFilterPanel = ({
   filters,
   onFilterChange,
@@ -52,12 +13,20 @@ const PatientFilterPanel = ({
   setSearchTerm,
   resetFilters,
   showAdvancedFilters,
-  setShowAdvancedFilters
+  setShowAdvancedFilters,
+  appliedFiltersCount = 0
 }) => {
-  const [selected, setSelected] = useState(0);
-
-  const handleSelect = (e) => {
-    setSelected(e.selected);
+  // DropDownList를 위한 커스텀 onChange 핸들러
+  const handleDropdownChange = (fieldName) => (e) => {
+    console.log(`DropDown 변경: ${fieldName} = ${e.target.value}`);
+    
+    // 올바른 이벤트 구조로 onFilterChange 호출
+    onFilterChange({
+      target: {
+        name: fieldName,
+        value: e.target.value
+      }
+    });
   };
 
   const patientTypeOptions = ['전체', '신환', '구환', 'Implant 환자', '교정 환자', '미백 환자'];
@@ -70,179 +39,277 @@ const PatientFilterPanel = ({
   const patientType2Options = ['전체', '일반', 'VIP', '블랙리스트'];
   const lastTreatmentOptions = ['전체', '스케일링', '충치치료', '신경치료', '크라운', '임플란트', '교정', '미백'];
   const dentalhygienistOptions = ['전체', '김철수', '이영희', '박지영'];
+  const teamOptions = ['전체', '팀1', '팀2', '팀3'];
+  const tagOptions = ['전체', '태그1', '태그2', '태그3'];
 
   const commonDropdownStyle = { 
     width: '100%', 
-    border: '1px solid #ddd', 
-    borderRadius: '4px',
-    fontSize: '0.85rem',
-    height: '32px'
+    border: '1px solid #e5e7eb', 
+    borderRadius: '8px',
+    fontSize: '0.875rem',
+    height: '38px',
+    transition: 'all 0.2s ease'
   };
 
   return (
     <div className="patient-filter-panel">
-      <TabStrip selected={selected} onSelect={handleSelect} className="filter-tabs mb-3">
-        <TabStripTab title="기본 필터" className="filter-tab">
-          <div className="filter-tab-content p-2" style={{ backgroundColor: 'white', borderRadius: '0 0 6px 6px', border: '1px solid #dee2e6', borderTop: 'none' }}>
-            <div className="d-flex flex-wrap align-items-end gap-2">
-              <div className="filter-item px-1 py-0" style={{ minWidth: '220px', flex: '1' }}>
-                <label className="form-label" style={{ fontSize: '0.8rem', color: '#555', fontWeight: '500', marginBottom: '2px' }}>
-                  검색
-                </label>
-                <Input
-                  placeholder="이름, 차트번호, 전화번호"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ width: '100%', height: '32px' }}
-                />
-              </div>
-              
-              <FilterItem label="환자 유형">
-                <DropDownList
-                  name="patientType"
-                  data={patientTypeOptions}
-                  value={filters.patientType}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="내원 경로">
-                <DropDownList
-                  name="visitPath"
-                  data={visitPathOptions}
-                  value={filters.visitPath}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="최근내원일">
-                <DropDownList
-                  name="recentVisitDate"
-                  data={recentVisitOptions}
-                  value={filters.recentVisitDate}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="환자 나이">
-                <DropDownList
-                  name="patientAge"
-                  data={patientAgeOptions}
-                  value={filters.patientAge}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <div className="ml-auto" style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: '1px' }}>
-                <ButtonGroup>
-                  <Button themeColor="primary" style={{ height: '32px', fontSize: '0.85rem', backgroundColor: '#3498db', borderColor: '#2980b9' }}>
-                    <i className="k-icon k-i-search" style={{ marginRight: '3px' }}></i>
-                    검색
-                  </Button>
-                  <Button onClick={resetFilters} style={{ height: '32px', fontSize: '0.85rem', borderColor: '#cbd5e1', color: '#64748b' }}>
-                    <i className="k-icon k-i-refresh" style={{ marginRight: '3px' }}></i>
-                    초기화
-                  </Button>
-                </ButtonGroup>
-              </div>
-            </div>
-          </div>
-        </TabStripTab>
-        
-        <TabStripTab title="추가 필터" className="filter-tab">
-          <div className="filter-tab-content p-3" style={{ backgroundColor: 'white', borderRadius: '0 0 6px 6px', border: '1px solid #dee2e6', borderTop: 'none' }}>
-            <div className="d-flex flex-wrap gap-2">
-              <FilterItem label="담당 의사">
-                <DropDownList
-                  name="doctor"
-                  data={doctorOptions}
-                  value={filters.doctor}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="내원횟수">
-                <DropDownList
-                  name="visitCount"
-                  data={visitCountOptions}
-                  value={filters.visitCount}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="환자 유형2">
-                <DropDownList
-                  name="patientType2"
-                  data={patientType2Options}
-                  value={filters.patientType2}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="마지막 치료">
-                <DropDownList
-                  name="lastTreatment"
-                  data={lastTreatmentOptions}
-                  value={filters.lastTreatment}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="치과위생사">
-                <DropDownList
-                  name="dentalhygienist"
-                  data={dentalhygienistOptions}
-                  value={filters.dentalhygienist}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
-              
-              <FilterItem label="VIP 환자">
-                <DropDownList
-                  name="vipPatient"
-                  data={['전체', 'VIP만']}
-                  value={filters.vipPatient}
-                  onChange={onFilterChange}
-                  style={commonDropdownStyle}
-                />
-              </FilterItem>
+      <div style={{ 
+        backgroundColor: '#ffffff', 
+        borderRadius: '12px', 
+        border: '1px solid #e5e7eb', 
+        padding: '20px',
+        marginBottom: '20px'
+      }}>
+        <div style={{ marginBottom: '20px' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: '600', color: '#111827', margin: '0 0 16px 0' }}>
+            환자 필터링
+          </h3>
+          
+          {/* 상단 필터 행 */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                환자 유형
+              </label>
+              <DropDownList
+                name="patientType"
+                data={patientTypeOptions}
+                value={filters.patientType}
+                onChange={handleDropdownChange('patientType')}
+                style={commonDropdownStyle}
+              />
             </div>
             
-            <div className="d-flex mt-3 gap-3">
-              <div className="form-check d-flex align-items-center">
-                <Checkbox
-                  name="nextAppointment"
-                  checked={filters.nextAppointment}
-                  onChange={onFilterChange}
-                  label="다음 예약이 있는 환자만 표시"
-                  style={{ marginRight: '5px' }}
-                />
-              </div>
-              
-              <div className="form-check d-flex align-items-center">
-                <Checkbox
-                  name="nextRecall"
-                  checked={filters.nextRecall}
-                  onChange={onFilterChange}
-                  label="다음 리콜이 있는 환자만 표시"
-                  style={{ marginRight: '5px' }}
-                />
-              </div>
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                환자 유형2
+              </label>
+              <DropDownList
+                name="patientType2"
+                data={patientType2Options}
+                value={filters.patientType2}
+                onChange={handleDropdownChange('patientType2')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                환자 태그
+              </label>
+              <DropDownList
+                name="patientTag"
+                data={tagOptions}
+                value={filters.patientTag || '전체'}
+                onChange={handleDropdownChange('patientTag')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                담당 의사
+              </label>
+              <DropDownList
+                name="doctor"
+                data={doctorOptions}
+                value={filters.doctor}
+                onChange={handleDropdownChange('doctor')}
+                style={commonDropdownStyle}
+              />
             </div>
           </div>
-        </TabStripTab>
-      </TabStrip>
+          
+          {/* 중간 필터 행 */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                마지막 치료
+              </label>
+              <DropDownList
+                name="lastTreatment"
+                data={lastTreatmentOptions}
+                value={filters.lastTreatment}
+                onChange={handleDropdownChange('lastTreatment')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                내원 경로
+              </label>
+              <DropDownList
+                name="visitPath"
+                data={visitPathOptions}
+                value={filters.visitPath}
+                onChange={handleDropdownChange('visitPath')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                최근내원일
+              </label>
+              <DropDownList
+                name="recentVisitDate"
+                data={recentVisitOptions}
+                value={filters.recentVisitDate}
+                onChange={handleDropdownChange('recentVisitDate')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                다음 예약
+              </label>
+              <DropDownList
+                name="nextAppointment"
+                data={['전체', '예약 있음', '예약 없음']}
+                value={filters.nextAppointment ? '예약 있음' : '전체'}
+                onChange={(e) => {
+                  onFilterChange({
+                    target: {
+                      name: 'nextAppointment',
+                      value: e.target.value === '예약 있음',
+                      checked: e.target.value === '예약 있음'
+                    }
+                  });
+                }}
+                style={commonDropdownStyle}
+              />
+            </div>
+          </div>
+          
+          {/* 하단 필터 행 */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '16px' }}>
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                치과위생사
+              </label>
+              <DropDownList
+                name="dentalhygienist"
+                data={dentalhygienistOptions}
+                value={filters.dentalhygienist}
+                onChange={handleDropdownChange('dentalhygienist')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                내원횟수(첫내원일~마지막내원일 간격)
+              </label>
+              <DropDownList
+                name="visitCount"
+                data={visitCountOptions}
+                value={filters.visitCount}
+                onChange={handleDropdownChange('visitCount')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                환자 나이(만 나이)
+              </label>
+              <DropDownList
+                name="patientAge"
+                data={patientAgeOptions}
+                value={filters.patientAge}
+                onChange={handleDropdownChange('patientAge')}
+                style={commonDropdownStyle}
+              />
+            </div>
+            
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6b7280', marginBottom: '6px', display: 'block' }}>
+                VIP 환자
+              </label>
+              <DropDownList
+                name="vipPatient"
+                data={['전체', 'VIP만']}
+                value={filters.vipPatient}
+                onChange={handleDropdownChange('vipPatient')}
+                style={commonDropdownStyle}
+              />
+            </div>
+          </div>
+          
+          {/* 검색 바 */}
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <Input
+              placeholder="이름, 차트번호, 전화번호 검색"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ 
+                flex: 1,
+                height: '40px',
+                border: '1px solid #e5e7eb',
+                borderRadius: '8px',
+                fontSize: '0.875rem',
+                transition: 'all 0.2s ease',
+                paddingLeft: '12px'
+              }}
+            />
+            <Button
+              onClick={resetFilters}
+              style={{
+                backgroundColor: '#ef4444',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '0 24px',
+                fontSize: '0.875rem',
+                fontWeight: '600',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                height: '40px'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#dc2626';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#ef4444';
+              }}
+            >
+              <i className="k-icon k-i-close" style={{ fontSize: '0.875rem' }}></i>
+              초기화
+            </Button>
+          </div>
+        </div>
+      </div>
+      
+      <style>
+        {`
+          /* 드롭다운 호버 효과 */
+          .k-dropdown:hover {
+            border-color: #d1d5db !important;
+          }
+          
+          .k-dropdown:focus-within {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+          }
+          
+          /* 인풋 호버 효과 */
+          .k-textbox:hover {
+            border-color: #d1d5db !important;
+          }
+          
+          .k-textbox:focus {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+            outline: none !important;
+          }
+        `}
+      </style>
     </div>
   );
 };
 
-export default PatientFilterPanel; 
+export default PatientFilterPanel;

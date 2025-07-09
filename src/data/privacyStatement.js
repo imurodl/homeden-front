@@ -21,7 +21,7 @@ export const psMD = `# 개인정보처리방침
 - 개인정보 열람, 정정, 삭제, 처리정지 요청 가능
 
 ## 6. 개인정보 보호책임자
-- 담당자: 고객센터 (support@iclocorp.com)
+- 담당자: 고객센터 (info@iclocorp.com)
 
 ---
 
@@ -33,7 +33,7 @@ export const psMD = `# 개인정보처리방침
   - 서비스 이용 후 환불은 불가(단, 서비스 장애 등 회사 귀책 시 환불 가능)
 - **취소규정:**  
   - 정기결제 해지 시 다음 결제일부터 서비스 중단  
-  - 해지/환불 문의: 고객센터 또는 support@iclocorp.com
+  - 해지/환불 문의: 고객센터 또는 info@iclocorp.com
 
 ---
 

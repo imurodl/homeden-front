@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const plans = [
   {
@@ -56,6 +57,33 @@ const redDot = <span style={{display:'inline-block',width:8,height:8,background:
 
 export default function ProductInfo() {
   const [isYearly, setIsYearly] = useState(false);
+  const navigate = useNavigate();
+
+  const handleStartClick = (plan) => {
+    // Calculate prices with VAT
+    const basePrice = isYearly ? plan.yearly : plan.monthly;
+    const priceNumber = parseInt(basePrice.replace(/[^\d]/g, ''));
+    const vatAmount = Math.round(priceNumber * 0.1);
+    const totalPrice = priceNumber + vatAmount;
+    
+    // Navigate to subscription confirmation page with plan details
+    navigate('/subscription-confirm', {
+      state: {
+        planName: plan.name,
+        planPrice: `₩${totalPrice.toLocaleString()}`,
+        planPeriod: isYearly ? 'year' : 'month',
+        subscriptionPrice: basePrice,
+        subtotal: basePrice,
+        vat: `₩${vatAmount.toLocaleString()}`,
+        total: `₩${totalPrice.toLocaleString()}`,
+      }
+    });
+  };
+
+  const handleEnterpriseClick = () => {
+    // TODO: Implement contact/inquiry modal or page
+    console.log('Enterprise inquiry clicked');
+  };
 
   return (
     <div style={styles.wrapper}>
@@ -118,6 +146,7 @@ export default function ProductInfo() {
               <button
                 style={plan.name === 'Pro' ? styles.startBtn : styles.outlineBtn}
                 className={plan.name === 'Pro' ? 'product-plan-btn' : 'product-plan-btn outline'}
+                onClick={() => plan.name === 'Enterprise' ? handleEnterpriseClick() : handleStartClick(plan)}
               >
                 {plan.name === 'Enterprise' ? '문의하기' : '시작하기'}
               </button>
