@@ -19,7 +19,7 @@
   .guide-container {
     flex: 1;
     display: flex;
-    max-width: 1400px;
+    max-width: 1300px;
     margin: 0 auto;
     width: 100%;
     padding: 40px 20px;
@@ -337,8 +337,8 @@
     font-size: 32px;
     font-weight: bold;
     margin-bottom: 40px;
-    color: #2D3748;
-    border-bottom: 3px solid #E2E8F0;
+    color: #2d3748;
+    border-bottom: 3px solid #e2e8f0;
     padding-bottom: 15px;
   }
 
@@ -350,7 +350,7 @@
     font-size: 24px;
     font-weight: bold;
     margin-bottom: 20px;
-    color: #2D3748;
+    color: #2d3748;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -367,12 +367,49 @@
   }
 
   .image {
-    width: 100%;
-    max-width: 800px;
-    margin-top: 20px;
-    margin-bottom: 30px;
+    display: block;
+    margin: 20px auto 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+    // Full width image (홈덴 커넥트 첫 화면)
+    &.image-full {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    // Profile card style (프로필 정보)
+    &.image-profile {
+      width: auto;
+      max-width: 320px;
+      background: #f7fafc;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    // Medium sized images (의료기관 메뉴)
+    &.image-medium {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    // Form images (신규 등록 forms)
+    &.image-form {
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    // Clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        // transform: scale(1.01);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
   }
 
   .list {
@@ -393,19 +430,19 @@
   }
 
   .red-text {
-    color: #E53E3E;
+    color: #e53e3e;
     margin-bottom: 20px;
   }
 
   .note {
     font-size: 14px;
-    color: #4A5568;
+    color: #4a5568;
     margin-top: 10px;
   }
 
   .warning {
-    background-color: #FFF5F5;
-    color: #E53E3E;
+    background-color: #fff5f5;
+    color: #e53e3e;
     padding: 15px;
     border-radius: 8px;
     margin-top: 30px;
@@ -498,7 +535,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-warning-section {
@@ -564,6 +601,36 @@
 
   &-margin-bottom-32 {
     margin-bottom: 32px;
+  }
+
+  &-image {
+    display: block;
+    margin: 20px auto 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+    // Table view images (full width tables)
+    &.image-table {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    // Member detail modal (smaller, centered)
+    &.image-member-detail {
+      width: auto;
+      max-width: 450px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    // Clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
   }
 }
 
@@ -658,11 +725,21 @@
 
   &-image {
     width: 100%;
-    max-width: 800px;
+    max-width: 600px;
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
   }
 
   &-gray-box {
@@ -867,11 +944,21 @@
 
   &-image {
     width: 100%;
-    max-width: 800px;
+    max-width: 500px;
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
   }
 
   &-gray-box {
@@ -1030,11 +1117,21 @@
 
   &-image {
     width: 100%;
-    max-width: 800px;
+    max-width: 600px;
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
   }
 
   &-gray-box {
@@ -1207,7 +1304,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-icon {
@@ -1332,7 +1429,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-table {
@@ -1474,7 +1571,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-icon {
@@ -1618,7 +1715,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-icon {
@@ -1732,7 +1829,7 @@
     margin-top: 18px;
     margin-bottom: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
 
   &-icon {
@@ -1839,5 +1936,71 @@
 
   &-color-444 {
     color: #444;
+  }
+}
+
+// Image Modal Styles
+.image-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+.image-modal-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  animation: scaleIn 0.3s ease;
+}
+
+.image-modal-img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.image-modal-close {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 4px 12px;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }

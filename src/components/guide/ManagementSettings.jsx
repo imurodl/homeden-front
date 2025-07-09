@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 export function ManagementSettings() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="management-settings-content-container">
       <h1 className="management-settings-main-title">⚙️ <span className="management-settings-bold">[의료기관 설정 관리 가이드]</span></h1>
@@ -28,11 +51,21 @@ export function ManagementSettings() {
           <li>기존 항목은 수정 없이 자동 저장됨</li>
           <li>실 사용자는 상담 화면에서 해당 항목 체크 가능</li>
         </ol>
-        <img src="/front_resource/guide_page/counsil_keyword_manage.png" alt="상담 전달사항 체크박스 관리" className="management-settings-image" />
+        <img 
+          src="/front_resource/guide_page/counsil_keyword_manage.png" 
+          alt="상담 전달사항 체크박스 관리" 
+          className="management-settings-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/counsil_keyword_manage.png', '상담 전달사항 체크박스 관리')}
+        />
         <div className="management-settings-margin-10-0-font-500">
           <span className="management-settings-icon">✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
         </div>
-        <img src="/front_resource/guide_page/treatment_result_manage1.png" alt="상담 전달사항 실제 반영" className="management-settings-image" />
+        <img 
+          src="/front_resource/guide_page/treatment_result_manage1.png" 
+          alt="상담 전달사항 실제 반영" 
+          className="management-settings-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/treatment_result_manage1.png', '상담 전달사항 실제 반영')}
+        />
       </section>
 
       {/* 2. 상담 전달사항 상용구 관리 */}
@@ -56,11 +89,21 @@ export function ManagementSettings() {
           <li>문장 입력 → [추가] 버튼 클릭</li>
           <li>상담 중 드롭다운에서 선택 가능</li>
         </ol>
-        <img src="/front_resource/guide_page/counsil_keyword_items.png" alt="상담 전달사항 상용구 관리" className="management-settings-image" />
+        <img 
+          src="/front_resource/guide_page/counsil_keyword_items.png" 
+          alt="상담 전달사항 상용구 관리" 
+          className="management-settings-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/counsil_keyword_items.png', '상담 전달사항 상용구 관리')}
+        />
         <div className="management-settings-margin-10-0-font-500">
           <span className="management-settings-icon">✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
         </div>
-        <img src="/front_resource/guide_page/treatment_result_manage2.png" alt="상담 전달사항 상용구 실제 반영" className="management-settings-image" />
+        <img 
+          src="/front_resource/guide_page/treatment_result_manage2.png" 
+          alt="상담 전달사항 상용구 실제 반영" 
+          className="management-settings-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/treatment_result_manage2.png', '상담 전달사항 상용구 실제 반영')}
+        />
       </section>
 
       {/* 3. 계약상 주의사항 관리 */}
@@ -114,6 +157,12 @@ export function ManagementSettings() {
         </table>
         <div className="management-settings-note"><span>📌</span>계약상 안내 문구는 사전에 등록해두면, 상담자들이 일관된 내용으로 환자에게 안내할 수 있어 신뢰도가 향상됩니다.</div>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }

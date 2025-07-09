@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 export function ManagementTreatment() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="management-treatment-content-container">
       <h1 className="management-treatment-main-title">🦷 <span className="management-treatment-bold">[치료 항목 및 옵션 설정 가이드]</span></h1>
@@ -18,7 +41,12 @@ export function ManagementTreatment() {
           <li>예: resin(레진), crown(크라운), implant(임플란트) 등</li>
           <li>항목 클릭 시 해당 치료 항목에 대한 설정 화면이 열림</li>
         </ul>
-        <img src="/front_resource/guide_page/treatment_items.png" alt="치료 항목 리스트" className="management-treatment-image" />
+        <img 
+          src="/front_resource/guide_page/treatment_items.png" 
+          alt="치료 항목 리스트" 
+          className="management-treatment-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/treatment_items.png', '치료 항목 리스트')}
+        />
         <div className="management-treatment-gray-box">
           <span className="management-treatment-icon">✍️</span>현재 화면은 병원에서 치료 항목의 옵션/설명을 수정하는 용도입니다. 치료 항목 자체(예: '스케일링', '심미보철' 등)를 새로 추가하고 싶은 경우, 관리자에게 별도로 요청해주셔야 합니다.
         </div>
@@ -114,6 +142,12 @@ export function ManagementTreatment() {
           모든 입력이 완료되면 우측 파란 [저장] 버튼 클릭
         </div>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }

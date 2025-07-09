@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 export function ManagementHospital() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="management-hospital-content-container">
       <h1 className="management-hospital-main-title">🏥 <span className="management-hospital-bold">[병원 소개 페이지 설정 가이드]</span></h1>
@@ -78,7 +101,12 @@ export function ManagementHospital() {
           <li><span className="management-hospital-bold">휴무일:</span> 수요일, 일요일 요일별로 지정 가능</li>
         </ul>
         <div className="management-hospital-tip-box"><span className="management-hospital-tip">📌 TIP:</span> 앱에서 직접 노출되므로, 변경 시 바로 수정 필요</div>
-        <img src="/front_resource/guide_page/treatment_time.png" alt="진료시간/휴무일 입력" className="management-hospital-image" />
+        <img 
+          src="/front_resource/guide_page/treatment_time.png" 
+          alt="진료시간/휴무일 입력" 
+          className="management-hospital-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/treatment_time.png', '진료시간/휴무일 입력')}
+        />
       </section>
 
       {/* 5. 의료진 소개 입력 */}
@@ -108,8 +136,18 @@ export function ManagementHospital() {
           </ul>
         </div>
         <div className="management-hospital-tip-box"><span className="management-hospital-tip">📌 TIP:</span> 원장님 사진을 함께 등록하면 더 좋습니다.</div>
-        <img src="/front_resource/guide_page/medical_staff_intro.png" alt="의료진 소개" className="management-hospital-image" />
-        <img src="/front_resource/guide_page/medical_intro_manage.png" alt="의료진 소개 관리" className="management-hospital-image" />
+        <img 
+          src="/front_resource/guide_page/medical_staff_intro.png" 
+          alt="의료진 소개" 
+          className="management-hospital-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/medical_staff_intro.png', '의료진 소개')}
+        />
+        <img 
+          src="/front_resource/guide_page/medical_intro_manage.png" 
+          alt="의료진 소개 관리" 
+          className="management-hospital-image clickable"
+          onClick={() => openModal('/front_resource/guide_page/medical_intro_manage.png', '의료진 소개 관리')}
+        />
       </section>
 
       {/* 6. 위치 및 교통 정보 입력 */}
@@ -130,6 +168,12 @@ export function ManagementHospital() {
         </div>
         <div className="management-hospital-tip-box"><span className="management-hospital-tip">📌 TIP:</span> 도보 & 차량 정보 둘 다 포함하면 환자 편의성이 높아집니다.</div>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }
