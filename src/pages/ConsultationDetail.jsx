@@ -1175,6 +1175,7 @@ import { styles } from '../styles/consultationDetail.styles.js';
           isOpen={isViewMessageModalOpen}
           onClose={handleCloseViewMessage}
           patient={patient}
+          consultation={selectedPatientForMessage}
           editingMessages={editingMessages}
           handleEditMessage={handleEditMessage}
           handleSaveMessage={handleSaveMessage}

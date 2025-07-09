@@ -11,6 +11,7 @@ const ViewMessageModal = ({
   isOpen,
   onClose,
   patient,
+  consultation,
   editingMessages,
   handleEditMessage,
   handleSaveMessage,
@@ -67,6 +68,40 @@ const ViewMessageModal = ({
                   상담 후 메시지
                 </h4>
               </div>
+              
+              {/* 전송 이력 표시 */}
+              {consultation?.happyCallSendStatus && (
+                <div style={{
+                  marginBottom: '16px',
+                  padding: '12px 16px',
+                  backgroundColor: consultation.happyCallSendStatus === 'sent' ? '#f0fdf4' : '#f3f4f6',
+                  borderRadius: '8px',
+                  border: '1px solid ' + (consultation.happyCallSendStatus === 'sent' ? '#bbf7d0' : '#e5e7eb'),
+                  fontSize: '0.875rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {consultation.happyCallSendStatus === 'sent' ? (
+                      <>
+                        <i className="k-icon k-i-check-circle" style={{ color: '#22c55e' }}></i>
+                        <span style={{ color: '#15803d', fontWeight: '600' }}>전송 완료</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="k-icon k-i-circle" style={{ color: '#9ca3af' }}></i>
+                        <span style={{ color: '#6b7280', fontWeight: '600' }}>미전송</span>
+                      </>
+                    )}
+                  </div>
+                  {consultation.happyCallSentAt && (
+                    <div style={{ marginTop: '8px', color: '#6b7280', paddingLeft: '24px' }}>
+                      <div>전송 시간: {new Date(consultation.happyCallSentAt).toLocaleString('ko-KR')}</div>
+                      {consultation.happyCallRecipientPhone && (
+                        <div>수신 번호: {consultation.happyCallRecipientPhone}</div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
               
               <div style={{ marginBottom: '20px' }}>
                 <textarea
@@ -165,6 +200,40 @@ const ViewMessageModal = ({
                   다음 방문 안내 메시지
                 </h4>
               </div>
+              
+              {/* 전송 이력 표시 */}
+              {consultation?.nextVisitSendStatus && (
+                <div style={{
+                  marginBottom: '16px',
+                  padding: '12px 16px',
+                  backgroundColor: consultation.nextVisitSendStatus === 'sent' ? '#fef3c7' : '#f3f4f6',
+                  borderRadius: '8px',
+                  border: '1px solid ' + (consultation.nextVisitSendStatus === 'sent' ? '#fde68a' : '#e5e7eb'),
+                  fontSize: '0.875rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {consultation.nextVisitSendStatus === 'sent' ? (
+                      <>
+                        <i className="k-icon k-i-check-circle" style={{ color: '#f59e0b' }}></i>
+                        <span style={{ color: '#d97706', fontWeight: '600' }}>전송 완료</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="k-icon k-i-circle" style={{ color: '#9ca3af' }}></i>
+                        <span style={{ color: '#6b7280', fontWeight: '600' }}>미전송</span>
+                      </>
+                    )}
+                  </div>
+                  {consultation.nextVisitSentAt && (
+                    <div style={{ marginTop: '8px', color: '#6b7280', paddingLeft: '24px' }}>
+                      <div>전송 시간: {new Date(consultation.nextVisitSentAt).toLocaleString('ko-KR')}</div>
+                      {consultation.nextVisitRecipientPhone && (
+                        <div>수신 번호: {consultation.nextVisitRecipientPhone}</div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
               
               <div style={{ marginBottom: '20px' }}>
                 <textarea
