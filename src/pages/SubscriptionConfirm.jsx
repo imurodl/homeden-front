@@ -12,6 +12,7 @@ function SubscriptionConfirm() {
   const planName = location.state?.planName || 'HOMEDEN CONNECT';
   const planPrice = location.state?.planPrice || '₩22,000';
   const planPeriod = location.state?.planPeriod || 'month';
+  const yearlyTotal = location.state?.yearlyTotal || '₩22,000';
   const subscriptionPrice = location.state?.subscriptionPrice || '₩20,000';
   const subtotal = location.state?.subtotal || '₩20,000';
   const vat = location.state?.vat || '₩2,000';
@@ -52,37 +53,14 @@ function SubscriptionConfirm() {
       <div style={styles.receiptCard}>
         
         <div style={styles.subscriptionInfo}>
-          <span style={styles.subscribeToText}>HomeDen {planName} 플랜 구독 신청</span>
+          <div style={styles.planBadge}>HomeDen {planName}</div>
+          <h2 style={styles.planTitle}>구독 신청</h2>
           <div style={styles.priceRow}>
-            <span style={styles.price}>{planPrice}</span>
-            <span style={styles.period}>{planPeriod === 'month' ? '월' : '연'}</span>
+            <span style={styles.price}>{planPeriod === 'month' ? planPrice : yearlyTotal}</span>
+            <span style={styles.period}>/ {planPeriod === 'month' ? '월' : '연'}</span>
           </div>
-        </div>
-
-        <div style={styles.divider}></div>
-
-        <div style={styles.billingDetails}>
-          <div style={styles.billingRow}>
-            <span style={styles.billingLabel}>HomeDen {planName} 플랜</span>
-            <span style={styles.billingAmount}>{subscriptionPrice}</span>
-          </div>
-          <div style={styles.billingRowSub}>
-            <span style={styles.billingLabelSub}>{planPeriod === 'month' ? '매월 자동 결제' : '매년 자동 결제'}</span>
-          </div>
-          
-          <div style={styles.subtotalRow}>
-            <span style={styles.billingLabel}>소계</span>
-            <span style={styles.billingAmount}>{subtotal}</span>
-          </div>
-          
-          <div style={styles.vatRow}>
-            <span style={styles.billingLabel}>부가세 (10%)</span>
-            <span style={styles.vatAmount}>{vat}</span>
-          </div>
-          
-          <div style={styles.totalRow}>
-            <span style={styles.totalLabel}>오늘 결제 금액</span>
-            <span style={styles.totalAmount}>{total}</span>
+          <div style={styles.paymentInfo}>
+            {planPeriod === 'month' ? `매월 ${planPrice} 결제` : `매년 ${yearlyTotal} 결제`}
           </div>
         </div>
       </div>
@@ -194,89 +172,48 @@ const styles = {
     gap: 8,
   },
   subscriptionInfo: {
-    marginBottom: 24,
-  },
-  subscribeToText: {
-    fontSize: 15,
-    color: '#666',
-    display: 'block',
-    marginBottom: 12,
     textAlign: 'center',
+    padding: '20px 0',
+  },
+  planBadge: {
+    display: 'inline-block',
+    background: '#ff4d4f',
+    color: '#fff',
+    padding: '6px 20px',
+    borderRadius: 20,
+    fontSize: 14,
+    fontWeight: 600,
+    marginBottom: 20,
+  },
+  planTitle: {
+    fontSize: 28,
+    fontWeight: 700,
+    color: '#223046',
+    marginBottom: 20,
+    margin: 0,
   },
   priceRow: {
     display: 'flex',
     alignItems: 'baseline',
-    gap: 8,
+    gap: 4,
     justifyContent: 'center',
+    marginBottom: 12,
   },
   price: {
-    fontSize: 40,
+    fontSize: 48,
     fontWeight: 800,
     color: '#223046',
+    letterSpacing: '-1px',
   },
   period: {
-    fontSize: 16,
-    color: '#666',
-    fontWeight: 500,
-  },
-  divider: {
-    height: 1,
-    background: '#e1e4e8',
-    margin: '24px 0',
-  },
-  billingDetails: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-  },
-  billingRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  billingLabel: {
-    fontSize: 14,
-    color: '#666',
-  },
-  billingAmount: {
-    fontSize: 14,
-    color: '#223046',
-    fontWeight: 500,
-  },
-  subtotalRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-    paddingTop: 16,
-    borderTop: '1px solid #e1e4e8',
-  },
-  vatRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  vatAmount: {
-    fontSize: 14,
-    color: '#666',
-  },
-  totalRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-    paddingTop: 16,
-    borderTop: '2px solid #223046',
-  },
-  totalLabel: {
-    fontSize: 16,
-    fontWeight: 700,
-    color: '#223046',
-  },
-  totalAmount: {
     fontSize: 20,
-    fontWeight: 800,
-    color: '#223046',
+    color: '#666',
+    fontWeight: 500,
+  },
+  paymentInfo: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: 400,
   },
   checkboxContainer: {
     marginBottom: 24,
@@ -312,16 +249,6 @@ const styles = {
     background: '#d1d5db',
     cursor: 'not-allowed',
     boxShadow: 'none',
-  },
-  billingRowSub: {
-    paddingLeft: 0,
-    marginTop: -8,
-    marginBottom: 8,
-  },
-  billingLabelSub: {
-    fontSize: 13,
-    color: '#999',
-    fontStyle: 'italic',
   },
 };
 

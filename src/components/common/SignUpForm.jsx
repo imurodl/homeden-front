@@ -36,11 +36,8 @@ import {
 	getCertificationInfo
 } from 'libs';
 import { CertificationIamport } from 'components/common/CertificationIamport';
-import { EditorDialog } from 'components/common/EditorDialog';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { memberTypeDefs, memberTypeDef,accountInfoDef,dentistOnlyInfoDef} from 'data/defineDatas';
-import { tosMD } from 'data/termsOfService';
-import { psMD } from 'data/privacyStatement';
 
 const totalValidator = values => {
 
@@ -57,8 +54,6 @@ export const SignUpForm = (props) => {
 	const navigate = useNavigate();
 	const [msg, setMsg] = React.useState({visible:false}); 
 	const [showLoading, setShowLoading] = React.useState(false);    
-	const [visibleTosDlg, setVisibleTosDlg] = React.useState(false);
-	const [visiblePsDlg, setVisiblePsDlg] = React.useState(false);
 	const cardRef = React.useRef(null);
 	const [formKey, setFormKey] = React.useState(1);
 
@@ -280,8 +275,6 @@ export const SignUpForm = (props) => {
   return (   
 		<div ref={cardRef} style={{ height: `100%`}} >
 				<MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
-				{visibleTosDlg && <EditorDialog title={'서비스 약관'} width={700} height={600} value={tosMD} readonly={true} onToggleDlg={()=>setVisibleTosDlg(!visibleTosDlg)}/>}
-				{visiblePsDlg && <EditorDialog title={'개인정보 보호정책'} width={700} height={600} value={psMD} readonly={true} onToggleDlg={()=>setVisiblePsDlg(!visiblePsDlg)}/>}
         
 				<Card className="m-3" style={{width: `700px`, maxHeight: (isCreate)?`900px`:`none`}}>
 				{showLoading ? <LoadingPanel targetRef={cardRef} tagerClassName={".k-card"} /> : null}	
@@ -461,8 +454,8 @@ export const SignUpForm = (props) => {
           </CardBody>
 					{ isCreate ? (
 						<CardFooter className={' d-flex justify-content-center'} >
-							<span className={'small-span click-text mx-3'} onClick={()=>setVisibleTosDlg(!visibleTosDlg)}>서비스 약관 확인 </span>
-							<span className={'small-span click-text'} onClick={()=>setVisiblePsDlg(!visiblePsDlg)}>개인정보 보호정책 확인 </span>	
+							<span className={'small-span click-text mx-3'} onClick={()=>window.open('/legal/terms', '_blank')}>서비스 약관 확인 </span>
+							<span className={'small-span click-text'} onClick={()=>window.open('/legal/privacy', '_blank')}>개인정보 보호정책 확인 </span>	
 						</CardFooter>
 						) : null 
 					}
