@@ -1305,6 +1305,29 @@
     margin-bottom: 30px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Add hover effect to all clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    // Different image sizes based on content
+    &.image-dashboard {
+      max-width: 700px;
+    }
+
+    &.image-qr-modal {
+      max-width: 400px;
+    }
+
+    &.image-table {
+      max-width: 700px;
+    }
   }
 
   &-icon {
@@ -1430,6 +1453,36 @@
     margin-bottom: 30px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Add hover effect to all clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    // Different image sizes based on content
+    &.image-dashboard {
+      max-width: 700px;
+    }
+
+    &.image-wide {
+      max-width: 900px;
+    }
+
+    &.image-phone {
+      max-width: 350px;
+    }
+  }
+
+  &-phone-images {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
   }
 
   &-table {
@@ -1572,6 +1625,29 @@
     margin-bottom: 30px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+
+    // Add hover effect to all clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    // Different image sizes based on content
+    &.image-phone {
+      max-width: 300px;
+    }
+
+    &.image-phone-row {
+      max-width: 800px;
+    }
+
+    &.image-phone-row-wide {
+      max-width: 900px;
+    }
   }
 
   &-icon {
@@ -1716,6 +1792,21 @@
     margin-bottom: 30px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    
+    // Add hover effect to all clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
+    
+    // Different image sizes based on content
+    &.image-dashboard {
+      max-width: 800px;
+    }
   }
 
   &-icon {
@@ -1830,6 +1921,25 @@
     margin-bottom: 30px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    
+    // Add hover effect to all clickable images
+    &.clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+    }
+    
+    // Different image sizes based on content
+    &.image-wide {
+      max-width: 900px;
+    }
+    
+    &.image-medium {
+      max-width: 600px;
+    }
   }
 
   &-icon {

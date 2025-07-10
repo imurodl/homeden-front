@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 function DentalConsultGuide() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="dental-consult-guide-content-container">
       <h1 className="dental-consult-guide-main-title">💬 <span className="dental-consult-guide-bold">치아 상담</span></h1>
@@ -16,7 +39,12 @@ function DentalConsultGuide() {
           <li>환자들이 홈덴 앱을 통해 등록한 상담 질문 목록이 표시됩니다.</li>
           <li><b>등록일, 환자명, 제목, 상태(답변대기/답변완료)</b> 등을 확인할 수 있습니다.</li>
         </ul>
-        <img src="/front_resource/guide_page/dental_consult_page1.png" alt="치아 상담 목록" className="dental-consult-guide-image" />
+        <img 
+          src="/front_resource/guide_page/dental_consult_page1.png" 
+          alt="치아 상담 목록" 
+          className="dental-consult-guide-image clickable image-dashboard"
+          onClick={() => openModal('/front_resource/guide_page/dental_consult_page1.png', '치아 상담 목록')}
+        />
       </section>
 
       {/* 2. 답변대기 상태 상담 열기 */}
@@ -31,7 +59,12 @@ function DentalConsultGuide() {
       <section id="write" className="dental-consult-guide-section">
         <div className="dental-consult-guide-step-title"><span className="dental-consult-guide-green-check">✅</span> 3. 상담 답변 작성하기</div>
         <div className="dental-consult-guide-tip-box"><span className="dental-consult-guide-tip">✏️ 답변 작성 팁:</span> 전문용어보다는 환자가 이해하기 쉬운 말로 작성 권장</div>
-        <img src="/front_resource/guide_page/dental_consult_page2.png" alt="상담 답변 작성 화면" className="dental-consult-guide-image" />
+        <img 
+          src="/front_resource/guide_page/dental_consult_page2.png" 
+          alt="상담 답변 작성 화면" 
+          className="dental-consult-guide-image clickable image-wide"
+          onClick={() => openModal('/front_resource/guide_page/dental_consult_page2.png', '상담 답변 작성 화면')}
+        />
       </section>
 
       {/* 4. 저장하면 상태가 답변완료로 자동 변경 */}
@@ -41,8 +74,20 @@ function DentalConsultGuide() {
           <li>하단 <b>[저장]</b> 버튼 클릭 시, 해당 상담의 상태가 → 자동으로 <b>답변완료</b>로 변경됩니다.</li>
           <li>환자는 홈덴 앱에서 실시간으로 답변 내용을 확인할 수 있으며, <span className="dental-consult-guide-red">푸시 알림</span>이 자동 전송됩니다.</li>
         </ul>
-        <img src="/front_resource/guide_page/dental_consult_page3.png" alt="상담 답변 예시" className="dental-consult-guide-image" />
-        <img src="/front_resource/guide_page/dental_consult_page4.png" alt="답변완료 및 푸시알림" className="dental-consult-guide-image" />
+        <div className="dental-consult-guide-phone-images">
+          <img 
+            src="/front_resource/guide_page/dental_consult_page3.png" 
+            alt="상담 답변 예시" 
+            className="dental-consult-guide-image clickable image-phone"
+            onClick={() => openModal('/front_resource/guide_page/dental_consult_page3.png', '상담 답변 예시')}
+          />
+          <img 
+            src="/front_resource/guide_page/dental_consult_page4.png" 
+            alt="답변완료 및 푸시알림" 
+            className="dental-consult-guide-image clickable image-phone"
+            onClick={() => openModal('/front_resource/guide_page/dental_consult_page4.png', '답변완료 및 푸시알림')}
+          />
+        </div>
       </section>
 
       {/* 관리 팁 */}
@@ -54,6 +99,12 @@ function DentalConsultGuide() {
           <li>48시간 이내 답변하지 않은 문의는 자동으로 상위에 표시됩니다.</li>
         </ul>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }
