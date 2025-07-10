@@ -365,6 +365,16 @@ const CommandCell = props => {
   
   /* 검진 페이지 이동 (검진상태 변경) */
   const goCheckup3Report = () => {
+    // 의사가 아닌 경우 검진 기능 차단
+    if(loginInfo?.member_type !== 'D') {
+      setMsg({
+        visible: true,
+        title: "권한 없음",
+        msg: "검진 기능은 의사만 사용할 수 있습니다."
+      });
+      return;
+    }
+    
     if(!dataItem?.checkup_status || dataItem?.checkup_status === 0) {
       updateCheckup3CheckupStatus({url:`/v1/dentist/checkup3-report/report/checkup-status/${dataItem?.id}`,body:{ checkup_status: 1}}); //검진신청 -> 검진중
     } else {
@@ -401,7 +411,7 @@ const CommandCell = props => {
     <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
     {
       <>
-      {(dataItem?.checkup_status === 0 && dataItem?.consultant_status === 0) && (
+      {(dataItem?.checkup_status === 0 && dataItem?.consultant_status === 0) && loginInfo?.member_type === 'D' && (
         <Button 
           onClick={goCheckup3Report} 
           themeColor="success"
@@ -415,7 +425,7 @@ const CommandCell = props => {
           <SearchIcon size={14} style={{ marginRight: '4px' }} /> 검진하기
         </Button>
       )}
-      {(dataItem?.checkup_status > 0 && dataItem?.consultant_status === 0) && (
+      {(dataItem?.checkup_status > 0 && dataItem?.consultant_status === 0) && loginInfo?.member_type === 'D' && (
         <Button 
           onClick={goCheckup3Report} 
           themeColor="primary"
