@@ -1497,7 +1497,9 @@ export const InHospitalCheckup = () => {         		                    //로그�
         }
         
         .hospital-access-denied {
-          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
           padding: 60px 20px;
         }
         

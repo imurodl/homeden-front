@@ -17,6 +17,7 @@ import {
   CardActions,
   CardFooter,
 } from "@progress/kendo-react-layout";
+import { Button } from "@progress/kendo-react-buttons";
 
 import { 
   useLoginInfoStore, useSelectHospitalIdStore,
@@ -29,10 +30,16 @@ import { statusDef, treatmentUnitDef, treatmentUnitArray, emptyImage, defaultAva
 import { MessageDialog } from 'components/common/MessageDialog';
 import { TreatmentOptions } from './TreatmentOptions';
 
+const categoryArray = [
+  { key: 0, value: "일반" },
+  { key: 1, value: "교정" }
+];
+
 const emptyItem = {
   ai_key: "",
   name: "",
   type: 0,
+  category: 0,
   image_info: null,
   info: null,
   video_info: null,
@@ -40,6 +47,7 @@ const emptyItem = {
 
 
 const DATA_ITEM_KEY = "code";
+const EDIT_FIELD = "inEdit";
 const INITIAL_SORT = [ { field: "ai_key", dir: "desc"}];
 const INITIAL_DATA_STATE = {
 	sort: INITIAL_SORT,
@@ -47,12 +55,8 @@ const INITIAL_DATA_STATE = {
 	skip: 0,
 };
 
-const COLUMNS = [
-  { type: "text", field: "ai_key", title: `키 (AI항목)`, width:"120px", editable:true, filterable: false, sortable:true, columnMenu:false},
-  { type: "text", field: "name", title: `항목명`, width:"150px", editable:true, filterable: false, sortable:true, columnMenu:false},
-  { type: "select", field: "type", title: `치료단위`, width:"100px", editable:true, filterable: true, sortable:true, columnMenu:false,
-    data: treatmentUnitArray, dataDef: {dataItemKey: "key", textField: "value"}},
-]
+// Move COLUMNS definition inside the component to access categoryFilter
+// const COLUMNS = [...] // Removed from here
 
 
 /* 치료 항목 리스트 정보 */
@@ -63,7 +67,26 @@ export const TreatmentItems = (props) => {
   const [msg, setMsg] = React.useState({visible:false});
   const {loginInfo} = useLoginInfoStore();   
   const [gridData, setGridData] = React.useState([]);
+  const [categoryFilter, setCategoryFilter] = React.useState(0); // Default to 일반 (0)
   const {selectHospitalId} = useSelectHospitalIdStore(state => state);	//선택 작업 의료기관
+  
+  // Dynamic columns based on category filter
+  const COLUMNS = React.useMemo(() => {
+    const baseColumns = [
+      { type: "text", field: "ai_key", title: `키 (AI항목)`, width:"120px", editable:true, filterable: false, sortable:true, columnMenu:false},
+      { type: "text", field: "name", title: `항목명`, width:"150px", editable:true, filterable: false, sortable:true, columnMenu:false},
+    ];
+    
+    // Only add type column for general category (0)
+    if (categoryFilter === 0) {
+      baseColumns.push({ 
+        type: "select", field: "type", title: `치료단위`, width:"100px", editable:true, filterable: true, sortable:true, columnMenu:false,
+        data: treatmentUnitArray, dataDef: {dataItemKey: "key", textField: "value"}
+      });
+    }
+    
+    return baseColumns;
+  }, [categoryFilter]);
 
 
 
@@ -71,13 +94,16 @@ export const TreatmentItems = (props) => {
   React.useEffect(() => {
     
     if(totalItemList) {
-      const newData = totalItemList.map((item) => (item?.code  === selectedItem?.code) ? 
+      // Always filter by category (no 'all' option)
+      const filteredData = totalItemList.filter(item => item.category === categoryFilter);
+      
+      const newData = filteredData.map((item) => (item?.code  === selectedItem?.code) ? 
       {...item, selected: true} : {...item, selected: false});
       setGridData(newData);
     } else {
       setGridData([]);
     }
-  }, [totalItemList,selectedItem]);
+  }, [totalItemList,selectedItem,categoryFilter]);
 
 
   /* 항목 추가 */
@@ -129,7 +155,8 @@ export const TreatmentItems = (props) => {
       const updatedData = {
         ...data,
         name: cleanedName,
-        ai_key: cleanedAiKey
+        ai_key: cleanedAiKey,
+        category: data.category !== undefined ? data.category : categoryFilter
       };
 
       if(cleanedName === "") {
@@ -173,6 +200,7 @@ export const TreatmentItems = (props) => {
         ai_key: data?.ai_key !== undefined ? data.ai_key : (originalItem?.ai_key || ""), // 기존 값 보존
         name: data?.name,
         type: data?.type,
+        category: data?.category !== undefined ? data.category : (originalItem?.category || 0),
         info: (isEmptyObject(data?.info) || data?.info?.content?.replace(/<p>|<\/p>/g, '').trim() === "") ? null : JSON.stringify(data?.info),
         image_info: (isEmptyObject(data?.image_info) || data?.image_info.length === 0) ? null : JSON.stringify(data?.image_info),
         video_info: (data?.video_info === "") ? null : data?.video_info,
@@ -196,19 +224,66 @@ export const TreatmentItems = (props) => {
   return  (
       <div>    
         <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})} />
+        
         {/* 치료 항목 리스트 */}
         <Card className='my-2' >
           <CardHeader style={{backgroundColor: "var(--light) !important"}}>
             <CardTitle>치료 항목</CardTitle>
           </CardHeader>
 
-          <CardBody className='pt-0 d-flex flex-wrap justify-content-start'>
+          <CardBody className='pt-0 d-flex flex-column'>
+            {/* Custom toolbar with category filters and add button */}
+            <div className='p-0 m-0' style={{display: 'flex', gap: '8px', marginBottom: '10px'}}>
+              <Button 
+                themeColor={categoryFilter === 0 ? 'primary' : undefined}
+                onClick={() => setCategoryFilter(0)}
+                type="button"
+              >
+                일반
+              </Button>
+              <Button 
+                themeColor={categoryFilter === 1 ? 'primary' : undefined}
+                onClick={() => setCategoryFilter(1)}
+                type="button"
+              >
+                교정
+              </Button>
+              {addEnable && (
+                <Button 
+                  title="Add new" 
+                  themeColor={'primary'} 
+                  onClick={() => {
+                    // Check if already editing
+                    const isEditing = gridData.some(item => item[EDIT_FIELD]);
+                    if (isEditing) {
+                      setMsg({visible: true, title:"추가", msg:"이미 추가 작업 항목이 있습니다."});
+                      return;
+                    }
+                    
+                    // Trigger grid's add functionality
+                    const newItem = {
+                      ...emptyItem,
+                      category: categoryFilter,
+                      [EDIT_FIELD]: true,
+                      id: null,
+                      _isNew: true
+                    };
+                    const newData = [newItem, ...gridData];
+                    setGridData(newData);
+                  }}
+                  type="button"
+                  disabled={gridData.some(item => item[EDIT_FIELD])}
+                >
+                  항목추가
+                </Button>
+              )}
+            </div>
             <InlineEditGrid 
               className="modern-table"
               dataItemKey={DATA_ITEM_KEY}
               width={"auto"}
               height={"400px"}
-              isShowToolBar={addEnable??false}
+              isShowToolBar={false}
               initialDataState={INITIAL_DATA_STATE}
               initialSort={INITIAL_SORT}
               isVisiableCommandCell={false}

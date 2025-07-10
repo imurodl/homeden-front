@@ -76,6 +76,15 @@ export const Checkup3TopBar = (props) => {
   );
 
   const handleQuestionnaireClick = async () => {
+    if (!reportData?.hospital_id || !reportData?.patient_id) {
+      setMsg({
+        visible: true,
+        title: "문진 조회",
+        msg: "환자 또는 병원 정보가 없습니다.",
+      });
+      return;
+    }
+    
     try {
       const result = await refetchQuestionnaire();
 
@@ -1385,7 +1394,12 @@ export const Checkup3TopBar = (props) => {
                 {reportData?.patient_name ?? ""}
               </span>
               <span className="patient-birth">
-                ({reportData?.birthday ? reportData.birthday : "생년월일 없음"})
+                ({reportData?.patient_birth_date ? getFormatDate(reportData.patient_birth_date, "yyyy.MM.dd") : 
+                  reportData?.patient_birthdate ? getFormatDate(reportData.patient_birthdate, "yyyy.MM.dd") :
+                  reportData?.birthdate ? getFormatDate(reportData.birthdate, "yyyy.MM.dd") :
+                  reportData?.birthday ? getFormatDate(reportData.birthday, "yyyy.MM.dd") : 
+                  reportData?.birth_date ? getFormatDate(reportData.birth_date, "yyyy.MM.dd") :
+                  "생년월일 없음"})
               </span>
               <Button
                 className="questionnaire-button"
