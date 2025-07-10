@@ -39,15 +39,15 @@ export const userSideItems = [
 
   // hide user guide for now
   // 지금은 사용자 가이드를 숨깁니다
-  // {
-  //   name: "userGuide",
-  //   text: "사용 가이드",
-  //   type: "image",
-  //   image: "guide_icon.png",
-  //   route: "/guide",
-  //   selected: false,
-  //   openInNewTab: true,
-  // },
+  {
+    name: "userGuide",
+    text: "사용 가이드",
+    type: "image",
+    image: "guide_icon.png",
+    route: "/guide",
+    selected: false,
+    openInNewTab: true,
+  },
 
   {
     name: "productInfo",
