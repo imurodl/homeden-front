@@ -808,7 +808,7 @@ export const Checkup3Consultant = () => {
         <CardHeader className="p-0">
           {selectHospitalIsLinked && (
             <Checkup3TopBar
-              reportData={checkup3Data}
+              reportData={checkup3Data || reportData}
               step={"consultant"}
               onSave={onSaveComplete}
               hasUnsavedChanges={hasUnsavedChanges}
