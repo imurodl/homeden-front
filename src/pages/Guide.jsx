@@ -14,14 +14,14 @@ const guideComponents = {
   'smart-checkup-upload': lazy(() => import('../components/guide/SmartCheckupUpload').then(module => ({ default: module.default }))),
   'smart-checkup-list': lazy(() => import('../components/guide/SmartCheckupList').then(module => ({ default: module.default }))),
   'smart-checkup-edit': lazy(() => import('../components/guide/SmartCheckupEdit').then(module => ({ default: module.default }))),
-  'smart-checkup-plan': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupPlan }))),
-  'smart-checkup-notes': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupNotes }))),
-  'smart-checkup-consult': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupConsult }))),
-  'smart-checkup-payment': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupPayment }))),
-  'smart-checkup-end-date': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupEndDate }))),
-  'smart-checkup-contract': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupContract }))),
-  'smart-checkup-warranty': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupWarranty }))),
-  'smart-checkup-complete': lazy(() => import('../components/guide/Placeholders').then(module => ({ default: module.SmartCheckupComplete }))),
+  'smart-checkup-plan': lazy(() => import('../components/guide/TreatmentPlanGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-notes': lazy(() => import('../components/guide/CounselingNotice').then(module => ({ default: module.default }))),
+  'smart-checkup-consult': lazy(() => import('../components/guide/ConsultationGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-payment': lazy(() => import('../components/guide/PaymentScheduleGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-end-date': lazy(() => import('../components/guide/TreatmentEndDateGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-contract': lazy(() => import('../components/guide/ContractualNotesGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-warranty': lazy(() => import('../components/guide/TreatmentWarrantyGuide').then(module => ({ default: module.default }))),
+  'smart-checkup-complete': lazy(() => import('../components/guide/ConsultationCompleteGuide').then(module => ({ default: module.default }))),
 };
 
 // Guide menu data structure
