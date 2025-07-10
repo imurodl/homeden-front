@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 export function QuestionnaireGuide() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="questionnaire-guide-content-container">
       <h1 className="questionnaire-guide-main-title" id="link">📋 <span className="questionnaire-guide-bold">[문진 접수] 사용자 가이드</span></h1>
@@ -12,7 +35,12 @@ export function QuestionnaireGuide() {
       <section className="questionnaire-guide-section">
         <div className="questionnaire-guide-step-title"><span className="questionnaire-guide-green-check">✅</span> 1. 문진표 링크 생성하기</div>
         <div className="questionnaire-guide-pin"><span className="questionnaire-guide-red">📍</span> 위치: 좌측 메뉴 {'>'} 문진접수 → 상단 우측 <b>[문진표 링크 생성]</b> 클릭</div>
-        <img src="/front_resource/guide_page/munjin_page1.png" alt="문진표 링크 생성" className="questionnaire-guide-image" />
+        <img 
+          src="/front_resource/guide_page/munjin_page1.png" 
+          alt="문진표 링크 생성" 
+          className="questionnaire-guide-image clickable image-dashboard"
+          onClick={() => openModal('/front_resource/guide_page/munjin_page1.png', '문진표 링크 생성')}
+        />
         <ul className="questionnaire-guide-list">
           <li>병원 고유 문진 링크와 QR코드가 표시됨</li>
           <li>환자에게 전달하는 2가지 방법:
@@ -22,7 +50,12 @@ export function QuestionnaireGuide() {
             </ol>
           </li>
         </ul>
-        <img src="/front_resource/guide_page/munjin_page2.png" alt="문진표 QR코드 및 링크" className="questionnaire-guide-image"/>
+        <img 
+          src="/front_resource/guide_page/munjin_page2.png" 
+          alt="문진표 QR코드 및 링크" 
+          className="questionnaire-guide-image clickable image-qr-modal"
+          onClick={() => openModal('/front_resource/guide_page/munjin_page2.png', '문진표 QR코드 및 링크')}
+        />
       </section>
 
       {/* TIP & 2. 문진표 작성 후 업로드되면? */}
@@ -58,7 +91,12 @@ export function QuestionnaireGuide() {
           <li>자동으로 생성된 전용 초대 링크 복사</li>
         </ol>
         <div className="questionnaire-guide-note">복사한 링크는 문자, SNS, 홈페이지 등 어디든 붙여넣어 공유할 수 있어요!</div>
-        <img src="/front_resource/guide_page/munjin_page3.png" alt="초대 링크 생성" className="questionnaire-guide-image" />
+        <img 
+          src="/front_resource/guide_page/munjin_page3.png" 
+          alt="초대 링크 생성" 
+          className="questionnaire-guide-image clickable image-table"
+          onClick={() => openModal('/front_resource/guide_page/munjin_page3.png', '초대 링크 생성')}
+        />
       </section>
 
       {/* 환자는 이 링크를 클릭하면? */}
@@ -70,6 +108,12 @@ export function QuestionnaireGuide() {
           <li>환자는 병원을 별도로 검색하거나 선택할 필요 없이, 바로 <span className="questionnaire-guide-blue">'나의 단골치과'</span>로 우리 병원이 등록됩니다!</li>
         </ol>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }

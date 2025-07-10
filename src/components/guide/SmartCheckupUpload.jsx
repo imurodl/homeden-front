@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ImageModal } from './ImageModal';
 
 function SmartCheckupUpload() {
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    imageSrc: '',
+    imageAlt: ''
+  });
+
+  const openModal = (src, alt) => {
+    setModalState({
+      isOpen: true,
+      imageSrc: src,
+      imageAlt: alt
+    });
+  };
+
+  const closeModal = () => {
+    setModalState({
+      isOpen: false,
+      imageSrc: '',
+      imageAlt: ''
+    });
+  };
+
   return (
     <div className="smart-checkup-upload-content-container">
       <h1 className="smart-checkup-upload-main-title" id="intro">✅ <span className="smart-checkup-upload-bold">1. 사진 업로드</span></h1>
@@ -32,9 +55,12 @@ function SmartCheckupUpload() {
           <li>① 환자 본인 핸드폰으로 촬영</li>
           <li>② 병원용 핸드폰으로 촬영</li>
         </ul>
-        <div className="smart-checkup-upload-image-container">
-          <img src="/front_resource/guide_page/photo_upload_page1.png" alt="촬영 방법 1" className="smart-checkup-upload-image" />
-        </div>
+        <img 
+          src="/front_resource/guide_page/photo_upload_page1.png" 
+          alt="촬영 방법 1" 
+          className="smart-checkup-upload-image clickable image-phone-row"
+          onClick={() => openModal('/front_resource/guide_page/photo_upload_page1.png', '촬영 방법 1')}
+        />
       </section>
 
       {/* 사진 업로드 방법 */}
@@ -46,14 +72,24 @@ function SmartCheckupUpload() {
           <li>[스마트 검진] → [시작하기] 클릭</li>
           <li>"갤러리 업로드" 선택 → 상악 / 하악 사진 업로드</li>
         </ol>
-        <img src="/front_resource/guide_page/photo_upload_page2.png" alt="촬영 방법 2" className="smart-checkup-upload-image" />
+        <img 
+          src="/front_resource/guide_page/photo_upload_page2.png" 
+          alt="촬영 방법 2" 
+          className="smart-checkup-upload-image clickable image-phone"
+          onClick={() => openModal('/front_resource/guide_page/photo_upload_page2.png', '촬영 방법 2')}
+        />
         <div className="smart-checkup-upload-blue-text">병원 핸드폰으로 촬영한 경우 (홈덴 병원용 앱으로 업로드)</div>
         <ol className="smart-checkup-upload-ol">
           <li>홈덴 커넥트 병원용 앱 실행 → [이미지 업로드] 클릭</li>
           <li>구강 사진 선택 → 업로드 진행</li>
           <li>업로드 후 QR 코드 자동 생성</li>
         </ol>
-        <img src="/front_resource/guide_page/photo_upload_page3.png" alt="환자 핸드폰 업로드" className="smart-checkup-upload-image" />
+        <img 
+          src="/front_resource/guide_page/photo_upload_page3.png" 
+          alt="환자 핸드폰 업로드" 
+          className="smart-checkup-upload-image clickable image-phone-row-wide"
+          onClick={() => openModal('/front_resource/guide_page/photo_upload_page3.png', '환자 핸드폰 업로드')}
+        />
       </section>
 
       {/* 이후 환자 핸드폰에서 */}
@@ -64,7 +100,12 @@ function SmartCheckupUpload() {
           <li>[QR 업로드] 선택 → 병원에서 생성한 QR 코드 스캔</li>
           <li>자동으로 사진 연동 및 업로드 완료</li>
         </ol>
-        <img src="/front_resource/guide_page/photo_upload_page4.png" alt="QR 업로드" className="smart-checkup-upload-image" />
+        <img 
+          src="/front_resource/guide_page/photo_upload_page4.png" 
+          alt="QR 업로드" 
+          className="smart-checkup-upload-image clickable image-phone"
+          onClick={() => openModal('/front_resource/guide_page/photo_upload_page4.png', 'QR 업로드')}
+        />
       </section>
 
       {/* 업로드 완료 시 흐름 */}
@@ -83,9 +124,15 @@ function SmartCheckupUpload() {
         <ul className="smart-checkup-upload-list">
           <li>사진은 <b>상악 1장, 하악 1장</b> 촬영하여 업로드 해야 검진이 원활히 진행됩니다.</li>
           <li>밝고 선명하게, 구강 구조와 치아가 명확하게 보이도록 촬영하세요.</li>
-          <li>업로드 <span className="smart-checkup-upload-red">실효</span> 잘못된 사진은 검진이 되지 않으므로 반드시 확인 후 등록해주세요.</li>
+          <li>업로드 <span className="smart-checkup-upload-red">실패:</span> 잘못된 사진은 검진이 되지 않으므로 반드시 확인 후 등록해주세요.</li>
         </ul>
       </section>
+      <ImageModal 
+        isOpen={modalState.isOpen}
+        imageSrc={modalState.imageSrc}
+        imageAlt={modalState.imageAlt}
+        onClose={closeModal}
+      />
     </div>
   );
 }
