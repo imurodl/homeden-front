@@ -60,22 +60,30 @@ export default function ProductInfo() {
   const navigate = useNavigate();
 
   const handleStartClick = (plan) => {
-    // Calculate prices with VAT
+    // Get the base price without any tax calculations
     const basePrice = isYearly ? plan.yearly : plan.monthly;
     const priceNumber = parseInt(basePrice.replace(/[^\d]/g, ''));
-    const vatAmount = Math.round(priceNumber * 0.1);
-    const totalPrice = priceNumber + vatAmount;
+    
+    // Extract yearly total from yearlyNote (e.g., "연간 ₩1,990,000 (20% 할인)" -> 1990000)
+    let yearlyTotal = priceNumber;
+    if (isYearly && plan.yearlyNote) {
+      const yearlyMatch = plan.yearlyNote.match(/₩([\d,]+)/);
+      if (yearlyMatch) {
+        yearlyTotal = parseInt(yearlyMatch[1].replace(/,/g, ''));
+      }
+    }
     
     // Navigate to subscription confirmation page with plan details
     navigate('/subscription-confirm', {
       state: {
         planName: plan.name,
-        planPrice: `₩${totalPrice.toLocaleString()}`,
+        planPrice: `₩${priceNumber.toLocaleString()}`,
         planPeriod: isYearly ? 'year' : 'month',
-        subscriptionPrice: basePrice,
-        subtotal: basePrice,
-        vat: `₩${vatAmount.toLocaleString()}`,
-        total: `₩${totalPrice.toLocaleString()}`,
+        yearlyTotal: `₩${yearlyTotal.toLocaleString()}`,
+        subscriptionPrice: `₩${priceNumber.toLocaleString()}`,
+        subtotal: `₩${priceNumber.toLocaleString()}`,
+        vat: `₩0`,
+        total: isYearly ? `₩${yearlyTotal.toLocaleString()}` : `₩${priceNumber.toLocaleString()}`,
       }
     });
   };
