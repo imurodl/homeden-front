@@ -89,8 +89,8 @@ export default function ProductInfo() {
   };
 
   const handleEnterpriseClick = () => {
-    // TODO: Implement contact/inquiry modal or page
-    console.log('Enterprise inquiry clicked');
+    // Navigate to internal contact page
+    navigate('/contact');
   };
 
   return (
@@ -125,7 +125,7 @@ export default function ProductInfo() {
         </div>
       </div>
       <div style={styles.plansWrap}>
-        {plans.map((plan, idx) => {
+        {plans.map((plan) => {
           const isPro = plan.popular;
           return (
             <div
@@ -141,11 +141,19 @@ export default function ProductInfo() {
                 <span style={styles.planName}>{plan.name}</span>
                 <span style={styles.planDesc}>{plan.description}</span>
               </div>
-              <div style={styles.planPriceWrap}>
-                <span style={styles.planPrice}>{isYearly ? plan.yearly : plan.monthly}</span>
-                <span style={styles.perMonth}>/월</span>
-              </div>
-              {isYearly && <div style={styles.yearlyNote}>{plan.yearlyNote}</div>}
+              {plan.name !== 'Enterprise' ? (
+                <>
+                  <div style={styles.planPriceWrap}>
+                    <span style={styles.planPrice}>{isYearly ? plan.yearly : plan.monthly}</span>
+                    {isYearly && <span style={styles.perMonth}>/월</span>}
+                  </div>
+                  {isYearly && <div style={styles.yearlyNote}>{plan.yearlyNote}</div>}
+                </>
+              ) : (
+                <div style={styles.planPriceWrap}>
+                  <span style={styles.contactText}>맞춤 견적</span>
+                </div>
+              )}
               <ul style={styles.featureList}>
                 {plan.features.map(f => (
                   <li key={f} style={styles.featureItem}>{redDot}{f}</li>
@@ -411,5 +419,11 @@ const styles = {
     cursor: 'pointer',
     marginTop: 8,
     transition: 'background 0.2s',
+  },
+  contactText: {
+    fontSize: 28,
+    fontWeight: 700,
+    color: '#666',
+    letterSpacing: '-0.5px',
   },
 }; 
