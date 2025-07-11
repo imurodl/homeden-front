@@ -204,7 +204,7 @@ const styles = {
   wrapper: {
     maxWidth: 1440,
     margin: '0 auto',
-    padding: '60px 20px',
+    padding: '20px',
     fontFamily: 'Pretendard, sans-serif',
     background: '#f8fafc',
     minHeight: '100vh',

@@ -1,32 +1,95 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Checkbox } from '@progress/kendo-react-inputs';
+import * as PortOne from '@portone/browser-sdk/v2';
+import { useLoginInfoStore } from 'libs';
+import { MessageDialog } from '../components/common/MessageDialog';
 
 function SubscriptionConfirm() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isChecked, setIsChecked] = useState(false);
+  const [msg, setMsg] = useState({visible: false});
+  const { loginInfo } = useLoginInfoStore();
   
   // Get plan info from location state or default values
-  // 위치 상태에서 플랜 정보를 가져오거나 기본값을 사용합니다.
   const planName = location.state?.planName || 'HOMEDEN CONNECT';
   const planPrice = location.state?.planPrice || '₩22,000';
   const planPeriod = location.state?.planPeriod || 'month';
   const yearlyTotal = location.state?.yearlyTotal || '₩22,000';
-  const subscriptionPrice = location.state?.subscriptionPrice || '₩20,000';
-  const subtotal = location.state?.subtotal || '₩20,000';
-  const vat = location.state?.vat || '₩2,000';
-  const total = location.state?.total || '₩22,000';
 
-  const handleSubscribe = () => {
-    if (isChecked) {
-      // TODO: Implement payment logic | 결제 로직 구현
-      console.log('Proceeding to payment...');
+  const handlePayment = async () => {
+    if (!isChecked) return;
+
+    // Get user information
+    const savedEmail = localStorage.getItem('HOMEDEN_ACCOUNT');
+    const userEmail = savedEmail || "customer@example.com";
+    const userName = loginInfo?.name || "고객";
+    const userPhone = loginInfo?.phone_number || "010-0000-0000";
+
+    try {
+      // Generate unique payment ID
+      const paymentId = `payment-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      
+      // Extract price number from formatted string
+      const priceString = planPeriod === 'month' ? planPrice : yearlyTotal;
+      const amount = parseInt(priceString.replace(/[^\d]/g, ''));
+      
+      // Create order name with plan details
+      const orderName = `HomeDen ${planName} - ${planPeriod === 'month' ? '월간' : '연간'} 결제`;
+
+      // Request payment through PortOne
+      const response = await PortOne.requestPayment({
+        storeId: process.env.REACT_APP_PORTONE_STORE_ID,
+        channelKey: process.env.REACT_APP_PORTONE_CHANNEL_KEY,
+        paymentId: paymentId,
+        orderName: orderName,
+        totalAmount: amount,
+        currency: "CURRENCY_KRW",
+        payMethod: "CARD",
+        customer: {
+          email: userEmail,
+          phoneNumber: userPhone,
+          fullName: userName
+        },
+        isTestChannel: true,
+        redirectUrl: `${window.location.origin}/payment-redirect`,
+      });
+
+      // Handle payment response
+      if (response.code !== undefined) {
+        // Payment failed
+        setMsg({
+          visible: true,
+          title: "결제 실패",
+          msg: response.message || '결제 처리 중 오류가 발생했습니다.'
+        });
+      } else {
+        // Payment successful
+        setMsg({
+          visible: true,
+          title: "결제 완료",
+          msg: '결제가 성공적으로 완료되었습니다!',
+          onOk: () => navigate('/')
+        });
+      }
+    } catch (error) {
+      console.error('Payment error:', error);
+      setMsg({
+        visible: true,
+        title: "오류",
+        msg: '결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+      });
     }
   };
 
   return (
     <div style={styles.container}>
+      <MessageDialog 
+        msg={msg} 
+        setMsg={setMsg} 
+        onOk={msg.onOk || (() => setMsg({visible: false}))}
+      />
       {/* Back Button */}
       <button 
         style={styles.backButton}
@@ -85,7 +148,7 @@ function SubscriptionConfirm() {
           ...styles.subscribeButton,
           ...(isChecked ? {} : styles.subscribeButtonDisabled)
         }}
-        onClick={handleSubscribe}
+        onClick={handlePayment}
         disabled={!isChecked}
         onMouseEnter={(e) => {
           if (isChecked) {

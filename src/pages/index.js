@@ -47,3 +47,6 @@ export * from "./Legal";
 
 // 문의 페이지
 export { default as Contact } from "./Contact";
+
+// 결제 리다이렉트 페이지
+export { default as PaymentRedirect } from "./PaymentRedirect";
