@@ -68,6 +68,7 @@ import {
   Guide,
   Legal,
   Contact,
+  PaymentRedirect,
 } from "./pages";
 import Questionnaire from "./pages/Questionnaire";
 import QuestionnaireComplete from "./pages/QuestionnaireComplete";
@@ -107,6 +108,7 @@ const App = () => {
           <Route path="/guide" element={<Guide />} />
           <Route path="/legal/:pageId" element={<Legal />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/payment-redirect" element={<PaymentRedirect />} />
           <Route
             path="/questionnaire/:encryptedHospitalId/:questionnaireId"
             element={<Questionnaire />}
