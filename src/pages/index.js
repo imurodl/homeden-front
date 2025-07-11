@@ -44,3 +44,6 @@ export { default as SubscriptionConfirm } from "./SubscriptionConfirm";
 
 // 법적 페이지 (약관, 개인정보처리방침)
 export * from "./Legal";
+
+// 문의 페이지
+export { default as Contact } from "./Contact";

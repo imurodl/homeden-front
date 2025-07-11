@@ -54,13 +54,8 @@ function SubscriptionConfirm() {
         
         <div style={styles.subscriptionInfo}>
           <div style={styles.planBadge}>HomeDen {planName}</div>
-          <h2 style={styles.planTitle}>구독 신청</h2>
           <div style={styles.priceRow}>
             <span style={styles.price}>{planPeriod === 'month' ? planPrice : yearlyTotal}</span>
-            <span style={styles.period}>/ {planPeriod === 'month' ? '월' : '연'}</span>
-          </div>
-          <div style={styles.paymentInfo}>
-            {planPeriod === 'month' ? `매월 ${planPrice} 결제` : `매년 ${yearlyTotal} 결제`}
           </div>
         </div>
       </div>
@@ -72,13 +67,13 @@ function SubscriptionConfirm() {
           onChange={(e) => setIsChecked(e.value)}
           label={
             <span style={styles.checkboxLabel}>
-              위에 명시된 금액과 주기로 자동 결제됩니다. 가격은{' '} 
-              <a href="/legal/terms" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>이용약관</a>에 따라 변경될 수 있으며, 언제든지{' '}
-              <a href="/legal/refund" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>취소</a>할 수 있습니다.
-              구독 시 HomeDen의{' '}
+              위에 명시된 금액으로 1회 결제가 진행됩니다. 선택하신 플랜은 결제일로부터 {planPeriod === 'month' ? '1개월' : '1년'}간 이용 가능하며, 
+              만료 시 서비스를 계속 이용하시려면 재결제가 필요합니다. 가격은{' '} 
+              <a href="/legal/terms" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>이용약관</a>에 따라 변경될 수 있으며,{' '}
+              <a href="/legal/refund" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>환불 정책</a>이 적용됩니다.
+              결제 시 HomeDen의{' '}
               <a href="/legal/terms" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>이용약관</a> 및{' '}
-              <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>개인정보처리방침</a>에 동의하게 되며,
-              갱신 및 기타 구매에 대해 등록하신 결제 수단으로 청구됨을 인지하고 동의합니다.
+              <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" style={styles.termsLink}>개인정보처리방침</a>에 동의하게 됩니다.
             </span>
           }
         />
@@ -107,7 +102,7 @@ function SubscriptionConfirm() {
           }
         }}
       >
-        구독하기
+        결제하기
       </button>
     </div>
   );
@@ -160,17 +155,6 @@ const styles = {
     boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
     border: '1px solid #f0f0f0',
   },
-  planTitle: {
-    fontSize: 20,
-    fontWeight: 700,
-    color: '#ff4d4f',
-    marginBottom: 24,
-    textAlign: 'center',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
   subscriptionInfo: {
     textAlign: 'center',
     padding: '20px 0',
@@ -184,13 +168,6 @@ const styles = {
     fontSize: 14,
     fontWeight: 600,
     marginBottom: 20,
-  },
-  planTitle: {
-    fontSize: 28,
-    fontWeight: 700,
-    color: '#223046',
-    marginBottom: 20,
-    margin: 0,
   },
   priceRow: {
     display: 'flex',
@@ -209,11 +186,6 @@ const styles = {
     fontSize: 20,
     color: '#666',
     fontWeight: 500,
-  },
-  paymentInfo: {
-    fontSize: 16,
-    color: '#666',
-    fontWeight: 400,
   },
   checkboxContainer: {
     marginBottom: 24,

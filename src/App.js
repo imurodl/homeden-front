@@ -67,6 +67,7 @@ import {
   OrthodonticDiarySummary,
   Guide,
   Legal,
+  Contact,
 } from "./pages";
 import Questionnaire from "./pages/Questionnaire";
 import QuestionnaireComplete from "./pages/QuestionnaireComplete";
@@ -105,6 +106,7 @@ const App = () => {
           <Route path="/subscription-confirm" element={<SubscriptionConfirm />} />
           <Route path="/guide" element={<Guide />} />
           <Route path="/legal/:pageId" element={<Legal />} />
+          <Route path="/contact" element={<Contact />} />
           <Route
             path="/questionnaire/:encryptedHospitalId/:questionnaireId"
             element={<Questionnaire />}
