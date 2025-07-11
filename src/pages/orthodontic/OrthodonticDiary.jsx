@@ -32,7 +32,8 @@ import {
   getFormatDate,
   BadgeSpan,
   convertKoreanPrice,
-  useLoginInfoStore
+  useLoginInfoStore,
+  updateDocument
 } from 'libs';
 
 const DATA_ITEM_KEY = "id";
@@ -436,13 +437,13 @@ export const OrthodonticDiary = () => {
     [],
     0,
     (response) => {
-      // Check if the response indicates success
-      if (response?.data?.success === false) {
+      // Check if the response indicates an error
+      if (response?.code !== '0000' && response?.code !== 'success') {
         // API returned an error
         setMsg({
           visible: true,
           title: '오류',
-          msg: response.data.message || '교정일기 생성에 실패했습니다.'
+          msg: response?.message || '교정일기 생성에 실패했습니다.'
         });
         return;
       }
@@ -566,6 +567,36 @@ export const OrthodonticDiary = () => {
         return;
       }
       
+      // Upload files to S3 and get file IDs
+      const filesData = [];
+      
+      for (const fileItem of formData.attachedFiles || []) {
+        try {
+          // Upload file to S3
+          const fileId = await updateDocument(
+            fileItem.file, 
+            fileItem.name, 
+            "public/orthodontic/documents",
+            (error) => {
+              console.error('File upload error:', error);
+            }
+          );
+          
+          if (fileId) {
+            // Add file data with the same structure as smart checkup
+            filesData.push({
+              title: fileItem.name.replace(/\.[^/.]+$/, ""), // Remove file extension for title
+              file: {
+                file_id: fileId,
+                filename: fileItem.name
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Failed to upload file:', fileItem.name, error);
+        }
+      }
+      
       // Transform dialog data to API format
       const requestData = {
         // Basic Information
@@ -575,7 +606,8 @@ export const OrthodonticDiary = () => {
         treatment_duration_months: formData.expectedMonths || 24,
         expected_price_per_month: formData.monthlyPayment || 0,
         precautions: formData.notice || "",
-        warranty: "", // Empty for now
+        // Send files as JSON string through warranty field
+        warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
         
         // Cost Items Array - Combine all cost-related items
         ortho_diary_cost_items: [
@@ -599,11 +631,14 @@ export const OrthodonticDiary = () => {
           }] : [])
         ],
         
-        // Treatment Material IDs - Extract material names as IDs for now
-        // TODO: Replace with actual material IDs from a lookup table
-        treatment_item_ids: (formData.materialsUsed || []).map(material => 
-          material.name // Using name as ID temporarily
-        )
+        // Treatment Material IDs - Backend expects numeric IDs
+        // For now, send empty array or map to temporary numeric IDs
+        treatment_item_ids: []  // Empty array until we have proper material IDs
+        
+        // Alternative: If you have material IDs in the data:
+        // treatment_item_ids: (formData.materialsUsed || []).map(material => 
+        //   material.id || 0  // Use material ID if available
+        // )
       };
       
       // Call the API
@@ -611,6 +646,17 @@ export const OrthodonticDiary = () => {
         url: `/v1/member/ortho-diary/${orthoDiaryId}/info`,
         body: requestData
       });
+      
+      // TODO: Handle file uploads separately if needed
+      // Files typically need to be uploaded via FormData to a separate endpoint
+      // Example:
+      // if (formData.attachedFiles && formData.attachedFiles.length > 0) {
+      //   const fileFormData = new FormData();
+      //   formData.attachedFiles.forEach(file => {
+      //     fileFormData.append('files', file.file);
+      //   });
+      //   // Call file upload API endpoint
+      // }
       
     } catch (error) {
       setMsg({
