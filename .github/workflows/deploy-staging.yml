@@ -29,6 +29,8 @@ jobs:
         env:
           REACT_APP_ENV: staging
           REACT_APP_BACK_END_API_URL: ${{ secrets.STAGING_API_URL }}
+          REACT_APP_PORTONE_STORE_ID: ${{ secrets.STAGING_REACT_APP_PORTONE_STORE_ID }}
+          REACT_APP_PORTONE_CHANNEL_KEY: ${{ secrets.STAGING_REACT_APP_PORTONE_CHANNEL_KEY }}
         run: npm run build:staging
 
       - name: Configure AWS credentials for staging
