@@ -316,19 +316,25 @@ import { styles } from '../styles/consultationDetail.styles.js';
     const { name, value } = e.target;
     
     setFormData(prev => {
+      // 음수 입력 차단
+      let validatedValue = value;
+      if ((name === 'diagnosisAmount' || name === 'agreedAmount') && value < 0) {
+        validatedValue = 0;
+      }
+      
       const newFormData = {
         ...prev,
-        [name]: value
+        [name]: validatedValue
       };
       
       // 진단금액이나 동의금액이 변경될 때 상담결과 자동 계산
       if (name === 'diagnosisAmount' || name === 'agreedAmount') {
-        const diagnosisAmount = name === 'diagnosisAmount' ? value : prev.diagnosisAmount;
-        const agreedAmount = name === 'agreedAmount' ? value : prev.agreedAmount;
+        const diagnosisAmount = name === 'diagnosisAmount' ? validatedValue : prev.diagnosisAmount;
+        const agreedAmount = name === 'agreedAmount' ? validatedValue : prev.agreedAmount;
         
         // 상담결과 자동 결정 로직
         let consultResult;
-        if (agreedAmount === 0) {
+        if (!agreedAmount || agreedAmount === 0) {
           consultResult = { text: '미동의', value: 3 };
         } else if (diagnosisAmount === agreedAmount) {
           consultResult = { text: '전체동의', value: 1 };
@@ -348,19 +354,25 @@ import { styles } from '../styles/consultationDetail.styles.js';
     const { name, value } = e.target;
     
     setEditFormData(prev => {
+      // 음수 입력 차단
+      let validatedValue = value;
+      if ((name === 'diagnosisAmount' || name === 'agreedAmount') && value < 0) {
+        validatedValue = 0;
+      }
+      
       const newFormData = {
         ...prev,
-        [name]: value
+        [name]: validatedValue
       };
       
       // 진단금액이나 동의금액이 변경될 때 상담결과 자동 계산
       if (name === 'diagnosisAmount' || name === 'agreedAmount') {
-        const diagnosisAmount = name === 'diagnosisAmount' ? value : prev.diagnosisAmount;
-        const agreedAmount = name === 'agreedAmount' ? value : prev.agreedAmount;
+        const diagnosisAmount = name === 'diagnosisAmount' ? validatedValue : prev.diagnosisAmount;
+        const agreedAmount = name === 'agreedAmount' ? validatedValue : prev.agreedAmount;
         
         // 상담결과 자동 결정 로직
         let consultResult;
-        if (agreedAmount === 0) {
+        if (!agreedAmount || agreedAmount === 0) {
           consultResult = { text: '미동의', value: 3 };
         } else if (diagnosisAmount === agreedAmount) {
           consultResult = { text: '전체동의', value: 1 };
