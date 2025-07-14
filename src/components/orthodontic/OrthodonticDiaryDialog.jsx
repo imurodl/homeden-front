@@ -24,10 +24,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   const { selectHospitalId } = useSelectHospitalIdStore();
   
   
-  // Fetch treatment items for the current hospital
+  // Fetch orthodontic treatment items for the current hospital
   const { data: treatmentItemsData } = useGet(
-    `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
-    ['orthodonticTreatmentItems', selectHospitalId],
+    `/v1/member/ortho-diary/hospital/${selectHospitalId}/treatment-items`,
+    ['orthodonticDiaryTreatmentItems', selectHospitalId],
     0,
     !!selectHospitalId && isOpen, // Only fetch when modal is open and hospital is selected
     false
@@ -52,10 +52,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   
   // Get hospital-specific orthodontic treatment items
   const hospitalTreatmentItems = React.useMemo(() => {
-    if (treatmentItemsData?.success && treatmentItemsData?.data) {
-      const orthodonticItems = treatmentItemsData.data.filter(item => item.category === 1);
-      return orthodonticItems.map(item => ({
-        id: item.id, // This is the hospital_treatment_item_id needed for the API
+    if (treatmentItemsData?.code === '0000' && treatmentItemsData?.data) {
+      // No need to filter by category - this endpoint returns only orthodontic items
+      return treatmentItemsData.data.map(item => ({
+        id: item.hospital_treatment_id, // Using the correct field name from the API
         code: item.code,
         name: item.name,
         type: item.type
