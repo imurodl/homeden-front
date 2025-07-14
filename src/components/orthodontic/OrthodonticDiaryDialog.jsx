@@ -16,67 +16,64 @@ import { Input, TextArea } from "@progress/kendo-react-inputs";
 import { DropDownList } from '@progress/kendo-react-dropdowns';
 
 import { 
-  useSelectHospitalStore,
-  convertKoreanPrice,
-  useLoginInfoStore,
+  useSelectHospitalIdStore,
   useGet
 } from 'libs';
 
 const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = null, onSave, isSaving = false }) => {
-  const { selectHospital } = useSelectHospitalStore();
-  const { loginInfo } = useLoginInfoStore();
+  const { selectHospitalId } = useSelectHospitalIdStore();
+  
   
   // Fetch treatment items for the current hospital
   const { data: treatmentItemsData } = useGet(
-    `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospital?.id}`,
-    ['orthodonticTreatmentItems', selectHospital?.id],
+    `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
+    ['orthodonticTreatmentItems', selectHospitalId],
     0,
-    !!selectHospital?.id && isOpen, // Only fetch when modal is open and hospital is selected
+    !!selectHospitalId && isOpen, // Only fetch when modal is open and hospital is selected
     false
   );
   
-  // Note: The dashboard APIs don't return precautions, warranty, or treatment_item_ids
-  // These fields will be empty when editing until a proper API is available
+  // Fetch orthodontic diary data for edit mode
+  // Get the diary ID from patient_id (which is the ortho diary ID from URL params)
+  const diaryId = diaryData?.patient_id || diaryData?.id;
+  const apiUrl = diaryId ? `/v1/member/ortho-diary/${diaryId}/basic-info` : null;
+  
+  const { data: orthoDiaryData, isLoading: isDiaryLoading } = useGet(
+    apiUrl,
+    ['orthodonticDiaryBasicInfo', diaryId],
+    0,
+    mode === 'edit' && !!diaryId && isOpen, // Only fetch when editing, diary ID exists and modal is open
+    false
+  );
+  
+  // Debug: Log API responses (moved after formData initialization)
+  // Will be logged after useState declarations
+  
   
   // Get hospital-specific orthodontic treatment items
   const hospitalTreatmentItems = React.useMemo(() => {
-    // TEMPORARY TEST DATA - Remove when API returns real data
-    const testItems = [
-      { code: '101', name: '메탈 브라켓', type: 'material' },
-      { code: '102', name: '세라믹 브라켓', type: 'material' },
-      { code: '103', name: '설측 교정 장치', type: 'material' },
-      { code: '104', name: '투명 교정기', type: 'material' },
-      { code: '201', name: '와이어', type: 'accessory' },
-      { code: '202', name: '고무줄', type: 'accessory' },
-      { code: '203', name: '파워체인', type: 'accessory' }
-    ];
-    
-    return testItems;
-    
-    // Original code - uncomment when API is ready
-    /*
     if (treatmentItemsData?.success && treatmentItemsData?.data) {
       const orthodonticItems = treatmentItemsData.data.filter(item => item.category === 1);
       return orthodonticItems.map(item => ({
+        id: item.id, // This is the hospital_treatment_item_id needed for the API
         code: item.code,
         name: item.name,
         type: item.type
       }));
     }
     return [];
-    */
   }, [treatmentItemsData]);
   
   // 폼 데이터
   const [formData, setFormData] = useState({
     // 일정관리
     treatmentStartDate: new Date(),
-    expectedMonths: 24,
+    expectedMonths: mode === 'edit' ? 24 : 0,
     
     // 비용관리
     estimates: [],
     discounts: [],
-    prepaidAmount: 100000,
+    prepaidAmount: 0,
     
     // 재료관리
     selectedMaterial: null,
@@ -85,12 +82,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
     
     // 안내사항
     notice: '',
+    warranty: '',
     
     // 문서첨부
     attachedFiles: [],
     
     // 예상월비
-    monthlyPayment: 300000,
+    monthlyPayment: 0,
     
     // 추가비용 (edit mode only)
     additionalCosts: [],
@@ -103,6 +101,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   const [tempEstimate, setTempEstimate] = useState({ name: '', cost: '' });
   const [tempDiscount, setTempDiscount] = useState({ name: '', cost: '' });
   
+  
   // 수정 모달 상태
   const [editModal, setEditModal] = useState({
     isOpen: false,
@@ -114,87 +113,93 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   // 수정 모드일 때 데이터 로드
   useEffect(() => {
     if (mode === 'edit') {
-      // TEMPORARY TEST DATA - Remove this when API is ready
-      const testData = {
-        treatmentStartDate: new Date('2024-01-15'),
-        expectedMonths: 24,
+      if (orthoDiaryData?.data) {
+        const apiData = orthoDiaryData.data;
         
-        estimates: [
-          { id: 1, name: '교정장치 (세라믹)', cost: 3500000 },
-          { id: 2, name: '월 유지관리비', cost: 1500000 }
-        ],
+        // Group cost items by type
+        const costItemsByType = apiData.cost_items?.reduce((acc, item) => {
+          const type = item.type?.toLowerCase(); // Ensure lowercase
+          if (!acc[type]) {
+            acc[type] = [];
+          }
+          acc[type].push(item);
+          return acc;
+        }, {}) || {};
         
-        discounts: [
-          { id: 3, name: '초기 상담 할인', cost: 500000 },
-          { id: 4, name: 'VIP 회원 할인', cost: 300000 }
-        ],
-        
-        prepaidAmount: 1000000,
-        
-        additionalCosts: [
-          { id: 5, date: '2024-03-15', name: '브라켓 교체', cost: 200000 },
-          { id: 6, date: '2024-05-20', name: '추가 와이어 조정', cost: 150000 },
-          { id: 7, date: '2024-07-10', name: '특수 고무줄', cost: 50000 }
-        ],
-        
-        paymentAmounts: [
-          { id: 8, date: '2024-01-15', name: '계약금', cost: 1000000 },
-          { id: 9, date: '2024-02-15', name: '2월 납입', cost: 300000 },
-          { id: 10, date: '2024-03-15', name: '3월 납입', cost: 300000 },
-          { id: 11, date: '2024-04-15', name: '4월 납입', cost: 300000 }
-        ],
-        
-        materialsUsed: [],
-        notice: '매달 정기 검진 시 구강 위생 관리를 철저히 해주세요.\n교정 장치 주변 양치질에 특히 신경 써주시기 바랍니다.',
-        attachedFiles: [
-          { id: 12, name: '교정치료계획서.pdf', file: {} },
-          { id: 13, name: '치아배열사진.jpg', file: {} }
-        ],
-        
-        monthlyPayment: 300000
-      };
-      
-      setFormData(testData);
-      
-      // Original code - uncomment when API is ready
-      /*
-      if (diaryData) {
         const transformedData = {
-          treatmentStartDate: diaryData.start_date ? new Date(diaryData.start_date) : new Date(),
-          expectedMonths: diaryData.total_months || 24,
-          estimates: diaryData.costItemsByType?.estimate?.map(item => ({
-            id: item.item_id || Date.now() + Math.random(),
+          treatmentStartDate: apiData.start_date ? new Date(apiData.start_date) : new Date(),
+          expectedMonths: apiData.treatment_duration_months || 24,
+          
+          estimates: costItemsByType.estimate?.map(item => ({
+            id: item.cost_item_id,
             name: item.label,
             cost: item.amount
           })) || [],
-          discounts: diaryData.costItemsByType?.discount?.map(item => ({
-            id: item.item_id || Date.now() + Math.random(),
+          
+          discounts: costItemsByType.discount?.map(item => ({
+            id: item.cost_item_id,
             name: item.label,
             cost: item.amount
           })) || [],
-          prepaidAmount: diaryData.costItemsByType?.prepaid?.reduce((sum, item) => sum + item.amount, 0) || 0,
-          materialsUsed: [],
-          notice: '',
-          attachedFiles: [],
-          monthlyPayment: diaryData.monthly_payment || 0,
-          additionalCosts: diaryData.costItemsByType?.additional?.map(item => ({
-            id: item.item_id,
+          
+          prepaidAmount: costItemsByType.prepaid?.reduce((sum, item) => sum + item.amount, 0) || 0,
+          
+          additionalCosts: costItemsByType.additional?.map(item => ({
+            id: item.cost_item_id,
             date: item.created_at?.split('T')[0] || new Date().toISOString().split('T')[0],
             name: item.label || '',
             cost: item.amount || 0
           })) || [],
-          paymentAmounts: diaryData.costItemsByType?.payment?.map(item => ({
-            id: item.item_id,
+          
+          paymentAmounts: costItemsByType.payment?.map(item => ({
+            id: item.cost_item_id,
             date: item.created_at?.split('T')[0] || new Date().toISOString().split('T')[0],
             name: item.label || '',
             cost: item.amount || 0
-          })) || []
+          })) || [],
+          
+          materialsUsed: apiData.treatment_items?.map(item => ({
+            id: item.ortho_diary_treatment_item_id,
+            code: item.code,
+            name: item.name,
+            type: 'material'
+          })) || [],
+          
+          notice: apiData.precautions || '',
+          warranty: apiData.warranty || '',
+          // Parse warranty field to get attached files if it contains JSON data
+          attachedFiles: (() => {
+            try {
+              if (apiData.warranty && typeof apiData.warranty === 'string') {
+                const parsedFiles = JSON.parse(apiData.warranty);
+                if (Array.isArray(parsedFiles)) {
+                  // Transform to match the file format used in the component
+                  return parsedFiles.map(item => ({
+                    id: item.file?.file_id || Date.now() + Math.random(),
+                    name: item.file?.filename || item.title || 'Unknown file',
+                    title: item.title,
+                    file_id: item.file?.file_id,
+                    filename: item.file?.filename,
+                    file_url: item.file?.file_url,
+                    size: item.file?.size || 0
+                  }));
+                }
+                return [];
+              }
+              return [];
+            } catch (e) {
+              // If warranty is not valid JSON, return empty array
+              return [];
+            }
+          })(),
+          
+          monthlyPayment: apiData.expected_price_per_month || 0
         };
+        
         setFormData(transformedData);
       }
-      */
     }
-  }, [mode, diaryData]);
+  }, [mode, orthoDiaryData, isOpen]);
   
   // 견적 추가
   const addEstimate = () => {
@@ -256,19 +261,68 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   };
   
   return (
-    <Dialog
-      title={mode === 'create' ? '교정일기 신규 등록' : '교정일기 수정 (TEST DATA)'}
-      onClose={onClose}
-      width={mode === 'edit' ? 1400 : 1200}
-      height={mode === 'edit' ? 900 : 800}
-    >
+    <>
+      <style>
+        {`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}
+      </style>
+      <Dialog
+        title={mode === 'create' ? '교정일기 신규 등록' : '교정일기 수정'}
+        onClose={onClose}
+        width={mode === 'edit' ? 1400 : 1200}
+        height={mode === 'edit' ? 900 : 800}
+      >
       <div style={{ 
         padding: '20px',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#f8f9fa'
+        backgroundColor: '#f8f9fa',
+        position: 'relative'
       }}>
+        {/* Loading overlay for edit mode - show while loading or if no data yet */}
+        {mode === 'edit' && (isDiaryLoading || !orthoDiaryData) && (
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            borderRadius: '8px'
+          }}>
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '12px'
+            }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                border: '3px solid #e5e7eb',
+                borderTop: '3px solid #3b82f6',
+                borderRadius: '50%',
+                animation: 'spin 1s linear infinite'
+              }}></div>
+              <span style={{ 
+                fontSize: '14px', 
+                color: '#6b7280',
+                fontWeight: '500'
+              }}>
+                데이터를 불러오는 중...
+              </span>
+            </div>
+          </div>
+        )}
         {/* 메인 컨테이너 */}
         <div style={{ 
           display: 'grid',
@@ -389,12 +443,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                     <DropDownList
                       data={hospitalTreatmentItems}
                       textField="name"
-                      dataItemKey="code"
+                      dataItemKey="id"
                       value={formData.selectedMaterial}
                       onChange={(e) => {
                         if (e.target.value) {
                           const newMaterial = { 
-                            id: Date.now(), 
+                            id: Date.now(), // Unique ID for React key
+                            hospital_treatment_item_id: e.target.value.id, // The actual ID needed for API
                             code: e.target.value.code,
                             name: e.target.value.name 
                           };
@@ -873,7 +928,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       추가비용
                     </div>
                     <div>
-                      {(formData.additionalCosts || []).map((item, index) => (
+                      {(formData.additionalCosts || []).map((item) => (
                         <div key={item.id} style={{ 
                           display: 'flex',
                           alignItems: 'center',
@@ -928,7 +983,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       납입금액
                     </div>
                     <div>
-                      {(formData.paymentAmounts || []).map((item, index) => (
+                      {(formData.paymentAmounts || []).map((item) => (
                         <div key={item.id} style={{ 
                           display: 'flex',
                           alignItems: 'center',
@@ -1549,7 +1604,8 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
           </div>
         </Dialog>
       )}
-    </Dialog>
+      </Dialog>
+    </>
   );
 };
 

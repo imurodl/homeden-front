@@ -246,7 +246,7 @@ const OrthodonticDiaryDashboard = () => {
         // Upload files to S3 first
         const filesData = [];
         for (const fileItem of formData.attachedFiles || []) {
-          if (fileItem.file && !fileItem.file.file_id) {
+          if (fileItem.file && !fileItem.file_id) {
             // New file, need to upload
             try {
               const fileId = await updateDocument(
@@ -270,13 +270,13 @@ const OrthodonticDiaryDashboard = () => {
             } catch (error) {
               console.error('Failed to upload file:', fileItem.name, error);
             }
-          } else if (fileItem.file?.file_id) {
+          } else if (fileItem.file_id) {
             // Existing file
             filesData.push({
-              title: fileItem.name.replace(/\.[^/.]+$/, ""),
+              title: fileItem.title || fileItem.name.replace(/\.[^/.]+$/, ""),
               file: {
-                file_id: fileItem.file.file_id,
-                filename: fileItem.name
+                file_id: fileItem.file_id,
+                filename: fileItem.filename || fileItem.name
               }
             });
           }
@@ -291,22 +291,24 @@ const OrthodonticDiaryDashboard = () => {
         
         // New estimates
         formData.estimates?.forEach(item => {
-          if (!item.item_id) {
+          if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+            // Only add if no ID or if ID is a timestamp (newly created)
             addCostItems.push({
               label: item.name,
               amount: item.cost,
-              type: "ESTIMATE"
+              type: "estimate"  // Changed to lowercase
             });
           }
         });
         
         // New discounts
         formData.discounts?.forEach(item => {
-          if (!item.item_id) {
+          if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+            // Only add if no ID or if ID is a timestamp (newly created)
             addCostItems.push({
               label: item.name,
               amount: item.cost,
-              type: "DISCOUNT"
+              type: "discount"  // Changed to lowercase
             });
           }
         });
@@ -316,7 +318,7 @@ const OrthodonticDiaryDashboard = () => {
           addCostItems.push({
             label: "기수납금액",
             amount: formData.prepaidAmount,
-            type: "PREPAID"
+            type: "prepaid"  // Changed to lowercase
           });
         }
         
@@ -330,9 +332,9 @@ const OrthodonticDiaryDashboard = () => {
           precautions: formData.notice || "",
           warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
           add_cost_items: addCostItems,
-          add_treatment_item_ids: (formData.materialsUsed || []).map(material => 
-            parseInt(material.code) || 0
-          ),
+          add_treatment_item_ids: (formData.materialsUsed || [])
+            .filter(material => material.hospital_treatment_item_id) // Only include items with valid hospital IDs
+            .map(material => material.hospital_treatment_item_id),
           delete_cost_item_ids: [], // TODO: Track deleted items
           delete_treatment_item_ids: [] // TODO: Track deleted items
         };
