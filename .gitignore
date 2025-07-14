@@ -69,4 +69,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # License
-#kendo-ui-license.txt
+# kendo-ui-license.txt
+
+.env.production
