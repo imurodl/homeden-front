@@ -809,7 +809,7 @@ export const ConsultReceive = () => {
 
                   {/* 환자 카드 리스트 */}
                   {isLoading ? (
-                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                    <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                       <div style={{ marginBottom: '16px' }}>
                         <HourglassHalfIcon size={48} color="#3b82f6" />
                       </div>
@@ -1070,7 +1070,7 @@ export const ConsultReceive = () => {
                       })}
                     </div>
                   ) : (
-                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                    <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                       <UserIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
                       <p style={{ color: '#6b7280' }}>표시할 환자가 없습니다.</p>
                     </div>

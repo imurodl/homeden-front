@@ -1032,7 +1032,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
 
               {/* 환자 카드 리스트 */}
               {isLoading ? (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <div style={{ marginBottom: '16px' }}>
                     <HourglassHalfIcon size={48} color="#3b82f6" />
                   </div>
@@ -1263,7 +1263,7 @@ export const InHospitalCheckup = () => {         		                    //로그�
                   })}
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <FileAltIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
                   <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
                     {gridDatas.length === 0 ? '등록된 검진 내역이 없습니다' : '현재 페이지에 표시할 데이터가 없습니다'}

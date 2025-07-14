@@ -282,10 +282,6 @@ const OrthodonticDiaryDashboard = () => {
           }
         }
         
-        // Get current cost items to determine what to add/delete
-        const currentEstimates = diaryData.costItemsByType?.estimate || [];
-        const currentDiscounts = diaryData.costItemsByType?.discount || [];
-        
         // Prepare add cost items
         const addCostItems = [];
         
@@ -539,35 +535,39 @@ const OrthodonticDiaryDashboard = () => {
                       color: '#6b7280',
                       marginBottom: '4px'
                     }}>
-                      생년월일: {getFormatDate(diaryData.patient_birthday || "1990-01-01", "yyyy.MM.dd")}
+                      생년월일: {diaryData.patient_birthday ? diaryData.patient_birthday.split('T')[0].replace(/-/g, '.') : '-'}
                     </p>
                   </div>
                   
-                  {/* 구분선 */}
-                  <div style={{ 
-                    width: '1px', 
-                    backgroundColor: '#e5e7eb',
-                    margin: '0 20px'
-                  }} />
-                  
-                  {/* 자녀 정보 */}
-                  <div>
-                    <h3 style={{ 
-                      fontSize: '20px', 
-                      fontWeight: '700', 
-                      marginBottom: '8px',
-                      color: '#111827'
-                    }}>
-                      {diaryData.child_name}
-                    </h3>
-                    <p style={{ 
-                      fontSize: '14px', 
-                      color: '#6b7280',
-                      marginBottom: '4px'
-                    }}>
-                      생년월일: {getFormatDate(diaryData.child_birthday || "2010-01-01", "yyyy.MM.dd")}
-                    </p>
-                  </div>
+                  {/* 자녀 정보 - Only show if child data exists */}
+                  {diaryData.child_name && diaryData.child_birthday && (
+                    <>
+                      {/* 구분선 */}
+                      <div style={{ 
+                        width: '1px', 
+                        backgroundColor: '#e5e7eb',
+                        margin: '0 20px'
+                      }} />
+                      
+                      <div>
+                        <h3 style={{ 
+                          fontSize: '20px', 
+                          fontWeight: '700', 
+                          marginBottom: '8px',
+                          color: '#111827'
+                        }}>
+                          {diaryData.child_name}
+                        </h3>
+                        <p style={{ 
+                          fontSize: '14px', 
+                          color: '#6b7280',
+                          marginBottom: '4px'
+                        }}>
+                          생년월일: {diaryData.child_birthday.split('T')[0].replace(/-/g, '.')}
+                        </p>
+                      </div>
+                    </>
+                  )}
                   
                   {/* 상태 */}
                   <div style={{ marginLeft: '40px' }}>
@@ -741,7 +741,7 @@ const OrthodonticDiaryDashboard = () => {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <div style={{ fontSize: '14px', color: '#374151' }}>
-                                {getFormatDate(diary.date, "yyyy.MM.dd")}
+                                {diary.date ? diary.date.replace(/-/g, '.') : '-'}
                               </div>
                               <div style={{ fontSize: '12px', color: '#6b7280' }}>{diary.type}</div>
                             </td>
