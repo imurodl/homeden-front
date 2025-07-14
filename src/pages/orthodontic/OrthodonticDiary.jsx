@@ -631,14 +631,10 @@ export const OrthodonticDiary = () => {
           }] : [])
         ],
         
-        // Treatment Material IDs - Backend expects numeric IDs
-        // For now, send empty array or map to temporary numeric IDs
-        treatment_item_ids: []  // Empty array until we have proper material IDs
-        
-        // Alternative: If you have material IDs in the data:
-        // treatment_item_ids: (formData.materialsUsed || []).map(material => 
-        //   material.id || 0  // Use material ID if available
-        // )
+        // Treatment Material IDs - Use the code from selected materials
+        treatment_item_ids: (formData.materialsUsed || []).map(material => 
+          parseInt(material.code) || 0  // Convert code to number
+        )
       };
       
       // Call the API
@@ -646,18 +642,6 @@ export const OrthodonticDiary = () => {
         url: `/v1/member/ortho-diary/${orthoDiaryId}/info`,
         body: requestData
       });
-      
-      // TODO: Handle file uploads separately if needed
-      // Files typically need to be uploaded via FormData to a separate endpoint
-      // Example:
-      // if (formData.attachedFiles && formData.attachedFiles.length > 0) {
-      //   const fileFormData = new FormData();
-      //   formData.attachedFiles.forEach(file => {
-      //     fileFormData.append('files', file.file);
-      //   });
-      //   // Call file upload API endpoint
-      // }
-      
     } catch (error) {
       setMsg({
         visible: true,

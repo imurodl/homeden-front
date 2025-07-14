@@ -7,6 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Card,
   CardBody,
@@ -31,7 +32,9 @@ import {
   getFormatDate,
   convertKoreanPrice,
   useLoginInfoStore,
-  useGet
+  useGet,
+  usePut,
+  updateDocument
 } from 'libs';
 
 // 교정일기 상태 정의 (영어 -> 한글 매핑)
@@ -57,6 +60,7 @@ const OrthodonticDiaryDashboard = () => {
   const navigate = useNavigate();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
+  const queryClient = useQueryClient();
   
   const [msg, setMsg] = useState({ visible: false });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -87,6 +91,39 @@ const OrthodonticDiaryDashboard = () => {
     false
   );
   
+  // Update mutation
+  const { mutate: updateOrthodonticDiary, isLoading: isSaving } = usePut(
+    ['updateOrthodonticDiaryBasicInfo'],
+    [],
+    0,
+    (response) => {
+      if (response?.code === '0000') {
+        setMsg({
+          visible: true,
+          title: '성공',
+          msg: '교정일기가 성공적으로 수정되었습니다.'
+        });
+        setIsDialogOpen(false);
+        // Refetch data
+        queryClient.invalidateQueries(['orthodonticDiarySummary', patientId]);
+        queryClient.invalidateQueries(['orthodonticDiaryCosts', patientId]);
+      } else {
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: response?.message || '교정일기 수정에 실패했습니다.'
+        });
+      }
+    },
+    (error) => {
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: '교정일기 수정에 실패했습니다.'
+      });
+    }
+  );
+
   // Combine all loading states
   const isLoading = summaryLoading || costsLoading || timelineLoading;
   
@@ -205,28 +242,113 @@ const OrthodonticDiaryDashboard = () => {
   // 다이얼로그 저장 핸들러
   const handleSaveDialog = async (formData) => {
     try {
-      // API 호출 로직
-      console.log('교정일기 저장:', formData);
-      
-      // 성공 메시지
-      setMsg({
-        visible: true,
-        title: '성공',
-        message: dialogMode === 'create' ? '교정일기 수첩이 생성되었습니다.' : '교정일기 수첩이 수정되었습니다.',
-        type: 'success'
-      });
-      
-      // Close dialog
-      setIsDialogOpen(false);
-      
-      // Data will be automatically refreshed through React Query
+      if (dialogMode === 'edit') {
+        // Upload files to S3 first
+        const filesData = [];
+        for (const fileItem of formData.attachedFiles || []) {
+          if (fileItem.file && !fileItem.file.file_id) {
+            // New file, need to upload
+            try {
+              const fileId = await updateDocument(
+                fileItem.file, 
+                fileItem.name, 
+                "public/orthodontic/documents",
+                (error) => {
+                  console.error('File upload error:', error);
+                }
+              );
+              
+              if (fileId) {
+                filesData.push({
+                  title: fileItem.name.replace(/\.[^/.]+$/, ""),
+                  file: {
+                    file_id: fileId,
+                    filename: fileItem.name
+                  }
+                });
+              }
+            } catch (error) {
+              console.error('Failed to upload file:', fileItem.name, error);
+            }
+          } else if (fileItem.file?.file_id) {
+            // Existing file
+            filesData.push({
+              title: fileItem.name.replace(/\.[^/.]+$/, ""),
+              file: {
+                file_id: fileItem.file.file_id,
+                filename: fileItem.name
+              }
+            });
+          }
+        }
+        
+        // Get current cost items to determine what to add/delete
+        const currentEstimates = diaryData.costItemsByType?.estimate || [];
+        const currentDiscounts = diaryData.costItemsByType?.discount || [];
+        
+        // Prepare add cost items
+        const addCostItems = [];
+        
+        // New estimates
+        formData.estimates?.forEach(item => {
+          if (!item.item_id) {
+            addCostItems.push({
+              label: item.name,
+              amount: item.cost,
+              type: "ESTIMATE"
+            });
+          }
+        });
+        
+        // New discounts
+        formData.discounts?.forEach(item => {
+          if (!item.item_id) {
+            addCostItems.push({
+              label: item.name,
+              amount: item.cost,
+              type: "DISCOUNT"
+            });
+          }
+        });
+        
+        // Prepaid amount
+        if (formData.prepaidAmount > 0) {
+          addCostItems.push({
+            label: "기수납금액",
+            amount: formData.prepaidAmount,
+            type: "PREPAID"
+          });
+        }
+        
+        // Prepare request data
+        const requestData = {
+          start_date: formData.treatmentStartDate ? 
+            new Date(formData.treatmentStartDate).toISOString().split('T')[0] : 
+            new Date().toISOString().split('T')[0],
+          treatment_duration_months: formData.expectedMonths || 24,
+          expected_price_per_month: formData.monthlyPayment || 0,
+          precautions: formData.notice || "",
+          warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
+          add_cost_items: addCostItems,
+          add_treatment_item_ids: (formData.materialsUsed || []).map(material => 
+            parseInt(material.code) || 0
+          ),
+          delete_cost_item_ids: [], // TODO: Track deleted items
+          delete_treatment_item_ids: [] // TODO: Track deleted items
+        };
+        
+        // Call update API
+        updateOrthodonticDiary({
+          url: `/v1/member/ortho-diary/${patientId}/basic-info`,
+          body: requestData
+        });
+      }
     } catch (error) {
       console.error('교정일기 저장 실패:', error);
       setMsg({
         visible: true,
         title: '오류',
-        message: '교정일기 저장에 실패했습니다.',
-        type: 'error'
+        msg: '교정일기 저장에 실패했습니다.'
       });
     }
   };
@@ -371,6 +493,7 @@ const OrthodonticDiaryDashboard = () => {
           mode={dialogMode}
           diaryData={diaryData}
           onSave={handleSaveDialog}
+          isSaving={isSaving}
         />
       )}
       
