@@ -73,7 +73,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
     // 비용관리
     estimates: [],
     discounts: [],
-    prepaidAmount: 0,
+    prepaidAmount: 100000, // Default 100,000 won
     
     // 재료관리
     selectedMaterial: null,
@@ -88,7 +88,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
     attachedFiles: [],
     
     // 예상월비
-    monthlyPayment: 0,
+    monthlyPayment: 200000, // Default 200,000 won
     
     // 추가비용 (edit mode only)
     additionalCosts: [],
@@ -447,17 +447,24 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       value={formData.selectedMaterial}
                       onChange={(e) => {
                         if (e.target.value) {
-                          const newMaterial = { 
-                            id: Date.now(), // Unique ID for React key
-                            hospital_treatment_item_id: e.target.value.id, // The actual ID needed for API
-                            code: e.target.value.code,
-                            name: e.target.value.name 
-                          };
-                          setFormData({
-                            ...formData,
-                            selectedMaterial: null,
-                            materialsUsed: [...(formData.materialsUsed || []), newMaterial]
-                          });
+                          // Check if item already selected
+                          const alreadySelected = (formData.materialsUsed || []).some(
+                            item => item.code === e.target.value.code
+                          );
+                          
+                          if (!alreadySelected) {
+                            const newMaterial = { 
+                              id: Date.now(), // Unique ID for React key
+                              hospital_treatment_item_id: e.target.value.id, // Keep for reference
+                              code: e.target.value.code, // This will be sent to API
+                              name: e.target.value.name 
+                            };
+                            setFormData({
+                              ...formData,
+                              selectedMaterial: null,
+                              materialsUsed: [...(formData.materialsUsed || []), newMaterial]
+                            });
+                          }
                         }
                       }}
                       placeholder={hospitalTreatmentItems.length > 0 ? "치료 항목을 선택하세요" : "치료 항목 불러오는 중..."}
@@ -890,30 +897,67 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 
                 {/* 기수납금액 */}
                 <div style={{ marginBottom: '16px' }}>
-                  <div style={{ 
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px 12px',
-                    backgroundColor: '#f9fafb',
-                    borderRadius: '6px',
-                    border: '1px solid #e5e7eb'
-                  }}>
-                    <span style={{ 
-                      fontSize: '13px', 
-                      fontWeight: '500',
-                      color: '#374151'
+                  {mode === 'create' ? (
+                    // Create mode - editable input
+                    <div>
+                      <div style={{ 
+                        fontSize: '13px', 
+                        fontWeight: '500', 
+                        marginBottom: '8px',
+                        color: '#374151'
+                      }}>
+                        기수납금액
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <input
+                          type="text"
+                          value={(formData.prepaidAmount || 0).toLocaleString()}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/,/g, '');
+                            const numValue = parseInt(value) || 0;
+                            setFormData({ ...formData, prepaidAmount: numValue });
+                          }}
+                          style={{
+                            flex: 1,
+                            height: '30px',
+                            padding: '6px 10px',
+                            border: '1px solid #e5e7eb',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            outline: 'none',
+                            textAlign: 'right'
+                          }}
+                        />
+                        <span style={{ fontSize: '12px', color: '#6b7280' }}>원</span>
+                      </div>
+                    </div>
+                  ) : (
+                    // Edit mode - read-only display
+                    <div style={{ 
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '10px 12px',
+                      backgroundColor: '#f9fafb',
+                      borderRadius: '6px',
+                      border: '1px solid #e5e7eb'
                     }}>
-                      기수납금액
-                    </span>
-                    <span style={{ 
-                      fontSize: '13px', 
-                      fontWeight: '600',
-                      color: '#374151'
-                    }}>
-                      {(formData.prepaidAmount || 0).toLocaleString()}원
-                    </span>
-                  </div>
+                      <span style={{ 
+                        fontSize: '13px', 
+                        fontWeight: '500',
+                        color: '#374151'
+                      }}>
+                        기수납금액
+                      </span>
+                      <span style={{ 
+                        fontSize: '13px', 
+                        fontWeight: '600',
+                        color: '#374151'
+                      }}>
+                        {(formData.prepaidAmount || 0).toLocaleString()}원
+                      </span>
+                    </div>
+                  )}
                 </div>
                 
                 {/* 추가비용 - Edit Mode Only */}

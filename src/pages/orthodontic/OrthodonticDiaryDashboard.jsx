@@ -329,8 +329,8 @@ const OrthodonticDiaryDashboard = () => {
           warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
           add_cost_items: addCostItems,
           add_treatment_item_ids: (formData.materialsUsed || [])
-            .filter(material => material.hospital_treatment_item_id) // Only include items with valid hospital IDs
-            .map(material => material.hospital_treatment_item_id),
+            .filter(material => material.code) // Only include items with valid codes
+            .map(material => material.code), // Send code as the ID value
           delete_cost_item_ids: [], // TODO: Track deleted items
           delete_treatment_item_ids: [] // TODO: Track deleted items
         };
