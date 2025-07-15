@@ -20,7 +20,7 @@ import { MessageDialog } from 'components/common/MessageDialog';
 import { Notification, NotificationGroup } from "@progress/kendo-react-notification";
 import { Fade } from "@progress/kendo-react-animation";
 import { 
-  // useGet, // API 호출 제거
+  useGet,
   usePut,usePost,
   useLoginInfoStore, useSelectHospitalStore, useSelectHospitalIsLinkedStore,
   FullLoading, 
@@ -175,20 +175,45 @@ export const OrthodonticDiaryCompare = () => {
     }
   }, [diaryId]);
 
-  // currentData는 사용하지 않으므로 제거
+  // API call for fetching diary images when episode is selected
+  const { data: selectedEpisodeImages } = useGet(
+    selectedPreviousDiary?.id ? `/v1/member/ortho-diary/${selectedPreviousDiary.id}/images` : null,
+    ['orthodonticDiaryImages', selectedPreviousDiary?.id],
+    0,
+    !!selectedPreviousDiary?.id,
+    false
+  );
 
-  /* 이전 교정일기 목록 목업 데이터 */
-  const [previousData, setPreviousData] = React.useState(null);
-  const [isPreviousLoading, setIsPreviousLoading] = React.useState(false);
+  /* 이전 교정일기 목록 - Timeline API 사용 */
+  // Using the current diary ID to get timeline
+  const { data: timelineData, isLoading: isPreviousLoading } = useGet(
+    `/v1/member/ortho-diary/detail/${diaryId}/timeline`,
+    ['orthodonticDiaryTimeline', diaryId],
+    0,
+    !!diaryId,
+    false
+  );
   
-  React.useEffect(() => {
-    // localStorage에서 목업 데이터 조회
-    setIsPreviousLoading(true);
-    const mockDiaries = JSON.parse(localStorage.getItem('orthodontic_diaries') || '[]');
-    const previousDiaries = mockDiaries.filter(diary => diary.id !== diaryId);
-    setPreviousData({ success: true, data: previousDiaries });
-    setIsPreviousLoading(false);
-  }, [diaryId]);
+  // Transform timeline data to previous diaries format
+  const previousData = React.useMemo(() => {
+    if (timelineData?.code === '0000' && timelineData?.data) {
+      const diaries = timelineData.data
+        .filter(entry => 
+          entry.is_visible && 
+          entry.page_id && 
+          entry.page_id.toString() !== diaryId // Exclude current diary
+        )
+        .map((entry, index) => ({
+          id: entry.page_id,
+          checkup_date: entry.checkup_date,
+          times: timelineData.data.length - index, // Calculate episode number
+          checkup_status: 2 // Assume completed status for timeline entries
+        }));
+      
+      return { success: true, data: diaries };
+    }
+    return { success: false, data: [] };
+  }, [timelineData, diaryId]);
 
   /* 현재 이미지 설정 - Zustand store에서 데이터 사용 */
   React.useEffect(() => {
@@ -363,79 +388,120 @@ export const OrthodonticDiaryCompare = () => {
   const handlePreviousDiarySelect = React.useCallback(async (diary) => {
     if(!diary) return;
     
-    try {
-      // localStorage에서 선택한 이전 교정일기 조회
-      const mockDiaries = JSON.parse(localStorage.getItem('orthodontic_diaries') || '[]');
-      const selectedDiary = mockDiaries.find(d => d.id === diary.id);
+    setSelectedPreviousDiary(diary);
+  }, []);
+  
+  /* 선택된 에피소드의 이미지 데이터 처리 */
+  React.useEffect(() => {
+    if(selectedEpisodeImages?.code === '0000' && selectedEpisodeImages?.data) {
+      const images = [];
+      const imageList = [];
+      const prevImageMap = {};
       
-      const result = { success: true, data: selectedDiary };
+      // API 응답에서 이미지 처리
+      selectedEpisodeImages.data.forEach(image => {
+        const imageType = image.type;
+        const imageUrl = image.file_url || image.url;
+        
+        if (imageUrl && IMAGE_TYPE_LABELS[imageType]) {
+          images.push({
+            type: imageType,
+            url: imageUrl,
+            label: IMAGE_TYPE_LABELS[imageType]
+          });
+          
+          const imageData = {
+            name: IMAGE_TYPE_LABELS[imageType] || imageType,
+            path: imageUrl,
+            orgPath: imageUrl,
+            file_url: imageUrl,
+            filename: imageType,
+            drawInfo: {}, // Previous diary doesn't have draw info in compare mode
+            lines: []
+          };
+          
+          imageList.push(imageData);
+          prevImageMap[imageType] = imageData;
+        }
+      });
       
-      if(result.success && result.data) {
-        const data = result.data;
-        const images = [];
-        const imageList = [];
+      // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
+      const currentType = currentImages[selectedTab]?.type;
+      const sameTypeImage = images.find(img => img.type === currentType);
+      
+      setSelectedPreviousImage(sameTypeImage || images[0]);
+      setPreviousImageList(imageList);
+      setPreviousImageMap(prevImageMap);
+    } else if (!selectedEpisodeImages && selectedPreviousDiary) {
+      // Fallback to localStorage mock data if API is not available
+      try {
+        const mockDiaries = JSON.parse(localStorage.getItem('orthodontic_diaries') || '[]');
+        const selectedDiary = mockDiaries.find(d => d.id === selectedPreviousDiary.id);
         
-        // 이전 일기의 이미지 추출 (현재와 동일한 방식)
-        if(data.checkup_image) {
-          const checkupImages = JSON.parse(data.checkup_image || '{}');
-          Object.entries(checkupImages).forEach(([key, value]) => {
-            if(value && (value.file_url || value.url)) {
-              images.push({
-                type: value.type || key,
-                url: value.file_url || value.url,
-                label: IMAGE_TYPE_LABELS[value.type || key] || key
-              });
-              
-              // Checkup3DrawBoard용 이미지 리스트
-              imageList.push({
-                name: IMAGE_TYPE_LABELS[value.type || key] || key,
-                path: value.file_url || value.url,
-                orgPath: value.file_url || value.url,
-                file_url: value.file_url || value.url,  // file_url 추가
-                filename: value.type || key,  // filename 추가
-                drawInfo: data[`${key}_draw_info`] || []
-              });
-            }
-          });
-        }
-        
-        // additional_image에서 X-ray 이미지 추출
-        if(data.additional_image) {
-          const additionalImages = JSON.parse(data.additional_image || '[]');
-          additionalImages.forEach(img => {
-            if(img && (img.file_url || img.url)) {
-              images.push({
-                type: img.filename || img.type || 'xray',
-                url: img.file_url || img.url,
-                label: IMAGE_TYPE_LABELS[img.filename || img.type] || 'X-ray'
-              });
-            }
-          });
-        }
-        
-        // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
-        const currentType = currentImages[currentImageIndex]?.type;
-        const sameTypeImage = images.find(img => img.type === currentType);
-        
-        setSelectedPreviousDiary(diary);
-        setSelectedPreviousImage(sameTypeImage || images[0]);
-        setPreviousImageList(imageList);
-        
-        // 이전 이미지 타입별 맵 생성
-        const prevImageMap = {};
-        imageList.forEach((img, index) => {
-          const type = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'][index];
-          if (type) {
-            prevImageMap[type] = img;
+        if(selectedDiary) {
+          const images = [];
+          const imageList = [];
+          
+          // 이전 일기의 이미지 추출 (현재와 동일한 방식)
+          if(selectedDiary.checkup_image) {
+            const checkupImages = JSON.parse(selectedDiary.checkup_image || '{}');
+            Object.entries(checkupImages).forEach(([key, value]) => {
+              if(value && (value.file_url || value.url)) {
+                images.push({
+                  type: value.type || key,
+                  url: value.file_url || value.url,
+                  label: IMAGE_TYPE_LABELS[value.type || key] || key
+                });
+                
+                // Checkup3DrawBoard용 이미지 리스트
+                imageList.push({
+                  name: IMAGE_TYPE_LABELS[value.type || key] || key,
+                  path: value.file_url || value.url,
+                  orgPath: value.file_url || value.url,
+                  file_url: value.file_url || value.url,
+                  filename: value.type || key,
+                  drawInfo: selectedDiary[`${key}_draw_info`] || []
+                });
+              }
+            });
           }
-        });
-        setPreviousImageMap(prevImageMap);
+          
+          // additional_image에서 X-ray 이미지 추출
+          if(selectedDiary.additional_image) {
+            const additionalImages = JSON.parse(selectedDiary.additional_image || '[]');
+            additionalImages.forEach(img => {
+              if(img && (img.file_url || img.url)) {
+                images.push({
+                  type: img.filename || img.type || 'xray',
+                  url: img.file_url || img.url,
+                  label: IMAGE_TYPE_LABELS[img.filename || img.type] || 'X-ray'
+                });
+              }
+            });
+          }
+          
+          // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
+          const currentType = currentImages[selectedTab]?.type;
+          const sameTypeImage = images.find(img => img.type === currentType);
+          
+          setSelectedPreviousImage(sameTypeImage || images[0]);
+          setPreviousImageList(imageList);
+          
+          // 이전 이미지 타입별 맵 생성
+          const prevImageMap = {};
+          imageList.forEach((img, index) => {
+            const type = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'][index];
+            if (type) {
+              prevImageMap[type] = img;
+            }
+          });
+          setPreviousImageMap(prevImageMap);
+        }
+      } catch (error) {
+        console.error('이전 교정일기 로드 실패:', error);
       }
-    } catch (error) {
-      console.error('이전 교정일기 로드 실패:', error);
-      setMsg({visible: true, title: "오류", msg: "이전 교정일기를 불러오는데 실패했습니다."});
     }
-  }, [currentImages, selectedTab]);
+  }, [selectedEpisodeImages, selectedPreviousDiary, currentImages, selectedTab]);
 
   /* 드로잉 데이터 업데이트 */
   const updateOrthodonticDiary = React.useCallback((imageType, drawInfo) => {

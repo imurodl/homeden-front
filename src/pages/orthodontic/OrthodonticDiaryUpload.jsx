@@ -21,11 +21,13 @@ import {
 import { MessageDialog } from 'components/common/MessageDialog';
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar';
 import { 
-  // useGet, // API 호출 제거
+  useGet,
+  usePost,
   useLoginInfoStore,
   useSelectHospitalIsLinkedStore,
   FullLoading,
-  useOrthodonticDiaryImageStore
+  useOrthodonticDiaryImageStore,
+  updateDocument
 } from 'libs';
 
 // 사진 타입 정의
@@ -252,7 +254,16 @@ export const OrthodonticDiaryUpload = () => {
   // Zustand store 사용
   const { setDiaryImages, getDiaryImages } = useOrthodonticDiaryImageStore();
 
-  // 목업 데이터 - localStorage에서 조회
+  // API call to fetch existing images
+  const { data: existingImagesData, isLoading: isImagesLoading } = useGet(
+    id && !id.startsWith('temp_') ? `/v1/member/ortho-diary/${id}/images` : null,
+    ['orthodonticDiaryImages', id],
+    0,
+    !!id && !id.startsWith('temp_'),
+    false
+  );
+  
+  // 목업 데이터 - localStorage에서 조회 (fallback)
   const [diaryData, setDiaryData] = useState(null);
   const [isDataLoading, setIsDataLoading] = useState(false);
   
@@ -276,8 +287,26 @@ export const OrthodonticDiaryUpload = () => {
     
     if (storedImages && Object.keys(storedImages).length > 0) {
       setPhotos(storedImages);
+    } else if (existingImagesData?.code === '0000' && existingImagesData?.data) {
+      // API 데이터 우선 사용
+      const loadedPhotos = {};
+      existingImagesData.data.forEach(image => {
+        if (image.image_type && PHOTO_TYPES[image.image_type]) {
+          loadedPhotos[image.image_type] = {
+            id: image.page_id,
+            url: image.image_url,
+            preview: image.image_url,
+            checkup_date: image.checkup_date
+          };
+        }
+      });
+      setPhotos(loadedPhotos);
+      // store에도 저장
+      if (Object.keys(loadedPhotos).length > 0) {
+        setDiaryImages(id, loadedPhotos);
+      }
     } else if (diaryData?.data?.photos) {
-      // store에 없으면 API 데이터 사용
+      // API 데이터가 없으면 목업 데이터 사용
       const loadedPhotos = {};
       diaryData.data.photos.forEach(photo => {
         if (photo.type && PHOTO_TYPES[photo.type]) {
@@ -306,7 +335,7 @@ export const OrthodonticDiaryUpload = () => {
       };
       sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
     }
-  }, [diaryData, id]);
+  }, [diaryData, existingImagesData, id, getDiaryImages, setDiaryImages]);
   
   // 파일 체크섬 생성 함수
   const generateChecksum = (file) => {
@@ -330,7 +359,6 @@ export const OrthodonticDiaryUpload = () => {
         };
         
         // Zustand store에 이미지 저장
-        console.log('Saving to Zustand store:', type, newPhotos[type]);
         setDiaryImages(id, newPhotos);
         
         // sessionStorage에는 메타데이터만 저장
@@ -387,34 +415,48 @@ export const OrthodonticDiaryUpload = () => {
   // 저장 핸들러
   const handleSave = async () => {
     try {
-      // FormData 생성
-      const formData = new FormData();
+      // 업로드할 이미지들을 S3에 업로드
+      const uploadedPhotos = {};
       
-      // 새로 업로드된 파일들 추가
-      const newPhotos = [];
-      Object.entries(photos).forEach(([type, photo]) => {
+      for (const [type, photo] of Object.entries(photos)) {
         if (photo.file) {
-          formData.append('files', photo.file);
-          newPhotos.push(type);
+          // S3에 파일 업로드
+          const fileId = await updateDocument(
+            photo.file,
+            photo.file.name,
+            'public/orthodontic/images',
+            (error) => {
+              console.error('File upload error:', error);
+              throw error;
+            }
+          );
+          
+          if (fileId) {
+            uploadedPhotos[type] = {
+              ...photo,
+              file_id: fileId,
+              url: `https://homeden-files.s3.ap-northeast-2.amazonaws.com/public/orthodontic/images/${fileId}` // S3 URL 패턴
+            };
+          }
+        } else if (photo.url) {
+          // 기존 이미지는 그대로 유지
+          uploadedPhotos[type] = photo;
         }
-      });
+      }
       
-      // 기존 사진 ID들 추가
-      const existingPhotoIds = Object.entries(photos)
-        .filter(([, photo]) => photo.id && !photo.file)
-        .map(([, photo]) => photo.id);
+      // TODO: 업로드된 이미지 정보를 백엔드에 저장하는 API 호출 필요
+      // 현재는 API 엔드포인트가 명확하지 않아 sessionStorage에만 저장
       
-      formData.append('existingPhotoIds', JSON.stringify(existingPhotoIds));
-      formData.append('newPhotoTypes', JSON.stringify(newPhotos));
+      // Zustand store 업데이트
+      setDiaryImages(id, uploadedPhotos);
       
-      // API 호출 (임시 - 실제 API로 변경 필요)
-      // const response = await postFormData(`/v1/dentist/orthodontic-diary/${id}/photos`, formData);
-      
-      // sessionStorage에 메타데이터만 저장
-      const photoDataForStorage = Object.entries(photos).map(([type, photo]) => ({
+      // sessionStorage에 메타데이터 저장
+      const photoDataForStorage = Object.entries(uploadedPhotos).map(([type, photo]) => ({
         type,
-        id: photo.id || `temp_${Date.now()}_${type}`,
-        hasFile: !!photo.file || !!photo.url,
+        id: photo.id || photo.file_id || `temp_${Date.now()}_${type}`,
+        file_id: photo.file_id,
+        url: photo.url,
+        hasFile: true,
         fileName: photo.file?.name || type,
         size: photo.file?.size || 0,
         hasAiResult: photo.hasAiResult || false
@@ -435,6 +477,7 @@ export const OrthodonticDiaryUpload = () => {
       });
       setHasUnsavedChanges(false);
     } catch (error) {
+      console.error('Save error:', error);
       setMsg({
         visible: true,
         title: '저장 실패',
@@ -671,7 +714,7 @@ export const OrthodonticDiaryUpload = () => {
     }
   }, [selectHospitalIsLinked, loginInfo?.member_type]);
 
-  if (isDataLoading) {
+  if (isDataLoading || isImagesLoading) {
     return <FullLoading />;
   }
   
@@ -1306,7 +1349,7 @@ export const OrthodonticDiaryUpload = () => {
           </div>
           
           {/* 애니메이션 스타일 */}
-          <style jsx>{`
+          <style>{`
             @keyframes pulse {
               0% {
                 transform: scale(1);
@@ -1459,19 +1502,16 @@ export const OrthodonticDiaryUpload = () => {
               maxWidth: '1200px',
               margin: '0 auto'
             }}>
-              {['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].map(type => {
-                console.log(`Photo ${type}:`, photos[type]); // 디버깅용
-                return (
-                  <PhotoUploadCard
-                    key={type}
-                    type={type}
-                    photo={photos[type]}
-                    onUpload={handlePhotoUpload}
-                    onDelete={handlePhotoDelete}
-                    onView={setViewPhoto}
-                  />
-                );
-              })}
+              {['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].map(type => (
+                <PhotoUploadCard
+                  key={type}
+                  type={type}
+                  photo={photos[type]}
+                  onUpload={handlePhotoUpload}
+                  onDelete={handlePhotoDelete}
+                  onView={setViewPhoto}
+                />
+              ))}
             </div>
           </div>
           

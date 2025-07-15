@@ -17,13 +17,14 @@ import { Splitter } from "@progress/kendo-react-layout";
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
-  // useGet, // API 호출 제거
+  useGet,
   usePut,
   useLoginInfoStore, useSelectHospitalIsLinkedStore,
   FullLoading, 
   getFormatDate,
   isEmptyObject,
-  useOrthodonticDiaryImageStore
+  useOrthodonticDiaryImageStore,
+  useSelectHospitalIdStore
 } from 'libs';
 
 import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
@@ -32,13 +33,11 @@ import { CheckupDataEditPanel } from 'components/report3/CheckupDataEditPanel'
 import { 
   useCheckup3DataStore,
   usePanelSizeChageStore, 
-  useCheckup3CurrentSelectReportTypeStore,
-  useTreatmentItemListStore
+  useCheckup3CurrentSelectReportTypeStore
  } from 'components/report3/useCheckup3Stores'
 
 import { TreatmentItemInfo } from 'components/report3/consultant-edit';
 import { Button } from '@progress/kendo-react-buttons';
-import { videoExternalIcon } from '@progress/kendo-svg-icons';
 
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
@@ -77,6 +76,7 @@ export const OrthodonticDiaryCheckup = () => {
   const navigate = useNavigate();
   const {loginInfo} = useLoginInfoStore();
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();
+  const {selectHospitalId} = useSelectHospitalIdStore();
   const [isOpenPermission, setIsOpenPermission] = React.useState(true); 
 
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();
@@ -111,33 +111,16 @@ export const OrthodonticDiaryCheckup = () => {
   /* ====================================== API 호출 ========================================= */
   /* ========================================================================================= */
   
-  /* 치료 항목 목업 데이터 */
-  const [data2, setData2] = React.useState(null);
-  const [isLoading2, setIsLoading2] = React.useState(false);
+  /* 치료 항목 목록 조회 - 스마트 검진과 동일한 엔드포인트 사용 */
+  const { data: data2, isLoading: isLoading2} = useGet(
+    `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
+    [`treatmentitemlist`, selectHospitalId],
+    0,
+    true,
+    false
+  );
   
-  React.useEffect(() => {
-    // 목업 데이터 설정
-    setIsLoading2(true);
-    const mockTreatmentItems = [
-      {
-        category_name: "교정 기본",
-        image_info: "[]",
-        info: '{}',
-        updated: new Date().toISOString(),
-        created: new Date().toISOString()
-      },
-      {
-        category_name: "교정 장치",
-        image_info: "[]",
-        info: '{}',
-        updated: new Date().toISOString(),
-        created: new Date().toISOString()
-      }
-    ];
-    setData2({ success: true, code: "0000", data: mockTreatmentItems });
-    setIsLoading2(false);
-  }, []);
-  const totalItemList = React.useMemo(
+  const totalItemList = React.useMemo( 
     () => {
       if(data2?.success ) {
         if(data2?.code === "0000" && data2?.data) {
@@ -157,12 +140,6 @@ export const OrthodonticDiaryCheckup = () => {
       }
       return [];
   }, [data2]);
-
-  // 치료 항목 리스트 저장
-  const { setTreatmentItemList } = useTreatmentItemListStore();
-  React.useEffect(() => {
-    setTreatmentItemList(totalItemList);
-  }, [totalItemList, setTreatmentItemList]);
 
   /* Zustand store에서 사진 데이터 불러오기 */
   const [isLoading, setIsLoading] = React.useState(true);
@@ -483,6 +460,7 @@ export const OrthodonticDiaryCheckup = () => {
 
   /* 영상 정보 보기 */
   const handleOpenVideoInfo = (item) => {
+    // 치료 항목에서 클릭한 항목을 기반으로 영상 정보 찾기
     const treatmentItem = totalItemList.find(titem => titem?.ai_key === item?.ai_key);
     if (treatmentItem) {
       setOpenTreatmentItemInfo({visible: true, data: treatmentItem});
