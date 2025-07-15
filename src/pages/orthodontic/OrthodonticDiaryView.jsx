@@ -6,7 +6,7 @@
  *-------------------------------------------------------------------------------------------
  */
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Card,
   CardBody,
@@ -35,71 +35,304 @@ import {
 const OrthodonticDiaryView = () => {
   const { diaryId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
   
   const [msg, setMsg] = useState({ visible: false });
   
-  // 교정일기 데이터 조회
-  const { data: diaryData, isLoading } = useGet(
-    `/v1/dentist/orthodontic-diary/${diaryId}`,
-    [`getOrthodonticDiary`, diaryId],
-    0, true, false
+  // Get data from navigation state (passed from dashboard)
+  const navigationData = location.state || {};
+  const { 
+    patientId, 
+    patientName, 
+    patientBirthdate, 
+    round, 
+    previousDiaryId 
+  } = navigationData;
+  
+  // API calls
+  // 1. Summary API - for patient info and status
+  const { data: summaryData, isLoading: summaryLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/detail/${diaryId}/summary` : null,
+    ['orthodonticDiarySummary', diaryId],
+    0,
+    !!diaryId,
+    false
   );
+  
+  // 2. Basic Info API - for treatment details
+  const { data: basicInfoData, isLoading: basicInfoLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/basic-info` : null,
+    ['orthodonticDiaryBasicInfo', diaryId],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // 3. Fetch all image types - we need to call hooks at top level
+  // Maxilla
+  const { data: currentMaxillaData, isLoading: currentMaxillaLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=maxilla` : null,
+    ['orthodonticDiaryImages', diaryId, 'maxilla'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Mandible
+  const { data: currentMandibleData, isLoading: currentMandibleLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=mandible` : null,
+    ['orthodonticDiaryImages', diaryId, 'mandible'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Frontal
+  const { data: currentFrontalData, isLoading: currentFrontalLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=frontal` : null,
+    ['orthodonticDiaryImages', diaryId, 'frontal'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Left Buccal
+  const { data: currentLeftBuccalData, isLoading: currentLeftBuccalLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=left_buccal` : null,
+    ['orthodonticDiaryImages', diaryId, 'left_buccal'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Right Buccal
+  const { data: currentRightBuccalData, isLoading: currentRightBuccalLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=right_buccal` : null,
+    ['orthodonticDiaryImages', diaryId, 'right_buccal'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Panoramic
+  const { data: currentPanoramicData, isLoading: currentPanoramicLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=panoramic` : null,
+    ['orthodonticDiaryImages', diaryId, 'panoramic'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Cephalometric
+  const { data: currentCephalometricData, isLoading: currentCephalometricLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=cephalometric` : null,
+    ['orthodonticDiaryImages', diaryId, 'cephalometric'],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  // Previous images - for now just maxilla and mandible for comparison
+  const { data: previousMaxillaData, isLoading: previousMaxillaLoading } = useGet(
+    previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=maxilla` : null,
+    ['orthodonticDiaryImages', previousDiaryId, 'maxilla'],
+    0,
+    !!previousDiaryId,
+    false
+  );
+  
+  const { data: previousMandibleData, isLoading: previousMandibleLoading } = useGet(
+    previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=mandible` : null,
+    ['orthodonticDiaryImages', previousDiaryId, 'mandible'],
+    0,
+    !!previousDiaryId,
+    false
+  );
+  
+  // 5. Timeline API - for costs per checkup
+  const { data: timelineData, isLoading: timelineLoading } = useGet(
+    diaryId ? `/v1/member/ortho-diary/detail/${diaryId}/timeline` : null,
+    ['orthodonticDiaryTimeline', diaryId],
+    0,
+    !!diaryId,
+    false
+  );
+  
+  const currentImagesLoading = currentMaxillaLoading || currentMandibleLoading || 
+                               currentFrontalLoading || currentLeftBuccalLoading || 
+                               currentRightBuccalLoading || currentPanoramicLoading || 
+                               currentCephalometricLoading;
+  
+  const previousImagesLoading = previousMaxillaLoading || previousMandibleLoading;
+  
+  const isLoading = summaryLoading || basicInfoLoading || currentImagesLoading || 
+                    previousImagesLoading || timelineLoading;
 
-  // 더미 데이터 (실제로는 API 응답으로 받아올 데이터)
-  const [viewData, setViewData] = useState({
-    patientInfo: {
-      id: '1',
-      name: "홍길동",
-      birthdate: "99.04.01",
-      treatmentStartDate: "25.06.10",
-      round: 3
-    },
-    status: '전송완료',
-    createdDate: '2025.06.15',
-    sentToPatient: true,
+  // Helper functions for date formatting
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    // Convert 2025-07-15 to 25.07.15
+    return dateStr.slice(2).replace(/-/g, '.');
+  };
+  
+  const formatBirthdate = (dateStr) => {
+    if (!dateStr) return '';
+    // Convert 1999-04-01 to 99.04.01
+    return dateStr.slice(2).replace(/-/g, '.');
+  };
+
+  // Process data from APIs
+  const [viewData, setViewData] = useState(null);
+  
+  useEffect(() => {
+    // Process API data when available - process even if some APIs fail
+    const hasSummaryData = summaryData && (summaryData.success || summaryData.code === '0000');
+    const hasBasicInfoData = basicInfoData && (basicInfoData.success || basicInfoData.code === '0000');
     
-    // 비교된 이미지들
-    comparedImages: [
-      {
-        type: 'maxilla',
-        label: '상악',
-        currentImage: '/path/to/current/upper.jpg',
-        previousImage: '/path/to/previous/upper.jpg',
-        comment: '치아 배열이 많이 개선되었습니다. 특히 전치부의 정렬이 눈에 띄게 좋아졌습니다.'
-      },
-      {
-        type: 'mandible',
-        label: '하악',
-        currentImage: '/path/to/current/lower.jpg',
-        previousImage: '/path/to/previous/lower.jpg',
-        comment: '하악 전치부의 총생이 해소되고 있으며, 치열궁의 형태가 안정화되고 있습니다.'
+    // Process if we have at least one of the main APIs
+    if (!isLoading && (hasSummaryData || hasBasicInfoData)) {
+      
+      const summary = hasSummaryData ? (summaryData?.data || {}) : {};
+      const basicInfo = hasBasicInfoData ? (basicInfoData?.data || {}) : {};
+      
+      // Combine all current images
+      const currentImages = [];
+      const imageDataSources = [
+        { type: 'maxilla', data: currentMaxillaData },
+        { type: 'mandible', data: currentMandibleData },
+        { type: 'frontal', data: currentFrontalData },
+        { type: 'left_buccal', data: currentLeftBuccalData },
+        { type: 'right_buccal', data: currentRightBuccalData },
+        { type: 'panoramic', data: currentPanoramicData },
+        { type: 'cephalometric', data: currentCephalometricData }
+      ];
+      
+      imageDataSources.forEach(({ type, data }) => {
+        if (data && (data.success || data.code === '0000') && data.data && data.data.length > 0) {
+          currentImages.push(...data.data);
+        }
+      });
+      
+      // Combine previous images
+      const previousImages = [];
+      if (previousMaxillaData && (previousMaxillaData.success || previousMaxillaData.code === '0000') && previousMaxillaData.data) {
+        previousImages.push(...previousMaxillaData.data);
       }
-    ],
-    
-    // 나머지 이미지들
-    otherImages: [
-      { type: 'frontal', label: '정면' },
-      { type: 'left_buccal', label: '좌측면' },
-      { type: 'right_buccal', label: '우측면' },
-      { type: 'panoramic', label: 'Panoramic' },
-      { type: 'cephalometric', label: 'Cephalometric' }
-    ],
-    
-    // 비용 정보
-    paymentItems: [
-      { id: 1, name: '6월 월비', amount: 100000 },
-      { id: 2, name: '클리피씨 환급', amount: -200000 }
-    ],
-    additionalCostItems: [
-      { id: 3, name: '스케일링', amount: 50000 },
-      { id: 4, name: '부가장치', amount: 100000 }
-    ],
-    
-    // 회차 메모
-    roundMemo: '이번 회차에서는 상악 전치부의 배열이 크게 개선되었습니다. 환자분의 구강 위생 관리도 매우 양호합니다. 다음 내원시에는 하악 구치부 조정을 진행할 예정입니다.'
-  });
+      if (previousMandibleData && (previousMandibleData.success || previousMandibleData.code === '0000') && previousMandibleData.data) {
+        previousImages.push(...previousMandibleData.data);
+      }
+      
+      // Process images by type - directly use API responses instead of combining
+      const currentImagesByType = {
+        maxilla: currentMaxillaData?.data?.[0] || null,
+        mandible: currentMandibleData?.data?.[0] || null,
+        frontal: currentFrontalData?.data?.[0] || null,
+        left_buccal: currentLeftBuccalData?.data?.[0] || null,
+        right_buccal: currentRightBuccalData?.data?.[0] || null,
+        panoramic: currentPanoramicData?.data?.[0] || null,
+        cephalometric: currentCephalometricData?.data?.[0] || null
+      };
+      
+      const previousImagesByType = {
+        maxilla: previousMaxillaData?.data?.[0] || null,
+        mandible: previousMandibleData?.data?.[0] || null
+      };
+      
+      // Build compared images (상악, 하악) - always show both
+      const comparedImages = [
+        {
+          type: 'maxilla',
+          label: '상악',
+          currentImage: currentImagesByType.maxilla?.image_url || null,
+          previousImage: previousImagesByType.maxilla?.image_url || null,
+          comment: '' // Comments to be handled later
+        },
+        {
+          type: 'mandible',
+          label: '하악',
+          currentImage: currentImagesByType.mandible?.image_url || null,
+          previousImage: previousImagesByType.mandible?.image_url || null,
+          comment: '' // Comments to be handled later
+        }
+      ];
+      
+      // Build other images - always show all 5 types
+      const otherImageTypes = ['frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'];
+      const otherImages = otherImageTypes.map(type => ({
+        type,
+        label: {
+          'frontal': '정면',
+          'left_buccal': '좌측면',
+          'right_buccal': '우측면',
+          'panoramic': 'Panoramic',
+          'cephalometric': 'Cephalometric'
+        }[type],
+        url: currentImagesByType[type]?.image_url || null
+      }));
+      
+      // Process cost items
+      const costItems = basicInfo.cost_items || [];
+      
+      // Map cost items based on actual types from API
+      // Payment items include: ESTIMATE, DISCOUNT, PREPAID, PAYMENT (uppercase from API)
+      const paymentItems = costItems
+        .filter(item => item.type === 'ESTIMATE' || item.type === 'DISCOUNT' || item.type === 'PREPAID' || item.type === 'PAYMENT')
+        .map((item, index) => ({
+          id: item.cost_item_id || index,
+          name: item.label || item.type,
+          amount: item.amount || 0,
+          type: item.type.toLowerCase() // Convert to lowercase for display logic
+        }));
+      
+      // Additional cost items
+      const additionalCostItems = costItems
+        .filter(item => item.type === 'ADDITIONAL')
+        .map((item, index) => ({
+          id: item.cost_item_id || index,
+          name: item.label || item.type,
+          amount: item.amount || 0,
+          type: item.type.toLowerCase() // Convert to lowercase for display logic
+        }));
+      
+      // Build final viewData
+      const processedData = {
+        patientInfo: {
+          id: patientId || summary.patient_id || diaryId,
+          name: patientName || summary.patient_name || summary.child_name || '환자',
+          birthdate: formatBirthdate(patientBirthdate || summary.patient_birthday || summary.child_birthday || ''),
+          treatmentStartDate: formatDate(summary.start_date || basicInfo.start_date || ''),
+          round: round || 1
+        },
+        status: summary.status === 'completed' ? '전송완료' : '작성중',
+        createdDate: formatDate(currentImages[0]?.checkup_date || new Date().toISOString().split('T')[0]),
+        sentToPatient: summary.status === 'completed',
+        
+        // Images
+        comparedImages,
+        otherImages,
+        
+        // Cost info
+        paymentItems,
+        additionalCostItems,
+        
+        // Treatment info
+        treatmentItems: basicInfo.treatment_items || [],
+        treatmentDurationMonths: summary.treatment_duration_months || basicInfo.treatment_duration_months || 0,
+        expectedPricePerMonth: basicInfo.expected_price_per_month || 0,
+        
+        // Memo
+        roundMemo: basicInfo.precautions || ''
+      };
+      
+      setViewData(processedData);
+    }
+  }, [isLoading, summaryData, basicInfoData, 
+      currentMaxillaData, currentMandibleData, currentFrontalData, 
+      currentLeftBuccalData, currentRightBuccalData, currentPanoramicData, 
+      currentCephalometricData, previousMaxillaData, previousMandibleData,
+      timelineData, diaryId, patientId, patientName, patientBirthdate, round]);
 
   // 인쇄 핸들러
   const handlePrint = () => {
@@ -114,11 +347,17 @@ const OrthodonticDiaryView = () => {
 
   // 목록으로 돌아가기
   const handleGoBack = () => {
-    const patientId = viewData.patientInfo?.id || '1';
-    navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+    const pid = viewData?.patientInfo?.id || patientId || '1';
+    navigate(`/main/orthodontic-diary-dashboard/${pid}`);
   };
-
-  if (isLoading) return <FullLoading />;
+  
+  if (isLoading) {
+    return <FullLoading />;
+  }
+  
+  if (!viewData) {
+    return <FullLoading />; // Show loading while processing data
+  }
   
   return (
     <>
@@ -264,19 +503,33 @@ const OrthodonticDiaryView = () => {
                           }}>
                             현재 ({viewData.patientInfo.round}회차)
                           </div>
-                          <div style={{ 
-                            aspectRatio: '4/3',
-                            backgroundColor: '#fef3c7',
-                            borderRadius: '8px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            color: '#78350f',
-                            border: '1px solid #fde68a'
-                          }}>
-                            이미지<br/>(4:3)
-                          </div>
+                          {comparison.currentImage ? (
+                            <img 
+                              src={comparison.currentImage}
+                              alt={`${comparison.label} 현재`}
+                              style={{ 
+                                width: '100%',
+                                aspectRatio: '4/3',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                border: '1px solid #e5e7eb'
+                              }}
+                            />
+                          ) : (
+                            <div style={{ 
+                              aspectRatio: '4/3',
+                              backgroundColor: '#f3f4f6',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '14px',
+                              color: '#6b7280',
+                              border: '1px solid #e5e7eb'
+                            }}>
+                              이미지 없음
+                            </div>
+                          )}
                         </div>
                         <div>
                           <div style={{ 
@@ -288,19 +541,33 @@ const OrthodonticDiaryView = () => {
                           }}>
                             이전 ({viewData.patientInfo.round - 1}회차)
                           </div>
-                          <div style={{ 
-                            aspectRatio: '4/3',
-                            backgroundColor: '#fef3c7',
-                            borderRadius: '8px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            color: '#78350f',
-                            border: '1px solid #fde68a'
-                          }}>
-                            이미지<br/>(4:3)
-                          </div>
+                          {comparison.previousImage ? (
+                            <img 
+                              src={comparison.previousImage}
+                              alt={`${comparison.label} 이전`}
+                              style={{ 
+                                width: '100%',
+                                aspectRatio: '4/3',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                border: '1px solid #e5e7eb'
+                              }}
+                            />
+                          ) : (
+                            <div style={{ 
+                              aspectRatio: '4/3',
+                              backgroundColor: '#f3f4f6',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '14px',
+                              color: '#6b7280',
+                              border: '1px solid #e5e7eb'
+                            }}>
+                              이전 회차 없음
+                            </div>
+                          )}
                         </div>
                       </div>
                       
@@ -357,18 +624,30 @@ const OrthodonticDiaryView = () => {
                             border: '2px solid #e5e7eb'
                           }}
                         >
-                          <div style={{
-                            width: '100%',
-                            height: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: '#e5e7eb',
-                            fontSize: '14px',
-                            color: '#6b7280'
-                          }}>
-                            이미지
-                          </div>
+                          {image.url ? (
+                            <img 
+                              src={image.url}
+                              alt={image.label}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover'
+                              }}
+                            />
+                          ) : (
+                            <div style={{
+                              width: '100%',
+                              height: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: '#e5e7eb',
+                              fontSize: '14px',
+                              color: '#6b7280'
+                            }}>
+                              이미지 없음
+                            </div>
+                          )}
                           
                           <div style={{
                             position: 'absolute',
@@ -408,55 +687,89 @@ const OrthodonticDiaryView = () => {
                     납입금액
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
-                    <div style={{ 
-                      backgroundColor: '#f3f4f6',
-                      borderRadius: '8px',
-                      padding: '12px'
-                    }}>
-                      {viewData.paymentItems.length > 0 ? (
-                        <>
-                          {viewData.paymentItems.map((item) => (
-                            <div key={item.id} style={{ 
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              marginBottom: item === viewData.paymentItems[viewData.paymentItems.length - 1] ? 0 : '8px',
-                              backgroundColor: '#ffffff',
-                              borderRadius: '6px',
-                              padding: '8px 12px'
-                            }}>
-                              <span style={{ fontSize: '14px', color: '#374151' }}>{item.name}</span>
-                              <span style={{ 
-                                fontSize: '14px', 
-                                fontWeight: '600',
-                                color: item.amount < 0 ? '#ef4444' : '#374151'
-                              }}>
-                                {item.amount < 0 ? '-' : ''}{Math.abs(item.amount).toLocaleString()}원
-                              </span>
-                            </div>
-                          ))}
-                          <div style={{
-                            marginTop: '12px',
-                            paddingTop: '12px',
-                            borderTop: '1px solid #e5e7eb',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
+                    {viewData.paymentItems.length > 0 ? (
+                      <>
+                        {/* Group items by type like dashboard does */}
+                        {viewData.paymentItems.filter(item => item.type === 'estimate' || item.type === 'payment' || item.type === 'prepaid').length > 0 && (
+                          <div style={{ 
+                            backgroundColor: '#f0fdf4',
+                            borderRadius: '8px',
+                            padding: '12px',
+                            marginBottom: '12px'
                           }}>
-                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
-                              합계
-                            </span>
-                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#3b82f6' }}>
-                              {viewData.paymentItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
-                            </span>
+                            {viewData.paymentItems
+                              .filter(item => item.type === 'estimate' || item.type === 'payment' || item.type === 'prepaid')
+                              .map((item, index) => (
+                                <div key={item.id} style={{ 
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'estimate' || i.type === 'payment' || i.type === 'prepaid').length - 1 ? 0 : '8px'
+                                }}>
+                                  <span style={{ fontSize: '14px', color: '#064e3b' }}>{item.name}</span>
+                                  <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                                    {item.amount.toLocaleString()}원
+                                  </span>
+                                </div>
+                              ))
+                            }
                           </div>
-                        </>
-                      ) : (
-                        <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '14px', padding: '20px' }}>
-                          납입 내역이 없습니다
+                        )}
+                        
+                        {/* Discount items */}
+                        {viewData.paymentItems.filter(item => item.type === 'discount').length > 0 && (
+                          <div style={{ 
+                            backgroundColor: '#fef3c7',
+                            borderRadius: '8px',
+                            padding: '12px',
+                            marginBottom: '12px'
+                          }}>
+                            {viewData.paymentItems
+                              .filter(item => item.type === 'discount')
+                              .map((item, index) => (
+                                <div key={item.id} style={{ 
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'discount').length - 1 ? 0 : '8px'
+                                }}>
+                                  <span style={{ fontSize: '14px', color: '#78350f' }}>{item.name}</span>
+                                  <span style={{ fontSize: '14px', fontWeight: '600', color: '#dc2626' }}>
+                                    -{Math.abs(item.amount).toLocaleString()}원
+                                  </span>
+                                </div>
+                              ))
+                            }
+                          </div>
+                        )}
+                        <div style={{
+                          marginTop: '12px',
+                          paddingTop: '12px',
+                          borderTop: '1px solid #e5e7eb',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center'
+                        }}>
+                          <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                            합계
+                          </span>
+                          <span style={{ fontSize: '16px', fontWeight: '700', color: '#3b82f6' }}>
+                            {viewData.paymentItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                          </span>
                         </div>
-                      )}
-                    </div>
+                      </>
+                    ) : (
+                      <div style={{ 
+                        backgroundColor: '#f3f4f6',
+                        borderRadius: '8px',
+                        padding: '20px',
+                        textAlign: 'center',
+                        color: '#9ca3af',
+                        fontSize: '14px'
+                      }}>
+                        납입 내역이 없습니다
+                      </div>
+                    )}
                   </CardBody>
                 </Card>
 
@@ -476,51 +789,55 @@ const OrthodonticDiaryView = () => {
                     추가비용
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
-                    <div style={{ 
-                      backgroundColor: '#f3f4f6',
-                      borderRadius: '8px',
-                      padding: '12px'
-                    }}>
-                      {viewData.additionalCostItems.length > 0 ? (
-                        <>
-                          {viewData.additionalCostItems.map((item) => (
+                    {viewData.additionalCostItems.length > 0 ? (
+                      <>
+                        <div style={{ 
+                          backgroundColor: '#fee2e2',
+                          borderRadius: '8px',
+                          padding: '12px'
+                        }}>
+                          {viewData.additionalCostItems.map((item, index) => (
                             <div key={item.id} style={{ 
                               display: 'flex',
                               justifyContent: 'space-between',
                               alignItems: 'center',
-                              marginBottom: item === viewData.additionalCostItems[viewData.additionalCostItems.length - 1] ? 0 : '8px',
-                              backgroundColor: '#ffffff',
-                              borderRadius: '6px',
-                              padding: '8px 12px'
+                              marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
                             }}>
-                              <span style={{ fontSize: '14px', color: '#374151' }}>{item.name}</span>
+                              <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
                               <span style={{ fontSize: '14px', fontWeight: '600' }}>
                                 {item.amount.toLocaleString()}원
                               </span>
                             </div>
                           ))}
-                          <div style={{
-                            marginTop: '12px',
-                            paddingTop: '12px',
-                            borderTop: '1px solid #e5e7eb',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                          }}>
-                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
-                              합계
-                            </span>
-                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#f59e0b' }}>
-                              {viewData.additionalCostItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '14px', padding: '20px' }}>
-                          추가 비용이 없습니다
                         </div>
-                      )}
-                    </div>
+                        <div style={{
+                          marginTop: '12px',
+                          paddingTop: '12px',
+                          borderTop: '1px solid #e5e7eb',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center'
+                        }}>
+                          <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                            합계
+                          </span>
+                          <span style={{ fontSize: '16px', fontWeight: '700', color: '#f59e0b' }}>
+                            {viewData.additionalCostItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div style={{ 
+                        backgroundColor: '#f3f4f6',
+                        borderRadius: '8px',
+                        padding: '20px',
+                        textAlign: 'center',
+                        color: '#9ca3af',
+                        fontSize: '14px'
+                      }}>
+                        추가 비용이 없습니다
+                      </div>
+                    )}
                   </CardBody>
                 </Card>
 

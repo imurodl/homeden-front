@@ -369,8 +369,20 @@ const OrthodonticDiaryDashboard = () => {
   };
   
   // 일기 보기 핸들러
-  const handleViewEntry = (diaryId) => {
-    navigate(`/main/orthodontic-diary-view/${diaryId}`);
+  const handleViewEntry = (diary, index) => {
+    // Get previous diary ID if exists
+    const diaries = diaryData?.diaries || [];
+    const previousDiary = diaries[index + 1]; // Next item in array is previous diary
+    
+    navigate(`/main/orthodontic-diary-view/${diary.id}`, {
+      state: {
+        patientId: patientId,
+        patientName: diaryData?.patient_name,
+        patientBirthdate: diaryData?.patient_birthdate,
+        round: diaries.length - index, // Calculate round number
+        previousDiaryId: previousDiary?.id || null
+      }
+    });
   };
   
   if (isLoading) return <FullLoading />;
@@ -766,7 +778,7 @@ const OrthodonticDiaryDashboard = () => {
                             </td>
                             <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                               <Button
-                                onClick={() => handleViewEntry(diary.id)}
+                                onClick={() => handleViewEntry(diary, index)}
                                 fillMode="flat"
                                 themeColor="primary"
                                 size="small"
