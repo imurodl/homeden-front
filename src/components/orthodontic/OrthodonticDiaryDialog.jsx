@@ -54,12 +54,14 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   const hospitalTreatmentItems = React.useMemo(() => {
     if (treatmentItemsData?.code === '0000' && treatmentItemsData?.data) {
       // No need to filter by category - this endpoint returns only orthodontic items
-      return treatmentItemsData.data.map(item => ({
-        id: item.hospital_treatment_id, // Using the correct field name from the API
+      const items = treatmentItemsData.data.map(item => ({
+        id: item.hospital_treatment_item_id || item.id || item.hospital_treatment_id, // Try different field names
+        hospital_treatment_item_id: item.hospital_treatment_item_id || item.id || item.hospital_treatment_id,
         code: item.code,
         name: item.name,
         type: item.type
       }));
+      return items;
     }
     return [];
   }, [treatmentItemsData]);
@@ -77,7 +79,6 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
     
     // 재료관리
     selectedMaterial: null,
-    customMaterial: '',
     materialsUsed: [],
     
     // 안내사항
@@ -100,6 +101,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   // 임시 입력값 상태
   const [tempEstimate, setTempEstimate] = useState({ name: '', cost: '' });
   const [tempDiscount, setTempDiscount] = useState({ name: '', cost: '' });
+  
+  // Track original treatment items for deletion tracking
+  const [originalTreatmentItems, setOriginalTreatmentItems] = useState([]);
+  const [deletedTreatmentIds, setDeletedTreatmentIds] = useState([]);
   
   
   // 수정 모달 상태
@@ -197,6 +202,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
         };
         
         setFormData(transformedData);
+        
+        // Store original treatment item codes for tracking
+        const originalCodes = apiData.treatment_items?.map(item => item.code) || [];
+        setOriginalTreatmentItems(originalCodes);
+        
+        // Clear any previously tracked deletions
+        setDeletedTreatmentIds([]);
       }
     }
   }, [mode, orthoDiaryData, isOpen]);
@@ -252,8 +264,12 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
         return;
       }
       
-      // Call parent's save handler with form data
-      await onSave(formData);
+      // Call parent's save handler with form data including deleted items and original codes
+      await onSave({
+        ...formData,
+        deletedTreatmentIds: deletedTreatmentIds,
+        originalTreatmentCodes: originalTreatmentItems
+      });
       // Note: Dialog will be closed by parent component on success
     } catch (error) {
       console.error('교정일기 저장 실패:', error);
@@ -441,30 +457,36 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 <div style={{ marginBottom: '10px' }}>
                   <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
                     <DropDownList
-                      data={hospitalTreatmentItems}
+                      data={hospitalTreatmentItems.filter(item => 
+                        // Filter out already selected items
+                        !(formData.materialsUsed || []).some(used => used.code === item.code)
+                      )}
                       textField="name"
                       dataItemKey="id"
                       value={formData.selectedMaterial}
                       onChange={(e) => {
                         if (e.target.value) {
-                          // Check if item already selected
-                          const alreadySelected = (formData.materialsUsed || []).some(
-                            item => item.code === e.target.value.code
-                          );
+                          const selectedItem = e.target.value;
                           
-                          if (!alreadySelected) {
-                            const newMaterial = { 
-                              id: Date.now(), // Unique ID for React key
-                              hospital_treatment_item_id: e.target.value.id, // Keep for reference
-                              code: e.target.value.code, // This will be sent to API
-                              name: e.target.value.name 
-                            };
-                            setFormData({
-                              ...formData,
-                              selectedMaterial: null,
-                              materialsUsed: [...(formData.materialsUsed || []), newMaterial]
-                            });
+                          // Check if this item was previously deleted and is being re-added
+                          if (deletedTreatmentIds.includes(selectedItem.code)) {
+                            // Remove from deleted list
+                            setDeletedTreatmentIds(prev => prev.filter(code => code !== selectedItem.code));
                           }
+                          
+                          const newMaterial = { 
+                            id: Date.now(), // Unique ID for React key
+                            hospital_treatment_item_id: selectedItem.hospital_treatment_item_id || selectedItem.id,
+                            code: selectedItem.code, // This will be sent to API
+                            name: selectedItem.name,
+                            // If this was an original item being re-added, mark it
+                            isReAdded: originalTreatmentItems.includes(selectedItem.code)
+                          };
+                          setFormData({
+                            ...formData,
+                            selectedMaterial: null,
+                            materialsUsed: [...(formData.materialsUsed || []), newMaterial]
+                          });
                         }
                       }}
                       placeholder={hospitalTreatmentItems.length > 0 ? "치료 항목을 선택하세요" : "치료 항목 불러오는 중..."}
@@ -474,60 +496,6 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         fontSize: '13px'
                       }}
                     />
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <Input
-                      placeholder="직접 입력하세요"
-                      value={formData.customMaterial || ''}
-                      onChange={(e) => setFormData({ ...formData, customMaterial: e.target.value })}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && formData.customMaterial?.trim()) {
-                          const newMaterial = { 
-                            id: Date.now(), 
-                            name: formData.customMaterial.trim() 
-                          };
-                          setFormData({
-                            ...formData,
-                            customMaterial: '',
-                            materialsUsed: [...(formData.materialsUsed || []), newMaterial]
-                          });
-                        }
-                      }}
-                      style={{
-                        flex: 1,
-                        height: '32px',
-                        fontSize: '13px'
-                      }}
-                    />
-                    <Button
-                      onClick={() => {
-                        if (formData.customMaterial?.trim()) {
-                          const newMaterial = { 
-                            id: Date.now(), 
-                            name: formData.customMaterial.trim() 
-                          };
-                          setFormData({
-                            ...formData,
-                            customMaterial: '',
-                            materialsUsed: [...(formData.materialsUsed || []), newMaterial]
-                          });
-                        }
-                      }}
-                      disabled={!formData.customMaterial?.trim()}
-                      style={{ 
-                        backgroundColor: formData.customMaterial?.trim() ? '#3b82f6' : '#e5e7eb',
-                        color: formData.customMaterial?.trim() ? 'white' : '#9ca3af',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '6px 12px',
-                        fontSize: '12px',
-                        fontWeight: '500',
-                        cursor: formData.customMaterial?.trim() ? 'pointer' : 'not-allowed',
-                        height: '32px'
-                      }}
-                    >
-                      추가
-                    </Button>
                   </div>
                 </div>
                 
@@ -557,6 +525,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       <span>{material.name}</span>
                       <button
                         onClick={() => {
+                          // If this item has an ID from database (not Date.now()), track its code as deleted
+                          if (material.id && typeof material.id === 'number' && material.id < 1000000000000 && material.code) {
+                            setDeletedTreatmentIds(prev => [...prev, material.code]);
+                          }
                           setFormData({
                             ...formData,
                             materialsUsed: (formData.materialsUsed || []).filter(m => m.id !== material.id)

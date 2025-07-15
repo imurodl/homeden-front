@@ -107,6 +107,7 @@ const OrthodonticDiaryDashboard = () => {
         // Refetch data
         queryClient.invalidateQueries(['orthodonticDiarySummary', patientId]);
         queryClient.invalidateQueries(['orthodonticDiaryCosts', patientId]);
+        queryClient.invalidateQueries(['orthodonticDiaryBasicInfo', patientId]);
       } else {
         setMsg({
           visible: true,
@@ -328,12 +329,17 @@ const OrthodonticDiaryDashboard = () => {
           precautions: formData.notice || "",
           warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
           add_cost_items: addCostItems,
+          // Only send truly new items (not re-added ones)
           add_treatment_item_ids: (formData.materialsUsed || [])
-            .filter(material => material.code) // Only include items with valid codes
+            .filter(material => {
+              // Include only if it's completely new (not in original list and not re-added)
+              return material.code && !material.isReAdded && !formData.originalTreatmentCodes?.includes(material.code);
+            })
             .map(material => material.code), // Send code as the ID value
           delete_cost_item_ids: [], // TODO: Track deleted items
-          delete_treatment_item_ids: [] // TODO: Track deleted items
+          delete_treatment_item_ids: formData.deletedTreatmentIds || [] // Send deleted item IDs
         };
+        
         
         // Call update API
         updateOrthodonticDiary({
@@ -378,7 +384,7 @@ const OrthodonticDiaryDashboard = () => {
       state: {
         patientId: patientId,
         patientName: diaryData?.patient_name,
-        patientBirthdate: diaryData?.patient_birthdate,
+        patientBirthdate: diaryData?.patient_birthday,
         round: diaries.length - index, // Calculate round number
         previousDiaryId: previousDiary?.id || null
       }

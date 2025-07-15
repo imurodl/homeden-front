@@ -60,11 +60,11 @@ export function ManagementSettings() {
         <div className="management-settings-margin-10-0-font-500">
           <span className="management-settings-icon">✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
         </div>
-        <img 
-          src="/front_resource/guide_page/treatment_result_manage1.png" 
-          alt="상담 전달사항 실제 반영" 
+         <img 
+          src="/front_resource/guide_page/treatment_result_manage2.png" 
+          alt="상담 전달사항 상용구 실제 반영" 
           className="management-settings-image clickable"
-          onClick={() => openModal('/front_resource/guide_page/treatment_result_manage1.png', '상담 전달사항 실제 반영')}
+          onClick={() => openModal('/front_resource/guide_page/treatment_result_manage2.png', '상담 전달사항 상용구 실제 반영')}
         />
       </section>
 
@@ -95,15 +95,7 @@ export function ManagementSettings() {
           className="management-settings-image clickable"
           onClick={() => openModal('/front_resource/guide_page/counsil_keyword_items.png', '상담 전달사항 상용구 관리')}
         />
-        <div className="management-settings-margin-10-0-font-500">
-          <span className="management-settings-icon">✍️</span>치료계획 수정 {'>'} 상담 전달 사항에 실제로 반영된 모습 :
-        </div>
-        <img 
-          src="/front_resource/guide_page/treatment_result_manage2.png" 
-          alt="상담 전달사항 상용구 실제 반영" 
-          className="management-settings-image clickable"
-          onClick={() => openModal('/front_resource/guide_page/treatment_result_manage2.png', '상담 전달사항 상용구 실제 반영')}
-        />
+       
       </section>
 
       {/* 3. 계약상 주의사항 관리 */}
