@@ -237,6 +237,15 @@ export const OrthodonticDiaryCheckup = () => {
           };
         }
         
+        // sessionStorage에서 photos_meta 정보 가져오기 (round 정보 포함)
+        const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+        let times = 1; // 기본값
+        
+        if (storedPhotosMeta) {
+          const parsedPhotosMeta = JSON.parse(storedPhotosMeta);
+          times = parsedPhotosMeta.round || 1;
+        }
+        
         // checkup3 형식으로 데이터 구성
         // AI 검출 결과 생성 또는 가져오기
         let aiReportData = existingCheckupData?.aiReport || createEmptyCheckupData();
@@ -255,6 +264,7 @@ export const OrthodonticDiaryCheckup = () => {
           orthodontic_start_date: new Date().toISOString(),
           checkup_status: existingCheckupData ? 2 : 1,  // 기존 데이터가 있으면 완료 상태
           consultant_status: 0,
+          times: times,  // 회차 정보 추가
           additional_image: existingCheckupData?.additionalImages || additionalImages,
           ai_report: aiReportData,
           checkup_image: checkupImages,

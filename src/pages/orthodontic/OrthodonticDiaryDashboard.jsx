@@ -193,7 +193,7 @@ const OrthodonticDiaryDashboard = () => {
     });
     
     // Transform timeline data to diary entries
-    const diaries = timeline?.filter(entry => entry.is_visible)?.map((entry, index) => ({
+    const diaries = timeline?.map((entry, index) => ({
       id: entry.page_id,
       date: entry.checkup_date,
       type: '정기검진',
@@ -201,6 +201,7 @@ const OrthodonticDiaryDashboard = () => {
       progress: treatmentProgress,
       amount: entry.additional_cost || 0,
       paid: entry.payment_amount || 0,
+      is_visible: entry.is_visible,
       status: entry.payment_amount >= entry.additional_cost ? 'completed' : 
               entry.payment_amount > 0 ? 'partial' : 'unpaid'
     })) || [];
@@ -230,7 +231,7 @@ const OrthodonticDiaryDashboard = () => {
       costItemsByType,
       
       // Diary entries
-      diaries: diaries.reverse() // Show newest first
+      diaries: diaries // Show newest first
     };
   }, [summaryData, costsData, timelineData, patientId]);
   
@@ -361,12 +362,30 @@ const OrthodonticDiaryDashboard = () => {
   const handleCreateEntry = () => {
     // Use real data from API
     if (diaryData) {
+      // Calculate next round number
+      const currentRound = diaryData.diaries?.length || 0;
+      const nextRound = currentRound + 1;
+      
+      // Format dates to ensure they work with getFormatDate
+      const formatDateForStorage = (dateStr) => {
+        if (!dateStr) return null;
+        // If date already has T, just ensure it has the right format
+        if (dateStr.includes('T')) {
+          return dateStr.split('T')[0] + 'T00:00:00.000+09:00';
+        }
+        // If it's just YYYY-MM-DD, add time and timezone
+        return dateStr + 'T00:00:00.000+09:00';
+      };
+      
       const patientInfo = {
         patient_id: diaryData.patient_id,
-        patient_name: diaryData.patient_name || "홍길동",
+        patient_name: diaryData.patient_name,
         patient_phone: "010-0000-0000",
         child_name: diaryData.child_name,
-        parent_name: diaryData.patient_name || "홍길동"
+        parent_name: diaryData.patient_name,
+        patient_birthdate: formatDateForStorage(diaryData.patient_birthday || diaryData.child_birthday) || "1999-04-01T00:00:00.000+09:00",
+        orthodontic_start_date: formatDateForStorage(diaryData.start_date) || "2025-06-10T00:00:00.000+09:00",
+        times: nextRound  // 회차 정보
       };
       sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
     }
@@ -772,15 +791,7 @@ const OrthodonticDiaryDashboard = () => {
                               )}
                             </td>
                             <td style={{ padding: '16px 20px', textAlign: 'center' }}>
-                              {diary.status === 'completed' && (
-                                <span style={{ fontSize: '20px' }}>⭕</span>
-                              )}
-                              {diary.status === 'partial' && (
-                                <span style={{ fontSize: '20px' }}>❌</span>
-                              )}
-                              {diary.status === 'unpaid' && (
-                                <span style={{ fontSize: '20px' }}>⭕</span>
-                              )}
+                              <span style={{ fontSize: '20px' }}>{diary.is_visible ? '⭕' : '❌'}</span>
                             </td>
                             <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                               <Button

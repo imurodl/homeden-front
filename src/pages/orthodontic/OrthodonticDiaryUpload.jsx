@@ -248,6 +248,16 @@ export const OrthodonticDiaryUpload = () => {
   const [showAICompleteModal, setShowAICompleteModal] = useState(false);
   const [detectionProgress, setDetectionProgress] = useState({ upper: null, lower: null });
   
+  // Function to get times/round consistently
+  const getCurrentTimes = () => {
+    const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+    if (storedPatient) {
+      const parsedPatient = JSON.parse(storedPatient);
+      return parsedPatient.times || 1;
+    }
+    return 1;
+  };
+  
   // 임시로 교정일기 ID 생성 (실제로는 API에서 받아야 함)
   const id = paramId || `temp_diary_${Date.now()}`;
   
@@ -324,19 +334,10 @@ export const OrthodonticDiaryUpload = () => {
       }
     }
     
-    // 환자 정보를 sessionStorage에 저장
-    if (diaryData?.data) {
-      const patientInfo = {
-        patient_id: diaryData.data.patient_id,
-        patient_name: diaryData.data.patient_name || diaryData.data.parent_name || "홍길동",
-        patient_phone: diaryData.data.patient_phone || "010-0000-0000",
-        child_name: diaryData.data.child_name,
-        parent_name: diaryData.data.parent_name || "홍길동"
-      };
-      sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
-    }
+    // Do nothing here - we'll handle patient info in a separate effect
   }, [diaryData, existingImagesData, id, getDiaryImages, setDiaryImages]);
   
+
   // 파일 체크섬 생성 함수
   const generateChecksum = (file) => {
     // 간단한 체크섬: 파일 크기 + 수정 시간 + 이름
@@ -373,6 +374,7 @@ export const OrthodonticDiaryUpload = () => {
         sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
           diaryId: id,
           photos: photoDataForStorage,
+          round: getCurrentTimes(),
           updatedAt: new Date().toISOString()
         }));
         
@@ -404,6 +406,15 @@ export const OrthodonticDiaryUpload = () => {
       sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
         diaryId: id,
         photos: photoDataForStorage,
+        round: diaryData?.times || (() => {
+          // Get times from sessionStorage if available
+          const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+          if (storedPatient) {
+            const parsedPatient = JSON.parse(storedPatient);
+            return parsedPatient.times || 1;
+          }
+          return 1;
+        })(),
         updatedAt: new Date().toISOString()
       }));
       
@@ -465,6 +476,15 @@ export const OrthodonticDiaryUpload = () => {
       sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
         diaryId: id,
         photos: photoDataForStorage,
+        round: diaryData?.times || (() => {
+          // Get times from sessionStorage if available
+          const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+          if (storedPatient) {
+            const parsedPatient = JSON.parse(storedPatient);
+            return parsedPatient.times || 1;
+          }
+          return 1;
+        })(),
         updatedAt: new Date().toISOString()
       }));
       
@@ -566,6 +586,15 @@ export const OrthodonticDiaryUpload = () => {
     sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
       diaryId: id,
       photos: photoDataForStorage,
+      round: diaryData?.times || (() => {
+        // Get times from sessionStorage if available
+        const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+        if (storedPatient) {
+          const parsedPatient = JSON.parse(storedPatient);
+          return parsedPatient.times || 1;
+        }
+        return 1;
+      })(),
       updatedAt: new Date().toISOString()
     }));
     
@@ -1378,7 +1407,8 @@ export const OrthodonticDiaryUpload = () => {
             diaryData={{
               ...diaryData?.data,
               id,
-              checkup_status: diaryData?.data?.checkup_status || 0
+              checkup_status: diaryData?.data?.checkup_status || 0,
+              times: getCurrentTimes()
             }}
             step="upload"
             onSave={handleSave}
