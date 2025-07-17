@@ -73,7 +73,7 @@ const OrthodonticDiaryView = () => {
   // IMPORTANT: Summary API should use orthoDiaryId, not pageId!
   const { data: summaryData, isLoading: summaryLoading, refetch: refetchSummary } = useGet(
     orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/summary` : null,
-    ['orthodonticDiarySummary', selectHospital?.id, loginInfo?.id, orthoDiaryId],
+    ['orthodonticDiarySummary', orthoDiaryId],
     0,
     !!orthoDiaryId,
     false
@@ -85,7 +85,7 @@ const OrthodonticDiaryView = () => {
   // Maxilla
   const { data: currentMaxillaData, isLoading: currentMaxillaLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'maxilla'],
+    ['orthodonticDiaryImages', pageId, 'maxilla'],
     0,
     !!pageId,
     false
@@ -94,7 +94,7 @@ const OrthodonticDiaryView = () => {
   // Mandible
   const { data: currentMandibleData, isLoading: currentMandibleLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'mandible'],
+    ['orthodonticDiaryImages', pageId, 'mandible'],
     0,
     !!pageId,
     false
@@ -103,7 +103,7 @@ const OrthodonticDiaryView = () => {
   // Frontal
   const { data: currentFrontalData, isLoading: currentFrontalLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=frontal` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'frontal'],
+    ['orthodonticDiaryImages', pageId, 'frontal'],
     0,
     !!pageId,
     false
@@ -112,7 +112,7 @@ const OrthodonticDiaryView = () => {
   // Left Buccal
   const { data: currentLeftData, isLoading: currentLeftLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=left` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'left'],
+    ['orthodonticDiaryImages', pageId, 'left'],
     0,
     !!pageId,
     false
@@ -121,7 +121,7 @@ const OrthodonticDiaryView = () => {
   // Right Buccal
   const { data: currentRightData, isLoading: currentRightLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=right` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'right'],
+    ['orthodonticDiaryImages', pageId, 'right'],
     0,
     !!pageId,
     false
@@ -130,7 +130,7 @@ const OrthodonticDiaryView = () => {
   // Panoramic
   const { data: currentXrayData, isLoading: currentXrayLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=xray` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'xray'],
+    ['orthodonticDiaryImages', pageId, 'xray'],
     0,
     !!pageId,
     false
@@ -139,7 +139,7 @@ const OrthodonticDiaryView = () => {
   // Cephalometric
   const { data: currentCephalometricData, isLoading: currentCephalometricLoading } = useGet(
     pageId ? `/v1/member/ortho-diary/${pageId}/images?type=ceph` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'ceph'],
+    ['orthodonticDiaryImages', pageId, 'ceph'],
     0,
     !!pageId,
     false
@@ -148,7 +148,7 @@ const OrthodonticDiaryView = () => {
   // Previous images - for now just maxilla and mandible for comparison
   const { data: previousMaxillaData, isLoading: previousMaxillaLoading } = useGet(
     previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, previousDiaryId, 'maxilla'],
+    ['orthodonticDiaryImages', previousDiaryId, 'maxilla'],
     0,
     !!previousDiaryId,
     false
@@ -156,7 +156,7 @@ const OrthodonticDiaryView = () => {
   
   const { data: previousMandibleData, isLoading: previousMandibleLoading } = useGet(
     previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, previousDiaryId, 'mandible'],
+    ['orthodonticDiaryImages', previousDiaryId, 'mandible'],
     0,
     !!previousDiaryId,
     false
@@ -166,7 +166,7 @@ const OrthodonticDiaryView = () => {
   // Try with orthoDiaryId if available, otherwise wait for it
   const { data: timelineData, isLoading: timelineLoading } = useGet(
     pageId && orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${pageId}` : null,
-    ['orthodonticDiaryTimeline', selectHospital?.id, loginInfo?.id, orthoDiaryId || 'pending', pageId],
+    ['orthodonticDiaryTimeline', orthoDiaryId || 'pending', pageId],
     0,
     !!pageId && !!orthoDiaryId,
     false
@@ -175,7 +175,7 @@ const OrthodonticDiaryView = () => {
   // 6. Full Timeline API - to get the position of this page in the overall timeline for round calculation
   const { data: fullTimelineData, isLoading: fullTimelineLoading } = useGet(
     orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline` : null,
-    ['orthodonticDiaryFullTimeline', selectHospital?.id, loginInfo?.id, orthoDiaryId || 'pending'],
+    ['orthodonticDiaryFullTimeline', orthoDiaryId || 'pending'],
     0,
     !!orthoDiaryId,
     false

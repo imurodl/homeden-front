@@ -42,6 +42,7 @@ const OrthodonticDiarySummary = () => {
   const location = useLocation();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
+  const { getDiaryImages, clearDiaryImages } = useOrthodonticDiaryImageStore();
   
   const [isLoading, setIsLoading] = useState(false);
   const [msg, setMsg] = useState({ visible: false });
@@ -178,29 +179,40 @@ const OrthodonticDiarySummary = () => {
     [],
     0,
     (responseData) => {
-      // 성공 시 sessionStorage 삭제
+      // 성공 시 sessionStorage 및 Zustand store 삭제
       sessionStorage.removeItem('orthodontic_diary_photos_meta');
       sessionStorage.removeItem('orthodontic_diary_checkup');
       sessionStorage.removeItem('orthodontic_diary_compare');
       sessionStorage.removeItem('orthodontic_diary_patient');
+      
+      // Zustand 이미지 스토어도 클리어
+      clearDiaryImages(diaryId);
+      
       setMsg({
         visible: true,
         title: '성공',
-        message: '교정일기가 성공적으로 저장되었습니다.',
-        type: 'success',
+        msg: '교정일기가 성공적으로 저장되었습니다.',
+        isSuccess: true,
         onOk: () => {
           const patientId = formData.patientInfo?.id || location.state?.patientId || '1';
           navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
         }
       });
+      
+      // Auto-redirect after 2 seconds
+      setTimeout(() => {
+        const patientId = formData.patientInfo?.id || location.state?.patientId || '1';
+        navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+      }, 2000);
+      
       setIsLoading(false);
     },
     (error) => {
       setMsg({
         visible: true,
         title: '오류',
-        message: error?.response?.data?.message || error?.message || '교정일기 저장에 실패했습니다.',
-        type: 'error'
+        msg: error?.response?.data?.message || error?.message || '교정일기 저장에 실패했습니다.',
+        isSuccess: false
       });
       setIsLoading(false);
     }
@@ -210,14 +222,39 @@ const OrthodonticDiarySummary = () => {
   const handleSave = async () => {
     try {
       setIsLoading(true);
+      
+      // Get photos from Zustand store (has full data including S3 info)
+      const zustandPhotos = getDiaryImages(diaryId);
+      
+      // Build checkup_image from Zustand store data
+      const checkupImageData = Object.entries(zustandPhotos || {}).reduce((acc, [type, photo]) => {
+        // Check for S3 info first (from hybrid upload), then fallback to direct photo properties
+        if (photo.s3Info?.file_id && photo.s3Info?.file_url) {
+          acc[type] = { 
+            file_id: photo.s3Info.file_id, 
+            file_url: photo.s3Info.file_url 
+          };
+        } else if (photo.file_id && photo.url) {
+          acc[type] = { 
+            file_id: photo.file_id, 
+            file_url: photo.url 
+          };
+        } else if (photo.file_url && !photo.file_url.startsWith('data:')) {
+          // Handle existing S3 URLs that don't have file_id
+          acc[type] = { 
+            file_id: photo.filename || type, 
+            file_url: photo.file_url 
+          };
+        }
+        // Skip base64 data - don't send to backend
+        return acc;
+      }, {});
+      
       // Build API payload according to backend schema
       const apiData = {
         ai_report: JSON.stringify(allSessionData.checkup?.aiReport || {}),
         checkup_date: new Date().toISOString().split('T')[0],
-        checkup_image: JSON.stringify((allSessionData.photos?.photos || []).reduce((acc, photo) => {
-          if (photo.file_id && photo.url) acc[photo.type] = { file_id: photo.file_id, file_url: photo.url };
-          return acc;
-        }, {})),
+        checkup_image: JSON.stringify(checkupImageData),
         checkup_result: JSON.stringify(allSessionData.checkup?.checkupResult || {}),
         image_comparisons: (allSessionData.compare?.comparisons || []).map(comp => ({
           comment: comp.comment || '',
@@ -249,8 +286,8 @@ const OrthodonticDiarySummary = () => {
       setMsg({
         visible: true,
         title: '오류',
-        message: error?.response?.data?.message || error?.message || '교정일기 저장에 실패했습니다.',
-        type: 'error'
+        msg: error?.response?.data?.message || error?.message || '교정일기 저장에 실패했습니다.',
+        isSuccess: false
       });
       setIsLoading(false);
     }

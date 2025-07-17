@@ -344,45 +344,107 @@ export const OrthodonticDiaryUpload = () => {
     return `${file.size}_${file.lastModified}_${file.name}`;
   };
 
-  // 사진 업로드 핸들러
-  const handlePhotoUpload = (type, file) => {
+  // 사진 업로드 핸들러 - S3 업로드와 base64 처리를 모두 수행
+  const handlePhotoUpload = async (type, file) => {
     const checksum = generateChecksum(file);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setPhotos(prev => {
-        const newPhotos = {
-          ...prev,
-          [type]: {
-            file,
-            preview: e.target.result,
-            url: e.target.result
-          }
-        };
+    
+    try {
+      // 1. 즉시 S3에 업로드
+      const fileId = await updateDocument(
+        file,
+        file.name,
+        'public/orthodontic/images',
+        (error) => {
+          console.error('S3 upload error:', error);
+        }
+      );
+      
+      // Check if upload was successful
+      if (!fileId) {
+        throw new Error('S3 upload failed - no file ID returned');
+      }
+      
+      // 2. Base64 변환 (UI 표시용)
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const s3Url = `https://homeden-files.s3.ap-northeast-2.amazonaws.com/public/orthodontic/images/${fileId}`;
         
-        // Zustand store에 이미지 저장
-        setDiaryImages(id, newPhotos);
-        
-        // sessionStorage에는 메타데이터만 저장
-        const photoDataForStorage = Object.entries(newPhotos).map(([photoType, photo]) => ({
-          type: photoType,
-          id: photo.id || `temp_${Date.now()}_${photoType}`,
-          hasFile: !!photo.file || !!photo.url,
-          fileName: photo.file?.name || photoType,
-          size: photo.file?.size || 0
-        }));
-        
-        sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
-          diaryId: id,
-          photos: photoDataForStorage,
-          round: getCurrentTimes(),
-          updatedAt: new Date().toISOString()
-        }));
-        
-        return newPhotos;
+        setPhotos(prev => {
+          const newPhotos = {
+            ...prev,
+            [type]: {
+              file,
+              preview: e.target.result, // Base64 for UI display
+              url: e.target.result,     // Base64 for UI display
+              // S3 정보 추가
+              s3Info: {
+                file_id: fileId,
+                file_url: s3Url,
+                filename: file.name,
+                size: `${(file.size / 1024).toFixed(2)} KB`
+              }
+            }
+          };
+          
+          // Zustand store에 이미지 저장 (hybrid data)
+          setDiaryImages(id, newPhotos);
+          
+          // sessionStorage에 hybrid 데이터 저장
+          const photoDataForStorage = Object.entries(newPhotos).map(([photoType, photo]) => ({
+            type: photoType,
+            id: photo.id || `temp_${Date.now()}_${photoType}`,
+            hasFile: !!photo.file || !!photo.url,
+            fileName: photo.file?.name || photoType,
+            size: photo.file?.size || 0,
+            // S3 정보 추가
+            s3Info: photo.s3Info || null,
+            // Base64는 너무 커서 sessionStorage에 저장하지 않음
+            hasBase64: !!photo.preview
+          }));
+          
+          sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify({
+            diaryId: id,
+            photos: photoDataForStorage,
+            round: getCurrentTimes(),
+            updatedAt: new Date().toISOString()
+          }));
+          
+          return newPhotos;
+        });
+        setHasUnsavedChanges(true);
+      };
+      reader.readAsDataURL(file);
+      
+    } catch (error) {
+      console.error('Image upload failed:', error);
+      // S3 업로드 실패시에도 base64로 UI에 표시
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPhotos(prev => {
+          const newPhotos = {
+            ...prev,
+            [type]: {
+              file,
+              preview: e.target.result,
+              url: e.target.result,
+              s3Info: null // S3 업로드 실패
+            }
+          };
+          
+          setDiaryImages(id, newPhotos);
+          return newPhotos;
+        });
+        setHasUnsavedChanges(true);
+      };
+      reader.readAsDataURL(file);
+      
+      // 사용자에게 알림
+      setMsg({
+        visible: true,
+        title: '업로드 경고',
+        msg: '이미지가 임시로 저장되었습니다. 저장 시 다시 업로드를 시도합니다.'
       });
-      setHasUnsavedChanges(true);
-    };
-    reader.readAsDataURL(file);
+    }
   };
   
   // 사진 삭제 핸들러
@@ -426,12 +488,19 @@ export const OrthodonticDiaryUpload = () => {
   // 저장 핸들러
   const handleSave = async () => {
     try {
-      // 업로드할 이미지들을 S3에 업로드
+      // 이미 S3에 업로드된 이미지들 사용, 필요시에만 업로드
       const uploadedPhotos = {};
       
       for (const [type, photo] of Object.entries(photos)) {
-        if (photo.file) {
-          // S3에 파일 업로드
+        if (photo.s3Info && photo.s3Info.file_id) {
+          // 이미 S3에 업로드된 이미지 사용
+          uploadedPhotos[type] = {
+            ...photo,
+            file_id: photo.s3Info.file_id,
+            url: photo.s3Info.file_url
+          };
+        } else if (photo.file) {
+          // S3 업로드가 실패했던 이미지들 재시도
           const fileId = await updateDocument(
             photo.file,
             photo.file.name,
