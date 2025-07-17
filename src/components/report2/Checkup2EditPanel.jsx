@@ -114,6 +114,14 @@ export const Checkup2EditPanel = (props) => {
             !data1?.data?.age || data1?.data?.age === ""
               ? "미입력"
               : data1?.data?.age,
+		  category:
+			!data1?.data?.category || data1?.data?.category === ""
+			  ? "미입력"
+			  : data1?.data?.category?.toLowerCase() === "general"
+			  ? "일반"
+			  : data1?.data?.category?.toLowerCase() === "orthodontics"
+			  ? "교정"
+			  : data1?.data?.category,
           phone_number:
             !data1?.data?.phone_number || data1?.data?.phone_number === ""
               ? "미입력"
@@ -509,6 +517,12 @@ export const Checkup2EditPanel = (props) => {
                       <span className="info-label">나이</span>
                       <span className="info-value">
                         {reportData?.age || "미입력"}
+                      </span>
+                    </div>
+					<div className="patient-info-item">
+                      <span className="info-label">질문 유형</span>
+                      <span className="info-value">
+                        {reportData?.category || "미입력"}
                       </span>
                     </div>
                     <div className="patient-info-item">

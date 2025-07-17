@@ -98,7 +98,8 @@ export const OnlineCheckup = () => {
     endDate: null,
     activeDateFilter: '',
     regularFilter: '',
-    satisfactionFilter: ''
+    satisfactionFilter: '',
+    categoryFilter: ''  // 추가
   });
 
   // 데이터 상태 (사용하지 않음 - 페이지네이션으로 대체)
@@ -136,6 +137,13 @@ export const OnlineCheckup = () => {
             satisfaction: data?.satisfaction ? data?.satisfaction : 0,
             status_text: report2StatusDef[data?.status],
             statusCode: data?.status,
+            category_text: !data?.category || data?.category === ""
+              ? "미입력"
+              : data?.category?.toLowerCase() === "general"
+              ? "일반"
+              : data?.category?.toLowerCase() === "orthodontics"
+              ? "교정"
+              : data?.category,
             updated: getFormatDate(data?.updated, "yyyy/MM/dd"),
             created: getFormatDate(data?.created, "yyyy/MM/dd"),
             checkup_image:
@@ -188,6 +196,13 @@ export const OnlineCheckup = () => {
     if (filterOptions.satisfactionFilter) {
       result = result.filter(item => 
         item.satisfaction >= parseInt(filterOptions.satisfactionFilter)
+      );
+    }
+
+    // 질문 유형 필터링
+    if (filterOptions.categoryFilter) {
+      result = result.filter(item => 
+        item.category_text === filterOptions.categoryFilter
       );
     }
     
@@ -311,7 +326,8 @@ export const OnlineCheckup = () => {
       endDate: null,
       activeDateFilter: '',
       regularFilter: '',
-      satisfactionFilter: ''
+      satisfactionFilter: '',
+      categoryFilter: ''  // 추가
     });
     setCurrentPage(1); // 필터 초기화 시 첫 페이지로 이동
   };
@@ -624,7 +640,28 @@ export const OnlineCheckup = () => {
                         flexShrink: 0
                       }}
                     />
-                    
+
+                    {/* 질문 유형 필터 */}
+                    <DropDownList
+                      data={[
+                        { text: '질문 유형', value: '' },
+                        { text: '일반', value: '일반' },
+                        { text: '교정', value: '교정' }
+                      ]}
+                      textField="text"
+                      dataItemKey="value"
+                      value={filterOptions.categoryFilter ? 
+                        { text: filterOptions.categoryFilter, value: filterOptions.categoryFilter } : 
+                        { text: '질문 유형', value: '' }}
+                      onChange={(e) => handleFilterChange('categoryFilter', e.target.value.value)}
+                      style={{ 
+                        height: '36px',
+                        width: '150px',
+                        fontSize: '13px',
+                        flexShrink: 0
+                      }}
+                    />  
+
                     {/* 필터 액션 버튼 */}
                     <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 }}>
                       <Button 
@@ -787,6 +824,19 @@ export const OnlineCheckup = () => {
                                     margin: 0
                                   }}>
                                     {item.title || '-'}
+                                  </p>
+                                </div>
+
+                                {/* 질문 유형 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: '1 1 100px', minWidth: '90px' }}>
+                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '6px', margin: 0 }}>질문 유형</p>
+                                  <p style={{ 
+                                    fontSize: '14px', 
+                                    color: '#374151', 
+                                    fontWeight: '500',
+                                    margin: 0
+                                  }}>
+                                    {item.category_text || '-'}
                                   </p>
                                 </div>
 
