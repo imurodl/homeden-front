@@ -337,12 +337,43 @@ const OrthodonticDiaryView = () => {
         round: calculatedRound
       };
 
-      // Images from timeline API (checkup_images and comparison_comments)
+      // Images from timeline API (checkup_image from our new format)
       let checkupImages = {};
+      
       try {
-        checkupImages = timeline.checkup_images ? JSON.parse(timeline.checkup_images) : {};
+        // First try the new format (checkup_image) from our hybrid upload system
+        if (timeline.checkup_image) {
+          const parsedImages = JSON.parse(timeline.checkup_image);
+          
+          // Convert from {type: {file_id: X, file_url: Y}} to {type: Y} format for display
+          checkupImages = Object.entries(parsedImages).reduce((acc, [type, imageData]) => {
+            if (imageData && imageData.file_url) {
+              acc[type] = imageData.file_url;
+            }
+            return acc;
+          }, {});
+        }
+        // Handle both old and new formats in checkup_images field
+        else if (timeline.checkup_images) {
+          const parsedImages = JSON.parse(timeline.checkup_images);
+          
+          // Check if it's the new format (objects with file_id and file_url)
+          const firstImage = Object.values(parsedImages).find(img => img !== null);
+          if (firstImage && typeof firstImage === 'object' && firstImage.file_url) {
+            // New format: convert from {type: {file_id: X, file_url: Y}} to {type: Y}
+            checkupImages = Object.entries(parsedImages).reduce((acc, [type, imageData]) => {
+              if (imageData && imageData.file_url) {
+                acc[type] = imageData.file_url;
+              }
+              return acc;
+            }, {});
+          } else {
+            // Old format: use directly
+            checkupImages = parsedImages;
+          }
+        }
       } catch (e) {
-        console.warn('Failed to parse checkup_images:', e);
+        console.warn('Failed to parse checkup_image/checkup_images:', e);
         checkupImages = {};
       }
       
@@ -759,7 +790,9 @@ const OrthodonticDiaryView = () => {
                       gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
                       gap: '16px'
                     }}>
-                      {viewData.checkupImages && Object.entries(viewData.checkupImages).map(([type, image]) => (
+                      {Object.entries(IMAGE_TYPE_LABELS).map(([type, label]) => {
+                        const image = viewData.checkupImages?.[type];
+                        return (
                         <div 
                           key={type}
                           style={{ 
@@ -780,6 +813,9 @@ const OrthodonticDiaryView = () => {
                                 width: '100%',
                                 height: '100%',
                                 objectFit: 'cover'
+                              }}
+                              onError={(e) => {
+                                console.error(`Image failed to load: ${type} - ${image}`, e);
                               }}
                             />
                           ) : (
@@ -808,10 +844,11 @@ const OrthodonticDiaryView = () => {
                             fontSize: '12px',
                             textAlign: 'center'
                           }}>
-                            {IMAGE_TYPE_LABELS[type] || type}
+                            {label}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </CardBody>
                 </Card>
@@ -864,28 +901,6 @@ const OrthodonticDiaryView = () => {
                           </div>
                         )}
                         
-                        {/* Additional cost items */}
-                        {viewData.additionalCostItems.length > 0 && (
-                          <div style={{ 
-                            backgroundColor: '#fee2e2',
-                            borderRadius: '8px',
-                            padding: '12px'
-                          }}>
-                            {viewData.additionalCostItems.map((item, index) => (
-                              <div key={item.id} style={{ 
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
-                              }}>
-                                <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
-                                <span style={{ fontSize: '14px', fontWeight: '600' }}>
-                                  {item.amount.toLocaleString()}원
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
                         <div style={{
                           marginTop: '12px',
                           paddingTop: '12px',
