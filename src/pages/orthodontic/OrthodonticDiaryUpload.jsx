@@ -353,7 +353,7 @@ export const OrthodonticDiaryUpload = () => {
       const fileId = await updateDocument(
         file,
         file.name,
-        'public/orthodontic/images',
+        'orthodontic',
         (error) => {
           console.error('S3 upload error:', error);
         }
@@ -367,7 +367,7 @@ export const OrthodonticDiaryUpload = () => {
       // 2. Base64 변환 (UI 표시용)
       const reader = new FileReader();
       reader.onload = (e) => {
-        const s3Url = `https://homeden-files.s3.ap-northeast-2.amazonaws.com/public/orthodontic/images/${fileId}`;
+        const s3Url = `https://homeden-files.s3.ap-northeast-2.amazonaws.com/orthodontic/${fileId}`;
         
         setPhotos(prev => {
           const newPhotos = {
@@ -504,7 +504,7 @@ export const OrthodonticDiaryUpload = () => {
           const fileId = await updateDocument(
             photo.file,
             photo.file.name,
-            'public/orthodontic/images',
+            'orthodontic',
             (error) => {
               console.error('File upload error:', error);
               throw error;
@@ -515,7 +515,7 @@ export const OrthodonticDiaryUpload = () => {
             uploadedPhotos[type] = {
               ...photo,
               file_id: fileId,
-              url: `https://homeden-files.s3.ap-northeast-2.amazonaws.com/public/orthodontic/images/${fileId}` // S3 URL 패턴
+              url: `https://homeden-files.s3.ap-northeast-2.amazonaws.com/orthodontic/${fileId}` // S3 URL 패턴
             };
           }
         } else if (photo.url) {
