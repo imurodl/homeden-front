@@ -186,7 +186,7 @@ export const OrthodonticDiaryCheckup = () => {
         
         // diaryImages는 {type: photoData} 형식
         Object.entries(diaryImages).forEach(([type, photo]) => {
-          if(['maxilla', 'frontal', 'right_buccal', 'left_buccal', 'mandible'].includes(type)) {
+          if(['maxilla', 'frontal', 'left', 'right', 'mandible'].includes(type)) {
             // 구강 내 사진은 checkup_image로
             checkupImages[type] = {
               file_id: photo.id || `temp_${Date.now()}_${type}`,
@@ -194,7 +194,7 @@ export const OrthodonticDiaryCheckup = () => {
               size: photo.size || "",
               type: type
             };
-          } else if(['panoramic', 'cephalometric'].includes(type)) {
+          } else if(['xray', 'ceph'].includes(type)) {
             // X-ray 이미지는 additional_image로
             additionalImages.push({
               file_id: photo.id || `temp_${Date.now()}_${type}`,
@@ -209,7 +209,7 @@ export const OrthodonticDiaryCheckup = () => {
         // 기본 빈 구조 생성
         const createEmptyCheckupData = () => {
           const data = {};
-          ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].forEach(imageType => {
+          ['maxilla', 'mandible', 'frontal', 'left', 'right'].forEach(imageType => {
             data[imageType] = {
               crown: [],
               resin: [],

@@ -7,6 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Card,
   CardBody,
@@ -33,111 +34,121 @@ import {
 } from 'libs';
 
 const OrthodonticDiaryView = () => {
-  const { diaryId } = useParams();
+  const { diaryId: pageId } = useParams(); // This is actually the pageId
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
-  
-  const [msg, setMsg] = useState({ visible: false });
   
   // Get data from navigation state (passed from dashboard)
   const navigationData = location.state || {};
   const { 
-    patientId, 
-    patientName, 
-    patientBirthdate, 
-    round, 
+    orthoDiaryId: navigationOrthoDiaryId, // The actual ortho_diary_id from navigation
     previousDiaryId 
   } = navigationData;
   
+  const [msg, setMsg] = useState({ visible: false });
+  // Initialize orthoDiaryId from navigation state immediately
+  const [orthoDiaryId, setOrthoDiaryId] = useState(navigationOrthoDiaryId || null);
+  const [apiError, setApiError] = useState(null);
+  
+  // Clean up cache and refresh when pageId changes
+  useEffect(() => {
+    // Invalidate queries when pageId changes to force fresh data
+    queryClient.invalidateQueries(['orthodonticDiarySummary']);
+    queryClient.invalidateQueries(['orthodonticDiaryTimeline']);
+    queryClient.invalidateQueries(['orthodonticDiaryImages']);
+    
+    return () => {
+      // Also invalidate on unmount
+      queryClient.invalidateQueries(['orthodonticDiarySummary']);
+      queryClient.invalidateQueries(['orthodonticDiaryTimeline']);
+      queryClient.invalidateQueries(['orthodonticDiaryImages']);
+    };
+  }, [queryClient, pageId]);
+  
   // API calls
   // 1. Summary API - for patient info and status
-  const { data: summaryData, isLoading: summaryLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/detail/${diaryId}/summary` : null,
-    ['orthodonticDiarySummary', diaryId],
+  // IMPORTANT: Summary API should use orthoDiaryId, not pageId!
+  const { data: summaryData, isLoading: summaryLoading, refetch: refetchSummary } = useGet(
+    orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/summary` : null,
+    ['orthodonticDiarySummary', selectHospital?.id, loginInfo?.id, orthoDiaryId],
     0,
-    !!diaryId,
+    !!orthoDiaryId,
     false
   );
   
-  // 2. Basic Info API - for treatment details
-  const { data: basicInfoData, isLoading: basicInfoLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/basic-info` : null,
-    ['orthodonticDiaryBasicInfo', diaryId],
-    0,
-    !!diaryId,
-    false
-  );
+  // 2. Basic Info API - REMOVED: Using summary API instead for all basic info
   
   // 3. Fetch all image types - we need to call hooks at top level
   // Maxilla
   const { data: currentMaxillaData, isLoading: currentMaxillaLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', diaryId, 'maxilla'],
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=maxilla` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'maxilla'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Mandible
   const { data: currentMandibleData, isLoading: currentMandibleLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', diaryId, 'mandible'],
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=mandible` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'mandible'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Frontal
   const { data: currentFrontalData, isLoading: currentFrontalLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=frontal` : null,
-    ['orthodonticDiaryImages', diaryId, 'frontal'],
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=frontal` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'frontal'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Left Buccal
-  const { data: currentLeftBuccalData, isLoading: currentLeftBuccalLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=left_buccal` : null,
-    ['orthodonticDiaryImages', diaryId, 'left_buccal'],
+  const { data: currentLeftData, isLoading: currentLeftLoading } = useGet(
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=left` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'left'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Right Buccal
-  const { data: currentRightBuccalData, isLoading: currentRightBuccalLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=right_buccal` : null,
-    ['orthodonticDiaryImages', diaryId, 'right_buccal'],
+  const { data: currentRightData, isLoading: currentRightLoading } = useGet(
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=right` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'right'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Panoramic
-  const { data: currentPanoramicData, isLoading: currentPanoramicLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=panoramic` : null,
-    ['orthodonticDiaryImages', diaryId, 'panoramic'],
+  const { data: currentXrayData, isLoading: currentXrayLoading } = useGet(
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=xray` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'xray'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Cephalometric
   const { data: currentCephalometricData, isLoading: currentCephalometricLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/${diaryId}/images?type=cephalometric` : null,
-    ['orthodonticDiaryImages', diaryId, 'cephalometric'],
+    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=ceph` : null,
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, pageId, 'ceph'],
     0,
-    !!diaryId,
+    !!pageId,
     false
   );
   
   // Previous images - for now just maxilla and mandible for comparison
   const { data: previousMaxillaData, isLoading: previousMaxillaLoading } = useGet(
     previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', previousDiaryId, 'maxilla'],
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, previousDiaryId, 'maxilla'],
     0,
     !!previousDiaryId,
     false
@@ -145,30 +156,40 @@ const OrthodonticDiaryView = () => {
   
   const { data: previousMandibleData, isLoading: previousMandibleLoading } = useGet(
     previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', previousDiaryId, 'mandible'],
+    ['orthodonticDiaryImages', selectHospital?.id, loginInfo?.id, previousDiaryId, 'mandible'],
     0,
     !!previousDiaryId,
     false
   );
   
-  // 5. Timeline API - for costs per checkup
+  // 5. Timeline API - for costs per checkup and page-specific data
+  // Try with orthoDiaryId if available, otherwise wait for it
   const { data: timelineData, isLoading: timelineLoading } = useGet(
-    diaryId ? `/v1/member/ortho-diary/detail/${diaryId}/timeline` : null,
-    ['orthodonticDiaryTimeline', diaryId],
+    pageId && orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${pageId}` : null,
+    ['orthodonticDiaryTimeline', selectHospital?.id, loginInfo?.id, orthoDiaryId || 'pending', pageId],
     0,
-    !!diaryId,
+    !!pageId && !!orthoDiaryId,
+    false
+  );
+  
+  // 6. Full Timeline API - to get the position of this page in the overall timeline for round calculation
+  const { data: fullTimelineData, isLoading: fullTimelineLoading } = useGet(
+    orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline` : null,
+    ['orthodonticDiaryFullTimeline', selectHospital?.id, loginInfo?.id, orthoDiaryId || 'pending'],
+    0,
+    !!orthoDiaryId,
     false
   );
   
   const currentImagesLoading = currentMaxillaLoading || currentMandibleLoading || 
-                               currentFrontalLoading || currentLeftBuccalLoading || 
-                               currentRightBuccalLoading || currentPanoramicLoading || 
+                               currentFrontalLoading || currentLeftLoading || 
+                               currentRightLoading || currentXrayLoading || 
                                currentCephalometricLoading;
   
-  const previousImagesLoading = previousMaxillaLoading || previousMandibleLoading;
+  const previousImagesLoading = previousDiaryId ? (previousMaxillaLoading || previousMandibleLoading) : false;
   
-  const isLoading = summaryLoading || basicInfoLoading || currentImagesLoading || 
-                    previousImagesLoading || timelineLoading;
+  // Loading state includes checking if we're waiting for orthoDiaryId
+  const isLoading = !orthoDiaryId || summaryLoading || timelineLoading || fullTimelineLoading;
 
   // Helper functions for date formatting
   const formatDate = (dateStr) => {
@@ -186,153 +207,215 @@ const OrthodonticDiaryView = () => {
   // Process data from APIs
   const [viewData, setViewData] = useState(null);
   
+  // Try to extract orthoDiaryId from URL path if summary API contains it
+  const extractOrthoDiaryIdFromPath = () => {
+    // The summary API path might contain the orthoDiaryId
+    // Example: /v1/member/ortho-diary/detail/12345/summary
+    if (summaryData?.config?.url) {
+      const match = summaryData.config.url.match(/\/detail\/(\d+)\/summary/);
+      if (match && match[1]) {
+        return match[1];
+      }
+    }
+    return null;
+  };
+  
+  // Extract orthoDiaryId from summary data if not provided in navigation
   useEffect(() => {
-    // Process API data when available - process even if some APIs fail
-    const hasSummaryData = summaryData && (summaryData.success || summaryData.code === '0000');
-    const hasBasicInfoData = basicInfoData && (basicInfoData.success || basicInfoData.code === '0000');
+    console.log('orthoDiaryId extraction debug:', {
+      navigationOrthoDiaryId,
+      summaryData: summaryData?.data,
+      summarySuccess: summaryData?.success || summaryData?.code === '0000'
+    });
     
-    // Process if we have at least one of the main APIs
-    if (!isLoading && (hasSummaryData || hasBasicInfoData)) {
+    // Priority 1: Use navigation state if available
+    if (navigationOrthoDiaryId) {
+      console.log('Setting orthoDiaryId from navigation:', navigationOrthoDiaryId);
+      setOrthoDiaryId(navigationOrthoDiaryId);
+      return;
+    }
+    
+    // Priority 2: Extract from summary data
+    if (summaryData) {
+      // Check for API errors
+      if (!summaryData.success && summaryData.code !== '0000') {
+        setApiError('교정일기 정보를 불러오는데 실패했습니다.');
+        return;
+      }
       
-      const summary = hasSummaryData ? (summaryData?.data || {}) : {};
-      const basicInfo = hasBasicInfoData ? (basicInfoData?.data || {}) : {};
-      
-      // Combine all current images
-      const currentImages = [];
-      const imageDataSources = [
-        { type: 'maxilla', data: currentMaxillaData },
-        { type: 'mandible', data: currentMandibleData },
-        { type: 'frontal', data: currentFrontalData },
-        { type: 'left_buccal', data: currentLeftBuccalData },
-        { type: 'right_buccal', data: currentRightBuccalData },
-        { type: 'panoramic', data: currentPanoramicData },
-        { type: 'cephalometric', data: currentCephalometricData }
-      ];
-      
-      imageDataSources.forEach(({ type, data }) => {
-        if (data && (data.success || data.code === '0000') && data.data && data.data.length > 0) {
-          currentImages.push(...data.data);
+      if (summaryData.success || summaryData.code === '0000') {
+        // Try multiple sources for orthoDiaryId
+        const summaryOrthoDiaryId = summaryData.data?.ortho_diary_id || 
+                                    summaryData.data?.orthodontic_diary_id ||
+                                    summaryData.data?.patient_id || 
+                                    summaryData.data?.id ||
+                                    extractOrthoDiaryIdFromPath();
+        if (summaryOrthoDiaryId) {
+          console.log('Setting orthoDiaryId from summary:', summaryOrthoDiaryId);
+          setOrthoDiaryId(summaryOrthoDiaryId);
+        } else {
+          console.error('Could not find orthoDiaryId in summary data:', summaryData.data);
         }
+      }
+    }
+  }, [summaryData, navigationOrthoDiaryId]);
+  
+  useEffect(() => {
+    const hasSummaryData = summaryData && (summaryData.success || summaryData.code === '0000');
+    const hasTimelineData = timelineData && (timelineData.success || timelineData.code === '0000');
+    const hasFullTimelineData = fullTimelineData && (fullTimelineData.success || fullTimelineData.code === '0000');
+
+    console.log('Data processing debug:', {
+      isLoading,
+      hasSummaryData,
+      hasTimelineData,
+      hasFullTimelineData,
+      orthoDiaryId,
+      pageId,
+      summaryData: summaryData?.data,
+      timelineData: timelineData?.data,
+      fullTimelineData: fullTimelineData?.data,
+      timelineKeys: timelineData?.data ? Object.keys(timelineData.data) : []
+    });
+
+    // Log summary API response to understand structure
+    if (hasSummaryData && summaryData.data) {
+      console.log('Summary API response structure:', {
+        summaryData: summaryData.data,
+        keys: Object.keys(summaryData.data || {}),
+        orthoDiaryId,
+        pageId
       });
+    }
+
+    // Process data if we have at least summary data (timeline is optional)
+    if (!isLoading && hasSummaryData) {
+      const summary = summaryData.data || {};
+      const timeline = hasTimelineData ? (timelineData.data || {}) : {};
+
+      // Calculate round number based on pageId position in full timeline
+      let calculatedRound = 1;
       
-      // Combine previous images
-      const previousImages = [];
-      if (previousMaxillaData && (previousMaxillaData.success || previousMaxillaData.code === '0000') && previousMaxillaData.data) {
-        previousImages.push(...previousMaxillaData.data);
-      }
-      if (previousMandibleData && (previousMandibleData.success || previousMandibleData.code === '0000') && previousMandibleData.data) {
-        previousImages.push(...previousMandibleData.data);
-      }
-      
-      // Process images by type - directly use API responses instead of combining
-      const currentImagesByType = {
-        maxilla: currentMaxillaData?.data?.[0] || null,
-        mandible: currentMandibleData?.data?.[0] || null,
-        frontal: currentFrontalData?.data?.[0] || null,
-        left_buccal: currentLeftBuccalData?.data?.[0] || null,
-        right_buccal: currentRightBuccalData?.data?.[0] || null,
-        panoramic: currentPanoramicData?.data?.[0] || null,
-        cephalometric: currentCephalometricData?.data?.[0] || null
-      };
-      
-      const previousImagesByType = {
-        maxilla: previousMaxillaData?.data?.[0] || null,
-        mandible: previousMandibleData?.data?.[0] || null
-      };
-      
-      // Build compared images (상악, 하악) - always show both
-      const comparedImages = [
-        {
-          type: 'maxilla',
-          label: '상악',
-          currentImage: currentImagesByType.maxilla?.image_url || null,
-          previousImage: previousImagesByType.maxilla?.image_url || null,
-          comment: '' // Comments to be handled later
-        },
-        {
-          type: 'mandible',
-          label: '하악',
-          currentImage: currentImagesByType.mandible?.image_url || null,
-          previousImage: previousImagesByType.mandible?.image_url || null,
-          comment: '' // Comments to be handled later
+      if (hasFullTimelineData && fullTimelineData.data) {
+        const fullTimeline = Array.isArray(fullTimelineData.data) ? fullTimelineData.data : [];
+        
+        // Find the position of current pageId in the full timeline
+        const pageIndex = fullTimeline.findIndex(entry => String(entry.page_id) === String(pageId));
+        if (pageIndex !== -1) {
+          // Calculate round as (total entries - index) since newest entries are first
+          calculatedRound = fullTimeline.length - pageIndex;
         }
-      ];
+      } else {
+        // Fallback to timeline data if available
+        if (timeline.round) {
+          calculatedRound = timeline.round;
+        } else if (timeline.times) {
+          calculatedRound = timeline.times;
+        } else if (summary.round) {
+          calculatedRound = summary.round;
+        } else if (summary.times) {
+          calculatedRound = summary.times;
+        }
+      }
       
-      // Build other images - always show all 5 types
-      const otherImageTypes = ['frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'];
-      const otherImages = otherImageTypes.map(type => ({
-        type,
-        label: {
-          'frontal': '정면',
-          'left_buccal': '좌측면',
-          'right_buccal': '우측면',
-          'panoramic': 'Panoramic',
-          'cephalometric': 'Cephalometric'
-        }[type],
-        url: currentImagesByType[type]?.image_url || null
-      }));
+      console.log('Round number debug:', {
+        timelineRound: timeline.round,
+        timelineTimes: timeline.times,
+        summaryRound: summary.round,
+        summaryTimes: summary.times,
+        pageId,
+        fullTimeline: fullTimelineData?.data,
+        calculatedRound
+      });
+
+      // Patient info from summary
+      const patientInfo = {
+        id: summary.ortho_diary_id || summary.patient_id || orthoDiaryId,
+        name: summary.patient_name || summary.child_name || '환자',
+        birthdate: formatBirthdate(summary.patient_birthday || summary.child_birthday || ''),
+        treatmentStartDate: formatDate(summary.start_date || ''),
+        round: calculatedRound
+      };
+
+      // Images from timeline API (checkup_images and comparison_comments)
+      let checkupImages = {};
+      try {
+        checkupImages = timeline.checkup_images ? JSON.parse(timeline.checkup_images) : {};
+      } catch (e) {
+        console.warn('Failed to parse checkup_images:', e);
+        checkupImages = {};
+      }
       
-      // Process cost items
-      const costItems = basicInfo.cost_items || [];
-      
-      // Map cost items based on actual types from API
-      // Payment items include: ESTIMATE, DISCOUNT, PREPAID, PAYMENT (uppercase from API)
-      const paymentItems = costItems
-        .filter(item => item.type === 'ESTIMATE' || item.type === 'DISCOUNT' || item.type === 'PREPAID' || item.type === 'PAYMENT')
-        .map((item, index) => ({
-          id: item.cost_item_id || index,
-          name: item.label || item.type,
-          amount: item.amount || 0,
-          type: item.type.toLowerCase() // Convert to lowercase for display logic
-        }));
-      
-      // Additional cost items
-      const additionalCostItems = costItems
-        .filter(item => item.type === 'ADDITIONAL')
-        .map((item, index) => ({
-          id: item.cost_item_id || index,
-          name: item.label || item.type,
-          amount: item.amount || 0,
-          type: item.type.toLowerCase() // Convert to lowercase for display logic
-        }));
-      
-      // Build final viewData
-      const processedData = {
-        patientInfo: {
-          id: patientId || summary.patient_id || diaryId,
-          name: patientName || summary.patient_name || summary.child_name || '환자',
-          birthdate: formatBirthdate(patientBirthdate || summary.patient_birthday || summary.child_birthday || ''),
-          treatmentStartDate: formatDate(summary.start_date || basicInfo.start_date || ''),
-          round: round || 1
-        },
+      // Process comparison comments
+      let comparisonComments = [];
+      if (timeline.comparison_comments && Array.isArray(timeline.comparison_comments)) {
+        comparisonComments = timeline.comparison_comments;
+      } else if (timeline.comparison_comments && typeof timeline.comparison_comments === 'string') {
+        // Try to parse if it's a JSON string
+        try {
+          const parsed = JSON.parse(timeline.comparison_comments);
+          if (Array.isArray(parsed)) {
+            comparisonComments = parsed;
+          }
+        } catch (e) {
+          console.warn('Failed to parse comparison_comments string:', e);
+        }
+      } else {
+        // Fallback: Create comparison comments from image data
+        const createComparisonFromImages = (label, currentData, previousData) => {
+          if (currentData?.data?.url || previousData?.data?.url) {
+            return {
+              label,
+              currentImage: currentData?.data?.url || null,
+              previousImage: previousData?.data?.url || null,
+              comment: timeline[`${label.toLowerCase()}_comment`] || ''
+            };
+          }
+          return null;
+        };
+        
+        const maxillaComparison = createComparisonFromImages('상악', currentMaxillaData, previousMaxillaData);
+        const mandibleComparison = createComparisonFromImages('하악', currentMandibleData, previousMandibleData);
+        
+        if (maxillaComparison) comparisonComments.push(maxillaComparison);
+        if (mandibleComparison) comparisonComments.push(mandibleComparison);
+      }
+
+      // Cost info
+      const paymentItems = [];
+      const additionalCostItems = [];
+      if (timeline.payment_amount) {
+        paymentItems.push({
+          id: 'payment',
+          name: '납입금액',
+          amount: timeline.payment_amount,
+          type: 'payment'
+        });
+      }
+      if (timeline.additional_cost) {
+        additionalCostItems.push({
+          id: 'additional',
+          name: '추가비용',
+          amount: timeline.additional_cost,
+          type: 'additional'
+        });
+      }
+
+      // Build viewData
+      setViewData({
+        patientInfo,
         status: summary.status === 'completed' ? '전송완료' : '작성중',
-        createdDate: formatDate(currentImages[0]?.checkup_date || new Date().toISOString().split('T')[0]),
+        createdDate: formatDate(timeline.checkup_date || ''),
         sentToPatient: summary.status === 'completed',
-        
-        // Images
-        comparedImages,
-        otherImages,
-        
-        // Cost info
+        checkupImages,
+        comparisonComments,
         paymentItems,
         additionalCostItems,
-        
-        // Treatment info
-        treatmentItems: basicInfo.treatment_items || [],
-        treatmentDurationMonths: summary.treatment_duration_months || basicInfo.treatment_duration_months || 0,
-        expectedPricePerMonth: basicInfo.expected_price_per_month || 0,
-        
-        // Memo
-        roundMemo: basicInfo.precautions || ''
-      };
-      
-      setViewData(processedData);
+        roundMemo: timeline.memo || ''
+      });
     }
-  }, [isLoading, summaryData, basicInfoData, 
-      currentMaxillaData, currentMandibleData, currentFrontalData, 
-      currentLeftBuccalData, currentRightBuccalData, currentPanoramicData, 
-      currentCephalometricData, previousMaxillaData, previousMandibleData,
-      timelineData, diaryId, patientId, patientName, patientBirthdate, round]);
+  }, [isLoading, summaryData, timelineData, fullTimelineData, pageId, currentMaxillaData, currentMandibleData, 
+      previousMaxillaData, previousMandibleData, orthoDiaryId]);
 
   // 인쇄 핸들러
   const handlePrint = () => {
@@ -347,17 +430,81 @@ const OrthodonticDiaryView = () => {
 
   // 목록으로 돌아가기
   const handleGoBack = () => {
-    const pid = viewData?.patientInfo?.id || patientId || '1';
+    const pid = orthoDiaryId || viewData?.patientInfo?.id || '1';
     navigate(`/main/orthodontic-diary-dashboard/${pid}`);
   };
+  
+  // Log current state for debugging
+  console.log('Current state:', {
+    isLoading,
+    apiError,
+    viewData,
+    orthoDiaryId,
+    pageId,
+    hasSummaryData: !!summaryData?.data,
+    hasTimelineData: !!timelineData?.data
+  });
   
   if (isLoading) {
     return <FullLoading />;
   }
   
+  if (apiError) {
+    return (
+      <Card className='treatment-card' style={{margin: '15px', padding: '40px', textAlign: 'center'}}>
+        <CardBody>
+          <div style={{ color: '#ef4444', fontSize: '16px', marginBottom: '20px' }}>
+            {apiError}
+          </div>
+          <Button onClick={handleGoBack} themeColor="primary">
+            목록으로 돌아가기
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+  
+  // Show error if we don't have required data after loading
+  if (!isLoading && !viewData && summaryData && !summaryLoading) {
+    console.error('No viewData after loading complete:', {
+      summaryData: summaryData?.data,
+      timelineData: timelineData?.data
+    });
+    return (
+      <Card className='treatment-card' style={{margin: '15px', padding: '40px', textAlign: 'center'}}>
+        <CardBody>
+          <div style={{ color: '#ef4444', fontSize: '16px', marginBottom: '20px' }}>
+            데이터를 처리하는 중 오류가 발생했습니다.
+          </div>
+          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '20px' }}>
+            orthoDiaryId: {orthoDiaryId || 'Not found'}<br/>
+            pageId: {pageId}
+          </div>
+          <Button onClick={handleGoBack} themeColor="primary">
+            목록으로 돌아가기
+          </Button>
+        </CardBody>
+      </Card>
+    );
+  }
+  
   if (!viewData) {
+    console.log('Waiting for viewData to be processed...');
     return <FullLoading />; // Show loading while processing data
   }
+  
+  console.log('Rendering with viewData:', viewData);
+  
+  // Add image type labels mapping
+  const IMAGE_TYPE_LABELS = {
+    maxilla: '상악',
+    mandible: '하악',
+    frontal: '정면',
+    left: '좌측면',
+    right: '우측면',
+    xray: 'X-ray',
+    ceph: 'Ceph'
+  };
   
   return (
     <>
@@ -470,7 +617,7 @@ const OrthodonticDiaryView = () => {
               {/* 왼쪽 영역 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {/* 비교 사진 섹션 */}
-                {viewData.comparedImages.map((comparison, index) => (
+                {viewData.comparisonComments.map((comparison, index) => (
                   <Card key={index} style={{ 
                     backgroundColor: '#ffffff',
                     borderRadius: '12px',
@@ -612,22 +759,23 @@ const OrthodonticDiaryView = () => {
                       gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
                       gap: '16px'
                     }}>
-                      {viewData.otherImages.map((image) => (
+                      {viewData.checkupImages && Object.entries(viewData.checkupImages).map(([type, image]) => (
                         <div 
-                          key={image.type}
+                          key={type}
                           style={{ 
                             position: 'relative',
                             aspectRatio: '4/3',
                             backgroundColor: '#f3f4f6',
                             borderRadius: '8px',
                             overflow: 'hidden',
-                            border: '2px solid #e5e7eb'
+                            border: '2px solid #e5e7eb',
+                            marginBottom: '16px'
                           }}
                         >
-                          {image.url ? (
+                          {image ? (
                             <img 
-                              src={image.url}
-                              alt={image.label}
+                              src={image}
+                              alt={IMAGE_TYPE_LABELS[type] || type}
                               style={{
                                 width: '100%',
                                 height: '100%',
@@ -660,7 +808,7 @@ const OrthodonticDiaryView = () => {
                             fontSize: '12px',
                             textAlign: 'center'
                           }}>
-                            {image.label}
+                            {IMAGE_TYPE_LABELS[type] || type}
                           </div>
                         </div>
                       ))}
@@ -690,7 +838,7 @@ const OrthodonticDiaryView = () => {
                     {viewData.paymentItems.length > 0 ? (
                       <>
                         {/* Group items by type like dashboard does */}
-                        {viewData.paymentItems.filter(item => item.type === 'estimate' || item.type === 'payment' || item.type === 'prepaid').length > 0 && (
+                        {viewData.paymentItems.filter(item => item.type === 'payment').length > 0 && (
                           <div style={{ 
                             backgroundColor: '#f0fdf4',
                             borderRadius: '8px',
@@ -698,13 +846,13 @@ const OrthodonticDiaryView = () => {
                             marginBottom: '12px'
                           }}>
                             {viewData.paymentItems
-                              .filter(item => item.type === 'estimate' || item.type === 'payment' || item.type === 'prepaid')
+                              .filter(item => item.type === 'payment')
                               .map((item, index) => (
                                 <div key={item.id} style={{ 
                                   display: 'flex',
                                   justifyContent: 'space-between',
                                   alignItems: 'center',
-                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'estimate' || i.type === 'payment' || i.type === 'prepaid').length - 1 ? 0 : '8px'
+                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'payment').length - 1 ? 0 : '8px'
                                 }}>
                                   <span style={{ fontSize: '14px', color: '#064e3b' }}>{item.name}</span>
                                   <span style={{ fontSize: '14px', fontWeight: '600' }}>
@@ -716,30 +864,26 @@ const OrthodonticDiaryView = () => {
                           </div>
                         )}
                         
-                        {/* Discount items */}
-                        {viewData.paymentItems.filter(item => item.type === 'discount').length > 0 && (
+                        {/* Additional cost items */}
+                        {viewData.additionalCostItems.length > 0 && (
                           <div style={{ 
-                            backgroundColor: '#fef3c7',
+                            backgroundColor: '#fee2e2',
                             borderRadius: '8px',
-                            padding: '12px',
-                            marginBottom: '12px'
+                            padding: '12px'
                           }}>
-                            {viewData.paymentItems
-                              .filter(item => item.type === 'discount')
-                              .map((item, index) => (
-                                <div key={item.id} style={{ 
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'discount').length - 1 ? 0 : '8px'
-                                }}>
-                                  <span style={{ fontSize: '14px', color: '#78350f' }}>{item.name}</span>
-                                  <span style={{ fontSize: '14px', fontWeight: '600', color: '#dc2626' }}>
-                                    -{Math.abs(item.amount).toLocaleString()}원
-                                  </span>
-                                </div>
-                              ))
-                            }
+                            {viewData.additionalCostItems.map((item, index) => (
+                              <div key={item.id} style={{ 
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
+                              }}>
+                                <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
+                                <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                                  {item.amount.toLocaleString()}원
+                                </span>
+                              </div>
+                            ))}
                           </div>
                         )}
                         <div style={{

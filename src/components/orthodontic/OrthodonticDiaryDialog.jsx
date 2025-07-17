@@ -106,6 +106,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   const [originalTreatmentItems, setOriginalTreatmentItems] = useState([]);
   const [deletedTreatmentIds, setDeletedTreatmentIds] = useState([]);
   
+  // Track original cost items for deletion tracking
+  const [originalCostItems, setOriginalCostItems] = useState([]);
+  const [deletedCostItemIds, setDeletedCostItemIds] = useState([]);
+  
   
   // 수정 모달 상태
   const [editModal, setEditModal] = useState({
@@ -207,8 +211,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
         const originalCodes = apiData.treatment_items?.map(item => item.code) || [];
         setOriginalTreatmentItems(originalCodes);
         
+        // Store original cost item IDs for tracking
+        const originalCostIds = apiData.cost_items?.map(item => item.cost_item_id).filter(id => id) || [];
+        setOriginalCostItems(originalCostIds);
+        
         // Clear any previously tracked deletions
         setDeletedTreatmentIds([]);
+        setDeletedCostItemIds([]);
       }
     }
   }, [mode, orthoDiaryData, isOpen]);
@@ -268,7 +277,9 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
       await onSave({
         ...formData,
         deletedTreatmentIds: deletedTreatmentIds,
-        originalTreatmentCodes: originalTreatmentItems
+        originalTreatmentCodes: originalTreatmentItems,
+        deletedCostItemIds: deletedCostItemIds,
+        originalCostItems: originalCostItems
       });
       // Note: Dialog will be closed by parent component on success
     } catch (error) {
@@ -525,8 +536,8 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       <span>{material.name}</span>
                       <button
                         onClick={() => {
-                          // If this item has an ID from database (not Date.now()), track its code as deleted
-                          if (material.id && typeof material.id === 'number' && material.id < 1000000000000 && material.code) {
+                          // Track deletion for any item that has a code (both original and newly added items)
+                          if (material.code) {
                             setDeletedTreatmentIds(prev => [...prev, material.code]);
                           }
                           setFormData({
@@ -721,6 +732,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                             </span>
                             <button
                               onClick={() => {
+                                // Track deletion if it's an existing item
+                                if (item.id && originalCostItems.includes(item.id)) {
+                                  setDeletedCostItemIds(prev => [...prev, item.id]);
+                                }
                                 setFormData({
                                   ...formData,
                                   estimates: (formData.estimates || []).filter(e => e.id !== item.id)
@@ -845,6 +860,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         </span>
                         <button
                           onClick={() => {
+                            // Track deletion if it's an existing item
+                            if (item.id && originalCostItems.includes(item.id)) {
+                              setDeletedCostItemIds(prev => [...prev, item.id]);
+                            }
                             setFormData({
                               ...formData,
                               discounts: (formData.discounts || []).filter(d => d.id !== item.id)

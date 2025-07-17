@@ -35,10 +35,10 @@ const PHOTO_TYPES = {
   'maxilla': { label: '상악', order: 1 },
   'mandible': { label: '하악', order: 2 },
   'frontal': { label: '정면', order: 3 },
-  'left_buccal': { label: '좌측면', order: 4 },
-  'right_buccal': { label: '우측면', order: 5 },
-  'panoramic': { label: 'Panoramic', order: 6 },
-  'cephalometric': { label: 'Cephalometric', order: 7 }
+  'left': { label: '좌측면', order: 4 },
+  'right': { label: '우측면', order: 5 },
+  'xray': { label: 'X-ray', order: 6 },
+  'ceph': { label: 'Ceph', order: 7 }
 };
 
 // 사진 업로드 카드 컴포넌트
@@ -93,7 +93,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
     }
   };
   
-  const isXrayType = type === 'panoramic' || type === 'cephalometric';
+  const isXrayType = type === 'xray' || type === 'ceph';
   
   return (
     <div 
@@ -114,7 +114,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
         backgroundColor: photo ? '#ffffff' : (isDragging ? '#eff6ff' : '#fffbeb'),
         transform: (isHovered || isDragging) && !photo ? 'translateY(-2px)' : 'translateY(0)',
         boxShadow: (isHovered || isDragging) && !photo ? '0 4px 12px rgba(0, 0, 0, 0.1)' : 'none',
-        aspectRatio: type === 'panoramic' ? '16/9' : (type === 'cephalometric' ? '1/1' : '4/3'),
+        aspectRatio: type === 'xray' ? '16/9' : (type === 'ceph' ? '1/1' : '4/3'),
         minHeight: isXrayType ? '180px' : '160px',
         width: '100%'
       }}
@@ -1532,7 +1532,7 @@ export const OrthodonticDiaryUpload = () => {
               maxWidth: '1200px',
               margin: '0 auto'
             }}>
-              {['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].map(type => (
+              {['maxilla', 'mandible', 'frontal', 'left', 'right'].map(type => (
                 <PhotoUploadCard
                   key={type}
                   type={type}
@@ -1571,8 +1571,8 @@ export const OrthodonticDiaryUpload = () => {
               <div>
                 <p style={{ fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#374151' }}>Panoramic</p>
                 <PhotoUploadCard
-                  type="panoramic"
-                  photo={photos['panoramic']}
+                  type="xray"
+                  photo={photos['xray']}
                   onUpload={handlePhotoUpload}
                   onDelete={handlePhotoDelete}
                   onView={setViewPhoto}
@@ -1581,8 +1581,8 @@ export const OrthodonticDiaryUpload = () => {
               <div>
                 <p style={{ fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#374151' }}>Cephalometric</p>
                 <PhotoUploadCard
-                  type="cephalometric"
-                  photo={photos['cephalometric']}
+                  type="ceph"
+                  photo={photos['ceph']}
                   onUpload={handlePhotoUpload}
                   onDelete={handlePhotoDelete}
                   onView={setViewPhoto}

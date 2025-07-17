@@ -294,7 +294,7 @@ const OrthodonticDiaryDashboard = () => {
             addCostItems.push({
               label: item.name,
               amount: item.cost,
-              type: "estimate"  // Changed to lowercase
+              type: "estimate"
             });
           }
         });
@@ -306,7 +306,7 @@ const OrthodonticDiaryDashboard = () => {
             addCostItems.push({
               label: item.name,
               amount: item.cost,
-              type: "discount"  // Changed to lowercase
+              type: "discount"
             });
           }
         });
@@ -316,7 +316,7 @@ const OrthodonticDiaryDashboard = () => {
           addCostItems.push({
             label: "기수납금액",
             amount: formData.prepaidAmount,
-            type: "prepaid"  // Changed to lowercase
+            type: "prepaid"
           });
         }
         
@@ -330,15 +330,15 @@ const OrthodonticDiaryDashboard = () => {
           precautions: formData.notice || "",
           warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
           add_cost_items: addCostItems,
+          delete_cost_item_ids: formData.deletedCostItemIds || [],
           // Only send truly new items (not re-added ones)
-          add_treatment_item_ids: (formData.materialsUsed || [])
+          add_treatment_item_codes: (formData.materialsUsed || [])
             .filter(material => {
               // Include only if it's completely new (not in original list and not re-added)
               return material.code && !material.isReAdded && !formData.originalTreatmentCodes?.includes(material.code);
             })
             .map(material => material.code), // Send code as the ID value
-          delete_cost_item_ids: [], // TODO: Track deleted items
-          delete_treatment_item_ids: formData.deletedTreatmentIds || [] // Send deleted item IDs
+          delete_treatment_item_codes: formData.deletedTreatmentIds || [] // Send deleted item codes
         };
         
         
@@ -401,10 +401,7 @@ const OrthodonticDiaryDashboard = () => {
     
     navigate(`/main/orthodontic-diary-view/${diary.id}`, {
       state: {
-        patientId: patientId,
-        patientName: diaryData?.patient_name,
-        patientBirthdate: diaryData?.patient_birthday,
-        round: diaries.length - index, // Calculate round number
+        orthoDiaryId: patientId, // Pass the actual ortho_diary_id
         previousDiaryId: previousDiary?.id || null
       }
     });

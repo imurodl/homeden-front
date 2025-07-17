@@ -631,10 +631,10 @@ export const OrthodonticDiary = () => {
           }] : [])
         ],
         
-        // Treatment Material IDs - Send codes as the IDs
-        treatment_item_ids: (formData.materialsUsed || [])
+        // Treatment Material Codes
+        treatment_item_codes: (formData.materialsUsed || [])
           .filter(material => material.code) // Only include items with valid codes
-          .map(material => material.code) // Send code as the ID value
+          .map(material => material.code) // Send code as the value
       };
       
       // Call the API

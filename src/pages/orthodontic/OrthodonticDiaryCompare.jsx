@@ -60,10 +60,10 @@ const IMAGE_TYPE_LABELS = {
   'maxilla': '상악',
   'mandible': '하악',
   'frontal': '정면',
-  'left_buccal': '좌측면',
-  'right_buccal': '우측면',
-  'panoramic': 'Panoramic',
-  'cephalometric': 'Cephalometric'
+  'left': '좌측면',
+  'right': '우측면',
+  'xray': 'Panoramic',
+  'ceph': 'Cephalometric'
 };
 
 // 코멘트 템플릿 예시
@@ -248,7 +248,7 @@ export const OrthodonticDiaryCompare = () => {
       const imageMap = {};
       
       // 정해진 순서대로 이미지 처리
-      const imageOrder = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'];
+      const imageOrder = ['maxilla', 'mandible', 'frontal', 'left', 'right'];
       
       imageOrder.forEach(type => {
         const photo = diaryImages[type];
@@ -280,7 +280,7 @@ export const OrthodonticDiaryCompare = () => {
       });
       
       // X-ray 이미지 처리
-      ['panoramic', 'cephalometric'].forEach(type => {
+      ['xray', 'ceph'].forEach(type => {
         const photo = diaryImages[type];
         if (photo) {
           const imageUrl = photo.url || photo.preview;
@@ -563,7 +563,7 @@ export const OrthodonticDiaryCompare = () => {
           // 이전 이미지 타입별 맵 생성
           const prevImageMap = {};
           imageList.forEach((img, index) => {
-            const type = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'][index];
+            const type = ['maxilla', 'mandible', 'frontal', 'left', 'right'][index];
             if (type) {
               prevImageMap[type] = img;
             }
@@ -819,7 +819,7 @@ export const OrthodonticDiaryCompare = () => {
             borderBottom: '1px solid #e5e7eb',
             flexWrap: 'wrap'
           }}>
-            {['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'].map((type, index) => (
+            {['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'].map((type, index) => (
               <div
                 key={type}
                 onClick={() => setSelectedTab(index)}
@@ -863,11 +863,11 @@ export const OrthodonticDiaryCompare = () => {
             {/* 왼쪽 패널: 현재 회차 선택된 부위 */}
             <div className="panel-container">
               <div className="panel-header">
-                <h3 className="panel-title" style={{ paddingTop: '6px' }}>현재 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab]]}</h3>
+                <h3 className="panel-title" style={{ paddingTop: '6px' }}>현재 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}</h3>
               </div>
               <div className="image-container">
                 {(() => {
-                  const imageType = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab];
+                  const imageType = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab];
                   const currentImage = currentImageMap[imageType];
                   console.log('Rendering current image:', imageType, currentImage);
                   console.log('Current image path:', currentImage?.path);
@@ -884,7 +884,7 @@ export const OrthodonticDiaryCompare = () => {
                       boardWidth={"100%"} 
                       boardHeight={IMAGE_PANEL_HEIGHT}
                       imagePath={""}
-                      imageSizeHeightBase={imageType === 'cephalometric' ? false : true}
+                      imageSizeHeightBase={imageType === 'ceph' ? false : true}
                       drawDataMode={true}
                       updateData={updateOrthodonticDiary}
                       pageType="orthodontic_compare"
@@ -916,7 +916,7 @@ export const OrthodonticDiaryCompare = () => {
             {/* 중앙 패널: 이전 회차 같은 부위 */}
             <div className="panel-container">
               <div className="panel-header">
-                <h3 className="panel-title">이전 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab]]}</h3>
+                <h3 className="panel-title">이전 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}</h3>
                 <div className="mode-indicator">
                   <select
                     value={selectedPreviousDiary?.id || ''}
@@ -949,7 +949,7 @@ export const OrthodonticDiaryCompare = () => {
               </div>
               <div className="image-container">
                 {(() => {
-                  const imageType = ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab];
+                  const imageType = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab];
                   const previousImage = previousImageMap[imageType];
                   return previousImage && previousImage.path ? (
                     <Checkup3DrawBoard 
@@ -962,7 +962,7 @@ export const OrthodonticDiaryCompare = () => {
                       boardWidth={"100%"} 
                       boardHeight={IMAGE_PANEL_HEIGHT}
                       imagePath={""}
-                      imageSizeHeightBase={imageType === 'cephalometric' ? false : true}
+                      imageSizeHeightBase={imageType === 'ceph' ? false : true}
                       drawDataMode={true}
                       updateData={() => {}}
                       pageType="orthodontic_compare"
@@ -1033,12 +1033,12 @@ export const OrthodonticDiaryCompare = () => {
                 {/* 비교 코멘트 입력 */}
                 <div>
                   <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: '600' }}>
-                    {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab]]} 비교 분석
+                    {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]} 비교 분석
                   </h4>
                   <textarea
                     value={comment}
                     onChange={(e) => handleCommentChange(e.target.value)}
-                    placeholder={`현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal', 'panoramic', 'cephalometric'][selectedTab]]} 변화를 비교하여 코멘트를 작성해주세요...`}
+                    placeholder={`현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]} 변화를 비교하여 코멘트를 작성해주세요...`}
                     style={{
                       width: '100%',
                       minHeight: '350px',
