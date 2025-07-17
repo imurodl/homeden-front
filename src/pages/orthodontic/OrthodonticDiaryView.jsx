@@ -19,7 +19,7 @@ import { Chip } from '@progress/kendo-react-buttons';
 import { 
   UserIcon, CalendarIcon, EditIcon, 
   FileAltIcon, MoneyIcon, CheckCircleIcon,
-  arrowLeftIcon, printIcon, downloadIcon
+  arrowLeftIcon, printIcon, downloadIcon, pencilIcon
 } from '@progress/kendo-svg-icons';
 import { SvgIcon } from '@progress/kendo-react-common';
 
@@ -628,6 +628,26 @@ const OrthodonticDiaryView = () => {
               >
                 <SvgIcon icon={downloadIcon} size="small" />
                 <span style={{ marginLeft: '6px' }}>PDF 다운로드</span>
+              </Button>
+              <Button
+                onClick={() => {
+                  // Navigate to compare page with necessary state
+                  navigate(`/main/orthodontic-diary-compare/${pageId}`, {
+                    state: {
+                      orthoDiaryId: orthoDiaryId,
+                      patientId: viewData?.patientInfo?.id || orthoDiaryId,
+                      patientName: viewData?.patientInfo?.name,
+                      round: viewData?.patientInfo?.round,
+                      previousDiaryId: previousDiaryId
+                    }
+                  });
+                }}
+                themeColor="primary"
+                fillMode="outline"
+                className="action-button"
+              >
+                <SvgIcon icon={pencilIcon} size="small" />
+                <span style={{ marginLeft: '6px' }}>수정하기</span>
               </Button>
             </div>
           </div>

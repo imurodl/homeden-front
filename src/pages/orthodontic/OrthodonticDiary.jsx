@@ -484,6 +484,8 @@ export const OrthodonticDiary = () => {
           ...data,
           id: data.ortho_diary_id,
           status: STATUS_DEF[data.status] || data.status, // 영어 상태를 한글로 변환
+          patient_birthday: data.patient_birthday, // 환자 생년월일 포함
+          child_birthday: data.child_birthday, // 자녀 생년월일 포함
           start_date_formatted: data.start_date ? getFormatDate(data.start_date, "yyyy/MM/dd") : '-',
           finish_date_formatted: data.finish_date ? getFormatDate(data.finish_date, "yyyy/MM/dd") : '-',
           expected_finish_date_formatted: data.expected_finish_date ? getFormatDate(data.expected_finish_date, "yyyy/MM/dd") : '-',
@@ -947,10 +949,27 @@ export const OrthodonticDiary = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>생년월일</p>
                               <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
-                                {patient.child_name ? 
-                                  getFormatDate(patient.child_birthday, "yyyy.MM.dd") : 
-                                  getFormatDate(patient.patient_birthday, "yyyy.MM.dd")
-                                }
+                                {(() => {
+                                  let birthdayToDisplay = null;
+                                  
+                                  if (patient.child_name && patient.child_birthday) {
+                                    birthdayToDisplay = patient.child_birthday;
+                                  } else if (patient.patient_birthday) {
+                                    birthdayToDisplay = patient.patient_birthday;
+                                  }
+                                  
+                                  if (birthdayToDisplay) {
+                                    // Handle date-only format (yyyy-MM-dd)
+                                    if (birthdayToDisplay.length === 10) {
+                                      return birthdayToDisplay.replace(/-/g, '.');
+                                    } else {
+                                      // Handle full datetime format
+                                      return getFormatDate(birthdayToDisplay, "yyyy.MM.dd");
+                                    }
+                                  }
+                                  
+                                  return '-';
+                                })()}
                               </p>
                             </div>
 
