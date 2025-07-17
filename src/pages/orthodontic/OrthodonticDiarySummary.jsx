@@ -15,7 +15,7 @@ import {
 } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
 import { Switch } from '@progress/kendo-react-inputs';
-import { TextArea, Input } from "@progress/kendo-react-inputs";
+import { TextArea, Input, NumericTextBox } from "@progress/kendo-react-inputs";
 import { Dialog, DialogActionsBar } from '@progress/kendo-react-dialogs';
 import { 
   UserIcon, CalendarIcon, EditIcon, 
@@ -50,32 +50,151 @@ const OrthodonticDiarySummary = () => {
   const [allSessionData, setAllSessionData] = useState({});
   const [previousDiaryPhotos, setPreviousDiaryPhotos] = useState({});
   
-  // Get previous diary ID from sessionStorage
-  const previousDiaryId = React.useMemo(() => {
-    const compareData = sessionStorage.getItem('orthodontic_diary_compare');
-    if (compareData) {
-      const parsed = JSON.parse(compareData);
-      return parsed.selectedPreviousDiaryId;
+  // Get orthoDiaryId from sessionStorage or navigation state
+  const orthoDiaryId = React.useMemo(() => {
+    // First try to get from patient data in sessionStorage
+    const patientData = sessionStorage.getItem('orthodontic_diary_patient');
+    if (patientData) {
+      const parsed = JSON.parse(patientData);
+      if (parsed.id) {
+        console.log('Got orthoDiaryId from patient sessionStorage:', parsed.id);
+        return parsed.id;
+      }
     }
-    return null;
+    
+    // Fallback to location state
+    const fromLocation = location.state?.orthoDiaryId || location.state?.patientId;
+    if (fromLocation) {
+      console.log('Got orthoDiaryId from location state:', fromLocation);
+      return fromLocation;
+    }
+    
+    // Last resort - try to extract from diaryId (not recommended)
+    console.warn('Could not find proper orthoDiaryId, using diaryId:', diaryId);
+    return diaryId;
+  }, [location.state, diaryId]);
+  
+  console.log('OrthodonticDiarySummary - final orthoDiaryId:', orthoDiaryId, 'pageId (diaryId):', diaryId);
+  
+  // Get current round from sessionStorage
+  const currentRound = React.useMemo(() => {
+    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    if (storedPhotosMeta) {
+      const parsed = JSON.parse(storedPhotosMeta);
+      console.log('Photos meta from sessionStorage:', parsed);
+      return parsed.round || 1;
+    }
+    return 1;
   }, []);
   
-  // Fetch previous diary photos if available
-  const { data: previousDiaryData } = useGet(
-    previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/photos` : null,
-    ['orthodonticPreviousDiaryPhotos', previousDiaryId],
+  // Get full timeline to find previous round
+  const { data: timelineData } = useGet(
+    `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline`,
+    ['orthodonticDiaryFullTimeline', orthoDiaryId],
     0,
-    !!previousDiaryId,
-    false
+    !!orthoDiaryId
+  );
+  
+  // Calculate previous diary ID from timeline
+  const previousDiaryId = React.useMemo(() => {
+    if (!timelineData?.data || !timelineData.data.length) {
+      console.log('No timeline data available');
+      return null;
+    }
+    
+    if (currentRound <= 1) {
+      console.log('Current round is 1, no previous round');
+      return null;
+    }
+    
+    console.log('Timeline data:', timelineData.data);
+    console.log('Current round:', currentRound);
+    console.log('Timeline length:', timelineData.data.length);
+    
+    // Find the entry for the previous round
+    // If current round is 4, we want round 3
+    const targetRound = currentRound - 1;
+    
+    // Timeline might be in reverse order (newest first)
+    // So index 0 = latest round, index 1 = second latest, etc.
+    const targetIndex = timelineData.data.length - targetRound;
+    
+    console.log('Target round:', targetRound, 'Target index:', targetIndex);
+    
+    if (targetIndex >= 0 && targetIndex < timelineData.data.length) {
+      const prevEntry = timelineData.data[targetIndex];
+      console.log('Previous entry:', prevEntry);
+      // Use page_id instead of id
+      return prevEntry?.page_id || prevEntry?.id;
+    }
+    
+    return null;
+  }, [timelineData, currentRound]);
+  
+  // Query for previous diary data if ID is available
+  const { data: previousDiaryData } = useGet(
+    previousDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${previousDiaryId}` : null,
+    ['orthodonticDiaryTimelinePage', orthoDiaryId, previousDiaryId],
+    0,
+    !!previousDiaryId
   );
   
   // Process previous diary photos
   useEffect(() => {
-    if (previousDiaryData?.data?.photos) {
+    console.log('Previous diary data:', previousDiaryData);
+    
+    if (previousDiaryData?.data) {
       const photoMap = {};
-      previousDiaryData.data.photos.forEach(photo => {
-        photoMap[photo.type] = photo;
-      });
+      
+      // Check checkup_images (plural) - this is what the API returns
+      if (previousDiaryData.data.checkup_images) {
+        try {
+          const checkupImages = JSON.parse(previousDiaryData.data.checkup_images);
+          console.log('Previous checkup_images parsed:', checkupImages);
+          
+          Object.entries(checkupImages).forEach(([type, imageData]) => {
+            // Handle both formats: direct URL string or object with file_url
+            if (imageData) {
+              if (typeof imageData === 'string') {
+                // Direct URL string
+                photoMap[type] = {
+                  type: type,
+                  url: imageData
+                };
+              } else if (imageData.file_url) {
+                // Object with file_url property
+                photoMap[type] = {
+                  type: type,
+                  url: imageData.file_url
+                };
+              }
+            }
+          });
+        } catch (e) {
+          console.error('Error parsing previous checkup_images:', e);
+        }
+      }
+      
+      // Also check checkup_image (singular) for forward compatibility
+      if (!Object.keys(photoMap).length && previousDiaryData.data.checkup_image) {
+        try {
+          const checkupImages = JSON.parse(previousDiaryData.data.checkup_image);
+          console.log('Previous checkup_image parsed:', checkupImages);
+          
+          Object.entries(checkupImages).forEach(([type, imageData]) => {
+            if (imageData && imageData.file_url) {
+              photoMap[type] = {
+                type: type,
+                url: imageData.file_url
+              };
+            }
+          });
+        } catch (e) {
+          console.error('Error parsing previous checkup_image:', e);
+        }
+      }
+      
+      console.log('Setting previous diary photos:', photoMap);
       setPreviousDiaryPhotos(photoMap);
     }
   }, [previousDiaryData]);
@@ -300,14 +419,13 @@ const OrthodonticDiarySummary = () => {
       const newItem = {
         id: Date.now(),
         name: newPaymentItem.name,
-        amount: parseInt(newPaymentItem.amount.replace(/,/g, '')) || 0
+        amount: typeof newPaymentItem.amount === 'number' ? newPaymentItem.amount : parseInt(newPaymentItem.amount.toString().replace(/,/g, '')) || 0
       };
       setFormData(prev => ({
         ...prev,
         paymentItems: [...prev.paymentItems, newItem]
       }));
       setNewPaymentItem({ name: '', amount: '' });
-      setShowPaymentModal(false);
     }
   };
   
@@ -325,14 +443,13 @@ const OrthodonticDiarySummary = () => {
       const newItem = {
         id: Date.now(),
         name: newAdditionalCostItem.name,
-        amount: parseInt(newAdditionalCostItem.amount.replace(/,/g, '')) || 0
+        amount: typeof newAdditionalCostItem.amount === 'number' ? newAdditionalCostItem.amount : parseInt(newAdditionalCostItem.amount.toString().replace(/,/g, '')) || 0
       };
       setFormData(prev => ({
         ...prev,
         additionalCostItems: [...prev.additionalCostItems, newItem]
       }));
       setNewAdditionalCostItem({ name: '', amount: '' });
-      setShowAdditionalCostModal(false);
     }
   };
   
@@ -635,46 +752,75 @@ const OrthodonticDiarySummary = () => {
                 납입금액
               </CardTitle>
               <CardBody style={{ padding: '20px' }}>
-                {/* 헤더 */}
-                <div style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginBottom: '12px',
-                  paddingBottom: '8px',
-                  borderBottom: '1px solid #e5e7eb',
-                  flexWrap: 'wrap',
-                  gap: '8px'
-                }}>
-                  <span style={{ 
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    color: '#6b7280',
-                    flex: '1 1 auto',
-                    minWidth: '80px'
-                  }}>
-                    항목명
-                  </span>
-                  <span style={{ 
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    color: '#6b7280',
-                    width: '100px',
-                    textAlign: 'right',
-                    marginRight: '16px',
-                    flexShrink: 0
-                  }}>
-                    금액
-                  </span>
-                  <Button
-                    fillMode="flat"
-                    themeColor="primary"
-                    size="small"
-                    icon="plus"
-                    style={{ padding: '4px 12px', flexShrink: 0 }}
-                    onClick={() => setShowPaymentModal(true)}
+                {/* 입력 필드 */}
+                <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+                  <input
+                    type="text"
+                    placeholder="항목명"
+                    value={newPaymentItem.name}
+                    onChange={(e) => setNewPaymentItem({ ...newPaymentItem, name: e.target.value })}
+                    style={{
+                      flex: 1,
+                      height: '32px',
+                      padding: '0 10px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      outline: 'none',
+                      transition: 'border-color 0.2s'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                  />
+                  <input
+                    type="text"
+                    placeholder="금액"
+                    value={newPaymentItem.amount ? newPaymentItem.amount.toLocaleString() : ''}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^0-9]/g, '');
+                      setNewPaymentItem({ ...newPaymentItem, amount: value ? parseInt(value) : '' });
+                    }}
+                    style={{
+                      width: '100px',
+                      height: '32px',
+                      padding: '0 10px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      outline: 'none',
+                      transition: 'border-color 0.2s',
+                      textAlign: 'right'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                  />
+                  <button
+                    onClick={handleAddPaymentItem}
+                    disabled={!newPaymentItem.name || !newPaymentItem.amount}
+                    style={{
+                      height: '32px',
+                      padding: '0 16px',
+                      backgroundColor: '#3b82f6',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      fontWeight: '500',
+                      cursor: newPaymentItem.name && newPaymentItem.amount ? 'pointer' : 'not-allowed',
+                      opacity: newPaymentItem.name && newPaymentItem.amount ? 1 : 0.5,
+                      transition: 'all 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (newPaymentItem.name && newPaymentItem.amount) {
+                        e.target.style.backgroundColor = '#2563eb';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.backgroundColor = '#3b82f6';
+                    }}
                   >
-                    수납추가
-                  </Button>
+                    추가
+                  </button>
                 </div>
                 
                 {/* 항목 리스트 */}
@@ -733,46 +879,75 @@ const OrthodonticDiarySummary = () => {
                 추가비용
               </CardTitle>
               <CardBody style={{ padding: '20px' }}>
-                {/* 헤더 */}
-                <div style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginBottom: '12px',
-                  paddingBottom: '8px',
-                  borderBottom: '1px solid #e5e7eb',
-                  flexWrap: 'wrap',
-                  gap: '8px'
-                }}>
-                  <span style={{ 
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    color: '#6b7280',
-                    flex: '1 1 auto',
-                    minWidth: '80px'
-                  }}>
-                    항목명
-                  </span>
-                  <span style={{ 
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    color: '#6b7280',
-                    width: '100px',
-                    textAlign: 'right',
-                    marginRight: '16px',
-                    flexShrink: 0
-                  }}>
-                    금액
-                  </span>
-                  <Button
-                    fillMode="flat"
-                    themeColor="primary"
-                    size="small"
-                    icon="plus"
-                    style={{ padding: '4px 12px', flexShrink: 0 }}
-                    onClick={() => setShowAdditionalCostModal(true)}
+                {/* 입력 필드 */}
+                <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+                  <input
+                    type="text"
+                    placeholder="항목명"
+                    value={newAdditionalCostItem.name}
+                    onChange={(e) => setNewAdditionalCostItem({ ...newAdditionalCostItem, name: e.target.value })}
+                    style={{
+                      flex: 1,
+                      height: '32px',
+                      padding: '0 10px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      outline: 'none',
+                      transition: 'border-color 0.2s'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                  />
+                  <input
+                    type="text"
+                    placeholder="금액"
+                    value={newAdditionalCostItem.amount ? newAdditionalCostItem.amount.toLocaleString() : ''}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^0-9]/g, '');
+                      setNewAdditionalCostItem({ ...newAdditionalCostItem, amount: value ? parseInt(value) : '' });
+                    }}
+                    style={{
+                      width: '100px',
+                      height: '32px',
+                      padding: '0 10px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      outline: 'none',
+                      transition: 'border-color 0.2s',
+                      textAlign: 'right'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                  />
+                  <button
+                    onClick={handleAddAdditionalCostItem}
+                    disabled={!newAdditionalCostItem.name || !newAdditionalCostItem.amount}
+                    style={{
+                      height: '32px',
+                      padding: '0 16px',
+                      backgroundColor: '#3b82f6',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      fontWeight: '500',
+                      cursor: newAdditionalCostItem.name && newAdditionalCostItem.amount ? 'pointer' : 'not-allowed',
+                      opacity: newAdditionalCostItem.name && newAdditionalCostItem.amount ? 1 : 0.5,
+                      transition: 'all 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (newAdditionalCostItem.name && newAdditionalCostItem.amount) {
+                        e.target.style.backgroundColor = '#2563eb';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.backgroundColor = '#3b82f6';
+                    }}
                   >
-                    추가비용
-                  </Button>
+                    추가
+                  </button>
                 </div>
                 
                 {/* 항목 리스트 */}
