@@ -786,8 +786,7 @@ export const OnlineCheckup = () => {
                                     </h3>
                                     <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
                                       {item.age ? (
-                                        // age 값에서 "세", "살" 등의 단위를 제거하고 표시
-                                        `${item.age.toString().replace(/[세살]/g, '')}세`
+                                        `${item.age.toString()}`
                                       ) : ''}
                                     </p>
                                   </div>
