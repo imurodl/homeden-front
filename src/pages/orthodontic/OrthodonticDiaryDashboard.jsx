@@ -311,14 +311,9 @@ const OrthodonticDiaryDashboard = () => {
           }
         });
         
-        // Prepaid amount
-        if (formData.prepaidAmount > 0) {
-          addCostItems.push({
-            label: "기수납금액",
-            amount: formData.prepaidAmount,
-            type: "prepaid"
-          });
-        }
+        // Prepaid amount - Don't add in edit mode as it's already in the database
+        // Only add if it's a new prepaid amount (not already existing)
+        // Since prepaid is already loaded from API in edit mode, we should not add it again
         
         // Prepare request data
         const requestData = {

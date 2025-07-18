@@ -70,7 +70,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   const [formData, setFormData] = useState({
     // 일정관리
     treatmentStartDate: new Date(),
-    expectedMonths: mode === 'edit' ? 24 : 0,
+    expectedMonths: 24,
     
     // 비용관리
     estimates: [],
@@ -425,8 +425,8 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <input
                       type="number"
-                      value={formData.expectedMonths}
-                      onChange={(e) => setFormData({ ...formData, expectedMonths: parseInt(e.target.value) || 0 })}
+                      value={formData.expectedMonths === '' ? '' : formData.expectedMonths}
+                      onChange={(e) => setFormData({ ...formData, expectedMonths: e.target.value === '' ? '' : parseInt(e.target.value) || 0 })}
                       min="1"
                       max="60"
                       style={{
@@ -682,7 +682,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         <input
                           type="text"
                           placeholder="금액"
-                          value={tempEstimate.cost}
+                          value={tempEstimate.cost ? parseInt(tempEstimate.cost).toLocaleString() : ''}
                           onChange={(e) => {
                             const value = e.target.value.replace(/[^0-9]/g, '');
                             setTempEstimate({ ...tempEstimate, cost: value });
@@ -810,7 +810,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                     <input
                       type="text"
                       placeholder="금액"
-                      value={tempDiscount.cost}
+                      value={tempDiscount.cost ? parseInt(tempDiscount.cost).toLocaleString() : ''}
                       onChange={(e) => {
                         const value = e.target.value.replace(/[^0-9]/g, '');
                         setTempDiscount({ ...tempDiscount, cost: value });
@@ -1421,7 +1421,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 <input
                   type="text"
                   placeholder="금액"
-                  value={tempPaymentAmount.cost}
+                  value={tempPaymentAmount.cost ? parseInt(tempPaymentAmount.cost).toLocaleString() : ''}
                   onChange={(e) => {
                     const value = e.target.value.replace(/[^0-9]/g, '');
                     setTempPaymentAmount({ ...tempPaymentAmount, cost: value });
@@ -1536,7 +1536,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 <input
                   type="text"
                   placeholder="금액"
-                  value={tempAdditionalCost.cost}
+                  value={tempAdditionalCost.cost ? parseInt(tempAdditionalCost.cost).toLocaleString() : ''}
                   onChange={(e) => {
                     const value = e.target.value.replace(/[^0-9]/g, '');
                     setTempAdditionalCost({ ...tempAdditionalCost, cost: value });
