@@ -36,6 +36,178 @@ import {
   usePost
 } from 'libs';
 
+// Custom hook to fetch previous photos for a specific comparison
+const usePreviousPhotoForComparison = (orthoDiaryId, comparison) => {
+  const { data } = useGet(
+    comparison?.referencePageId && orthoDiaryId ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${comparison.referencePageId}` : null,
+    ['orthodonticDiaryTimelineComparison', orthoDiaryId, comparison?.referencePageId, comparison?.type],
+    0,
+    !!(comparison?.referencePageId && orthoDiaryId)
+  );
+  
+  return React.useMemo(() => {
+    if (!data?.data || !comparison?.type) {
+      return null;
+    }
+    
+    // Extract photo URL for the specific type
+    if (data.data.checkup_images) {
+      try {
+        const checkupImages = JSON.parse(data.data.checkup_images);
+        
+        const imageData = checkupImages[comparison.type];
+        
+        if (imageData) {
+          if (typeof imageData === 'string') {
+            return imageData;
+          } else if (imageData.file_url) {
+            return imageData.file_url;
+          } else if (imageData.url) {
+            return imageData.url;
+          }
+        }
+      } catch (e) {
+        console.error('❌ Error parsing checkup_images for comparison:', e);
+      }
+    }
+    
+    return null;
+  }, [data, comparison?.type]);
+};
+
+// Comparison Card Component
+const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData, formData, timelineData }) => {
+  // Fetch previous photo for this specific comparison
+  const previousPhotoUrl = usePreviousPhotoForComparison(orthoDiaryId, comparison);
+  
+  // Don't render if no previous photo is available
+  if (!previousPhotoUrl) {
+    return null;
+  }
+  
+  return (
+    <div style={{ marginBottom: '24px' }}>
+      <h3 style={{ 
+        fontSize: '16px',
+        fontWeight: '600',
+        marginBottom: '16px',
+        color: '#111827'
+      }}>
+        {formData.allImages.find(img => img.typeKey === comparison.type)?.type || comparison.type}
+      </h3>
+      <div style={{ 
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: '16px',
+        marginBottom: '24px'
+      }}>
+        <div>
+          <div style={{ 
+            fontSize: '14px',
+            fontWeight: '500',
+            marginBottom: '8px',
+            color: '#374151',
+            textAlign: 'center'
+          }}>
+            현재
+          </div>
+          <div style={{ 
+            aspectRatio: '4/3',
+            backgroundColor: '#f3f4f6',
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '14px',
+            color: '#6b7280',
+            border: '1px solid #e5e7eb',
+            overflow: 'hidden',
+            position: 'relative'
+          }}>
+            {currentPhoto?.url ? (
+              <img 
+                src={currentPhoto.url} 
+                alt={`현재 ${currentPhoto.type}`}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+              />
+            ) : (
+              <span>이미지 없음</span>
+            )}
+          </div>
+        </div>
+        <div>
+          <div style={{ 
+            fontSize: '14px',
+            fontWeight: '500',
+            marginBottom: '8px',
+            color: '#6b7280',
+            textAlign: 'center'
+          }}>
+            과거 {(() => {
+              // Find which round was selected for this type
+              const selectedDiary = allSessionData.compare?.selectedPreviousDiaryPerType?.[comparison.type];
+              if (selectedDiary) {
+                // Get round info from timeline data
+                const timelineEntry = timelineData?.data?.find(entry => entry.page_id === selectedDiary.id);
+                if (timelineEntry) {
+                  const roundNumber = timelineData.data.length - timelineData.data.indexOf(timelineEntry);
+                  return `(${roundNumber}회차)`;
+                }
+              }
+              return '';
+            })()}
+          </div>
+          <div style={{ 
+            aspectRatio: '4/3',
+            backgroundColor: '#f3f4f6',
+            borderRadius: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '14px',
+            color: '#6b7280',
+            border: '1px solid #e5e7eb',
+            overflow: 'hidden',
+            position: 'relative'
+          }}>
+            <img 
+              src={previousPhotoUrl} 
+              alt={`과거 ${comparison.type}`}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover'
+              }}
+            />
+          </div>
+        </div>
+      </div>
+      
+      {/* 코멘트 박스 */}
+      <div style={{ 
+        backgroundColor: '#f3f4f6',
+        borderRadius: '8px',
+        padding: '16px',
+        minHeight: '80px'
+      }}>
+        <p style={{ 
+          margin: 0,
+          fontSize: '14px',
+          color: '#374151',
+          lineHeight: '1.6'
+        }}>
+          {comparison.comment || '코멘트 텍스트가 여기에 표시됩니다.'}
+        </p>
+      </div>
+    </div>
+  );
+};
+
 const OrthodonticDiarySummary = () => {
   const { diaryId } = useParams();
   const navigate = useNavigate();
@@ -49,6 +221,7 @@ const OrthodonticDiarySummary = () => {
   const [sendToPatient, setSendToPatient] = useState(false);
   const [allSessionData, setAllSessionData] = useState({});
   const [previousDiaryPhotos, setPreviousDiaryPhotos] = useState({});
+  const [previousDiaryPhotosPerType, setPreviousDiaryPhotosPerType] = useState({});
   
   // Get orthoDiaryId from sessionStorage or navigation state
   const orthoDiaryId = React.useMemo(() => {
@@ -57,7 +230,6 @@ const OrthodonticDiarySummary = () => {
     if (patientData) {
       const parsed = JSON.parse(patientData);
       if (parsed.id) {
-        console.log('Got orthoDiaryId from patient sessionStorage:', parsed.id);
         return parsed.id;
       }
     }
@@ -65,23 +237,18 @@ const OrthodonticDiarySummary = () => {
     // Fallback to location state
     const fromLocation = location.state?.orthoDiaryId || location.state?.patientId;
     if (fromLocation) {
-      console.log('Got orthoDiaryId from location state:', fromLocation);
       return fromLocation;
     }
     
     // Last resort - try to extract from diaryId (not recommended)
-    console.warn('Could not find proper orthoDiaryId, using diaryId:', diaryId);
     return diaryId;
   }, [location.state, diaryId]);
-  
-  console.log('OrthodonticDiarySummary - final orthoDiaryId:', orthoDiaryId, 'pageId (diaryId):', diaryId);
   
   // Get current round from sessionStorage
   const currentRound = React.useMemo(() => {
     const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
     if (storedPhotosMeta) {
       const parsed = JSON.parse(storedPhotosMeta);
-      console.log('Photos meta from sessionStorage:', parsed);
       return parsed.round || 1;
     }
     return 1;
@@ -105,18 +272,12 @@ const OrthodonticDiarySummary = () => {
 
     // If no selection, fall back to previous round (currentRound - 1)
     if (!timelineData?.data || !timelineData.data.length) {
-      console.log('No timeline data available');
       return null;
     }
     
     if (currentRound <= 1) {
-      console.log('Current round is 1, no previous round');
       return null;
     }
-    
-    console.log('Timeline data:', timelineData.data);
-    console.log('Current round:', currentRound);
-    console.log('Timeline length:', timelineData.data.length);
     
     // Find the entry for the previous round
     // If current round is 4, we want round 3
@@ -126,11 +287,8 @@ const OrthodonticDiarySummary = () => {
     // So index 0 = latest round, index 1 = second latest, etc.
     const targetIndex = timelineData.data.length - targetRound;
     
-    console.log('Target round:', targetRound, 'Target index:', targetIndex);
-    
     if (targetIndex >= 0 && targetIndex < timelineData.data.length) {
       const prevEntry = timelineData.data[targetIndex];
-      console.log('Previous entry:', prevEntry);
       // Use page_id instead of id
       return prevEntry?.page_id || prevEntry?.id;
     }
@@ -148,8 +306,6 @@ const OrthodonticDiarySummary = () => {
   
   // Process previous diary photos
   useEffect(() => {
-    console.log('Previous diary data:', previousDiaryData);
-    
     if (previousDiaryData?.data) {
       const photoMap = {};
       
@@ -157,7 +313,6 @@ const OrthodonticDiarySummary = () => {
       if (previousDiaryData.data.checkup_images) {
         try {
           const checkupImages = JSON.parse(previousDiaryData.data.checkup_images);
-          console.log('Previous checkup_images parsed:', checkupImages);
           
           Object.entries(checkupImages).forEach(([type, imageData]) => {
             // Handle both formats: direct URL string or object with file_url
@@ -186,7 +341,6 @@ const OrthodonticDiarySummary = () => {
       if (!Object.keys(photoMap).length && previousDiaryData.data.checkup_image) {
         try {
           const checkupImages = JSON.parse(previousDiaryData.data.checkup_image);
-          console.log('Previous checkup_image parsed:', checkupImages);
           
           Object.entries(checkupImages).forEach(([type, imageData]) => {
             if (imageData && imageData.file_url) {
@@ -201,7 +355,6 @@ const OrthodonticDiarySummary = () => {
         }
       }
       
-      console.log('Setting previous diary photos:', photoMap);
       setPreviousDiaryPhotos(photoMap);
     }
   }, [previousDiaryData]);
@@ -220,9 +373,22 @@ const OrthodonticDiarySummary = () => {
       patient: patientData ? JSON.parse(patientData) : null
     };
     
-    console.log('Summary page loaded sessionStorage data:', sessionData);
-    
     setAllSessionData(sessionData);
+    
+    // Process per-type selections from compare data
+    if (sessionData.compare?.comparisons) {
+      const perTypePhotos = {};
+      sessionData.compare.comparisons.forEach(comparison => {
+        if (comparison.type && comparison.referencePageId) {
+          // Store which previous diary ID to use for each image type
+          perTypePhotos[comparison.type] = {
+            diaryId: comparison.referencePageId,
+            loaded: false
+          };
+        }
+      });
+      setPreviousDiaryPhotosPerType(perTypePhotos);
+    }
   }, []);
   
   // 폼 데이터 - sessionStorage 데이터와 location state를 병합
@@ -243,10 +409,10 @@ const OrthodonticDiarySummary = () => {
       { id: 1, type: '상악', typeKey: 'maxilla' },
       { id: 2, type: '하악', typeKey: 'mandible' },
       { id: 3, type: '정면', typeKey: 'frontal' },
-      { id: 4, type: '좌측면', typeKey: 'left_buccal' },
-      { id: 5, type: '우측면', typeKey: 'right_buccal' },
-      { id: 6, type: 'Panoramic', typeKey: 'panoramic' },
-      { id: 7, type: 'Cephalometric', typeKey: 'cephalometric' }
+      { id: 4, type: '좌측면', typeKey: 'left' },
+      { id: 5, type: '우측면', typeKey: 'right' },
+      { id: 6, type: 'Panoramic', typeKey: 'xray' },
+      { id: 7, type: 'Cephalometric', typeKey: 'ceph' }
     ],
     
     // 비용 정보 - 초기값은 빈 배열
@@ -276,8 +442,8 @@ const OrthodonticDiarySummary = () => {
         round = parsedPhotosMeta.round || 1;
       }
       
-      setFormData(prev => ({
-        ...prev,
+      const updatedFormData = {
+        ...formData,
         // 환자 정보 업데이트
         patientInfo: allSessionData.patient ? {
           id: allSessionData.patient.patient_id,
@@ -285,19 +451,22 @@ const OrthodonticDiarySummary = () => {
           parentName: allSessionData.patient.parent_name,
           treatmentDate: new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '').substring(2),
           round: round  // photos_meta에서 가져온 round 사용
-        } : { ...prev.patientInfo, round },  // patient 정보가 없어도 round는 업데이트
+        } : { ...formData.patientInfo, round },  // patient 정보가 없어도 round는 업데이트
         // sessionStorage에서 가져온 데이터로 업데이트
         allPhotos: allSessionData.photos?.photos || [],
         checkupResult: allSessionData.checkup?.checkupResult || {},
         aiReport: allSessionData.checkup?.aiReport || {},
         treatmentPlan: allSessionData.checkup?.treatmentPlan || [],
-        comparisonComment: allSessionData.compare?.comment || prev.comparisonComment,
+        comparisonComment: allSessionData.compare?.comment || formData.comparisonComment,
         comparisons: allSessionData.compare?.comparisons || [],
         selectedPreviousDiaryId: allSessionData.compare?.selectedPreviousDiaryId || null,
         comparedImageTypes: allSessionData.compare?.comparisons?.map(c => c.type) || []
-      }));
+      };
+      
+      setFormData(updatedFormData);
     }
   }, [allSessionData]);
+  
   
   // API mutation for saving orthodontic diary page
   const { mutate: saveOrthodonticDiary } = usePost(
@@ -517,130 +686,42 @@ const OrthodonticDiarySummary = () => {
                 4. 저장 - 미리보기
               </CardTitle>
               <CardBody style={{ padding: '24px' }}>
-                {/* 현재 사진들을 표시 (비교 여부와 관계없이) */}
-                {allSessionData.photos?.photos && allSessionData.photos.photos.length > 0 ? (
-                  allSessionData.photos.photos.map((photo, index) => (
-                    <div key={photo.type} style={{ marginBottom: '24px' }}>
-                      <h3 style={{ 
-                        fontSize: '16px',
-                        fontWeight: '600',
-                        marginBottom: '16px',
-                        color: '#111827'
+                {/* 비교된 사진들만 표시 */}
+                {(() => {
+                  if (allSessionData.compare?.comparisons && allSessionData.compare.comparisons.length > 0) {
+                    return allSessionData.compare.comparisons.map((comparison, index) => {
+                      // Find the current photo for this comparison
+                      const currentPhoto = allSessionData.photos?.photos?.find(p => p.type === comparison.type);
+                      
+                      if (!currentPhoto) {
+                        return null;
+                      }
+                      
+                      return (
+                        <ComparisonCard
+                          key={comparison.type}
+                          comparison={comparison}
+                          currentPhoto={currentPhoto}
+                          orthoDiaryId={orthoDiaryId}
+                          allSessionData={allSessionData}
+                          formData={formData}
+                          timelineData={timelineData}
+                        />
+                      );
+                    });
+                  } else {
+                    // 비교 데이터가 없는 경우
+                    return (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '40px',
+                        color: '#6b7280'
                       }}>
-                        {formData.allImages.find(img => img.typeKey === photo.type)?.type || photo.type}
-                      </h3>
-                  <div style={{ 
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: '16px',
-                    marginBottom: '24px'
-                  }}>
-                    <div>
-                      <div style={{ 
-                        fontSize: '14px',
-                        fontWeight: '500',
-                        marginBottom: '8px',
-                        color: '#6b7280',
-                        textAlign: 'center'
-                      }}>
-                        현재
+                        <p style={{ fontSize: '16px' }}>비교된 사진이 없습니다.</p>
                       </div>
-                      <div style={{ 
-                        aspectRatio: '4/3',
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '8px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '14px',
-                        color: '#6b7280',
-                        border: '1px solid #e5e7eb',
-                        overflow: 'hidden',
-                        position: 'relative'
-                      }}>
-                        {photo?.url ? (
-                          <img 
-                            src={photo.url} 
-                            alt={`현재 ${photo.type}`}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover'
-                            }}
-                          />
-                        ) : (
-                          <span>이미지 없음</span>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ 
-                        fontSize: '14px',
-                        fontWeight: '500',
-                        marginBottom: '8px',
-                        color: '#6b7280',
-                        textAlign: 'center'
-                      }}>
-                        과거
-                      </div>
-                      <div style={{ 
-                        aspectRatio: '4/3',
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '8px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '14px',
-                        color: '#6b7280',
-                        border: '1px solid #e5e7eb',
-                        overflow: 'hidden',
-                        position: 'relative'
-                      }}>
-                        {previousDiaryPhotos[photo.type]?.url ? (
-                          <img 
-                            src={previousDiaryPhotos[photo.type].url} 
-                            alt={`과거 ${photo.type}`}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover'
-                            }}
-                          />
-                        ) : (
-                          <span>이전 사진 없음</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* 코멘트 박스 */}
-                  <div style={{ 
-                    backgroundColor: '#f3f4f6',
-                    borderRadius: '8px',
-                    padding: '16px',
-                    minHeight: '80px'
-                  }}>
-                    <p style={{ 
-                      margin: 0,
-                      fontSize: '14px',
-                      color: '#374151',
-                      lineHeight: '1.6'
-                    }}>
-                      {allSessionData.compare?.comment || formData.comparisonComment || '코멘트 텍스트가 여기에 표시됩니다.'}
-                    </p>
-                  </div>
-                    </div>
-                  ))
-                ) : (
-                  // 사진이 없는 경우
-                  <div style={{
-                    textAlign: 'center',
-                    padding: '40px',
-                    color: '#6b7280'
-                  }}>
-                    <p style={{ fontSize: '16px' }}>등록된 사진이 없습니다.</p>
-                  </div>
-                )}
+                    );
+                  }
+                })()}
               </CardBody>
             </Card>
 
