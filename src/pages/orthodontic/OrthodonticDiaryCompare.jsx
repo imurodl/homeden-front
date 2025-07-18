@@ -6,7 +6,7 @@
  *-------------------------------------------------------------------------------------------
  */
 import React from 'react';
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -119,6 +119,7 @@ export const OrthodonticDiaryCompare = () => {
   const {diaryId} = useParams();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const {loginInfo} = useLoginInfoStore();
   const {selectHospital} = useSelectHospitalStore();
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();
@@ -140,6 +141,7 @@ export const OrthodonticDiaryCompare = () => {
   const [drawEditMode, setDrawEditMode] = React.useState(true);
   const [currentImageList, setCurrentImageList] = React.useState([]);
   const [previousImageList, setPreviousImageList] = React.useState([]);
+  const [previousImages, setPreviousImages] = React.useState([]);
   const [checkupFromStorage, setCheckupFromStorage] = React.useState(null);
   const [currentImageMap, setCurrentImageMap] = React.useState({});
   const [previousImageMap, setPreviousImageMap] = React.useState({});
@@ -152,6 +154,27 @@ export const OrthodonticDiaryCompare = () => {
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();
   const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();
   const {currentSelectReportType, setCurrentSelectReportType} = useCheckup3CurrentSelectReportTypeStore();
+  
+  // Get orthoDiaryId from navigation state or sessionStorage
+  const orthoDiaryId = React.useMemo(() => {
+    // First try navigation state
+    if (location.state?.orthoDiaryId) {
+      return location.state.orthoDiaryId;
+    }
+    
+    // Then try sessionStorage patient data
+    const patientData = sessionStorage.getItem('orthodontic_diary_patient');
+    if (patientData) {
+      const parsed = JSON.parse(patientData);
+      if (parsed.id) {
+        return parsed.id;
+      }
+    }
+    
+    // Fallback to diaryId (not ideal but better than nothing)
+    console.warn('Could not find proper orthoDiaryId, using diaryId:', diaryId);
+    return diaryId;
+  }, [location.state, diaryId]);
 
   // FIX: Move useMemo for OrthodonticTopBar diaryData to top level
   const topBarDiaryData = React.useMemo(() => {
@@ -200,45 +223,57 @@ export const OrthodonticDiaryCompare = () => {
     }
   }, [diaryId]);
 
-  // API call for fetching diary images when episode is selected
-  const { data: selectedEpisodeImages } = useGet(
-    selectedPreviousDiary?.id ? `/v1/member/ortho-diary/${selectedPreviousDiary.id}/images` : null,
-    ['orthodonticDiaryImages', selectedPreviousDiary?.id],
+  // API call for fetching diary detail when episode is selected
+  const { data: selectedEpisodeData } = useGet(
+    selectedPreviousDiary?.id && orthoDiaryId ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiary.id}` : null,
+    ['orthodonticDiaryTimelineDetail', orthoDiaryId, selectedPreviousDiary?.id],
     0,
     !!selectedPreviousDiary?.id,
     false
   );
 
   /* 이전 교정일기 목록 - Timeline API 사용 */
-  // Using the current diary ID to get timeline
+  // Using the ortho diary ID to get timeline
   const { data: timelineData, isLoading: isPreviousLoading } = useGet(
-    `/v1/member/ortho-diary/detail/${diaryId}/timeline`,
-    ['orthodonticDiaryTimeline', diaryId],
+    `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline`,
+    ['orthodonticDiaryTimeline', orthoDiaryId],
     0,
-    !!diaryId,
+    !!orthoDiaryId,
     false
   );
   
   // Transform timeline data to previous diaries format
   const previousData = React.useMemo(() => {
+    console.log('Timeline data:', timelineData);
+    console.log('Using orthoDiaryId:', orthoDiaryId, 'diaryId:', diaryId);
+    
     if (timelineData?.code === '0000' && timelineData?.data) {
+      console.log('Timeline entries count:', timelineData.data.length);
+      console.log('Timeline entries:', timelineData.data);
+      
       const diaries = timelineData.data
-        .filter(entry => 
-          entry.is_visible && 
-          entry.page_id && 
-          entry.page_id.toString() !== diaryId // Exclude current diary
-        )
-        .map((entry, index) => ({
+        .filter(entry => {
+          const hasPageId = entry.page_id;
+          const notCurrentDiary = entry.page_id && entry.page_id.toString() !== diaryId;
+          
+          console.log('Entry:', entry, 'hasPageId:', hasPageId, 'notCurrent:', notCurrentDiary);
+          
+          return hasPageId && notCurrentDiary;
+        })
+        .map((entry, index, filteredArray) => ({
           id: entry.page_id,
           checkup_date: entry.checkup_date,
-          times: timelineData.data.length - index, // Calculate episode number
+          times: filteredArray.length - index, // Reverse numbering: newest = highest number
           checkup_status: 2 // Assume completed status for timeline entries
-        }));
+        }))
+        .sort((a, b) => b.times - a.times); // Sort by round number descending (newest first)
       
+      console.log('Processed diaries for dropdown:', diaries);
       return { success: true, data: diaries };
     }
     return { success: false, data: [] };
-  }, [timelineData, diaryId]);
+  }, [timelineData, diaryId, orthoDiaryId]);
 
   /* 현재 이미지 설정 - Zustand store에서 데이터 사용 */
   React.useEffect(() => {
@@ -459,6 +494,7 @@ export const OrthodonticDiaryCompare = () => {
 
   /* 이전 교정일기 선택 시 해당 이미지 로드 */
   const handlePreviousDiarySelect = React.useCallback(async (diary) => {
+    console.log('handlePreviousDiarySelect called with:', diary);
     if(!diary) return;
     
     setSelectedPreviousDiary(diary);
@@ -466,46 +502,112 @@ export const OrthodonticDiaryCompare = () => {
   
   /* 선택된 에피소드의 이미지 데이터 처리 */
   React.useEffect(() => {
-    if(selectedEpisodeImages?.code === '0000' && selectedEpisodeImages?.data) {
+    console.log('Selected episode data:', selectedEpisodeData);
+    console.log('Selected previous diary:', selectedPreviousDiary);
+    
+    if(selectedEpisodeData?.code === '0000' && selectedEpisodeData?.data) {
       const images = [];
       const imageList = [];
       const prevImageMap = {};
       
-      // API 응답에서 이미지 처리
-      selectedEpisodeImages.data.forEach(image => {
-        const imageType = image.type;
-        const imageUrl = image.file_url || image.url;
-        
-        if (imageUrl && IMAGE_TYPE_LABELS[imageType]) {
-          images.push({
-            type: imageType,
-            url: imageUrl,
-            label: IMAGE_TYPE_LABELS[imageType]
+      // Process checkup_images from timeline detail response
+      if (selectedEpisodeData.data.checkup_images) {
+        try {
+          const checkupImages = JSON.parse(selectedEpisodeData.data.checkup_images);
+          console.log('Previous checkup_images parsed:', checkupImages);
+          
+          Object.entries(checkupImages).forEach(([type, imageData]) => {
+            // Handle both formats: direct URL string or object with file_url
+            let imageUrl = null;
+            if (imageData) {
+              if (typeof imageData === 'string') {
+                imageUrl = imageData;
+              } else if (imageData.file_url) {
+                imageUrl = imageData.file_url;
+              } else if (imageData.url) {
+                imageUrl = imageData.url;
+              }
+            }
+            
+            if (imageUrl && IMAGE_TYPE_LABELS[type]) {
+              images.push({
+                type: type,
+                url: imageUrl,
+                label: IMAGE_TYPE_LABELS[type]
+              });
+              
+              const imageDataObj = {
+                name: IMAGE_TYPE_LABELS[type] || type,
+                path: imageUrl,
+                orgPath: imageUrl,
+                file_url: imageUrl,
+                filename: type,
+                drawInfo: {}, // Previous diary doesn't have draw info in compare mode
+                lines: []
+              };
+              
+              imageList.push(imageDataObj);
+              prevImageMap[type] = imageDataObj;
+            }
           });
-          
-          const imageData = {
-            name: IMAGE_TYPE_LABELS[imageType] || imageType,
-            path: imageUrl,
-            orgPath: imageUrl,
-            file_url: imageUrl,
-            filename: imageType,
-            drawInfo: {}, // Previous diary doesn't have draw info in compare mode
-            lines: []
-          };
-          
-          imageList.push(imageData);
-          prevImageMap[imageType] = imageData;
+        } catch (e) {
+          console.error('Error parsing previous checkup_images:', e);
         }
-      });
+      }
+      
+      // Also check checkup_image (singular) if checkup_images is not available
+      if (!Object.keys(prevImageMap).length && selectedEpisodeData.data.checkup_image) {
+        try {
+          const checkupImages = JSON.parse(selectedEpisodeData.data.checkup_image);
+          console.log('Previous checkup_image parsed:', checkupImages);
+          
+          Object.entries(checkupImages).forEach(([type, imageData]) => {
+            let imageUrl = null;
+            if (imageData) {
+              if (typeof imageData === 'string') {
+                imageUrl = imageData;
+              } else if (imageData.file_url) {
+                imageUrl = imageData.file_url;
+              } else if (imageData.url) {
+                imageUrl = imageData.url;
+              }
+            }
+            
+            if (imageUrl && IMAGE_TYPE_LABELS[type]) {
+              images.push({
+                type: type,
+                url: imageUrl,
+                label: IMAGE_TYPE_LABELS[type]
+              });
+              
+              const imageDataObj = {
+                name: IMAGE_TYPE_LABELS[type] || type,
+                path: imageUrl,
+                orgPath: imageUrl,
+                file_url: imageUrl,
+                filename: type,
+                drawInfo: {},
+                lines: []
+              };
+              
+              imageList.push(imageDataObj);
+              prevImageMap[type] = imageDataObj;
+            }
+          });
+        } catch (e) {
+          console.error('Error parsing previous checkup_image:', e);
+        }
+      }
       
       // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
       const currentType = currentImages[selectedTab]?.type;
       const sameTypeImage = images.find(img => img.type === currentType);
       
+      setPreviousImages(images);
       setSelectedPreviousImage(sameTypeImage || images[0]);
       setPreviousImageList(imageList);
       setPreviousImageMap(prevImageMap);
-    } else if (!selectedEpisodeImages && selectedPreviousDiary) {
+    } else if (!selectedEpisodeData && selectedPreviousDiary) {
       // Fallback to localStorage mock data if API is not available
       try {
         const mockDiaries = JSON.parse(localStorage.getItem('orthodontic_diaries') || '[]');
@@ -574,7 +676,7 @@ export const OrthodonticDiaryCompare = () => {
         console.error('이전 교정일기 로드 실패:', error);
       }
     }
-  }, [selectedEpisodeImages, selectedPreviousDiary, currentImages, selectedTab]);
+  }, [selectedEpisodeData, selectedPreviousDiary, currentImages, selectedTab]);
 
   /* 드로잉 데이터 업데이트 */
   const updateOrthodonticDiary = React.useCallback((imageType, drawInfo) => {
@@ -941,7 +1043,7 @@ export const OrthodonticDiaryCompare = () => {
                       item.checkup_status === 2
                     ).map((diary) => (
                       <option key={diary.id} value={diary.id}>
-                        {diary.times || 1}회차 - {getFormatDate(diary.checkup_date, 'yyyy-MM-dd')}
+                        {diary.times || 1}회차 - {diary.checkup_date ? diary.checkup_date.substring(0, 10).replace(/-/g, '.') : ''}
                       </option>
                     ))}
                   </select>
