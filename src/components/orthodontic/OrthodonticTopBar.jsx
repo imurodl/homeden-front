@@ -291,24 +291,15 @@ export const OrthodonticTopBar = (props) => {
         <div className="d-flex align-items-center justify-content-between w-100" style={{ flexWrap: 'wrap', gap: '16px' }}>
           {/* 왼쪽: 환자 정보 및 진행 상태 */}
           <div className="d-flex align-items-center" style={{ gap: '20px', flexWrap: 'wrap', minWidth: 0 }}>
-            {/* 뒤로가기 버튼 */}
-            <Button
-              onClick={() => handleNavigationWithConfirm(goToList)}
-              fillMode="flat"
-              size="small"
-              style={{ padding: '6px' }}
-            >
-              <SvgIcon icon={arrowLeftIcon} size="medium" />
-            </Button>
-
             {/* 회차 표시 */}
             <div style={{ 
               backgroundColor: '#ec4899',
               color: 'white',
-              padding: '4px 12px',
-              borderRadius: '6px',
-              fontSize: '14px',
-              fontWeight: '600'
+              padding: '8px 16px',
+              borderRadius: '8px',
+              fontSize: '16px',
+              fontWeight: '700',
+              boxShadow: '0 2px 8px rgba(236, 72, 153, 0.3)'
             }}>
               {diaryData?.times || 1}회차
             </div>
@@ -442,6 +433,32 @@ export const OrthodonticTopBar = (props) => {
             {step === 'checkup' && (
               <>
                 <Button
+                  onClick={() => {
+                    // 환자 대시보드로 이동
+                    let patientId = diaryData?.patient_id;
+                    
+                    // diaryData에 없으면 sessionStorage에서 확인
+                    if (!patientId) {
+                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+                      if (storedPatient) {
+                        const parsedPatient = JSON.parse(storedPatient);
+                        patientId = parsedPatient.patient_id;
+                      }
+                    }
+                    
+                    if (patientId) {
+                      navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+                    } else {
+                      // 환자 ID가 없으면 교정일기 목록으로
+                      navigate('/main/orthodontic-diary');
+                    }
+                  }}
+                  fillMode="outline"
+                  className="action-button"
+                >
+                  작성 취소
+                </Button>
+                <Button
                   onClick={() => handleNavigationWithConfirm(goToUpload)}
                   fillMode="outline"
                   className="action-button"
@@ -462,6 +479,32 @@ export const OrthodonticTopBar = (props) => {
 
             {step === 'compare' && (
               <>
+                <Button
+                  onClick={() => {
+                    // 환자 대시보드로 이동
+                    let patientId = diaryData?.patient_id;
+                    
+                    // diaryData에 없으면 sessionStorage에서 확인
+                    if (!patientId) {
+                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+                      if (storedPatient) {
+                        const parsedPatient = JSON.parse(storedPatient);
+                        patientId = parsedPatient.patient_id;
+                      }
+                    }
+                    
+                    if (patientId) {
+                      navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+                    } else {
+                      // 환자 ID가 없으면 교정일기 목록으로
+                      navigate('/main/orthodontic-diary');
+                    }
+                  }}
+                  fillMode="outline"
+                  className="action-button"
+                >
+                  작성 취소
+                </Button>
                 <Button
                   onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
                   fillMode="outline"
@@ -529,6 +572,32 @@ export const OrthodonticTopBar = (props) => {
                 
                 <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
                 
+                <Button
+                  onClick={() => {
+                    // 환자 대시보드로 이동
+                    let patientId = diaryData?.patient_id;
+                    
+                    // diaryData에 없으면 sessionStorage에서 확인
+                    if (!patientId) {
+                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+                      if (storedPatient) {
+                        const parsedPatient = JSON.parse(storedPatient);
+                        patientId = parsedPatient.patient_id;
+                      }
+                    }
+                    
+                    if (patientId) {
+                      navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+                    } else {
+                      // 환자 ID가 없으면 교정일기 목록으로
+                      navigate('/main/orthodontic-diary');
+                    }
+                  }}
+                  fillMode="outline"
+                  className="action-button"
+                >
+                  작성 취소
+                </Button>
                 <Button
                   onClick={(e) => {
                     e.preventDefault();

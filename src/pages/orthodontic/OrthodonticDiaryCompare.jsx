@@ -17,6 +17,7 @@ import {
 import { Splitter } from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
 import { MessageDialog } from 'components/common/MessageDialog';
+import { Dialog, DialogActionsBar } from "@progress/kendo-react-dialogs";
 import { Notification, NotificationGroup } from "@progress/kendo-react-notification";
 import { Fade } from "@progress/kendo-react-animation";
 import { 
@@ -128,6 +129,8 @@ export const OrthodonticDiaryCompare = () => {
   const [msg, setMsg] = React.useState({visible:false});
   const [splitterPanes, setSplitterPanes] = React.useState(FRAME_PANE);
   const [hasUnsavedChanges, setHasUnsavedChanges] = React.useState(false);
+  const [showFirstTimeDialog, setShowFirstTimeDialog] = React.useState(false);
+  const [hasShownFirstTimeDialog, setHasShownFirstTimeDialog] = React.useState(false);
   
   // 상태 관리
   const [selectedTab, setSelectedTab] = React.useState(0);
@@ -511,6 +514,35 @@ export const OrthodonticDiaryCompare = () => {
       setCurrentSelectReportType('checkup_result');
     }
   }, [checkupFromStorage, setCurrentSelectReportType]);
+
+  /* 1회차 확인 및 다이얼로그 표시 */
+  React.useEffect(() => {
+    // times 정보 가져오기
+    const times = checkup3Data?.times || 
+                  topBarDiaryData?.times || 
+                  (() => {
+                    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+                    if (storedPhotosMeta) {
+                      const parsed = JSON.parse(storedPhotosMeta);
+                      return parsed.round || 1;
+                    }
+                    const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+                    if (storedPatient) {
+                      const parsed = JSON.parse(storedPatient);
+                      return parsed.times || 1;
+                    }
+                    return 1;
+                  })();
+    
+    // 1회차이고 아직 다이얼로그를 표시하지 않았다면
+    if (times === 1 && !hasShownFirstTimeDialog && checkup3Data) {
+      // 약간의 지연 후 다이얼로그 표시 (페이지 로드 완료 후)
+      setTimeout(() => {
+        setShowFirstTimeDialog(true);
+        setHasShownFirstTimeDialog(true);
+      }, 500);
+    }
+  }, [checkup3Data, topBarDiaryData, hasShownFirstTimeDialog]);
 
   /* 이전 교정일기 목록 설정 (현재 환자의 이전 기록만 필터링) */
   React.useEffect(() => {
@@ -946,6 +978,64 @@ export const OrthodonticDiaryCompare = () => {
   return  (
     <>
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
+     
+     {/* 1회차 안내 다이얼로그 */}
+     {showFirstTimeDialog && (
+       <Dialog 
+         title="첫 회차 안내" 
+         onClose={() => setShowFirstTimeDialog(false)}
+         width={500}
+       >
+         <div style={{ padding: '20px' }}>
+           <div style={{ marginBottom: '20px', textAlign: 'center' }}>
+             <div style={{ 
+               width: '80px', 
+               height: '80px', 
+               margin: '0 auto 20px',
+               backgroundColor: '#fef3c7',
+               borderRadius: '50%',
+               display: 'flex',
+               alignItems: 'center',
+               justifyContent: 'center'
+             }}>
+               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                 <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
+                   stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+               </svg>
+             </div>
+             <h3 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: '600' }}>
+               첫 번째 교정일기입니다
+             </h3>
+             <p style={{ 
+               fontSize: '16px', 
+               lineHeight: '1.6',
+               color: '#6b7280'
+             }}>
+               첫 회차는 비교할 이전 기록이 없습니다.<br/>
+               바로 요약 페이지로 이동하시거나,<br/>
+               현재 페이지에서 코멘트를 작성하실 수 있습니다.
+             </p>
+           </div>
+         </div>
+         <DialogActionsBar>
+           <Button 
+             onClick={() => setShowFirstTimeDialog(false)}
+             fillMode="outline"
+           >
+             여기서 코멘트 작성
+           </Button>
+           <Button 
+             onClick={() => {
+               setShowFirstTimeDialog(false);
+               navigate(`/main/orthodontic-diary-summary/${diaryId}`);
+             }}
+             themeColor="primary"
+           >
+             요약 페이지로 이동
+           </Button>
+         </DialogActionsBar>
+       </Dialog>
+     )}
      
      {/* 템플릿 추가 알림 */}
      <NotificationGroup

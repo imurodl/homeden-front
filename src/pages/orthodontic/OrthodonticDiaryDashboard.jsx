@@ -547,24 +547,27 @@ const OrthodonticDiaryDashboard = () => {
       )}
       
       <Card className="card-container" style={{ width: '100%', maxWidth: '1400px', margin: '0 auto' }}>
-        <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
-        
-        <CardBody style={{ padding: '24px' }}>
-          {/* 목록으로 버튼 */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
           <Button
             onClick={() => navigate('/main/orthodontic-diary')}
-            fillMode="outline"
+            fillMode="outline" 
             themeColor="base"
             icon="arrow-left"
             style={{ 
-              marginBottom: '20px',
+              marginRight: '24px',
               border: '1px solid #e5e7eb',
-              backgroundColor: '#f9fafb',
-              color: '#374151'
+              backgroundColor: '#ffffff',
+              color: '#374151',
+              fontSize: '14px',
+              padding: '8px 16px'
             }}
           >
             목록으로
           </Button>
+        </div>
+        
+        <CardBody style={{ padding: '24px' }}>
           
           {/* 환자 정보 및 상태 - 전체 너비 */}
           <Card style={{ marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
