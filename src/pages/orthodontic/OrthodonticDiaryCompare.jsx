@@ -554,10 +554,10 @@ export const OrthodonticDiaryCompare = () => {
           item.checkup_status === 2 // 전송완료된 것만
         );
       
-      // 첫 번째 이전 데이터로 자동 설정
-      if (filtered.length > 0) {
-        handlePreviousDiarySelect(filtered[0]);
-      }
+      // 자동 선택 제거 - 사용자가 직접 선택하도록 함
+      // if (filtered.length > 0) {
+      //   handlePreviousDiarySelect(filtered[0]);
+      // }
     }
   }, [previousData, diaryId]);
 
@@ -900,11 +900,12 @@ export const OrthodonticDiaryCompare = () => {
         const previousDiary = selectedPreviousDiaryPerType[type];
         const comment = commentsPerType[type];
         
-        if (previousDiary) {
+        // 비교 코멘트가 있는 경우만 저장
+        if (previousDiary && comment && comment.trim() !== '') {
           const comparisonItem = {
             type: type,
             referencePageId: previousDiary.id,
-            comment: comment || '', // Allow empty comments
+            comment: comment.trim(),
             drawing_data: currentImageLines[type] || [] // Include any drawing data
           };
           comparisonsArray.push(comparisonItem);
@@ -925,14 +926,15 @@ export const OrthodonticDiaryCompare = () => {
       sessionStorage.setItem('orthodontic_diary_compare', JSON.stringify(compareDataForStorage));
       
       // 이미지 데이터도 함께 저장 (summary 페이지에서 필요)
-      if (diaryImages && Object.keys(diaryImages).length > 0) {
+      // 이미 photos_meta가 저장되어 있는지 확인
+      const existingPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+      if (!existingPhotosMeta && diaryImages && Object.keys(diaryImages).length > 0) {
         const photosMetaData = {
           diaryId,
           photos: Object.entries(diaryImages).map(([type, photo]) => ({
             type,
             url: photo.url || photo.preview,
-            size: photo.size || '',
-            uploadedAt: photo.uploadedAt || new Date().toISOString()
+            // size와 기타 큰 데이터는 제외
           })),
           round: checkup3Data?.times || (() => {
             // Get times from sessionStorage if available
@@ -947,7 +949,12 @@ export const OrthodonticDiaryCompare = () => {
         };
         
         // 항상 업데이트 (summary 페이지에서 필요)
-        sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify(photosMetaData));
+        try {
+          sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify(photosMetaData));
+        } catch (e) {
+          console.warn('photos_meta 저장 실패:', e);
+          // 저장 실패해도 계속 진행
+        }
       }
       
       // 환자 정보도 유지 (summary 페이지에서 필요)
@@ -965,11 +972,14 @@ export const OrthodonticDiaryCompare = () => {
       
       setMsg({visible: true, title: "저장 완료", msg: "비교 및 코멘트가 저장되었습니다."});
       setHasUnsavedChanges(false);
+      return true; // 성공 반환
       
     } catch (error) {
-      setMsg({visible: true, title: "저장 실패", msg: "저장 중 오류가 발생했습니다."});
+      console.error('OrthodonticDiaryCompare 저장 에러:', error);
+      setMsg({visible: true, title: "저장 실패", msg: `저장 중 오류가 발생했습니다: ${error.message}`});
+      return false; // 실패 반환
     }
-  }, [diaryId, comment, comparisons, selectedPreviousDiary, diaryImages, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines]);
+  }, [diaryId, comment, selectedPreviousDiary, diaryImages, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines]);
 
   // 로딩 상태 개선 - sessionStorage 데이터가 없어도 진입 가능하도록
   const isLoading = isPreviousLoading;
@@ -1256,6 +1266,23 @@ export const OrthodonticDiaryCompare = () => {
                 <h3 className="panel-title" style={{ paddingTop: '6px' }}>비교 코멘트</h3>
               </div>
               <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
+                {/* 안내 문구 */}
+                <div style={{
+                  backgroundColor: '#fef3c7',
+                  border: '1px solid #fcd34d',
+                  borderRadius: '8px',
+                  padding: '12px',
+                  marginBottom: '16px',
+                  fontSize: '13px',
+                  color: '#92400e'
+                }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', marginRight: '8px', verticalAlign: 'text-bottom' }}>
+                    <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
+                      stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  비교 코멘트가 작성된 부위만 저장됩니다.
+                </div>
+                
                 {/* 상용구 드롭다운 */}
                 <div style={{ marginBottom: '16px' }}>
                   <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: '600' }}>

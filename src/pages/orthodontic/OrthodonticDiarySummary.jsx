@@ -1,8 +1,8 @@
 /**
  * OrthodonticDiarySummary
  *-------------------------------------------------------------------------------------------
- * 교정일기 작성 요약/저장 페이지
- * 작성한 교정일기의 전체 내용을 요약하여 보여주고 최종 저장하는 페이지
+ * 교정일기 최종 확인 및 저장 페이지
+ * 납입금액, 추가비용, 회차메모 등을 입력하고 최종 저장하는 페이지
  *-------------------------------------------------------------------------------------------
  */
 import React, { useState, useEffect } from 'react';
@@ -288,6 +288,14 @@ const OrthodonticDiarySummary = () => {
   const { data: timelineData } = useGet(
     `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline`,
     ['orthodonticDiaryFullTimeline', orthoDiaryId],
+    0,
+    !!orthoDiaryId
+  );
+  
+  // Get costs data including expected monthly cost
+  const { data: costsData } = useGet(
+    `/v1/member/ortho-diary/detail/${orthoDiaryId}/costs`,
+    ['orthodonticDiaryCosts', orthoDiaryId],
     0,
     !!orthoDiaryId
   );
@@ -620,12 +628,13 @@ const OrthodonticDiarySummary = () => {
 
   
   // 납입금액 추가
-  const handleAddPaymentItem = () => {
-    if (newPaymentItem.name && newPaymentItem.amount) {
+  const handleAddPaymentItem = (itemData = null) => {
+    const data = itemData || newPaymentItem;
+    if (data.name && data.amount) {
       const newItem = {
         id: Date.now(),
-        name: newPaymentItem.name,
-        amount: typeof newPaymentItem.amount === 'number' ? newPaymentItem.amount : parseInt(newPaymentItem.amount.toString().replace(/,/g, '')) || 0
+        name: data.name,
+        amount: typeof data.amount === 'number' ? data.amount : parseInt(data.amount.toString().replace(/,/g, '')) || 0
       };
       setFormData(prev => ({
         ...prev,
@@ -666,6 +675,7 @@ const OrthodonticDiarySummary = () => {
       additionalCostItems: prev.additionalCostItems.filter(item => item.id !== id)
     }));
   };
+  
 
   if (isLoading) return <FullLoading />;
   
@@ -714,7 +724,7 @@ const OrthodonticDiarySummary = () => {
                   borderBottom: '1px solid #e5e7eb',
                   backgroundColor: '#f9fafb'
                 }}>
-                  4. 저장 - 미리보기
+                  4. 최종 확인 및 저장
                 </CardTitle>
                 <CardBody style={{ padding: '24px' }}>
                   {allSessionData.compare.comparisons.map((comparison, index) => {
@@ -851,9 +861,31 @@ const OrthodonticDiarySummary = () => {
                 fontSize: '16px',
                 fontWeight: '600',
                 borderBottom: '1px solid #e5e7eb',
-                backgroundColor: '#f9fafb'
+                backgroundColor: '#f9fafb',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
               }}>
-                납입금액
+                <span>납입금액</span>
+                {costsData?.data?.expected_monthly_cost && (
+                  <Button
+                    onClick={() => {
+                      const currentDate = new Date();
+                      const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+                      const currentMonth = monthNames[currentDate.getMonth()];
+                      
+                      handleAddPaymentItem({
+                        name: `${currentMonth} 월비`,
+                        amount: costsData.data.expected_monthly_cost.toString()
+                      });
+                    }}
+                    size="small"
+                    fillMode="outline"
+                    style={{ fontSize: '13px', padding: '4px 12px' }}
+                  >
+                    예상월비 입력
+                  </Button>
+                )}
               </CardTitle>
               <CardBody style={{ padding: '20px' }}>
                 {/* 입력 필드 */}
@@ -1137,53 +1169,6 @@ const OrthodonticDiarySummary = () => {
         </CardBody>
       </Card>
       
-      {/* 납입금액 추가 모달 */}
-      {showPaymentModal && (
-        <Dialog title="납입금액 추가" onClose={() => setShowPaymentModal(false)} width={400}>
-          <div style={{ padding: '20px' }}>
-            <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '500' }}>
-                항목명
-              </label>
-              <Input
-                value={newPaymentItem.name}
-                onChange={(e) => setNewPaymentItem({ ...newPaymentItem, name: e.value })}
-                placeholder="예: 1월 월비"
-                style={{ width: '100%' }}
-              />
-            </div>
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '500' }}>
-                금액
-              </label>
-              <Input
-                value={newPaymentItem.amount}
-                onChange={(e) => {
-                  const value = e.value.replace(/[^0-9]/g, '');
-                  setNewPaymentItem({ ...newPaymentItem, amount: value });
-                }}
-                placeholder="금액을 입력하세요"
-                style={{ width: '100%' }}
-              />
-            </div>
-          </div>
-          <DialogActionsBar>
-            <Button onClick={() => {
-              setShowPaymentModal(false);
-              setNewPaymentItem({ name: '', amount: '' });
-            }}>
-              취소
-            </Button>
-            <Button 
-              themeColor="primary" 
-              onClick={handleAddPaymentItem}
-              disabled={!newPaymentItem.name || !newPaymentItem.amount}
-            >
-              추가
-            </Button>
-          </DialogActionsBar>
-        </Dialog>
-      )}
       
       {/* 추가비용 추가 모달 */}
       {showAdditionalCostModal && (

@@ -366,7 +366,7 @@ export const OrthodonticTopBar = (props) => {
                 fontSize: '14px',
                 fontWeight: '500'
               }}>
-                저장
+                최종 확인
               </div>
           </div>
 
@@ -514,13 +514,13 @@ export const OrthodonticTopBar = (props) => {
                   <span style={{ marginLeft: '6px' }}>이전 단계</span>
                 </Button>
                 <Button
-                  onClick={() => {
+                  onClick={async () => {
                     // 저장 후 다음 페이지로 이동
                     if (onSave) {
-                      onSave(); // 데이터 저장
-                      setTimeout(() => {
+                      const saveSuccess = await onSave(); // 데이터 저장
+                      if (saveSuccess) {
                         navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
-                      }, 500); // 저장이 완료될 시간을 주기 위해 짧은 지연
+                      }
                     } else {
                       navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
                     }
