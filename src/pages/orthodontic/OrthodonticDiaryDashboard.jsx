@@ -311,9 +311,31 @@ const OrthodonticDiaryDashboard = () => {
           }
         });
         
-        // Prepaid amount - Don't add in edit mode as it's already in the database
-        // Only add if it's a new prepaid amount (not already existing)
-        // Since prepaid is already loaded from API in edit mode, we should not add it again
+        // Handle prepaid amount changes
+        if (formData.originalPrepaidInfo) {
+          // Check if prepaid amount has changed
+          if (formData.prepaidAmount !== formData.originalPrepaidInfo.amount) {
+            // Delete old prepaid if it has an ID
+            if (formData.originalPrepaidInfo.id) {
+              formData.deletedCostItemIds.push(formData.originalPrepaidInfo.id);
+            }
+            // Add new prepaid if amount > 0
+            if (formData.prepaidAmount > 0) {
+              addCostItems.push({
+                label: "기수납금액",
+                amount: formData.prepaidAmount,
+                type: "prepaid"
+              });
+            }
+          }
+        } else if (formData.prepaidAmount > 0) {
+          // No original prepaid, add new one if amount > 0
+          addCostItems.push({
+            label: "기수납금액",
+            amount: formData.prepaidAmount,
+            type: "prepaid"
+          });
+        }
         
         // Prepare request data
         const requestData = {
@@ -854,7 +876,7 @@ const OrthodonticDiaryDashboard = () => {
                         borderRadius: '8px',
                         marginBottom: '12px'
                       }}>
-                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginBottom: '8px' }}>
+                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#111827', marginBottom: '10px' }}>
                           견적비용
                         </div>
                         {diaryData.costItemsByType.estimate.map((item, index) => (
@@ -874,7 +896,7 @@ const OrthodonticDiaryDashboard = () => {
                         borderRadius: '8px',
                         marginBottom: '12px'
                       }}>
-                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#92400e', marginBottom: '8px' }}>
+                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#d97706', marginBottom: '10px' }}>
                           할인비용
                         </div>
                         {diaryData.costItemsByType.discount.map((item, index) => (
@@ -893,7 +915,7 @@ const OrthodonticDiaryDashboard = () => {
                         padding: '12px', 
                         borderRadius: '8px'
                       }}>
-                        <div style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', marginBottom: '8px' }}>
+                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#dc2626', marginBottom: '10px' }}>
                           추가비용
                         </div>
                         {diaryData.costItemsByType.additional.map((item, index) => (
