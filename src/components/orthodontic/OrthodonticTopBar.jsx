@@ -471,7 +471,17 @@ export const OrthodonticTopBar = (props) => {
                   <span style={{ marginLeft: '6px' }}>이전 단계</span>
                 </Button>
                 <Button
-                  onClick={() => navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`)}
+                  onClick={() => {
+                    // 저장 후 다음 페이지로 이동
+                    if (onSave) {
+                      onSave(); // 데이터 저장
+                      setTimeout(() => {
+                        navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
+                      }, 500); // 저장이 완료될 시간을 주기 위해 짧은 지연
+                    } else {
+                      navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
+                    }
+                  }}
                   themeColor="primary"
                   className="action-button primary"
                 >
@@ -520,7 +530,13 @@ export const OrthodonticTopBar = (props) => {
                 <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
                 
                 <Button
-                  onClick={() => navigate(`/main/orthodontic-diary-compare/${diaryData?.id}`)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    // 약간의 지연을 주어 상태가 정리될 시간을 줌
+                    setTimeout(() => {
+                      navigate(`/main/orthodontic-diary-compare/${diaryData?.id}`);
+                    }, 100);
+                  }}
                   fillMode="outline"
                   className="action-button"
                 >

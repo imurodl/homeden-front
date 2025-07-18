@@ -7,6 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Card,
   CardBody,
@@ -31,7 +32,9 @@ import {
   getFormatDate,
   convertKoreanPrice,
   useLoginInfoStore,
-  useGet
+  useGet,
+  usePut,
+  updateDocument
 } from 'libs';
 
 // 교정일기 상태 정의 (영어 -> 한글 매핑)
@@ -57,6 +60,7 @@ const OrthodonticDiaryDashboard = () => {
   const navigate = useNavigate();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
+  const queryClient = useQueryClient();
   
   const [msg, setMsg] = useState({ visible: false });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -87,6 +91,40 @@ const OrthodonticDiaryDashboard = () => {
     false
   );
   
+  // Update mutation
+  const { mutate: updateOrthodonticDiary, isLoading: isSaving } = usePut(
+    ['updateOrthodonticDiaryBasicInfo'],
+    [],
+    0,
+    (response) => {
+      if (response?.code === '0000') {
+        setMsg({
+          visible: true,
+          title: '성공',
+          msg: '교정일기가 성공적으로 수정되었습니다.'
+        });
+        setIsDialogOpen(false);
+        // Refetch data
+        queryClient.invalidateQueries(['orthodonticDiarySummary', patientId]);
+        queryClient.invalidateQueries(['orthodonticDiaryCosts', patientId]);
+        queryClient.invalidateQueries(['orthodonticDiaryBasicInfo', patientId]);
+      } else {
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: response?.message || '교정일기 수정에 실패했습니다.'
+        });
+      }
+    },
+    (error) => {
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: '교정일기 수정에 실패했습니다.'
+      });
+    }
+  );
+
   // Combine all loading states
   const isLoading = summaryLoading || costsLoading || timelineLoading;
   
@@ -155,7 +193,7 @@ const OrthodonticDiaryDashboard = () => {
     });
     
     // Transform timeline data to diary entries
-    const diaries = timeline?.filter(entry => entry.is_visible)?.map((entry, index) => ({
+    const diaries = timeline?.map((entry, index) => ({
       id: entry.page_id,
       date: entry.checkup_date,
       type: '정기검진',
@@ -163,6 +201,7 @@ const OrthodonticDiaryDashboard = () => {
       progress: treatmentProgress,
       amount: entry.additional_cost || 0,
       paid: entry.payment_amount || 0,
+      is_visible: entry.is_visible,
       status: entry.payment_amount >= entry.additional_cost ? 'completed' : 
               entry.payment_amount > 0 ? 'partial' : 'unpaid'
     })) || [];
@@ -192,7 +231,7 @@ const OrthodonticDiaryDashboard = () => {
       costItemsByType,
       
       // Diary entries
-      diaries: diaries.reverse() // Show newest first
+      diaries: diaries // Show newest first
     };
   }, [summaryData, costsData, timelineData, patientId]);
   
@@ -205,28 +244,116 @@ const OrthodonticDiaryDashboard = () => {
   // 다이얼로그 저장 핸들러
   const handleSaveDialog = async (formData) => {
     try {
-      // API 호출 로직
-      console.log('교정일기 저장:', formData);
-      
-      // 성공 메시지
-      setMsg({
-        visible: true,
-        title: '성공',
-        message: dialogMode === 'create' ? '교정일기 수첩이 생성되었습니다.' : '교정일기 수첩이 수정되었습니다.',
-        type: 'success'
-      });
-      
-      // Close dialog
-      setIsDialogOpen(false);
-      
-      // Data will be automatically refreshed through React Query
+      if (dialogMode === 'edit') {
+        // Upload files to S3 first
+        const filesData = [];
+        for (const fileItem of formData.attachedFiles || []) {
+          if (fileItem.file && !fileItem.file_id) {
+            // New file, need to upload
+            try {
+              const fileId = await updateDocument(
+                fileItem.file, 
+                fileItem.name, 
+                "public/orthodontic/documents",
+                (error) => {
+                  console.error('File upload error:', error);
+                }
+              );
+              
+              if (fileId) {
+                filesData.push({
+                  title: fileItem.name.replace(/\.[^/.]+$/, ""),
+                  file: {
+                    file_id: fileId,
+                    filename: fileItem.name
+                  }
+                });
+              }
+            } catch (error) {
+              console.error('Failed to upload file:', fileItem.name, error);
+            }
+          } else if (fileItem.file_id) {
+            // Existing file
+            filesData.push({
+              title: fileItem.title || fileItem.name.replace(/\.[^/.]+$/, ""),
+              file: {
+                file_id: fileItem.file_id,
+                filename: fileItem.filename || fileItem.name
+              }
+            });
+          }
+        }
+        
+        // Prepare add cost items
+        const addCostItems = [];
+        
+        // New estimates
+        formData.estimates?.forEach(item => {
+          if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+            // Only add if no ID or if ID is a timestamp (newly created)
+            addCostItems.push({
+              label: item.name,
+              amount: item.cost,
+              type: "estimate"
+            });
+          }
+        });
+        
+        // New discounts
+        formData.discounts?.forEach(item => {
+          if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+            // Only add if no ID or if ID is a timestamp (newly created)
+            addCostItems.push({
+              label: item.name,
+              amount: item.cost,
+              type: "discount"
+            });
+          }
+        });
+        
+        // Prepaid amount
+        if (formData.prepaidAmount > 0) {
+          addCostItems.push({
+            label: "기수납금액",
+            amount: formData.prepaidAmount,
+            type: "prepaid"
+          });
+        }
+        
+        // Prepare request data
+        const requestData = {
+          start_date: formData.treatmentStartDate ? 
+            new Date(formData.treatmentStartDate).toISOString().split('T')[0] : 
+            new Date().toISOString().split('T')[0],
+          treatment_duration_months: formData.expectedMonths || 24,
+          expected_price_per_month: formData.monthlyPayment || 0,
+          precautions: formData.notice || "",
+          warranty: filesData.length > 0 ? JSON.stringify(filesData) : "",
+          add_cost_items: addCostItems,
+          delete_cost_item_ids: formData.deletedCostItemIds || [],
+          // Only send truly new items (not re-added ones)
+          add_treatment_item_codes: (formData.materialsUsed || [])
+            .filter(material => {
+              // Include only if it's completely new (not in original list and not re-added)
+              return material.code && !material.isReAdded && !formData.originalTreatmentCodes?.includes(material.code);
+            })
+            .map(material => material.code), // Send code as the ID value
+          delete_treatment_item_codes: formData.deletedTreatmentIds || [] // Send deleted item codes
+        };
+        
+        
+        // Call update API
+        updateOrthodonticDiary({
+          url: `/v1/member/ortho-diary/${patientId}/basic-info`,
+          body: requestData
+        });
+      }
     } catch (error) {
       console.error('교정일기 저장 실패:', error);
       setMsg({
         visible: true,
         title: '오류',
-        message: '교정일기 저장에 실패했습니다.',
-        type: 'error'
+        msg: '교정일기 저장에 실패했습니다.'
       });
     }
   };
@@ -235,12 +362,30 @@ const OrthodonticDiaryDashboard = () => {
   const handleCreateEntry = () => {
     // Use real data from API
     if (diaryData) {
+      // Calculate next round number
+      const currentRound = diaryData.diaries?.length || 0;
+      const nextRound = currentRound + 1;
+      
+      // Format dates to ensure they work with getFormatDate
+      const formatDateForStorage = (dateStr) => {
+        if (!dateStr) return null;
+        // If date already has T, just ensure it has the right format
+        if (dateStr.includes('T')) {
+          return dateStr.split('T')[0] + 'T00:00:00.000+09:00';
+        }
+        // If it's just YYYY-MM-DD, add time and timezone
+        return dateStr + 'T00:00:00.000+09:00';
+      };
+      
       const patientInfo = {
         patient_id: diaryData.patient_id,
-        patient_name: diaryData.patient_name || "홍길동",
+        patient_name: diaryData.patient_name,
         patient_phone: "010-0000-0000",
         child_name: diaryData.child_name,
-        parent_name: diaryData.patient_name || "홍길동"
+        parent_name: diaryData.patient_name,
+        patient_birthdate: formatDateForStorage(diaryData.patient_birthday || diaryData.child_birthday) || "1999-04-01T00:00:00.000+09:00",
+        orthodontic_start_date: formatDateForStorage(diaryData.start_date) || "2025-06-10T00:00:00.000+09:00",
+        times: nextRound  // 회차 정보
       };
       sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify(patientInfo));
     }
@@ -249,8 +394,17 @@ const OrthodonticDiaryDashboard = () => {
   };
   
   // 일기 보기 핸들러
-  const handleViewEntry = (diaryId) => {
-    navigate(`/main/orthodontic-diary-view/${diaryId}`);
+  const handleViewEntry = (diary, index) => {
+    // Get previous diary ID if exists
+    const diaries = diaryData?.diaries || [];
+    const previousDiary = diaries[index + 1]; // Next item in array is previous diary
+    
+    navigate(`/main/orthodontic-diary-view/${diary.id}`, {
+      state: {
+        orthoDiaryId: patientId, // Pass the actual ortho_diary_id
+        previousDiaryId: previousDiary?.id || null
+      }
+    });
   };
   
   if (isLoading) return <FullLoading />;
@@ -371,6 +525,7 @@ const OrthodonticDiaryDashboard = () => {
           mode={dialogMode}
           diaryData={diaryData}
           onSave={handleSaveDialog}
+          isSaving={isSaving}
         />
       )}
       
@@ -414,35 +569,39 @@ const OrthodonticDiaryDashboard = () => {
                       color: '#6b7280',
                       marginBottom: '4px'
                     }}>
-                      생년월일: {getFormatDate(diaryData.patient_birthday || "1990-01-01", "yyyy.MM.dd")}
+                      생년월일: {diaryData.patient_birthday ? diaryData.patient_birthday.split('T')[0].replace(/-/g, '.') : '-'}
                     </p>
                   </div>
                   
-                  {/* 구분선 */}
-                  <div style={{ 
-                    width: '1px', 
-                    backgroundColor: '#e5e7eb',
-                    margin: '0 20px'
-                  }} />
-                  
-                  {/* 자녀 정보 */}
-                  <div>
-                    <h3 style={{ 
-                      fontSize: '20px', 
-                      fontWeight: '700', 
-                      marginBottom: '8px',
-                      color: '#111827'
-                    }}>
-                      {diaryData.child_name}
-                    </h3>
-                    <p style={{ 
-                      fontSize: '14px', 
-                      color: '#6b7280',
-                      marginBottom: '4px'
-                    }}>
-                      생년월일: {getFormatDate(diaryData.child_birthday || "2010-01-01", "yyyy.MM.dd")}
-                    </p>
-                  </div>
+                  {/* 자녀 정보 - Only show if child data exists */}
+                  {diaryData.child_name && diaryData.child_birthday && (
+                    <>
+                      {/* 구분선 */}
+                      <div style={{ 
+                        width: '1px', 
+                        backgroundColor: '#e5e7eb',
+                        margin: '0 20px'
+                      }} />
+                      
+                      <div>
+                        <h3 style={{ 
+                          fontSize: '20px', 
+                          fontWeight: '700', 
+                          marginBottom: '8px',
+                          color: '#111827'
+                        }}>
+                          {diaryData.child_name}
+                        </h3>
+                        <p style={{ 
+                          fontSize: '14px', 
+                          color: '#6b7280',
+                          marginBottom: '4px'
+                        }}>
+                          생년월일: {diaryData.child_birthday.split('T')[0].replace(/-/g, '.')}
+                        </p>
+                      </div>
+                    </>
+                  )}
                   
                   {/* 상태 */}
                   <div style={{ marginLeft: '40px' }}>
@@ -616,7 +775,7 @@ const OrthodonticDiaryDashboard = () => {
                             </td>
                             <td style={{ padding: '16px 20px' }}>
                               <div style={{ fontSize: '14px', color: '#374151' }}>
-                                {getFormatDate(diary.date, "yyyy.MM.dd")}
+                                {diary.date ? diary.date.replace(/-/g, '.') : '-'}
                               </div>
                               <div style={{ fontSize: '12px', color: '#6b7280' }}>{diary.type}</div>
                             </td>
@@ -629,19 +788,11 @@ const OrthodonticDiaryDashboard = () => {
                               )}
                             </td>
                             <td style={{ padding: '16px 20px', textAlign: 'center' }}>
-                              {diary.status === 'completed' && (
-                                <span style={{ fontSize: '20px' }}>⭕</span>
-                              )}
-                              {diary.status === 'partial' && (
-                                <span style={{ fontSize: '20px' }}>❌</span>
-                              )}
-                              {diary.status === 'unpaid' && (
-                                <span style={{ fontSize: '20px' }}>⭕</span>
-                              )}
+                              <span style={{ fontSize: '20px' }}>{diary.is_visible ? '⭕' : '❌'}</span>
                             </td>
                             <td style={{ padding: '16px 20px', textAlign: 'center' }}>
                               <Button
-                                onClick={() => handleViewEntry(diary.id)}
+                                onClick={() => handleViewEntry(diary, index)}
                                 fillMode="flat"
                                 themeColor="primary"
                                 size="small"

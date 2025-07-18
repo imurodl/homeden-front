@@ -71,7 +71,7 @@ function ConsultationGuide() {
 
       {/* 섹션 2: 치료 재료/품선 선정 */}
       <section className="consultation-guide-section" id="materials">
-        <div className="consultation-guide-step-title">① 치료 재료/품선 선정</div>
+        <div className="consultation-guide-step-title">① 치료 재료/옵선 선정</div>
         <ul className="consultation-guide-list">
           <li>최대 오른쪽 치료 항목 리스트에서<br/>
             예: 레진 5개 760만원, 인레이 3개 980만원, 크라운 2개 등

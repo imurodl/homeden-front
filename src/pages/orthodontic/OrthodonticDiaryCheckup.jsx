@@ -17,13 +17,14 @@ import { Splitter } from "@progress/kendo-react-layout";
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { 
-  // useGet, // API 호출 제거
+  useGet,
   usePut,
   useLoginInfoStore, useSelectHospitalIsLinkedStore,
   FullLoading, 
   getFormatDate,
   isEmptyObject,
-  useOrthodonticDiaryImageStore
+  useOrthodonticDiaryImageStore,
+  useSelectHospitalIdStore
 } from 'libs';
 
 import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard'
@@ -32,13 +33,11 @@ import { CheckupDataEditPanel } from 'components/report3/CheckupDataEditPanel'
 import { 
   useCheckup3DataStore,
   usePanelSizeChageStore, 
-  useCheckup3CurrentSelectReportTypeStore,
-  useTreatmentItemListStore
+  useCheckup3CurrentSelectReportTypeStore
  } from 'components/report3/useCheckup3Stores'
 
 import { TreatmentItemInfo } from 'components/report3/consultant-edit';
 import { Button } from '@progress/kendo-react-buttons';
-import { videoExternalIcon } from '@progress/kendo-svg-icons';
 
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
@@ -77,6 +76,7 @@ export const OrthodonticDiaryCheckup = () => {
   const navigate = useNavigate();
   const {loginInfo} = useLoginInfoStore();
   const {selectHospitalIsLinked} = useSelectHospitalIsLinkedStore();
+  const {selectHospitalId} = useSelectHospitalIdStore();
   const [isOpenPermission, setIsOpenPermission] = React.useState(true); 
 
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();
@@ -111,33 +111,16 @@ export const OrthodonticDiaryCheckup = () => {
   /* ====================================== API 호출 ========================================= */
   /* ========================================================================================= */
   
-  /* 치료 항목 목업 데이터 */
-  const [data2, setData2] = React.useState(null);
-  const [isLoading2, setIsLoading2] = React.useState(false);
+  /* 치료 항목 목록 조회 - 스마트 검진과 동일한 엔드포인트 사용 */
+  const { data: data2, isLoading: isLoading2} = useGet(
+    `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
+    [`treatmentitemlist`, selectHospitalId],
+    0,
+    true,
+    false
+  );
   
-  React.useEffect(() => {
-    // 목업 데이터 설정
-    setIsLoading2(true);
-    const mockTreatmentItems = [
-      {
-        category_name: "교정 기본",
-        image_info: "[]",
-        info: '{}',
-        updated: new Date().toISOString(),
-        created: new Date().toISOString()
-      },
-      {
-        category_name: "교정 장치",
-        image_info: "[]",
-        info: '{}',
-        updated: new Date().toISOString(),
-        created: new Date().toISOString()
-      }
-    ];
-    setData2({ success: true, code: "0000", data: mockTreatmentItems });
-    setIsLoading2(false);
-  }, []);
-  const totalItemList = React.useMemo(
+  const totalItemList = React.useMemo( 
     () => {
       if(data2?.success ) {
         if(data2?.code === "0000" && data2?.data) {
@@ -157,12 +140,6 @@ export const OrthodonticDiaryCheckup = () => {
       }
       return [];
   }, [data2]);
-
-  // 치료 항목 리스트 저장
-  const { setTreatmentItemList } = useTreatmentItemListStore();
-  React.useEffect(() => {
-    setTreatmentItemList(totalItemList);
-  }, [totalItemList, setTreatmentItemList]);
 
   /* Zustand store에서 사진 데이터 불러오기 */
   const [isLoading, setIsLoading] = React.useState(true);
@@ -209,7 +186,7 @@ export const OrthodonticDiaryCheckup = () => {
         
         // diaryImages는 {type: photoData} 형식
         Object.entries(diaryImages).forEach(([type, photo]) => {
-          if(['maxilla', 'frontal', 'right_buccal', 'left_buccal', 'mandible'].includes(type)) {
+          if(['maxilla', 'frontal', 'left', 'right', 'mandible'].includes(type)) {
             // 구강 내 사진은 checkup_image로
             checkupImages[type] = {
               file_id: photo.id || `temp_${Date.now()}_${type}`,
@@ -217,7 +194,7 @@ export const OrthodonticDiaryCheckup = () => {
               size: photo.size || "",
               type: type
             };
-          } else if(['panoramic', 'cephalometric'].includes(type)) {
+          } else if(['xray', 'ceph'].includes(type)) {
             // X-ray 이미지는 additional_image로
             additionalImages.push({
               file_id: photo.id || `temp_${Date.now()}_${type}`,
@@ -232,7 +209,7 @@ export const OrthodonticDiaryCheckup = () => {
         // 기본 빈 구조 생성
         const createEmptyCheckupData = () => {
           const data = {};
-          ['maxilla', 'mandible', 'frontal', 'left_buccal', 'right_buccal'].forEach(imageType => {
+          ['maxilla', 'mandible', 'frontal', 'left', 'right'].forEach(imageType => {
             data[imageType] = {
               crown: [],
               resin: [],
@@ -260,6 +237,15 @@ export const OrthodonticDiaryCheckup = () => {
           };
         }
         
+        // sessionStorage에서 photos_meta 정보 가져오기 (round 정보 포함)
+        const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+        let times = 1; // 기본값
+        
+        if (storedPhotosMeta) {
+          const parsedPhotosMeta = JSON.parse(storedPhotosMeta);
+          times = parsedPhotosMeta.round || 1;
+        }
+        
         // checkup3 형식으로 데이터 구성
         // AI 검출 결과 생성 또는 가져오기
         let aiReportData = existingCheckupData?.aiReport || createEmptyCheckupData();
@@ -278,6 +264,7 @@ export const OrthodonticDiaryCheckup = () => {
           orthodontic_start_date: new Date().toISOString(),
           checkup_status: existingCheckupData ? 2 : 1,  // 기존 데이터가 있으면 완료 상태
           consultant_status: 0,
+          times: times,  // 회차 정보 추가
           additional_image: existingCheckupData?.additionalImages || additionalImages,
           ai_report: aiReportData,
           checkup_image: checkupImages,
@@ -483,6 +470,7 @@ export const OrthodonticDiaryCheckup = () => {
 
   /* 영상 정보 보기 */
   const handleOpenVideoInfo = (item) => {
+    // 치료 항목에서 클릭한 항목을 기반으로 영상 정보 찾기
     const treatmentItem = totalItemList.find(titem => titem?.ai_key === item?.ai_key);
     if (treatmentItem) {
       setOpenTreatmentItemInfo({visible: true, data: treatmentItem});

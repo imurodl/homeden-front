@@ -905,7 +905,7 @@ export const OnlineCheckup = () => {
                       })}
                     </div>
                   ) : (
-                    <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                    <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                       <div style={{ marginBottom: '16px' }}>
                         <ToothIcon size={48} color="#9ca3af" />
                       </div>

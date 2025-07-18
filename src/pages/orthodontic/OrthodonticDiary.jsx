@@ -484,6 +484,8 @@ export const OrthodonticDiary = () => {
           ...data,
           id: data.ortho_diary_id,
           status: STATUS_DEF[data.status] || data.status, // 영어 상태를 한글로 변환
+          patient_birthday: data.patient_birthday, // 환자 생년월일 포함
+          child_birthday: data.child_birthday, // 자녀 생년월일 포함
           start_date_formatted: data.start_date ? getFormatDate(data.start_date, "yyyy/MM/dd") : '-',
           finish_date_formatted: data.finish_date ? getFormatDate(data.finish_date, "yyyy/MM/dd") : '-',
           expected_finish_date_formatted: data.expected_finish_date ? getFormatDate(data.expected_finish_date, "yyyy/MM/dd") : '-',
@@ -631,14 +633,9 @@ export const OrthodonticDiary = () => {
           }] : [])
         ],
         
-        // Treatment Material IDs - Backend expects numeric IDs
-        // For now, send empty array or map to temporary numeric IDs
-        treatment_item_ids: []  // Empty array until we have proper material IDs
-        
-        // Alternative: If you have material IDs in the data:
-        // treatment_item_ids: (formData.materialsUsed || []).map(material => 
-        //   material.id || 0  // Use material ID if available
-        // )
+        // Treatment Material IDs - Send codes as the IDs
+        treatment_item_codes: (formData.materialsUsed || [])
+          .filter(material => material.code) // Only include items with valid codes
       };
       
       // Call the API
@@ -646,18 +643,6 @@ export const OrthodonticDiary = () => {
         url: `/v1/member/ortho-diary/${orthoDiaryId}/info`,
         body: requestData
       });
-      
-      // TODO: Handle file uploads separately if needed
-      // Files typically need to be uploaded via FormData to a separate endpoint
-      // Example:
-      // if (formData.attachedFiles && formData.attachedFiles.length > 0) {
-      //   const fileFormData = new FormData();
-      //   formData.attachedFiles.forEach(file => {
-      //     fileFormData.append('files', file.file);
-      //   });
-      //   // Call file upload API endpoint
-      // }
-      
     } catch (error) {
       setMsg({
         visible: true,
@@ -884,7 +869,7 @@ export const OrthodonticDiary = () => {
 
               {/* 환자 카드 리스트 */}
               {isLoading ? (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <div style={{ marginBottom: '16px' }}>
                     <HourglassHalfIcon size={48} color="#3b82f6" />
                   </div>
@@ -964,10 +949,27 @@ export const OrthodonticDiary = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>생년월일</p>
                               <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
-                                {patient.child_name ? 
-                                  getFormatDate(patient.child_birthday, "yyyy.MM.dd") : 
-                                  getFormatDate(patient.patient_birthday, "yyyy.MM.dd")
-                                }
+                                {(() => {
+                                  let birthdayToDisplay = null;
+                                  
+                                  if (patient.child_name && patient.child_birthday) {
+                                    birthdayToDisplay = patient.child_birthday;
+                                  } else if (patient.patient_birthday) {
+                                    birthdayToDisplay = patient.patient_birthday;
+                                  }
+                                  
+                                  if (birthdayToDisplay) {
+                                    // Handle date-only format (yyyy-MM-dd)
+                                    if (birthdayToDisplay.length === 10) {
+                                      return birthdayToDisplay.replace(/-/g, '.');
+                                    } else {
+                                      // Handle full datetime format
+                                      return getFormatDate(birthdayToDisplay, "yyyy.MM.dd");
+                                    }
+                                  }
+                                  
+                                  return '-';
+                                })()}
                               </p>
                             </div>
 
@@ -1048,7 +1050,7 @@ export const OrthodonticDiary = () => {
                   })}
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <FileAltIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
                   <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
                     {gridDatas.length === 0 ? '등록된 교정일기가 없습니다' : '현재 페이지에 표시할 데이터가 없습니다'}
