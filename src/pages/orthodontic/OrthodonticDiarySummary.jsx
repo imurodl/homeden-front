@@ -97,6 +97,13 @@ const OrthodonticDiarySummary = () => {
   
   // Calculate previous diary ID from timeline
   const previousDiaryId = React.useMemo(() => {
+    // First check if user selected a specific round in compare page
+    const selectedPastRound = sessionStorage.getItem('orthodontic_diary_selected_past_round');
+    if (selectedPastRound) {
+      return parseInt(selectedPastRound);
+    }
+
+    // If no selection, fall back to previous round (currentRound - 1)
     if (!timelineData?.data || !timelineData.data.length) {
       console.log('No timeline data available');
       return null;

@@ -497,6 +497,8 @@ export const OrthodonticDiaryCompare = () => {
     console.log('handlePreviousDiarySelect called with:', diary);
     if(!diary) return;
     
+    // Store the selected diary ID in sessionStorage for summary page
+    sessionStorage.setItem('orthodontic_diary_selected_past_round', diary.id.toString());
     setSelectedPreviousDiary(diary);
   }, []);
   

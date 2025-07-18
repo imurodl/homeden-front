@@ -1412,19 +1412,6 @@ export const OrthodonticDiaryUpload = () => {
               justifyContent: 'center'
             }}>
               <Button
-                onClick={() => setShowAICompleteModal(false)}
-                fillMode="outline"
-                style={{
-                  padding: '10px 24px',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  borderRadius: '8px',
-                  minWidth: '120px'
-                }}
-              >
-                나중에 확인
-              </Button>
-              <Button
                 onClick={() => {
                   setShowAICompleteModal(false);
                   navigate(`/main/orthodontic-diary-checkup/${id}`);
