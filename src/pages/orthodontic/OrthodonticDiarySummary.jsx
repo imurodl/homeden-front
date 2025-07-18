@@ -81,6 +81,7 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
   // Fetch previous photo for this specific comparison
   const previousPhotoUrl = usePreviousPhotoForComparison(orthoDiaryId, comparison);
   
+  
   // Don't render if no previous photo is available
   if (!previousPhotoUrl) {
     return null;
@@ -221,7 +222,36 @@ const OrthodonticDiarySummary = () => {
   const [sendToPatient, setSendToPatient] = useState(false);
   const [allSessionData, setAllSessionData] = useState({});
   const [previousDiaryPhotos, setPreviousDiaryPhotos] = useState({});
+  
+  // Get photos from Zustand store
+  const zustandPhotos = getDiaryImages(diaryId);
   const [previousDiaryPhotosPerType, setPreviousDiaryPhotosPerType] = useState({});
+  
+  // Function to get current photo URL from Zustand store
+  const getCurrentPhotoUrl = (type) => {
+    const photo = zustandPhotos?.[type];
+    
+    if (!photo) {
+      return null;
+    }
+    
+    // Check for S3 info first (from hybrid upload)
+    if (photo.s3Info?.file_url) {
+      return photo.s3Info.file_url;
+    }
+    
+    // Check for direct URL
+    if (photo.url) {
+      return photo.url;
+    }
+    
+    // Check for file_url
+    if (photo.file_url) {
+      return photo.file_url;
+    }
+    
+    return null;
+  };
   
   // Get orthoDiaryId from sessionStorage or navigation state
   const orthoDiaryId = React.useMemo(() => {
@@ -690,8 +720,8 @@ const OrthodonticDiarySummary = () => {
                 {(() => {
                   if (allSessionData.compare?.comparisons && allSessionData.compare.comparisons.length > 0) {
                     return allSessionData.compare.comparisons.map((comparison, index) => {
-                      // Find the current photo for this comparison
-                      const currentPhoto = allSessionData.photos?.photos?.find(p => p.type === comparison.type);
+                      // Find the current photo for this comparison from Zustand store
+                      const currentPhoto = zustandPhotos?.[comparison.type];
                       
                       if (!currentPhoto) {
                         return null;
@@ -772,7 +802,7 @@ const OrthodonticDiarySummary = () => {
                     >
                       {/* 이미지 */}
                       {(() => {
-                        const photo = allSessionData.photos?.photos?.find(p => p.type === image.typeKey);
+                        const photo = zustandPhotos?.[image.typeKey];
                         return photo?.url ? (
                           <img 
                             src={photo.url} 
