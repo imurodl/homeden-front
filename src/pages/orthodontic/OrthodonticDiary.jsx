@@ -411,8 +411,6 @@ export const OrthodonticDiary = () => {
     material: ''
   });
   
-  // 카드 확장 상태
-  const [expandedPatientId, setExpandedPatientId] = React.useState(null);
   
   // 페이지네이션 상태
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -879,20 +877,14 @@ export const OrthodonticDiary = () => {
               ) : paginatedData.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {paginatedData.map((patient) => {
-                    const isExpanded = expandedPatientId === patient.id;
-                    
                     return (
                       <Card 
                         key={patient.id} 
                         style={{ 
                           transition: 'all 0.2s ease',
-                          cursor: 'pointer',
                           borderLeft: `4px solid ${getStatusBorderColor(patient.status)}`,
-                          boxShadow: isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                           transform: 'translateY(0)'
-                        }}
-                        onClick={() => {
-                          setExpandedPatientId(isExpanded ? null : patient.id);
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.12)';
@@ -900,7 +892,7 @@ export const OrthodonticDiary = () => {
                           e.currentTarget.style.backgroundColor = '#f9fafb';
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.boxShadow = isExpanded ? '0 4px 12px rgba(0,0,0,0.1)' : '0 1px 3px rgba(0,0,0,0.05)';
+                          e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
                           e.currentTarget.style.transform = 'translateY(0)';
                           e.currentTarget.style.backgroundColor = '#ffffff';
                         }}
@@ -974,6 +966,14 @@ export const OrthodonticDiary = () => {
                               </p>
                             </div>
 
+                            {/* 치료 시작일 */}
+                            <div className="treatment-date-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>치료시작일</p>
+                              <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
+                                {patient.start_date ? patient.start_date.replace(/-/g, '.') : '-'}
+                              </p>
+                            </div>
+
                             {/* 상태 */}
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '80px' }}>
                               <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상태</p>
@@ -981,7 +981,7 @@ export const OrthodonticDiary = () => {
                             </div>
 
                             {/* 금액 정보 */}
-                            <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                            <div className="price-info-section" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
                               <div style={{ width: '100px' }}>
                                 <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>총 비용</p>
                                 <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1021,30 +1021,6 @@ export const OrthodonticDiary = () => {
                               <CommandCell dataItem={patient} />
                             </div>
                           </div>
-
-                          {/* 확장된 상세 정보 */}
-                          {isExpanded && (
-                            <div style={{ 
-                              marginTop: '20px', 
-                              paddingTop: '20px',
-                              borderTop: '1px solid #e5e7eb'
-                            }}>
-                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
-                                <div>
-                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>치료 시작일</p>
-                                  <p style={{ fontSize: '14px', color: '#374151' }}>
-                                    {patient.start_date ? patient.start_date.replace(/-/g, '.') : '-'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px' }}>치료 종료 예정일</p>
-                                  <p style={{ fontSize: '14px', color: '#374151' }}>
-                                    {patient.finish_date ? patient.finish_date.replace(/-/g, '.') : '-'}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          )}
                         </CardBody>
                       </Card>
                     );
@@ -1213,6 +1189,14 @@ export const OrthodonticDiary = () => {
           font-size: 16px;
           color: #6b7280;
           line-height: 1.5;
+        }
+        
+        /* 태블릿 반응형 스타일 */
+        @media (max-width: 1024px) {
+          .price-info-section,
+          .treatment-date-section {
+            display: none !important;
+          }
         }
       `}</style>
     </>
