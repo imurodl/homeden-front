@@ -33,6 +33,179 @@ import {
   useGet
 } from 'libs';
 
+// Image type labels mapping
+const IMAGE_TYPE_LABELS = {
+  maxilla: '상악',
+  mandible: '하악',
+  frontal: '정면',
+  left: '좌측면',
+  right: '우측면',
+  xray: 'X-ray',
+  ceph: 'Ceph'
+};
+
+// Custom hook to fetch previous photo for a specific comparison
+const usePreviousPhotoForComparison = (orthoDiaryId, comparison) => {
+  const { data } = useGet(
+    comparison?.reference_page_id && orthoDiaryId ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${comparison.reference_page_id}` : null,
+    ['orthodonticDiaryTimelineComparison', orthoDiaryId, comparison?.reference_page_id, comparison?.type],
+    0,
+    !!(comparison?.reference_page_id && orthoDiaryId)
+  );
+  
+  return React.useMemo(() => {
+    if (!data?.data || !comparison?.type) {
+      return null;
+    }
+    
+    // Extract photo URL for the specific type
+    if (data.data.checkup_images) {
+      try {
+        const checkupImages = JSON.parse(data.data.checkup_images);
+        
+        const imageData = checkupImages[comparison.type];
+        
+        if (imageData) {
+          if (typeof imageData === 'string') {
+            return imageData;
+          } else if (imageData.file_url) {
+            return imageData.file_url;
+          } else if (imageData.url) {
+            return imageData.url;
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing checkup_images for comparison:', e);
+      }
+    }
+    
+    return null;
+  }, [data, comparison?.type]);
+};
+
+// ComparisonCard component that fetches the specific round image if needed
+const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
+  // If reference_page_id exists, fetch the specific round's image
+  const fetchedPreviousImage = usePreviousPhotoForComparison(
+    orthoDiaryId, 
+    comparison.reference_page_id ? { ...comparison, type: comparison.type } : null
+  );
+  
+  // Use fetched image if available, otherwise use the provided URL
+  const previousImage = comparison.reference_page_id ? fetchedPreviousImage : comparison.previousImage;
+  
+  // Don't render if no previous image OR no current image
+  if (!previousImage || !comparison.currentImage) {
+    return null;
+  }
+  
+  return (
+    <Card style={{ 
+      backgroundColor: '#ffffff',
+      borderRadius: '12px',
+      boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+      overflow: 'hidden'
+    }}>
+      <CardTitle style={{ 
+        padding: '16px 20px',
+        fontSize: '18px',
+        fontWeight: '600',
+        borderBottom: '1px solid #e5e7eb',
+        backgroundColor: '#f9fafb'
+      }}>
+        {comparison.label} 비교
+      </CardTitle>
+      <CardBody style={{ padding: '24px' }}>
+        <div style={{ 
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '16px',
+          marginBottom: '24px'
+        }}>
+          <div>
+            <div style={{ 
+              fontSize: '14px',
+              fontWeight: '500',
+              marginBottom: '8px',
+              color: '#6b7280',
+              textAlign: 'center'
+            }}>
+              현재 ({patientInfo.round}회차)
+            </div>
+            {comparison.currentImage ? (
+              <img 
+                src={comparison.currentImage}
+                alt={`${comparison.label} 현재`}
+                style={{ 
+                  width: '100%',
+                  aspectRatio: '4/3',
+                  objectFit: 'cover',
+                  borderRadius: '8px',
+                  border: '1px solid #e5e7eb'
+                }}
+              />
+            ) : (
+              <div style={{ 
+                aspectRatio: '4/3',
+                backgroundColor: '#f3f4f6',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '14px',
+                color: '#6b7280',
+                border: '1px solid #e5e7eb'
+              }}>
+                이미지 없음
+              </div>
+            )}
+          </div>
+          <div>
+            <div style={{ 
+              fontSize: '14px',
+              fontWeight: '500',
+              marginBottom: '8px',
+              color: '#6b7280',
+              textAlign: 'center'
+            }}>
+              이전
+            </div>
+            <img 
+              src={previousImage}
+              alt={`${comparison.label} 이전`}
+              style={{ 
+                width: '100%',
+                aspectRatio: '4/3',
+                objectFit: 'cover',
+                borderRadius: '8px',
+                border: '1px solid #e5e7eb'
+              }}
+            />
+          </div>
+        </div>
+        
+        {/* 코멘트 박스 */}
+        <div style={{ 
+          backgroundColor: '#f3f4f6',
+          borderRadius: '8px',
+          padding: '16px',
+          minHeight: '80px'
+        }}>
+          <p style={{ 
+            margin: 0,
+            fontSize: '14px',
+            color: '#374151',
+            lineHeight: '1.6'
+          }}>
+            {comparison.comment || '코멘트가 없습니다.'}
+          </p>
+        </div>
+      </CardBody>
+    </Card>
+  );
+};
+
 const OrthodonticDiaryView = () => {
   const { diaryId: pageId } = useParams(); // This is actually the pageId
   const navigate = useNavigate();
@@ -380,36 +553,19 @@ const OrthodonticDiaryView = () => {
       // Process comparison comments
       let comparisonComments = [];
       if (timeline.comparison_comments && Array.isArray(timeline.comparison_comments)) {
-        comparisonComments = timeline.comparison_comments;
-      } else if (timeline.comparison_comments && typeof timeline.comparison_comments === 'string') {
-        // Try to parse if it's a JSON string
-        try {
-          const parsed = JSON.parse(timeline.comparison_comments);
-          if (Array.isArray(parsed)) {
-            comparisonComments = parsed;
-          }
-        } catch (e) {
-          console.warn('Failed to parse comparison_comments string:', e);
-        }
-      } else {
-        // Fallback: Create comparison comments from image data
-        const createComparisonFromImages = (label, currentData, previousData) => {
-          if (currentData?.data?.url || previousData?.data?.url) {
-            return {
-              label,
-              currentImage: currentData?.data?.url || null,
-              previousImage: previousData?.data?.url || null,
-              comment: timeline[`${label.toLowerCase()}_comment`] || ''
-            };
-          }
-          return null;
-        };
-        
-        const maxillaComparison = createComparisonFromImages('상악', currentMaxillaData, previousMaxillaData);
-        const mandibleComparison = createComparisonFromImages('하악', currentMandibleData, previousMandibleData);
-        
-        if (maxillaComparison) comparisonComments.push(maxillaComparison);
-        if (mandibleComparison) comparisonComments.push(mandibleComparison);
+        // Map the API data to the format expected by the display component
+        // We need to check if reference_page_id exists in the data
+        comparisonComments = timeline.comparison_comments
+          .map(comp => ({
+            type: comp.image_type,
+            label: IMAGE_TYPE_LABELS[comp.image_type] || comp.image_type,
+            currentImage: checkupImages[comp.image_type], // Get current image from checkupImages (same as thumbnails)
+            previousImage: comp.image_url, // This might be the URL or we might need to fetch it
+            comment: comp.comment || '',
+            reference_page_id: comp.reference_page_id || null, // Check if this exists
+            // For now, we'll use the hook to fetch if reference_page_id exists
+            needsFetch: !!comp.reference_page_id
+          }));
       }
 
       // Cost info
@@ -520,22 +676,9 @@ const OrthodonticDiaryView = () => {
   }
   
   if (!viewData) {
-    console.log('Waiting for viewData to be processed...');
     return <FullLoading />; // Show loading while processing data
   }
   
-  console.log('Rendering with viewData:', viewData);
-  
-  // Add image type labels mapping
-  const IMAGE_TYPE_LABELS = {
-    maxilla: '상악',
-    mandible: '하악',
-    frontal: '정면',
-    left: '좌측면',
-    right: '우측면',
-    xray: 'X-ray',
-    ceph: 'Ceph'
-  };
   
   return (
     <>
@@ -667,126 +810,14 @@ const OrthodonticDiaryView = () => {
             }}>
               {/* 왼쪽 영역 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* 비교 사진 섹션 */}
-                {viewData.comparisonComments.map((comparison, index) => (
-                  <Card key={index} style={{ 
-                    backgroundColor: '#ffffff',
-                    borderRadius: '12px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                    overflow: 'hidden'
-                  }}>
-                    <CardTitle style={{ 
-                      padding: '16px 20px',
-                      fontSize: '18px',
-                      fontWeight: '600',
-                      borderBottom: '1px solid #e5e7eb',
-                      backgroundColor: '#f9fafb'
-                    }}>
-                      {comparison.label} 비교
-                    </CardTitle>
-                    <CardBody style={{ padding: '24px' }}>
-                      <div style={{ 
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
-                        gap: '16px',
-                        marginBottom: '24px'
-                      }}>
-                        <div>
-                          <div style={{ 
-                            fontSize: '14px',
-                            fontWeight: '500',
-                            marginBottom: '8px',
-                            color: '#6b7280',
-                            textAlign: 'center'
-                          }}>
-                            현재 ({viewData.patientInfo.round}회차)
-                          </div>
-                          {comparison.currentImage ? (
-                            <img 
-                              src={comparison.currentImage}
-                              alt={`${comparison.label} 현재`}
-                              style={{ 
-                                width: '100%',
-                                aspectRatio: '4/3',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                border: '1px solid #e5e7eb'
-                              }}
-                            />
-                          ) : (
-                            <div style={{ 
-                              aspectRatio: '4/3',
-                              backgroundColor: '#f3f4f6',
-                              borderRadius: '8px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '14px',
-                              color: '#6b7280',
-                              border: '1px solid #e5e7eb'
-                            }}>
-                              이미지 없음
-                            </div>
-                          )}
-                        </div>
-                        <div>
-                          <div style={{ 
-                            fontSize: '14px',
-                            fontWeight: '500',
-                            marginBottom: '8px',
-                            color: '#6b7280',
-                            textAlign: 'center'
-                          }}>
-                            이전 ({viewData.patientInfo.round - 1}회차)
-                          </div>
-                          {comparison.previousImage ? (
-                            <img 
-                              src={comparison.previousImage}
-                              alt={`${comparison.label} 이전`}
-                              style={{ 
-                                width: '100%',
-                                aspectRatio: '4/3',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                border: '1px solid #e5e7eb'
-                              }}
-                            />
-                          ) : (
-                            <div style={{ 
-                              aspectRatio: '4/3',
-                              backgroundColor: '#f3f4f6',
-                              borderRadius: '8px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '14px',
-                              color: '#6b7280',
-                              border: '1px solid #e5e7eb'
-                            }}>
-                              이전 회차 없음
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* 코멘트 박스 */}
-                      <div style={{ 
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '8px',
-                        padding: '16px',
-                        minHeight: '80px'
-                      }}>
-                        <p style={{ 
-                          margin: 0,
-                          fontSize: '14px',
-                          color: '#374151',
-                          lineHeight: '1.6'
-                        }}>
-                          {comparison.comment}
-                        </p>
-                      </div>
-                    </CardBody>
-                  </Card>
+                {/* 비교 사진 섹션 - 비교 데이터가 있을 때만 표시 */}
+                {viewData.comparisonComments && viewData.comparisonComments.length > 0 && viewData.comparisonComments.map((comparison, index) => (
+                  <ComparisonCard 
+                    key={index} 
+                    comparison={comparison} 
+                    orthoDiaryId={orthoDiaryId} 
+                    patientInfo={viewData.patientInfo} 
+                  />
                 ))}
 
                 {/* 나머지 사진 섹션 */}

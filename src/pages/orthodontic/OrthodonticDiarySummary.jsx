@@ -699,61 +699,47 @@ const OrthodonticDiarySummary = () => {
             }}>
               {/* 왼쪽 영역 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            {/* 비교 사진 섹션 */}
-            <Card style={{ 
-              backgroundColor: '#ffffff',
-              borderRadius: '12px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-              overflow: 'hidden'
-            }}>
-              <CardTitle style={{ 
-                padding: '16px 20px',
-                fontSize: '18px',
-                fontWeight: '600',
-                borderBottom: '1px solid #e5e7eb',
-                backgroundColor: '#f9fafb'
+            {/* 비교 사진 섹션 - 비교 데이터가 있을 때만 표시 */}
+            {allSessionData.compare?.comparisons && allSessionData.compare.comparisons.length > 0 && (
+              <Card style={{ 
+                backgroundColor: '#ffffff',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                overflow: 'hidden'
               }}>
-                4. 저장 - 미리보기
-              </CardTitle>
-              <CardBody style={{ padding: '24px' }}>
-                {/* 비교된 사진들만 표시 */}
-                {(() => {
-                  if (allSessionData.compare?.comparisons && allSessionData.compare.comparisons.length > 0) {
-                    return allSessionData.compare.comparisons.map((comparison, index) => {
-                      // Find the current photo for this comparison from Zustand store
-                      const currentPhoto = zustandPhotos?.[comparison.type];
-                      
-                      if (!currentPhoto) {
-                        return null;
-                      }
-                      
-                      return (
-                        <ComparisonCard
-                          key={comparison.type}
-                          comparison={comparison}
-                          currentPhoto={currentPhoto}
-                          orthoDiaryId={orthoDiaryId}
-                          allSessionData={allSessionData}
-                          formData={formData}
-                          timelineData={timelineData}
-                        />
-                      );
-                    });
-                  } else {
-                    // 비교 데이터가 없는 경우
+                <CardTitle style={{ 
+                  padding: '16px 20px',
+                  fontSize: '18px',
+                  fontWeight: '600',
+                  borderBottom: '1px solid #e5e7eb',
+                  backgroundColor: '#f9fafb'
+                }}>
+                  4. 저장 - 미리보기
+                </CardTitle>
+                <CardBody style={{ padding: '24px' }}>
+                  {allSessionData.compare.comparisons.map((comparison, index) => {
+                    // Find the current photo for this comparison from Zustand store
+                    const currentPhoto = zustandPhotos?.[comparison.type];
+                    
+                    if (!currentPhoto) {
+                      return null;
+                    }
+                    
                     return (
-                      <div style={{
-                        textAlign: 'center',
-                        padding: '40px',
-                        color: '#6b7280'
-                      }}>
-                        <p style={{ fontSize: '16px' }}>비교된 사진이 없습니다.</p>
-                      </div>
+                      <ComparisonCard
+                        key={comparison.type}
+                        comparison={comparison}
+                        currentPhoto={currentPhoto}
+                        orthoDiaryId={orthoDiaryId}
+                        allSessionData={allSessionData}
+                        formData={formData}
+                        timelineData={timelineData}
+                      />
                     );
-                  }
-                })()}
-              </CardBody>
-            </Card>
+                  })}
+                </CardBody>
+              </Card>
+            )}
 
             {/* 나머지 사진 썸네일 갤러리 */}
             <Card style={{ 
