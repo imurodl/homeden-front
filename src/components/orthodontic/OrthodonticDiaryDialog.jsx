@@ -1102,8 +1102,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         <span style={{ fontSize: '13px', fontWeight: '600', color: '#111827' }}>
                           {(
                             (formData.estimates || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
-                            (formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
-                            (formData.prepaidAmount || 0)
+                            (formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0)
                           ).toLocaleString()}원
                         </span>
                       </div>
