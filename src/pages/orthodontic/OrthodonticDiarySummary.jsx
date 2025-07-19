@@ -33,7 +33,8 @@ import {
   useLoginInfoStore,
   useOrthodonticDiaryImageStore,
   useGet,
-  usePost
+  usePost,
+  updateDocument
 } from 'libs';
 
 // Custom hook to fetch previous photos for a specific comparison
@@ -276,9 +277,9 @@ const OrthodonticDiarySummary = () => {
   
   // Get current round from sessionStorage
   const currentRound = React.useMemo(() => {
-    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
-    if (storedPhotosMeta) {
-      const parsed = JSON.parse(storedPhotosMeta);
+    const storedImagesMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
+    if (storedImagesMeta) {
+      const parsed = JSON.parse(storedImagesMeta);
       return parsed.round || 1;
     }
     return 1;
@@ -399,13 +400,13 @@ const OrthodonticDiarySummary = () => {
   
   // sessionStorage에서 모든 데이터 불러오기
   useEffect(() => {
-    const photosData = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    const imagesData = sessionStorage.getItem('orthodontic_diary_images_meta');
     const checkupData = sessionStorage.getItem('orthodontic_diary_checkup');
     const compareData = sessionStorage.getItem('orthodontic_diary_compare');
     const patientData = sessionStorage.getItem('orthodontic_diary_patient');
     
     const sessionData = {
-      photos: photosData ? JSON.parse(photosData) : null,
+      images: imagesData ? JSON.parse(imagesData) : null,
       checkup: checkupData ? JSON.parse(checkupData) : null,
       compare: compareData ? JSON.parse(compareData) : null,
       patient: patientData ? JSON.parse(patientData) : null
@@ -470,14 +471,14 @@ const OrthodonticDiarySummary = () => {
 
   // sessionStorage 데이터가 로드되면 formData 업데이트
   useEffect(() => {
-    if (allSessionData.photos || allSessionData.checkup || allSessionData.compare || allSessionData.patient) {
-      // photos_meta에서 round 정보 가져오기
-      const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    if (allSessionData.images || allSessionData.checkup || allSessionData.compare || allSessionData.patient) {
+      // images에서 round 정보 가져오기
+      const storedImagesMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
       let round = 1; // 기본값
       
-      if (storedPhotosMeta) {
-        const parsedPhotosMeta = JSON.parse(storedPhotosMeta);
-        round = parsedPhotosMeta.round || 1;
+      if (storedImagesMeta) {
+        const parsedImagesMeta = JSON.parse(storedImagesMeta);
+        round = parsedImagesMeta.round || 1;
       }
       
       const updatedFormData = {
@@ -491,7 +492,7 @@ const OrthodonticDiarySummary = () => {
           round: round  // photos_meta에서 가져온 round 사용
         } : { ...formData.patientInfo, round },  // patient 정보가 없어도 round는 업데이트
         // sessionStorage에서 가져온 데이터로 업데이트
-        allPhotos: allSessionData.photos?.photos || [],
+        allPhotos: allSessionData.images?.images || [],
         checkupResult: allSessionData.checkup?.checkupResult || {},
         aiReport: allSessionData.checkup?.aiReport || {},
         treatmentPlan: allSessionData.checkup?.treatmentPlan || [],
@@ -513,7 +514,7 @@ const OrthodonticDiarySummary = () => {
     0,
     (responseData) => {
       // 성공 시 sessionStorage 및 Zustand store 삭제
-      sessionStorage.removeItem('orthodontic_diary_photos_meta');
+      sessionStorage.removeItem('orthodontic_diary_images_meta');
       sessionStorage.removeItem('orthodontic_diary_checkup');
       sessionStorage.removeItem('orthodontic_diary_compare');
       sessionStorage.removeItem('orthodontic_diary_patient');
@@ -551,37 +552,78 @@ const OrthodonticDiarySummary = () => {
     }
   );
   
-  // 저장 핸들러
+  // 저장 핸들러 - S3 업로드 포함
   const handleSave = async () => {
     try {
       setIsLoading(true);
       
-      // Get photos from Zustand store (has full data including S3 info)
+      // Get photos from Zustand store (has full data)
       const zustandPhotos = getDiaryImages(diaryId);
       
-      // Build checkup_image from Zustand store data
-      const checkupImageData = Object.entries(zustandPhotos || {}).reduce((acc, [type, photo]) => {
-        // Check for S3 info first (from hybrid upload), then fallback to direct photo properties
-        if (photo.s3Info?.file_id && photo.s3Info?.file_url) {
-          acc[type] = { 
-            file_id: photo.s3Info.file_id, 
-            file_url: photo.s3Info.file_url 
-          };
-        } else if (photo.file_id && photo.url) {
-          acc[type] = { 
+      // S3 업로드가 필요한 이미지들 처리
+      const checkupImageData = {};
+      
+      for (const [type, photo] of Object.entries(zustandPhotos || {})) {
+        // 이미 S3에 업로드된 경우 (이전 회차에서 가져온 이미지)
+        if (photo.file_id && photo.file_url && !photo.file_url.startsWith('data:')) {
+          checkupImageData[type] = { 
             file_id: photo.file_id, 
-            file_url: photo.url 
-          };
-        } else if (photo.file_url && !photo.file_url.startsWith('data:')) {
-          // Handle existing S3 URLs that don't have file_id
-          acc[type] = { 
-            file_id: photo.filename || type, 
             file_url: photo.file_url 
           };
+        } 
+        // 새로 업로드한 이미지 (file 객체가 있는 경우)
+        else if (photo.file) {
+          try {
+            // S3에 업로드
+            const fileToUpload = photo.file;
+            const fileName = photo.filename || photo.originalFile?.name || photo.file.name || type;
+            
+            const fileId = await updateDocument(
+              fileToUpload,
+              fileName,
+              'orthodontic',
+              (error) => {
+                console.error('S3 upload error:', error);
+                throw new Error(`Failed to upload ${type} image`);
+              }
+            );
+            
+            if (fileId) {
+              const s3Url = `https://homeden-files.s3.ap-northeast-2.amazonaws.com/orthodontic/${fileId}`;
+              checkupImageData[type] = { 
+                file_id: fileId, 
+                file_url: s3Url 
+              };
+            } else {
+              throw new Error(`Failed to get file ID for ${type} image`);
+            }
+          } catch (uploadError) {
+            console.error(`Failed to upload ${type} image:`, uploadError);
+            // S3 업로드 실패 시 처리
+            setMsg({
+              visible: true,
+              title: '업로드 실패',
+              msg: `${type} 이미지 업로드에 실패했습니다. 다시 시도해주세요.`,
+              isSuccess: false
+            });
+            setIsLoading(false);
+            return; // 업로드 실패 시 전체 저장 중단
+          }
         }
-        // Skip base64 data - don't send to backend
-        return acc;
-      }, {});
+        // base64 데이터만 있는 경우는 건너뛰기 (백엔드에 보내지 않음)
+      }
+      
+      // 모든 이미지가 업로드되었는지 확인
+      if (Object.keys(checkupImageData).length === 0) {
+        setMsg({
+          visible: true,
+          title: '저장 실패',
+          msg: '업로드된 이미지가 없습니다.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      }
       
       // Build API payload according to backend schema
       const apiData = {
@@ -610,12 +652,14 @@ const OrthodonticDiarySummary = () => {
           }))
         ]
       };
+      
       // Call the API
       saveOrthodonticDiary({
         url: `/v1/member/ortho-diary/${diaryId}/page`,
         body: apiData
       });
     } catch (error) {
+      console.error('Save error:', error);
       setMsg({
         visible: true,
         title: '오류',
@@ -931,7 +975,7 @@ const OrthodonticDiarySummary = () => {
                     onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   />
                   <button
-                    onClick={handleAddPaymentItem}
+                    onClick={() => handleAddPaymentItem()}
                     disabled={!newPaymentItem.name || !newPaymentItem.amount}
                     style={{
                       height: '32px',

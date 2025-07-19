@@ -438,28 +438,6 @@ const OrthodonticDiaryView = () => {
     const hasTimelineData = timelineData && (timelineData.success || timelineData.code === '0000');
     const hasFullTimelineData = fullTimelineData && (fullTimelineData.success || fullTimelineData.code === '0000');
 
-    console.log('Data processing debug:', {
-      isLoading,
-      hasSummaryData,
-      hasTimelineData,
-      hasFullTimelineData,
-      orthoDiaryId,
-      pageId,
-      summaryData: summaryData?.data,
-      timelineData: timelineData?.data,
-      fullTimelineData: fullTimelineData?.data,
-      timelineKeys: timelineData?.data ? Object.keys(timelineData.data) : []
-    });
-
-    // Log summary API response to understand structure
-    if (hasSummaryData && summaryData.data) {
-      console.log('Summary API response structure:', {
-        summaryData: summaryData.data,
-        keys: Object.keys(summaryData.data || {}),
-        orthoDiaryId,
-        pageId
-      });
-    }
 
     // Process data if we have at least summary data (timeline is optional)
     if (!isLoading && hasSummaryData) {
@@ -491,15 +469,6 @@ const OrthodonticDiaryView = () => {
         }
       }
       
-      console.log('Round number debug:', {
-        timelineRound: timeline.round,
-        timelineTimes: timeline.times,
-        summaryRound: summary.round,
-        summaryTimes: summary.times,
-        pageId,
-        fullTimeline: fullTimelineData?.data,
-        calculatedRound
-      });
 
       // Patient info from summary
       const patientInfo = {
@@ -621,16 +590,6 @@ const OrthodonticDiaryView = () => {
     navigate(`/main/orthodontic-diary-dashboard/${pid}`);
   };
   
-  // Log current state for debugging
-  console.log('Current state:', {
-    isLoading,
-    apiError,
-    viewData,
-    orthoDiaryId,
-    pageId,
-    hasSummaryData: !!summaryData?.data,
-    hasTimelineData: !!timelineData?.data
-  });
   
   if (isLoading) {
     return <FullLoading />;
@@ -651,29 +610,6 @@ const OrthodonticDiaryView = () => {
     );
   }
   
-  // Show error if we don't have required data after loading
-  if (!isLoading && !viewData && summaryData && !summaryLoading) {
-    console.error('No viewData after loading complete:', {
-      summaryData: summaryData?.data,
-      timelineData: timelineData?.data
-    });
-    return (
-      <Card className='treatment-card' style={{margin: '15px', padding: '40px', textAlign: 'center'}}>
-        <CardBody>
-          <div style={{ color: '#ef4444', fontSize: '16px', marginBottom: '20px' }}>
-            데이터를 처리하는 중 오류가 발생했습니다.
-          </div>
-          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '20px' }}>
-            orthoDiaryId: {orthoDiaryId || 'Not found'}<br/>
-            pageId: {pageId}
-          </div>
-          <Button onClick={handleGoBack} themeColor="primary">
-            목록으로 돌아가기
-          </Button>
-        </CardBody>
-      </Card>
-    );
-  }
   
   if (!viewData) {
     return <FullLoading />; // Show loading while processing data

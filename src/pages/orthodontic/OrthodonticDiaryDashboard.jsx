@@ -768,54 +768,147 @@ const OrthodonticDiaryDashboard = () => {
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
-                        <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                          <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#374151' }}>
+                        <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb' }}>
+                          <th style={{ 
+                            padding: '16px 24px', 
+                            textAlign: 'center', 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: '#111827',
+                            letterSpacing: '-0.01em'
+                          }}>
                             회차
                           </th>
-                          <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#374151' }}>
-                            날짜/구분
+                          <th style={{ 
+                            padding: '16px 24px', 
+                            textAlign: 'right', 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: '#111827',
+                            letterSpacing: '-0.01em'
+                          }}>
+                            납입금액
                           </th>
-                          <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#374151' }}>
+                          <th style={{ 
+                            padding: '16px 24px', 
+                            textAlign: 'right', 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: '#111827',
+                            letterSpacing: '-0.01em'
+                          }}>
                             추가비용
                           </th>
-                          <th style={{ padding: '12px 20px', textAlign: 'center', fontSize: '13px', fontWeight: '600', color: '#374151' }}>
-                            환자 전송 여부
+                          <th style={{ 
+                            padding: '16px 24px', 
+                            textAlign: 'center', 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: '#111827',
+                            letterSpacing: '-0.01em'
+                          }}>
+                            환자전송여부
                           </th>
-                          <th style={{ padding: '12px 20px', textAlign: 'center', fontSize: '13px', fontWeight: '600', color: '#374151' }}>
-                            
+                          <th style={{ 
+                            padding: '16px 24px', 
+                            textAlign: 'center', 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: '#111827',
+                            letterSpacing: '-0.01em'
+                          }}>
+                            보러가기
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {diaryData.diaries.map((diary, index) => (
-                          <tr key={diary.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
-                            <td style={{ padding: '16px 20px', fontSize: '14px', color: '#374151' }}>
-                              {diaryData.diaries.length - index}회차<br/>
-                              <span style={{ fontSize: '12px', color: '#6b7280' }}>({diary.progress}%)</span>
-                            </td>
-                            <td style={{ padding: '16px 20px' }}>
-                              <div style={{ fontSize: '14px', color: '#374151' }}>
-                                {diary.date ? diary.date.replace(/-/g, '.') : '-'}
+                          <tr key={diary.id} style={{ 
+                            borderBottom: '1px solid #e5e7eb',
+                            transition: 'background-color 0.2s',
+                            cursor: 'pointer'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+                            <td style={{ 
+                              padding: '20px 24px', 
+                              textAlign: 'center',
+                              borderRight: '1px solid #f3f4f6'
+                            }}>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: '700', 
+                                color: '#111827',
+                                marginBottom: '4px'
+                              }}>
+                                {diaryData.diaries.length - index}회차
                               </div>
-                              <div style={{ fontSize: '12px', color: '#6b7280' }}>{diary.type}</div>
+                              <div style={{ 
+                                fontSize: '13px', 
+                                color: '#6b7280',
+                                fontWeight: '500'
+                              }}>
+                                ({diary.date ? diary.date.slice(2).replace(/-/g, '.') : '-'})
+                              </div>
                             </td>
-                            <td style={{ padding: '16px 20px', fontSize: '14px', color: '#374151' }}>
-                              {convertKoreanPrice(diary.amount)}
-                              {diary.paid && (
-                                <div style={{ fontSize: '12px', color: '#6b7280' }}>
-                                  납부: {convertKoreanPrice(diary.paid)}
-                                </div>
-                              )}
+                            <td style={{ 
+                              padding: '20px 24px', 
+                              textAlign: 'right',
+                              borderRight: '1px solid #f3f4f6'
+                            }}>
+                              <div style={{ 
+                                fontSize: '15px', 
+                                fontWeight: '600', 
+                                color: diary.paid > 0 ? '#059669' : '#9ca3af'
+                              }}>
+                                {diary.paid > 0 ? convertKoreanPrice(diary.paid) : '-'}
+                              </div>
                             </td>
-                            <td style={{ padding: '16px 20px', textAlign: 'center' }}>
-                              <span style={{ fontSize: '20px' }}>{diary.is_visible ? '⭕' : '❌'}</span>
+                            <td style={{ 
+                              padding: '20px 24px', 
+                              textAlign: 'right',
+                              borderRight: '1px solid #f3f4f6'
+                            }}>
+                              <div style={{ 
+                                fontSize: '15px', 
+                                fontWeight: '600', 
+                                color: diary.amount > 0 ? '#dc2626' : '#9ca3af'
+                              }}>
+                                {diary.amount > 0 ? convertKoreanPrice(diary.amount) : '-'}
+                              </div>
                             </td>
-                            <td style={{ padding: '16px 20px', textAlign: 'center' }}>
+                            <td style={{ 
+                              padding: '20px 24px', 
+                              textAlign: 'center',
+                              borderRight: '1px solid #f3f4f6'
+                            }}>
+                              <div style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '80px',
+                                height: '32px',
+                                borderRadius: '16px',
+                                fontSize: '13px',
+                                fontWeight: '600',
+                                backgroundColor: diary.is_visible ? '#dcfce7' : '#fee2e2',
+                                color: diary.is_visible ? '#166534' : '#991b1b'
+                              }}>
+                                {diary.is_visible ? '전송완료' : '미전송'}
+                              </div>
+                            </td>
+                            <td style={{ padding: '20px 24px', textAlign: 'center' }}>
                               <Button
                                 onClick={() => handleViewEntry(diary, index)}
-                                fillMode="flat"
                                 themeColor="primary"
                                 size="small"
+                                style={{
+                                  padding: '6px 16px',
+                                  fontSize: '13px',
+                                  fontWeight: '600',
+                                  borderRadius: '6px',
+                                  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
+                                }}
                               >
                                 보러가기
                               </Button>

@@ -172,7 +172,7 @@ export const OrthodonticDiaryCompare = () => {
   
   // Zustand store에서 이미지 가져오기
   const { getDiaryImages } = useOrthodonticDiaryImageStore();
-  const diaryImages = React.useMemo(() => getDiaryImages(diaryId), [diaryId, getDiaryImages]);
+  const images = React.useMemo(() => getDiaryImages(diaryId), [diaryId, getDiaryImages]);
   // Store 사용
   const {checkup3Data, setCheckup3Data} = useCheckup3DataStore();
   const {bChangeSizeToggle, setChangeSizeToggle} = usePanelSizeChageStore();
@@ -201,7 +201,7 @@ export const OrthodonticDiaryCompare = () => {
   // FIX: Move useMemo for OrthodonticTopBar diaryData to top level
   const topBarDiaryData = React.useMemo(() => {
     // Get times from sessionStorage if not available in checkup3Data
-    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
     let times = checkup3Data?.times || 1;
     if (!checkup3Data?.times && storedPhotosMeta) {
       const parsedPhotosMeta = JSON.parse(storedPhotosMeta);
@@ -317,8 +317,8 @@ export const OrthodonticDiaryCompare = () => {
 
   /* 현재 이미지 설정 - Zustand store에서 데이터 사용 */
   React.useEffect(() => {
-    if(diaryImages && Object.keys(diaryImages).length > 0) {
-      const images = [];
+    if(images && Object.keys(images).length > 0) {
+      const currentImages = [];
       const imageList = [];
       const imageMap = {};
       
@@ -326,11 +326,11 @@ export const OrthodonticDiaryCompare = () => {
       const imageOrder = ['maxilla', 'mandible', 'frontal', 'left', 'right'];
       
       imageOrder.forEach(type => {
-        const photo = diaryImages[type];
+        const photo = images[type];
         if (photo) {
           const imageUrl = photo.url || photo.preview;
           
-          images.push({
+          currentImages.push({
             type: type,
             url: imageUrl,
             label: IMAGE_TYPE_LABELS[type] || type
@@ -356,11 +356,11 @@ export const OrthodonticDiaryCompare = () => {
       
       // X-ray 이미지 처리
       ['xray', 'ceph'].forEach(type => {
-        const photo = diaryImages[type];
+        const photo = images[type];
         if (photo) {
           const imageUrl = photo.url || photo.preview;
           
-          images.push({
+          currentImages.push({
             type: type,
             url: imageUrl,
             label: IMAGE_TYPE_LABELS[type] || 'X-ray'
@@ -374,7 +374,7 @@ export const OrthodonticDiaryCompare = () => {
         }
       });
       
-      setCurrentImages(images);
+      setCurrentImages(currentImages);
       setCurrentImageList(imageList);
       setCurrentImageMap(imageMap);
       
@@ -401,7 +401,7 @@ export const OrthodonticDiaryCompare = () => {
         }
         
         // sessionStorage에서 photos_meta 정보 가져오기 (round 정보 포함)
-        const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+        const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
         let times = 1; // 기본값
         
         if (storedPhotosMeta) {
@@ -449,7 +449,7 @@ export const OrthodonticDiaryCompare = () => {
           setCurrentImageLines(savedLines);
         }
       }
-    } else if (!diaryImages || Object.keys(diaryImages).length === 0) {
+    } else if (!images || Object.keys(images).length === 0) {
       // Zustand store에 데이터가 없는 경우
       // 비어있는 상태로 설정
       setCurrentImages([]);
@@ -474,7 +474,7 @@ export const OrthodonticDiaryCompare = () => {
       }
       
       // sessionStorage에서 photos_meta 정보 가져오기 (round 정보 포함)
-      const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+      const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
       let times = 1; // 기본값
       
       if (storedPhotosMeta) {
@@ -506,7 +506,7 @@ export const OrthodonticDiaryCompare = () => {
         };
       });
     }
-  }, [diaryId, diaryImages, checkupFromStorage]); // 필요한 의존성 추가
+  }, [diaryId, images, checkupFromStorage]); // 필요한 의존성 추가
 
   /* report type 설정 */
   React.useEffect(() => {
@@ -521,9 +521,9 @@ export const OrthodonticDiaryCompare = () => {
     const times = checkup3Data?.times || 
                   topBarDiaryData?.times || 
                   (() => {
-                    const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
-                    if (storedPhotosMeta) {
-                      const parsed = JSON.parse(storedPhotosMeta);
+                    const storedImagesMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
+                    if (storedImagesMeta) {
+                      const parsed = JSON.parse(storedImagesMeta);
                       return parsed.round || 1;
                     }
                     const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
@@ -592,7 +592,7 @@ export const OrthodonticDiaryCompare = () => {
   /* 선택된 에피소드의 이미지 데이터 처리 */
   React.useEffect(() => {
     if(selectedEpisodeData?.code === '0000' && selectedEpisodeData?.data) {
-      const images = [];
+      const prevImages = [];
       const imageList = [];
       const prevImageMap = {};
       
@@ -615,7 +615,7 @@ export const OrthodonticDiaryCompare = () => {
             }
             
             if (imageUrl && IMAGE_TYPE_LABELS[type]) {
-              images.push({
+              prevImages.push({
                 type: type,
                 url: imageUrl,
                 label: IMAGE_TYPE_LABELS[type]
@@ -658,7 +658,7 @@ export const OrthodonticDiaryCompare = () => {
             }
             
             if (imageUrl && IMAGE_TYPE_LABELS[type]) {
-              images.push({
+              prevImages.push({
                 type: type,
                 url: imageUrl,
                 label: IMAGE_TYPE_LABELS[type]
@@ -685,10 +685,10 @@ export const OrthodonticDiaryCompare = () => {
       
       // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
       const currentType = currentImages[selectedTab]?.type;
-      const sameTypeImage = images.find(img => img.type === currentType);
+      const sameTypeImage = prevImages.find(img => img.type === currentType);
       
-      setPreviousImages(images);
-      setSelectedPreviousImage(sameTypeImage || images[0]);
+      setPreviousImages(prevImages);
+      setSelectedPreviousImage(sameTypeImage || prevImages[0]);
       setPreviousImageList(imageList);
       setPreviousImageMap(prevImageMap);
     } else if (!selectedEpisodeData && selectedPreviousDiary) {
@@ -698,7 +698,7 @@ export const OrthodonticDiaryCompare = () => {
         const selectedDiary = mockDiaries.find(d => d.id === selectedPreviousDiary.id);
         
         if(selectedDiary) {
-          const images = [];
+          const prevImages = [];
           const imageList = [];
           
           // 이전 일기의 이미지 추출 (현재와 동일한 방식)
@@ -706,7 +706,7 @@ export const OrthodonticDiaryCompare = () => {
             const checkupImages = JSON.parse(selectedDiary.checkup_image || '{}');
             Object.entries(checkupImages).forEach(([key, value]) => {
               if(value && (value.file_url || value.url)) {
-                images.push({
+                prevImages.push({
                   type: value.type || key,
                   url: value.file_url || value.url,
                   label: IMAGE_TYPE_LABELS[value.type || key] || key
@@ -730,7 +730,7 @@ export const OrthodonticDiaryCompare = () => {
             const additionalImages = JSON.parse(selectedDiary.additional_image || '[]');
             additionalImages.forEach(img => {
               if(img && (img.file_url || img.url)) {
-                images.push({
+                prevImages.push({
                   type: img.filename || img.type || 'xray',
                   url: img.file_url || img.url,
                   label: IMAGE_TYPE_LABELS[img.filename || img.type] || 'X-ray'
@@ -741,9 +741,9 @@ export const OrthodonticDiaryCompare = () => {
           
           // 현재 선택된 이미지와 같은 타입의 이미지 자동 선택
           const currentType = currentImages[selectedTab]?.type;
-          const sameTypeImage = images.find(img => img.type === currentType);
+          const sameTypeImage = prevImages.find(img => img.type === currentType);
           
-          setSelectedPreviousImage(sameTypeImage || images[0]);
+          setSelectedPreviousImage(sameTypeImage || prevImages[0]);
           setPreviousImageList(imageList);
           
           // 이전 이미지 타입별 맵 생성
@@ -925,36 +925,58 @@ export const OrthodonticDiaryCompare = () => {
       
       sessionStorage.setItem('orthodontic_diary_compare', JSON.stringify(compareDataForStorage));
       
-      // 이미지 데이터도 함께 저장 (summary 페이지에서 필요)
-      // 이미 photos_meta가 저장되어 있는지 확인
-      const existingPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
-      if (!existingPhotosMeta && diaryImages && Object.keys(diaryImages).length > 0) {
-        const photosMetaData = {
-          diaryId,
-          photos: Object.entries(diaryImages).map(([type, photo]) => ({
-            type,
-            url: photo.url || photo.preview,
-            // size와 기타 큰 데이터는 제외
-          })),
-          round: checkup3Data?.times || (() => {
-            // Get times from sessionStorage if available
-            const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
-            if (storedPatient) {
-              const parsedPatient = JSON.parse(storedPatient);
-              return parsedPatient.times || 1;
-            }
-            return 1;
-          })(),
-          updatedAt: new Date().toISOString()
-        };
+      // 이미지 데이터 저장 (summary 페이지에서 필요)
+      if (images && Object.keys(images).length > 0) {
+        // 전체 이미지 데이터를 Zustand store에 저장 (이미 저장되어 있음)
+        // sessionStorage에는 크기 제한을 고려하여 최소한의 데이터만 저장
         
-        // 항상 업데이트 (summary 페이지에서 필요)
         try {
-          sessionStorage.setItem('orthodontic_diary_photos_meta', JSON.stringify(photosMetaData));
-        } catch (e) {
-          console.warn('photos_meta 저장 실패:', e);
+          // 메타데이터만 저장
+          const imagesMetaData = {
+            diaryId,
+            images: Object.entries(images).map(([type, photo]) => ({
+              type,
+              filename: photo.filename || photo.file?.name || type,
+              size: photo.size || photo.file?.size || 0,
+              hasFile: true,
+              timestamp: photo.timestamp || new Date().toISOString()
+            })),
+            round: checkup3Data?.times || getCurrentTimes(),
+            updatedAt: new Date().toISOString(),
+            status: 'compared' // 비교 완료 상태
+          };
+          
+          sessionStorage.setItem('orthodontic_diary_images_meta', JSON.stringify(imagesMetaData));
+          
+          // 비교 데이터와 함께 저장할 사진 정보 (Summary에서 필요)
+          const compareImagesData = {
+            diaryId,
+            currentImages: Object.entries(images).reduce((acc, [type, photo]) => {
+              acc[type] = {
+                hasImage: true,
+                filename: photo.filename || type,
+                size: photo.size || 0
+              };
+              return acc;
+            }, {}),
+            comparisons: comparisons
+          };
+          
+          sessionStorage.setItem('orthodontic_diary_compare_images', JSON.stringify(compareImagesData));
+        } catch (storageError) {
+          console.error('SessionStorage error:', storageError);
           // 저장 실패해도 계속 진행
         }
+      }
+      
+      // 현재 회차 가져오기 함수
+      const getCurrentTimes = () => {
+        const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
+        if (storedPatient) {
+          const parsedPatient = JSON.parse(storedPatient);
+          return parsedPatient.times || 1;
+        }
+        return 1;
       }
       
       // 환자 정보도 유지 (summary 페이지에서 필요)
@@ -972,14 +994,11 @@ export const OrthodonticDiaryCompare = () => {
       
       setMsg({visible: true, title: "저장 완료", msg: "비교 및 코멘트가 저장되었습니다."});
       setHasUnsavedChanges(false);
-      return true; // 성공 반환
       
     } catch (error) {
-      console.error('OrthodonticDiaryCompare 저장 에러:', error);
-      setMsg({visible: true, title: "저장 실패", msg: `저장 중 오류가 발생했습니다: ${error.message}`});
-      return false; // 실패 반환
+      setMsg({visible: true, title: "저장 실패", msg: "저장 중 오류가 발생했습니다."});
     }
-  }, [diaryId, comment, selectedPreviousDiary, diaryImages, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines]);
+  }, [diaryId, comment, selectedPreviousDiary, images, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines]);
 
   // 로딩 상태 개선 - sessionStorage 데이터가 없어도 진입 가능하도록
   const isLoading = isPreviousLoading;

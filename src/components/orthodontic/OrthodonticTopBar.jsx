@@ -514,16 +514,12 @@ export const OrthodonticTopBar = (props) => {
                   <span style={{ marginLeft: '6px' }}>이전 단계</span>
                 </Button>
                 <Button
-                  onClick={async () => {
+                  onClick={() => {
                     // 저장 후 다음 페이지로 이동
                     if (onSave) {
-                      const saveSuccess = await onSave(); // 데이터 저장
-                      if (saveSuccess) {
-                        navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
-                      }
-                    } else {
-                      navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
+                      onSave(); // 데이터 저장
                     }
+                    navigate(`/main/orthodontic-diary-summary/${diaryData?.id}`);
                   }}
                   themeColor="primary"
                   className="action-button primary"

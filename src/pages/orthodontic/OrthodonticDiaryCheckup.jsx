@@ -63,7 +63,7 @@ export const OrthodonticDiaryCheckup = () => {
     if (paramId) return paramId;
     
     // sessionStorage에서 최근 업로드한 교정일기 ID 확인
-    const storedMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+    const storedMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
     if (storedMeta) {
       const meta = JSON.parse(storedMeta);
       return meta.diaryId;
@@ -144,7 +144,7 @@ export const OrthodonticDiaryCheckup = () => {
   /* Zustand store에서 사진 데이터 불러오기 */
   const [isLoading, setIsLoading] = React.useState(true);
   const { getDiaryImages } = useOrthodonticDiaryImageStore();
-  const diaryImages = React.useMemo(() => {
+  const images = React.useMemo(() => {
     return getDiaryImages(id);
   }, [id, getDiaryImages]);
   
@@ -168,24 +168,24 @@ export const OrthodonticDiaryCheckup = () => {
     }
     setDataLoaded(true);
     
-    // diaryImages가 없으면 로딩 상태 유지
-    if (!diaryImages || Object.keys(diaryImages).length === 0) {
+    // images가 없으면 로딩 상태 유지
+    if (!images || Object.keys(images).length === 0) {
       return;
     }
     
     setIsLoading(false);
-  }, [id, diaryImages]);
+  }, [id, images]);
   
   
   // 교정일기 데이터를 checkup3 형식으로 변환
   const reportData = React.useMemo(() => {
-      if(dataLoaded && diaryImages && Object.keys(diaryImages).length > 0) {
+      if(dataLoaded && images && Object.keys(images).length > 0) {
         // 사진 데이터를 checkup3 형식으로 변환
         const checkupImages = {};
         const additionalImages = [];
         
-        // diaryImages는 {type: photoData} 형식
-        Object.entries(diaryImages).forEach(([type, photo]) => {
+        // images는 {type: photoData} 형식
+        Object.entries(images).forEach(([type, photo]) => {
           if(['maxilla', 'frontal', 'left', 'right', 'mandible'].includes(type)) {
             // 구강 내 사진은 checkup_image로
             checkupImages[type] = {
@@ -238,12 +238,12 @@ export const OrthodonticDiaryCheckup = () => {
         }
         
         // sessionStorage에서 photos_meta 정보 가져오기 (round 정보 포함)
-        const storedPhotosMeta = sessionStorage.getItem('orthodontic_diary_photos_meta');
+        const storedImagesMeta = sessionStorage.getItem('orthodontic_diary_images_meta');
         let times = 1; // 기본값
         
-        if (storedPhotosMeta) {
-          const parsedPhotosMeta = JSON.parse(storedPhotosMeta);
-          times = parsedPhotosMeta.round || 1;
+        if (storedImagesMeta) {
+          const parsedImagesMeta = JSON.parse(storedImagesMeta);
+          times = parsedImagesMeta.round || 1;
         }
         
         // checkup3 형식으로 데이터 구성
@@ -283,7 +283,7 @@ export const OrthodonticDiaryCheckup = () => {
  
       return {};       
       
-  }, [diaryImages, id, existingCheckupData, dataLoaded]);
+  }, [images, id, existingCheckupData, dataLoaded]);
 
   /* 초기 데이터 저장 - 최초 1회만 실행 */
   React.useEffect(() => {
