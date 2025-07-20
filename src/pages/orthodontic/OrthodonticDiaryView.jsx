@@ -24,13 +24,16 @@ import {
 import { SvgIcon } from '@progress/kendo-react-common';
 
 import { MessageDialog } from 'components/common/MessageDialog';
+import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard';
 import { 
   useSelectHospitalStore,
   FullLoading,
   getFormatDate,
   convertKoreanPrice,
   useLoginInfoStore,
-  useGet
+  useGet,
+  usePut,
+  useOrthodonticDiaryImageStore
 } from 'libs';
 
 // Image type labels mapping
@@ -100,6 +103,23 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
     return null;
   }
   
+  // Parse drawing data if it's a string
+  const drawingData = comparison.drawing_data ? 
+    (typeof comparison.drawing_data === 'string' ? 
+      JSON.parse(comparison.drawing_data) : 
+      comparison.drawing_data) : 
+    {};
+  
+  // drawing_data가 lines/previous_lines만 가지고 있는 경우와
+  // 전체 검진 데이터를 가지고 있는 경우를 구분
+  const hasOnlyLines = drawingData.lines !== undefined || drawingData.previous_lines !== undefined;
+  const currentDrawInfo = hasOnlyLines ? 
+    { ...drawingData, lines: drawingData.lines || [] } : 
+    drawingData;
+  const previousDrawInfo = { 
+    lines: drawingData.previous_lines || [] 
+  };
+  
   return (
     <Card style={{ 
       backgroundColor: '#ffffff',
@@ -133,33 +153,45 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
             }}>
               현재 ({patientInfo.round}회차)
             </div>
-            {comparison.currentImage ? (
-              <img 
-                src={comparison.currentImage}
-                alt={`${comparison.label} 현재`}
-                style={{ 
-                  width: '100%',
-                  aspectRatio: '4/3',
-                  objectFit: 'cover',
-                  borderRadius: '8px',
-                  border: '1px solid #e5e7eb'
-                }}
-              />
-            ) : (
-              <div style={{ 
-                aspectRatio: '4/3',
-                backgroundColor: '#f3f4f6',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '14px',
-                color: '#6b7280',
-                border: '1px solid #e5e7eb'
-              }}>
-                이미지 없음
-              </div>
-            )}
+            <div style={{ 
+              aspectRatio: '4/3',
+              backgroundColor: '#f3f4f6',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '14px',
+              color: '#6b7280',
+              border: '1px solid #e5e7eb',
+              overflow: 'hidden',
+              position: 'relative'
+            }}>
+              {comparison.currentImage ? (
+                <Checkup3DrawBoard 
+                  boardId={`view-current-${comparison.type}`}
+                  panes={[{}, { size: '0px', collapsible: false, resizable: false }]}
+                  panelOrientation={"vertical"} 
+                  drawEditMode={false}
+                  imageListEditMode={false} 
+                  showZoomEnable={false}
+                  hideDrawingTools={true}  // 드로잉 툴 숨기기
+                  images={[{
+                    path: comparison.currentImage,
+                    file_url: comparison.currentImage,
+                    filename: comparison.type,
+                    drawInfo: currentDrawInfo
+                  }]}
+                  boardWidth={"100%"} 
+                  boardHeight={"100%"}
+                  imageSizeHeightBase={true}
+                  drawDataMode={true}
+                  pageType="orthodontic_view"
+                  isShowFileName={false}
+                />
+              ) : (
+                <span>이미지 없음</span>
+              )}
+            </div>
           </div>
           <div>
             <div style={{ 
@@ -171,17 +203,41 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
             }}>
               이전
             </div>
-            <img 
-              src={previousImage}
-              alt={`${comparison.label} 이전`}
-              style={{ 
-                width: '100%',
-                aspectRatio: '4/3',
-                objectFit: 'cover',
-                borderRadius: '8px',
-                border: '1px solid #e5e7eb'
-              }}
-            />
+            <div style={{ 
+              aspectRatio: '4/3',
+              backgroundColor: '#f3f4f6',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '14px',
+              color: '#6b7280',
+              border: '1px solid #e5e7eb',
+              overflow: 'hidden',
+              position: 'relative'
+            }}>
+              <Checkup3DrawBoard 
+                boardId={`view-previous-${comparison.type}`}
+                panes={[{}, { size: '0px', collapsible: false, resizable: false }]}
+                panelOrientation={"vertical"} 
+                drawEditMode={false}
+                imageListEditMode={false} 
+                showZoomEnable={false}
+                hideDrawingTools={true}  // 드로잉 툴 숨기기
+                images={[{
+                  path: previousImage,
+                  file_url: previousImage,
+                  filename: comparison.type,
+                  drawInfo: previousDrawInfo
+                }]}
+                boardWidth={"100%"} 
+                boardHeight={"100%"}
+                imageSizeHeightBase={true}
+                drawDataMode={true}
+                pageType="orthodontic_view"
+                isShowFileName={false}
+              />
+            </div>
           </div>
         </div>
         
@@ -225,6 +281,20 @@ const OrthodonticDiaryView = () => {
   // Initialize orthoDiaryId from navigation state immediately
   const [orthoDiaryId, setOrthoDiaryId] = useState(navigationOrthoDiaryId || null);
   const [apiError, setApiError] = useState(null);
+  
+  // 편집 모드 상태
+  const [editMode, setEditMode] = useState({
+    payment: false,
+    additionalCost: false,
+    memo: false
+  });
+  
+  // 수정된 데이터 상태
+  const [editedData, setEditedData] = useState({
+    paymentItems: [],
+    additionalCostItems: [],
+    roundMemo: ''
+  });
   
   // Clean up cache and refresh when pageId changes
   useEffect(() => {
@@ -337,7 +407,7 @@ const OrthodonticDiaryView = () => {
   
   // 5. Timeline API - for costs per checkup and page-specific data
   // Try with orthoDiaryId if available, otherwise wait for it
-  const { data: timelineData, isLoading: timelineLoading } = useGet(
+  const { data: timelineData, isLoading: timelineLoading, refetch: refetchTimeline } = useGet(
     pageId && orthoDiaryId ? `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${pageId}` : null,
     ['orthodonticDiaryTimeline', orthoDiaryId || 'pending', pageId],
     0,
@@ -363,6 +433,58 @@ const OrthodonticDiaryView = () => {
   
   // Loading state includes checking if we're waiting for orthoDiaryId
   const isLoading = !orthoDiaryId || summaryLoading || timelineLoading || fullTimelineLoading;
+  
+  // PUT API mutation for updating timeline
+  const { mutate: updateTimeline } = usePut(
+    ['updateOrthodonticTimeline'],
+    [],
+    0,
+    (response) => {
+      console.log('PUT response:', response);
+      
+      // 응답 확인
+      if (response?.data?.success === false || response?.data?.code !== '0000') {
+        // 실패
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: response?.data?.message || '수정에 실패했습니다.',
+          isSuccess: false
+        });
+        return;
+      }
+      
+      // 성공 처리
+      console.log('Update successful, invalidating queries...');
+      queryClient.invalidateQueries(['orthodonticDiaryTimeline']);
+      
+      // 직접 refetch도 호출
+      if (refetchTimeline) {
+        refetchTimeline();
+      }
+      
+      setMsg({
+        visible: true,
+        title: '성공',
+        msg: '수정이 완료되었습니다.',
+        isSuccess: true
+      });
+      // 편집 모드 종료
+      setEditMode({
+        payment: false,
+        additionalCost: false,
+        memo: false
+      });
+    },
+    (error) => {
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: error?.response?.data?.message || '수정에 실패했습니다.',
+        isSuccess: false
+      });
+    }
+  );
 
   // Helper functions for date formatting
   const formatDate = (dateStr) => {
@@ -526,12 +648,14 @@ const OrthodonticDiaryView = () => {
         // We need to check if reference_page_id exists in the data
         comparisonComments = timeline.comparison_comments
           .map(comp => ({
+            id: comp.id, // ID 추가 - API 업데이트에 필요
             type: comp.image_type,
             label: IMAGE_TYPE_LABELS[comp.image_type] || comp.image_type,
             currentImage: checkupImages[comp.image_type], // Get current image from checkupImages (same as thumbnails)
             previousImage: comp.image_url, // This might be the URL or we might need to fetch it
             comment: comp.comment || '',
             reference_page_id: comp.reference_page_id || null, // Check if this exists
+            drawing_data: comp.drawing_data || null, // Add drawing_data from API
             // For now, we'll use the hook to fetch if reference_page_id exists
             needsFetch: !!comp.reference_page_id
           }));
@@ -569,6 +693,13 @@ const OrthodonticDiaryView = () => {
         additionalCostItems,
         roundMemo: timeline.memo || ''
       });
+      
+      // 편집용 데이터 초기화
+      setEditedData({
+        paymentItems: paymentItems,
+        additionalCostItems: additionalCostItems,
+        roundMemo: timeline.memo || ''
+      });
     }
   }, [isLoading, summaryData, timelineData, fullTimelineData, pageId, currentMaxillaData, currentMandibleData, 
       previousMaxillaData, previousMandibleData, orthoDiaryId]);
@@ -588,6 +719,106 @@ const OrthodonticDiaryView = () => {
   const handleGoBack = () => {
     const pid = orthoDiaryId || viewData?.patientInfo?.id || '1';
     navigate(`/main/orthodontic-diary-dashboard/${pid}`);
+  };
+  
+  // 저장 함수들
+  const handleSaveCosts = () => {
+    const addCostItems = [];
+    const deleteCostItemIds = [];
+    
+    // 새로 추가된 항목 찾기
+    editedData.paymentItems.forEach(item => {
+      if (!viewData.paymentItems.find(original => original.id === item.id)) {
+        addCostItems.push({
+          amount: Number(item.amount) || 0,
+          label: item.name,
+          type: 'payment'
+        });
+      }
+    });
+    
+    editedData.additionalCostItems.forEach(item => {
+      if (!viewData.additionalCostItems.find(original => original.id === item.id)) {
+        addCostItems.push({
+          amount: Number(item.amount) || 0,
+          label: item.name,
+          type: 'additional'
+        });
+      }
+    });
+    
+    // 삭제된 항목 찾기
+    viewData.paymentItems.forEach(item => {
+      if (!editedData.paymentItems.find(edited => edited.id === item.id)) {
+        deleteCostItemIds.push(item.id);
+      }
+    });
+    
+    viewData.additionalCostItems.forEach(item => {
+      if (!editedData.additionalCostItems.find(edited => edited.id === item.id)) {
+        deleteCostItemIds.push(item.id);
+      }
+    });
+    
+    const updateData = {
+      add_cost_items: addCostItems,
+      delete_cost_item_ids: deleteCostItemIds
+    };
+    
+    updateTimeline({
+      url: `/v1/member/ortho-diary/page/${pageId}/timeline`,
+      body: updateData
+    });
+  };
+  
+  const handleSaveMemo = () => {
+    const updateData = {
+      memo: editedData.roundMemo
+    };
+    
+    updateTimeline({
+      url: `/v1/member/ortho-diary/page/${pageId}/timeline`,
+      body: updateData
+    });
+  };
+  
+  // 항목 추가/삭제 함수들
+  const handleAddPaymentItem = () => {
+    const newItem = {
+      id: `new_${Date.now()}`,
+      name: '',
+      amount: 0
+    };
+    setEditedData(prev => ({
+      ...prev,
+      paymentItems: [...prev.paymentItems, newItem]
+    }));
+  };
+  
+  const handleDeletePaymentItem = (id) => {
+    setEditedData(prev => ({
+      ...prev,
+      paymentItems: prev.paymentItems.filter(item => item.id !== id)
+    }));
+  };
+  
+  const handleAddAdditionalCostItem = () => {
+    const newItem = {
+      id: `new_${Date.now()}`,
+      name: '',
+      amount: 0
+    };
+    setEditedData(prev => ({
+      ...prev,
+      additionalCostItems: [...prev.additionalCostItems, newItem]
+    }));
+  };
+  
+  const handleDeleteAdditionalCostItem = (id) => {
+    setEditedData(prev => ({
+      ...prev,
+      additionalCostItems: prev.additionalCostItems.filter(item => item.id !== id)
+    }));
   };
   
   
@@ -710,6 +941,71 @@ const OrthodonticDiaryView = () => {
               </Button>
               <Button
                 onClick={() => {
+                  // sessionStorage에 필요한 데이터 저장
+                  // 1. 환자 정보 저장 (회차 정보 포함)
+                  // summaryData에서 원본 날짜 데이터 가져오기
+                  // summaryData가 없거나 data가 없으면 빈 문자열 사용
+                  const patientBirthday = summaryData?.data?.patient_birthday || summaryData?.data?.child_birthday || '';
+                  const startDate = summaryData?.data?.start_date || '';
+                  
+                  console.log('Saving patient data:', {
+                    patient_birthday: patientBirthday,
+                    start_date: startDate,
+                    summaryData: summaryData?.data,
+                    summaryDataExists: !!summaryData?.data
+                  });
+                  
+                  sessionStorage.setItem('orthodontic_diary_patient', JSON.stringify({
+                    id: orthoDiaryId,
+                    patient_id: viewData.patientInfo.id,
+                    patient_name: viewData.patientInfo.name,
+                    child_name: viewData.patientInfo.name,
+                    patient_birthday: patientBirthday,  // 원본 형식 (예: "1999-04-01")
+                    child_birthday: patientBirthday,    // 원본 형식 (예: "1999-04-01")
+                    start_date: startDate,              // 원본 형식 (예: "2025-01-15")
+                    times: viewData.patientInfo.round,  // 회차 정보
+                    round: viewData.patientInfo.round
+                  }));
+                  
+                  // 2. 이미지 메타 정보 저장 (회차 정보 포함)
+                  sessionStorage.setItem('orthodontic_diary_images_meta', JSON.stringify({
+                    round: viewData.patientInfo.round,  // 회차 정보
+                    diaryId: pageId,
+                    times: viewData.patientInfo.round,
+                    images: Object.entries(viewData.checkupImages || {}).map(([type, url]) => ({
+                      type: type,
+                      url: url,
+                      file_url: url
+                    }))
+                  }));
+                  
+                  // 3. 이미지를 Zustand store에 저장
+                  const { setDiaryImages } = useOrthodonticDiaryImageStore.getState();
+                  if (viewData.checkupImages) {
+                    const imagesForStore = {};
+                    Object.entries(viewData.checkupImages).forEach(([type, url]) => {
+                      imagesForStore[type] = {
+                        type: type,
+                        url: url,
+                        file_url: url,
+                        preview: url
+                      };
+                    });
+                    setDiaryImages(pageId, imagesForStore);
+                  }
+                  
+                  // 4. 검진 결과 저장 (있는 경우)
+                  if (timelineData?.data) {
+                    const timeline = timelineData.data;
+                    const checkupData = {
+                      diaryId: pageId,
+                      checkupResult: timeline.checkup_result ? JSON.parse(timeline.checkup_result) : {},
+                      aiReport: timeline.ai_report ? JSON.parse(timeline.ai_report) : {},
+                      treatmentPlan: []
+                    };
+                    sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
+                  }
+                  
                   // Navigate to compare page with necessary state
                   navigate(`/main/orthodontic-diary-compare/${pageId}`, {
                     state: {
@@ -752,7 +1048,7 @@ const OrthodonticDiaryView = () => {
                     key={index} 
                     comparison={comparison} 
                     orthoDiaryId={orthoDiaryId} 
-                    patientInfo={viewData.patientInfo} 
+                    patientInfo={viewData.patientInfo}
                   />
                 ))}
 
@@ -769,7 +1065,7 @@ const OrthodonticDiaryView = () => {
                     borderBottom: '1px solid #e5e7eb',
                     backgroundColor: '#f9fafb'
                   }}>
-                    기타 촬영 사진
+                    전체 사진 보기
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
                     <div style={{ 
@@ -854,39 +1150,189 @@ const OrthodonticDiaryView = () => {
                     fontSize: '16px',
                     fontWeight: '600',
                     borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
+                    backgroundColor: '#f9fafb',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
                   }}>
-                    납입금액
+                    <span>납입금액</span>
+                    {!editMode.payment ? (
+                      <Button
+                        onClick={() => setEditMode({...editMode, payment: true})}
+                        fillMode="flat"
+                        size="small"
+                        style={{ padding: '4px 12px' }}
+                      >
+                        <SvgIcon icon={pencilIcon} size="small" />
+                        <span style={{ marginLeft: '4px' }}>수정</span>
+                      </Button>
+                    ) : (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          onClick={handleSaveCosts}
+                          themeColor="primary"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          저장
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setEditMode({...editMode, payment: false});
+                            setEditedData({...editedData, paymentItems: viewData.paymentItems});
+                          }}
+                          fillMode="outline"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    )}
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
-                    {viewData.paymentItems.length > 0 ? (
-                      <>
-                        {/* Group items by type like dashboard does */}
-                        {viewData.paymentItems.filter(item => item.type === 'payment').length > 0 && (
-                          <div style={{ 
-                            backgroundColor: '#f0fdf4',
-                            borderRadius: '8px',
-                            padding: '12px',
-                            marginBottom: '12px'
+                    {!editMode.payment ? (
+                      // 읽기 모드
+                      viewData.paymentItems.length > 0 ? (
+                        <>
+                          {/* Group items by type like dashboard does */}
+                          {viewData.paymentItems.filter(item => item.type === 'payment').length > 0 && (
+                            <div style={{ 
+                              backgroundColor: '#f0fdf4',
+                              borderRadius: '8px',
+                              padding: '12px',
+                              marginBottom: '12px'
+                            }}>
+                              {viewData.paymentItems
+                                .filter(item => item.type === 'payment')
+                                .map((item, index) => (
+                                  <div key={item.id} style={{ 
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginBottom: index === viewData.paymentItems.filter(i => i.type === 'payment').length - 1 ? 0 : '8px'
+                                  }}>
+                                    <span style={{ fontSize: '14px', color: '#064e3b' }}>{item.name}</span>
+                                    <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                                      {item.amount.toLocaleString()}원
+                                    </span>
+                                  </div>
+                                ))
+                              }
+                            </div>
+                          )}
+                        
+                          <div style={{
+                            marginTop: '12px',
+                            paddingTop: '12px',
+                            borderTop: '1px solid #e5e7eb',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
                           }}>
-                            {viewData.paymentItems
-                              .filter(item => item.type === 'payment')
-                              .map((item, index) => (
-                                <div key={item.id} style={{ 
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  marginBottom: index === viewData.paymentItems.filter(i => i.type === 'payment').length - 1 ? 0 : '8px'
-                                }}>
-                                  <span style={{ fontSize: '14px', color: '#064e3b' }}>{item.name}</span>
-                                  <span style={{ fontSize: '14px', fontWeight: '600' }}>
-                                    {item.amount.toLocaleString()}원
-                                  </span>
-                                </div>
-                              ))
-                            }
+                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                              합계
+                            </span>
+                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#3b82f6' }}>
+                              {viewData.paymentItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                            </span>
                           </div>
-                        )}
+                        </>
+                      ) : (
+                        <div style={{ 
+                          backgroundColor: '#f3f4f6',
+                          borderRadius: '8px',
+                          padding: '20px',
+                          textAlign: 'center',
+                          color: '#9ca3af',
+                          fontSize: '14px'
+                        }}>
+                          납입 내역이 없습니다
+                        </div>
+                      )
+                    ) : (
+                      // 편집 모드
+                      <div>
+                        {/* 항목 추가 버튼 */}
+                        <Button
+                          onClick={handleAddPaymentItem}
+                          fillMode="outline"
+                          size="small"
+                          style={{ marginBottom: '12px' }}
+                        >
+                          <span>+ 항목 추가</span>
+                        </Button>
+                        
+                        {/* 편집 가능한 항목들 */}
+                        <div style={{ 
+                          backgroundColor: '#f0fdf4',
+                          borderRadius: '8px',
+                          padding: '12px',
+                          marginBottom: '12px'
+                        }}>
+                          {editedData.paymentItems.map((item, index) => (
+                            <div key={item.id} style={{ 
+                              display: 'flex',
+                              gap: '8px',
+                              alignItems: 'center',
+                              marginBottom: index === editedData.paymentItems.length - 1 ? 0 : '8px'
+                            }}>
+                              <input
+                                type="text"
+                                value={item.name}
+                                onChange={(e) => {
+                                  const updated = [...editedData.paymentItems];
+                                  updated[index] = {...item, name: e.target.value};
+                                  setEditedData({...editedData, paymentItems: updated});
+                                }}
+                                placeholder="항목명"
+                                style={{
+                                  flex: 1,
+                                  height: '32px',
+                                  padding: '0 10px',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '6px',
+                                  fontSize: '13px',
+                                  outline: 'none'
+                                }}
+                              />
+                              <input
+                                type="text"
+                                value={item.amount ? item.amount.toLocaleString() : ''}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/[^0-9]/g, '');
+                                  const updated = [...editedData.paymentItems];
+                                  updated[index] = {...item, amount: value ? parseInt(value) : 0};
+                                  setEditedData({...editedData, paymentItems: updated});
+                                }}
+                                placeholder="금액"
+                                style={{
+                                  width: '120px',
+                                  height: '32px',
+                                  padding: '0 10px',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '6px',
+                                  fontSize: '13px',
+                                  outline: 'none',
+                                  textAlign: 'right'
+                                }}
+                              />
+                              <Button
+                                onClick={() => handleDeletePaymentItem(item.id)}
+                                fillMode="flat"
+                                themeColor="error"
+                                size="small"
+                                icon="x"
+                                style={{ padding: '4px' }}
+                              />
+                            </div>
+                          ))}
+                          {editedData.paymentItems.length === 0 && (
+                            <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+                              항목이 없습니다
+                            </div>
+                          )}
+                        </div>
                         
                         <div style={{
                           marginTop: '12px',
@@ -900,20 +1346,9 @@ const OrthodonticDiaryView = () => {
                             합계
                           </span>
                           <span style={{ fontSize: '16px', fontWeight: '700', color: '#3b82f6' }}>
-                            {viewData.paymentItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                            {editedData.paymentItems.reduce((sum, item) => sum + (item.amount || 0), 0).toLocaleString()}원
                           </span>
                         </div>
-                      </>
-                    ) : (
-                      <div style={{ 
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '8px',
-                        padding: '20px',
-                        textAlign: 'center',
-                        color: '#9ca3af',
-                        fontSize: '14px'
-                      }}>
-                        납입 내역이 없습니다
                       </div>
                     )}
                   </CardBody>
@@ -930,32 +1365,182 @@ const OrthodonticDiaryView = () => {
                     fontSize: '16px',
                     fontWeight: '600',
                     borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
+                    backgroundColor: '#f9fafb',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
                   }}>
-                    추가비용
+                    <span>추가비용</span>
+                    {!editMode.additionalCost ? (
+                      <Button
+                        onClick={() => setEditMode({...editMode, additionalCost: true})}
+                        fillMode="flat"
+                        size="small"
+                        style={{ padding: '4px 12px' }}
+                      >
+                        <SvgIcon icon={pencilIcon} size="small" />
+                        <span style={{ marginLeft: '4px' }}>수정</span>
+                      </Button>
+                    ) : (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          onClick={handleSaveCosts}
+                          themeColor="primary"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          저장
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setEditMode({...editMode, additionalCost: false});
+                            setEditedData({...editedData, additionalCostItems: viewData.additionalCostItems});
+                          }}
+                          fillMode="outline"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    )}
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
-                    {viewData.additionalCostItems.length > 0 ? (
-                      <>
+                    {!editMode.additionalCost ? (
+                      // 읽기 모드
+                      viewData.additionalCostItems.length > 0 ? (
+                        <>
+                          <div style={{ 
+                            backgroundColor: '#fee2e2',
+                            borderRadius: '8px',
+                            padding: '12px'
+                          }}>
+                            {viewData.additionalCostItems.map((item, index) => (
+                              <div key={item.id} style={{ 
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
+                              }}>
+                                <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
+                                <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                                  {item.amount.toLocaleString()}원
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          <div style={{
+                            marginTop: '12px',
+                            paddingTop: '12px',
+                            borderTop: '1px solid #e5e7eb',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
+                          }}>
+                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                              합계
+                            </span>
+                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#f59e0b' }}>
+                              {viewData.additionalCostItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <div style={{ 
+                          backgroundColor: '#f3f4f6',
+                          borderRadius: '8px',
+                          padding: '20px',
+                          textAlign: 'center',
+                          color: '#9ca3af',
+                          fontSize: '14px'
+                        }}>
+                          추가 비용이 없습니다
+                        </div>
+                      )
+                    ) : (
+                      // 편집 모드
+                      <div>
+                        {/* 항목 추가 버튼 */}
+                        <Button
+                          onClick={handleAddAdditionalCostItem}
+                          fillMode="outline"
+                          size="small"
+                          style={{ marginBottom: '12px' }}
+                        >
+                          <span>+ 항목 추가</span>
+                        </Button>
+                        
+                        {/* 편집 가능한 항목들 */}
                         <div style={{ 
                           backgroundColor: '#fee2e2',
                           borderRadius: '8px',
-                          padding: '12px'
+                          padding: '12px',
+                          marginBottom: '12px'
                         }}>
-                          {viewData.additionalCostItems.map((item, index) => (
+                          {editedData.additionalCostItems.map((item, index) => (
                             <div key={item.id} style={{ 
                               display: 'flex',
-                              justifyContent: 'space-between',
+                              gap: '8px',
                               alignItems: 'center',
-                              marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
+                              marginBottom: index === editedData.additionalCostItems.length - 1 ? 0 : '8px'
                             }}>
-                              <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
-                              <span style={{ fontSize: '14px', fontWeight: '600' }}>
-                                {item.amount.toLocaleString()}원
-                              </span>
+                              <input
+                                type="text"
+                                value={item.name}
+                                onChange={(e) => {
+                                  const updated = [...editedData.additionalCostItems];
+                                  updated[index] = {...item, name: e.target.value};
+                                  setEditedData({...editedData, additionalCostItems: updated});
+                                }}
+                                placeholder="항목명"
+                                style={{
+                                  flex: 1,
+                                  height: '32px',
+                                  padding: '0 10px',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '6px',
+                                  fontSize: '13px',
+                                  outline: 'none'
+                                }}
+                              />
+                              <input
+                                type="text"
+                                value={item.amount ? item.amount.toLocaleString() : ''}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/[^0-9]/g, '');
+                                  const updated = [...editedData.additionalCostItems];
+                                  updated[index] = {...item, amount: value ? parseInt(value) : 0};
+                                  setEditedData({...editedData, additionalCostItems: updated});
+                                }}
+                                placeholder="금액"
+                                style={{
+                                  width: '120px',
+                                  height: '32px',
+                                  padding: '0 10px',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '6px',
+                                  fontSize: '13px',
+                                  outline: 'none',
+                                  textAlign: 'right'
+                                }}
+                              />
+                              <Button
+                                onClick={() => handleDeleteAdditionalCostItem(item.id)}
+                                fillMode="flat"
+                                themeColor="error"
+                                size="small"
+                                icon="x"
+                                style={{ padding: '4px' }}
+                              />
                             </div>
                           ))}
+                          {editedData.additionalCostItems.length === 0 && (
+                            <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+                              항목이 없습니다
+                            </div>
+                          )}
                         </div>
+                        
                         <div style={{
                           marginTop: '12px',
                           paddingTop: '12px',
@@ -968,20 +1553,9 @@ const OrthodonticDiaryView = () => {
                             합계
                           </span>
                           <span style={{ fontSize: '16px', fontWeight: '700', color: '#f59e0b' }}>
-                            {viewData.additionalCostItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
+                            {editedData.additionalCostItems.reduce((sum, item) => sum + (item.amount || 0), 0).toLocaleString()}원
                           </span>
                         </div>
-                      </>
-                    ) : (
-                      <div style={{ 
-                        backgroundColor: '#f3f4f6',
-                        borderRadius: '8px',
-                        padding: '20px',
-                        textAlign: 'center',
-                        color: '#9ca3af',
-                        fontSize: '14px'
-                      }}>
-                        추가 비용이 없습니다
                       </div>
                     )}
                   </CardBody>
@@ -999,27 +1573,88 @@ const OrthodonticDiaryView = () => {
                     fontSize: '16px',
                     fontWeight: '600',
                     borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#fee2e2'
+                    backgroundColor: '#fee2e2',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
                   }}>
-                    회차메모
+                    <span>회차메모</span>
+                    {!editMode.memo ? (
+                      <Button
+                        onClick={() => setEditMode({...editMode, memo: true})}
+                        fillMode="flat"
+                        size="small"
+                        style={{ padding: '4px 12px' }}
+                      >
+                        <SvgIcon icon={pencilIcon} size="small" />
+                        <span style={{ marginLeft: '4px' }}>수정</span>
+                      </Button>
+                    ) : (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          onClick={handleSaveMemo}
+                          themeColor="primary"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          저장
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setEditMode({...editMode, memo: false});
+                            setEditedData({...editedData, roundMemo: viewData.roundMemo});
+                          }}
+                          fillMode="outline"
+                          size="small"
+                          style={{ padding: '4px 12px' }}
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    )}
                   </CardTitle>
                   <CardBody style={{ padding: '20px' }}>
-                    <div style={{
-                      backgroundColor: '#fef2f2',
-                      borderRadius: '8px',
-                      padding: '16px',
-                      minHeight: '120px'
-                    }}>
-                      <p style={{
-                        margin: 0,
-                        fontSize: '14px',
-                        color: '#374151',
-                        lineHeight: '1.6',
-                        whiteSpace: 'pre-wrap'
+                    {!editMode.memo ? (
+                      // 읽기 모드
+                      <div style={{
+                        backgroundColor: '#fef2f2',
+                        borderRadius: '8px',
+                        padding: '16px',
+                        minHeight: '120px'
                       }}>
-                        {viewData.roundMemo || '메모가 없습니다.'}
-                      </p>
-                    </div>
+                        <p style={{
+                          margin: 0,
+                          fontSize: '14px',
+                          color: '#374151',
+                          lineHeight: '1.6',
+                          whiteSpace: 'pre-wrap'
+                        }}>
+                          {viewData.roundMemo || '메모가 없습니다.'}
+                        </p>
+                      </div>
+                    ) : (
+                      // 편집 모드
+                      <textarea
+                        value={editedData.roundMemo}
+                        onChange={(e) => setEditedData({...editedData, roundMemo: e.target.value})}
+                        placeholder="회차에 대한 메모를 입력하세요..."
+                        style={{
+                          width: '100%',
+                          minHeight: '120px',
+                          backgroundColor: '#ffffff',
+                          border: '2px solid #fecaca',
+                          borderRadius: '8px',
+                          padding: '12px',
+                          fontSize: '14px',
+                          lineHeight: '1.6',
+                          resize: 'vertical',
+                          outline: 'none',
+                          transition: 'border-color 0.2s'
+                        }}
+                        onFocus={(e) => e.target.style.borderColor = '#f87171'}
+                        onBlur={(e) => e.target.style.borderColor = '#fecaca'}
+                      />
+                    )}
                   </CardBody>
                 </Card>
               </div>

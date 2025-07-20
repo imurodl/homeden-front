@@ -77,7 +77,8 @@ const {
 	drawSize, backImage, editMode, origin, backImageScale,
 	pageType,
 	selectData: propsSelectData,
-	onDataChange
+	onDataChange,
+	hideDrawingTools
 } = props;
 
 
@@ -577,11 +578,12 @@ return (
 			</div>
 		) : null}
 		
-		{/* 드로잉 툴바 */}
-		<Toolbar 
-			size="small" 
-			style={{...getToolbarStyle()}}
-			>
+		{/* 드로잉 툴바 - hideDrawingTools가 true일 때는 숨김 */}
+		{!hideDrawingTools && (
+			<Toolbar 
+				size="small" 
+				style={{...getToolbarStyle()}}
+				>
 				<Button
 					size="medium"
 					className="k-toolbar-button"
@@ -702,6 +704,7 @@ return (
 				
 
 		</Toolbar>
+		)}
 
 		{/* 드로잉 영역 */}
 		<Stage 

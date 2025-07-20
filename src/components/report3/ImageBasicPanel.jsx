@@ -21,7 +21,8 @@
 		imageWarnings,
 		placeholderImage,
 		selectData: propsSelectData,
-		onDataChange
+		onDataChange,
+		hideDrawingTools
 	} = props;
 
 	//const [loading, setLoading] = React.useState(false);
@@ -127,6 +128,7 @@
 					pageType={pageType}
 					selectData={propsSelectData}
 					onDataChange={onDataChange}
+					hideDrawingTools={hideDrawingTools}
 				/>
 			) : placeholderImg && (
 				<div style={{ position: 'relative', width: backImageScale.width, height: backImageScale.height }}>

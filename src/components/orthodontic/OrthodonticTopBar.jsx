@@ -73,8 +73,8 @@ export const OrthodonticTopBar = (props) => {
       const parsedPatient = JSON.parse(storedPatient);
       setPatientInfo({
         patient_name: parsedPatient.child_name || parsedPatient.patient_name || parsedPatient.parent_name || "홍길동",
-        patient_birthdate: parsedPatient.patient_birthdate || "1999-04-01",
-        orthodontic_start_date: parsedPatient.orthodontic_start_date || "2025-06-10"
+        patient_birthdate: parsedPatient.patient_birthday || parsedPatient.child_birthday || "1999-04-01",
+        orthodontic_start_date: parsedPatient.start_date || "2025-06-10"
       });
     }
   }, []);
@@ -311,7 +311,7 @@ export const OrthodonticTopBar = (props) => {
                 {patientInfo.patient_name}
               </span>
               <span style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
-                {getFormatDate(patientInfo.patient_birthdate, 'yy.MM.dd')}
+                {patientInfo.patient_birthdate ? patientInfo.patient_birthdate.slice(2).replace(/-/g, '.') : ''}
               </span>
             </div>
 
@@ -320,7 +320,7 @@ export const OrthodonticTopBar = (props) => {
 
             {/* 치료시작일 */}
             <div style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
-              치료시작일: {getFormatDate(patientInfo.orthodontic_start_date, 'yy.MM.dd')}
+              치료시작일: {patientInfo.orthodontic_start_date ? patientInfo.orthodontic_start_date.slice(2).replace(/-/g, '.') : ''}
             </div>
           </div>
 

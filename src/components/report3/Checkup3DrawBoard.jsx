@@ -34,7 +34,8 @@ export const Checkup3DrawBoard = React.memo((props) => {
 		isShowFileName,
 		placeholderImage,
 		boardId,
-		onDataChange
+		onDataChange,
+		hideDrawingTools
 	} = props;
 
 
@@ -171,6 +172,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 						placeholderImage={placeholderImage}
 						selectData={boardId ? localSelectData : selectData}
 						onDataChange={onDataChange}
+						hideDrawingTools={hideDrawingTools}
 						//imageSizeHeightBase={splitterPanes[1].collapsed?false:imageSizeHeightBase}
 					/>
 				</div>
