@@ -19,7 +19,7 @@ import { Chip } from '@progress/kendo-react-buttons';
 import { 
   UserIcon, CalendarIcon, EditIcon, 
   FileAltIcon, MoneyIcon, CheckCircleIcon,
-  arrowLeftIcon, printIcon, downloadIcon, pencilIcon
+  arrowLeftIcon, pencilIcon
 } from '@progress/kendo-svg-icons';
 import { SvgIcon } from '@progress/kendo-react-common';
 
@@ -714,17 +714,6 @@ const OrthodonticDiaryView = () => {
   }, [isLoading, summaryData, timelineData, fullTimelineData, pageId, currentMaxillaData, currentMandibleData, 
       previousMaxillaData, previousMandibleData, orthoDiaryId]);
 
-  // 인쇄 핸들러
-  const handlePrint = () => {
-    window.print();
-  };
-
-  // PDF 다운로드 핸들러
-  const handleDownload = () => {
-    // PDF 다운로드 로직
-    console.log('PDF 다운로드');
-  };
-
   // 목록으로 돌아가기
   const handleGoBack = () => {
     const pid = orthoDiaryId || viewData?.patientInfo?.id || '1';
@@ -957,22 +946,6 @@ const OrthodonticDiaryView = () => {
 
             {/* 오른쪽: 액션 버튼 */}
             <div style={{ display: 'flex', gap: '12px' }}>
-              <Button
-                onClick={handlePrint}
-                fillMode="outline"
-                className="action-button"
-              >
-                <SvgIcon icon={printIcon} size="small" />
-                <span style={{ marginLeft: '6px' }}>인쇄</span>
-              </Button>
-              <Button
-                onClick={handleDownload}
-                themeColor="primary"
-                className="action-button"
-              >
-                <SvgIcon icon={downloadIcon} size="small" />
-                <span style={{ marginLeft: '6px' }}>PDF 다운로드</span>
-              </Button>
               <Button
                 onClick={() => {
                   // sessionStorage에 필요한 데이터 저장
@@ -1731,18 +1704,6 @@ const OrthodonticDiaryView = () => {
         .action-button:hover {
           transform: translateY(-1px);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-        
-        @media print {
-          .action-button,
-          button {
-            display: none !important;
-          }
-          
-          .treatment-card {
-            margin: 0 !important;
-            box-shadow: none !important;
-          }
         }
       `}</style>
       
