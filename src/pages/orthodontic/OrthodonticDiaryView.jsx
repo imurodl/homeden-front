@@ -24,6 +24,7 @@ import {
 import { SvgIcon } from '@progress/kendo-react-common';
 
 import { MessageDialog } from 'components/common/MessageDialog';
+import OrthoImageModal from 'components/orthodontic/OrthoImageModal';
 import { 
   useSelectHospitalStore,
   FullLoading,
@@ -226,6 +227,15 @@ const OrthodonticDiaryView = () => {
   const [orthoDiaryId, setOrthoDiaryId] = useState(navigationOrthoDiaryId || null);
   const [apiError, setApiError] = useState(null);
   
+  // Modal state for image viewer
+  const [imageModalState, setImageModalState] = useState({
+    isOpen: false,
+    imageType: '',
+    imageSrc: '',
+    imageAlt: '',
+    showAIResults: false
+  });
+  
   // Clean up cache and refresh when pageId changes
   useEffect(() => {
     // Invalidate queries when pageId changes to force fresh data
@@ -379,6 +389,29 @@ const OrthodonticDiaryView = () => {
 
   // Process data from APIs
   const [viewData, setViewData] = useState(null);
+  
+  // Handle opening the image modal
+  const openImageModal = (imageType, imageAlt, imageSrc) => {
+    // For now, always show regular images until we have the checkup API
+    setImageModalState({
+      isOpen: true,
+      imageType: imageType,
+      imageSrc: imageSrc || '',
+      imageAlt: imageAlt,
+      showAIResults: false // Disabled until checkup API is available
+    });
+  };
+  
+  // Handle closing the image modal
+  const closeImageModal = () => {
+    setImageModalState({
+      isOpen: false,
+      imageType: '',
+      imageSrc: '',
+      imageAlt: '',
+      showAIResults: false
+    });
+  };
   
   // Try to extract orthoDiaryId from URL path if summary API contains it
   const extractOrthoDiaryIdFromPath = () => {
@@ -789,7 +822,22 @@ const OrthodonticDiaryView = () => {
                             borderRadius: '8px',
                             overflow: 'hidden',
                             border: '2px solid #e5e7eb',
-                            marginBottom: '16px'
+                            marginBottom: '16px',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                          onClick={() => {
+                            if (image) {
+                              openImageModal(type, label, image);
+                            }
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = 'scale(1.05)';
+                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'scale(1)';
+                            e.currentTarget.style.boxShadow = 'none';
                           }}
                         >
                           {image ? (
@@ -1027,6 +1075,17 @@ const OrthodonticDiaryView = () => {
           </div>
         </CardBody>
       </Card>
+      
+      {/* 이미지 모달 */}
+      <OrthoImageModal
+        isOpen={imageModalState.isOpen}
+        onClose={closeImageModal}
+        imageType={imageModalState.imageType}
+        imageSrc={imageModalState.imageSrc}
+        imageAlt={imageModalState.imageAlt}
+        checkupData={null} // No checkup data available yet
+        showAIResults={false} // Always false until API is ready
+      />
       
       {/* 커스텀 스타일 */}
       <style jsx="true">{`

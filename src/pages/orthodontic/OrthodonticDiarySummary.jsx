@@ -26,6 +26,7 @@ import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar';
 import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard';
+import OrthoImageModal from 'components/orthodontic/OrthoImageModal';
 import { 
   useSelectHospitalStore,
   FullLoading,
@@ -277,6 +278,15 @@ const OrthodonticDiarySummary = () => {
   const zustandPhotos = getDiaryImages(diaryId);
   const [previousDiaryPhotosPerType, setPreviousDiaryPhotosPerType] = useState({});
   
+  // Modal state for image viewer
+  const [imageModalState, setImageModalState] = useState({
+    isOpen: false,
+    imageType: '',
+    imageSrc: '',
+    imageAlt: '',
+    showAIResults: false
+  });
+  
   // Function to get current photo URL from Zustand store
   const getCurrentPhotoUrl = (type) => {
     const photo = zustandPhotos?.[type];
@@ -301,6 +311,33 @@ const OrthodonticDiarySummary = () => {
     }
     
     return null;
+  };
+  
+  // Handle opening the image modal
+  const openImageModal = (imageType, imageAlt) => {
+    const imageUrl = getCurrentPhotoUrl(imageType);
+    
+    // Determine if we should show AI results (for first 2 image types)
+    const showAIResults = imageType === 'maxilla' || imageType === 'mandible';
+    
+    setImageModalState({
+      isOpen: true,
+      imageType: imageType,
+      imageSrc: imageUrl || '',
+      imageAlt: imageAlt,
+      showAIResults: showAIResults && !!allSessionData.checkup
+    });
+  };
+  
+  // Handle closing the image modal
+  const closeImageModal = () => {
+    setImageModalState({
+      isOpen: false,
+      imageType: '',
+      imageSrc: '',
+      imageAlt: '',
+      showAIResults: false
+    });
   };
   
   // Get orthoDiaryId from sessionStorage or navigation state
@@ -880,6 +917,7 @@ const OrthodonticDiarySummary = () => {
                         border: '2px solid transparent',
                         transition: 'all 0.2s'
                       }}
+                      onClick={() => openImageModal(image.typeKey, image.type)}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.transform = 'scale(1.05)';
                         e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
@@ -1310,6 +1348,17 @@ const OrthodonticDiarySummary = () => {
           </DialogActionsBar>
         </Dialog>
       )}
+      
+      {/* 이미지 모달 */}
+      <OrthoImageModal
+        isOpen={imageModalState.isOpen}
+        onClose={closeImageModal}
+        imageType={imageModalState.imageType}
+        imageSrc={imageModalState.imageSrc}
+        imageAlt={imageModalState.imageAlt}
+        checkupData={allSessionData.checkup}
+        showAIResults={imageModalState.showAIResults}
+      />
       
       {/* 커스텀 스타일 */}
       <style jsx="true">{`

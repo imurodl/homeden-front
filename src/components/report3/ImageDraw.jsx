@@ -514,6 +514,18 @@ let toolbarStyle = {
 }
 
 const getToolbarStyle = () => {
+	// orthodontic_modal에서는 항상 상단에 위치
+	if(pageType === 'orthodontic_modal') {
+		return {
+			width: `auto`,
+			position:"absolute", 
+			zIndex: 1,
+			right: `16px`,
+			top: `16px`,
+			backgroundColor: "transparent",
+		};
+	}
+	
 	if(selectImage?.filename === "mandible") {
 		/* 하악 이미지 툴바 위치 변경 (하단) */
 		return {
@@ -582,65 +594,70 @@ return (
 			size="small" 
 			style={{...getToolbarStyle()}}
 			>
-				<Button
-					size="medium"
-					className="k-toolbar-button"
-					svgIcon={pencilIcon}
-					title="드로우모드"
-					togglable={true}
-					selected={isDrawing}
-					onClick={(e)=>{
-						if(drawDataMode) {
-							setDrawWorkData({
-								...drawWorkData,
-								isDrawing:!drawWorkData?.isDrawing,
-							});
-						}
-						setIsDrawing(!isDrawing);
-						setIsLineDrawing(false); // 직선 그리기 모드 해제
-						setLineStartPoint(null); // 시작점 초기화
-						// 검출 추가 모드 해제
-						setAddNewReportItem(null);
-						// 선택된 객체 초기화
-						setSelectShapeDataHelper(null);
-					}}
-				/>
-				<ColorPicker 
-					className="px-1" 
-					views={['palette', 'gradient']} 
-					defaultValue={defaultColor}
-					value={drawWorkData?.currentDrawColor??defaultColor}
-					onChange={(e)=>{
-						if(drawDataMode) {
-							setDrawWorkData({
-								...drawWorkData,
-								currentDrawColor:e.value
-							});
-						}
-						setCurrentDrawColor(e.value);
-					}}
-				/>
-				<Button
-					size="medium"
-					className="k-toolbar-button"
-					svgIcon={eraserOutlineIcon}
-					title={pageType === 'orthodontic_compare' ? "모든 그리기 삭제" : "드로잉 삭제"}
-					onClick={() => {
-						eraseDrawingData();
-						// orthodontic_compare 페이지에서는 직선도 함께 삭제
-						if (pageType === 'orthodontic_compare') {
-							setLines([]);
-							setSelectedLineId(null);
-							
-							// 상위 컴포넌트로 빈 데이터 전달
-							if (onDataChange) {
-								onDataChange({etc: []}, []);
-							}
-						}
-						// 검출 추가 모드 해제
-						setAddNewReportItem(null);
-					}}
-				/>
+				{/* orthodontic_modal 페이지에서는 처음 3개 버튼 숨김 */}
+				{pageType !== 'orthodontic_modal' && (
+					<>
+						<Button
+							size="medium"
+							className="k-toolbar-button"
+							svgIcon={pencilIcon}
+							title="드로우모드"
+							togglable={true}
+							selected={isDrawing}
+							onClick={(e)=>{
+								if(drawDataMode) {
+									setDrawWorkData({
+										...drawWorkData,
+										isDrawing:!drawWorkData?.isDrawing,
+									});
+								}
+								setIsDrawing(!isDrawing);
+								setIsLineDrawing(false); // 직선 그리기 모드 해제
+								setLineStartPoint(null); // 시작점 초기화
+								// 검출 추가 모드 해제
+								setAddNewReportItem(null);
+								// 선택된 객체 초기화
+								setSelectShapeDataHelper(null);
+							}}
+						/>
+						<ColorPicker 
+							className="px-1" 
+							views={['palette', 'gradient']} 
+							defaultValue={defaultColor}
+							value={drawWorkData?.currentDrawColor??defaultColor}
+							onChange={(e)=>{
+								if(drawDataMode) {
+									setDrawWorkData({
+										...drawWorkData,
+										currentDrawColor:e.value
+									});
+								}
+								setCurrentDrawColor(e.value);
+							}}
+						/>
+						<Button
+							size="medium"
+							className="k-toolbar-button"
+							svgIcon={eraserOutlineIcon}
+							title={pageType === 'orthodontic_compare' ? "모든 그리기 삭제" : "드로잉 삭제"}
+							onClick={() => {
+								eraseDrawingData();
+								// orthodontic_compare 페이지에서는 직선도 함께 삭제
+								if (pageType === 'orthodontic_compare') {
+									setLines([]);
+									setSelectedLineId(null);
+									
+									// 상위 컴포넌트로 빈 데이터 전달
+									if (onDataChange) {
+										onDataChange({etc: []}, []);
+									}
+								}
+								// 검출 추가 모드 해제
+								setAddNewReportItem(null);
+							}}
+						/>
+					</>
+				)}
 				<Button
 					size="medium"
 					className="k-toolbar-button"
