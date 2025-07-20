@@ -25,6 +25,7 @@ import { SvgIcon } from '@progress/kendo-react-common';
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard';
+import OrthoImageModal from 'components/orthodontic/OrthoImageModal';
 import { 
   useSelectHospitalStore,
   FullLoading,
@@ -294,6 +295,15 @@ const OrthodonticDiaryView = () => {
     paymentItems: [],
     additionalCostItems: [],
     roundMemo: ''
+  });
+  
+  // Modal state for image viewer
+  const [imageModalState, setImageModalState] = useState({
+    isOpen: false,
+    imageType: '',
+    imageSrc: '',
+    imageAlt: '',
+    showAIResults: false
   });
   
   // Clean up cache and refresh when pageId changes
@@ -721,6 +731,30 @@ const OrthodonticDiaryView = () => {
     navigate(`/main/orthodontic-diary-dashboard/${pid}`);
   };
   
+  // 이미지 모달 열기
+  const openImageModal = (imageType, imageSrc) => {
+    if (!imageSrc) return;
+    
+    setImageModalState({
+      isOpen: true,
+      imageType: imageType,
+      imageSrc: imageSrc,
+      imageAlt: IMAGE_TYPE_LABELS[imageType] || imageType,
+      showAIResults: false  // View 페이지에서는 AI 결과 표시 안함
+    });
+  };
+  
+  // 이미지 모달 닫기
+  const closeImageModal = () => {
+    setImageModalState({
+      isOpen: false,
+      imageType: '',
+      imageSrc: '',
+      imageAlt: '',
+      showAIResults: false
+    });
+  };
+  
   // 저장 함수들
   const handleSaveCosts = () => {
     const addCostItems = [];
@@ -1085,7 +1119,20 @@ const OrthodonticDiaryView = () => {
                             borderRadius: '8px',
                             overflow: 'hidden',
                             border: '2px solid #e5e7eb',
-                            marginBottom: '16px'
+                            marginBottom: '16px',
+                            cursor: image ? 'pointer' : 'default',
+                            transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+                          }}
+                          onClick={() => image && openImageModal(type, image)}
+                          onMouseEnter={(e) => {
+                            if (image) {
+                              e.currentTarget.style.transform = 'scale(1.02)';
+                              e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'scale(1)';
+                            e.currentTarget.style.boxShadow = 'none';
                           }}
                         >
                           {image ? (
@@ -1698,6 +1745,16 @@ const OrthodonticDiaryView = () => {
           }
         }
       `}</style>
+      
+      {/* 이미지 모달 */}
+      <OrthoImageModal 
+        isOpen={imageModalState.isOpen}
+        onClose={closeImageModal}
+        imageType={imageModalState.imageType}
+        imageSrc={imageModalState.imageSrc}
+        imageAlt={imageModalState.imageAlt}
+        showAIResults={imageModalState.showAIResults}
+      />
     </>
   );
 };
