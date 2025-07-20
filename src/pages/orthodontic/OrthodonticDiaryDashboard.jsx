@@ -1017,12 +1017,7 @@ const OrthodonticDiaryDashboard = () => {
                         {diaryData.costItemsByType.additional.map((item, index) => (
                           <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.additional.length - 1 ? '6px' : 0 }}>
                             <span style={{ color: '#7f1d1d' }}>
-                              {item.created_at && item.created_at !== '1970-01-01' && (
-                                <span style={{ fontSize: '12px', color: '#9ca3af', marginRight: '8px' }}>
-                                  {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)}
-                                </span>
-                              )}
-                              {item.label}
+                              {item.created_at && <span style={{ fontSize: '12px', color: '#9ca3af' }}>{getFormatDate(item.created_at, "yy.MM.dd")}</span>} {item.label}
                             </span>
                             <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
                           </div>
@@ -1044,11 +1039,7 @@ const OrthodonticDiaryDashboard = () => {
                         {diaryData.costItemsByType.payment.map((item, index) => (
                           <div key={`payment-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
                             <span style={{ color: '#064e3b' }}>
-                              {item.created_at && item.created_at !== '1970-01-01' && (
-                                <span style={{ fontSize: '12px', color: '#6b7280', marginRight: '8px' }}>
-                                  {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)} 
-                                </span>
-                              )}
+                              {item.created_at && item.created_at !== '1970-01-01' && <span style={{ fontSize: '12px', color: '#6b7280' }}>{getFormatDate(item.created_at, "yy.MM.dd")} </span>}
                               {item.label}
                             </span>
                             <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
@@ -1058,11 +1049,10 @@ const OrthodonticDiaryDashboard = () => {
                           <div key={`prepaid-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.prepaid.length - 1 ? '6px' : 0 }}>
                             <span style={{ color: '#064e3b' }}>
                               {item.created_at && (
-                                <span style={{ fontSize: '12px', color: '#6b7280', marginRight: '8px' }}>
+                                <span style={{ fontSize: '12px', color: '#6b7280' }}>
                                   {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)} {/* Convert 2025-07-07 to 25.07.07 */}
                                 </span>
-                              )}
-                              {item.label}
+                              )} {item.label}
                             </span>
                             <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
                           </div>

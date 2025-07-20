@@ -25,6 +25,7 @@ import {
 import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar';
+import { Checkup3DrawBoard } from 'components/report3/Checkup3DrawBoard';
 import { 
   useSelectHospitalStore,
   FullLoading,
@@ -36,6 +37,7 @@ import {
   usePost,
   updateDocument
 } from 'libs';
+
 
 // Custom hook to fetch previous photos for a specific comparison
 const usePreviousPhotoForComparison = (orthoDiaryId, comparison) => {
@@ -128,14 +130,41 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
             position: 'relative'
           }}>
             {currentPhoto?.url ? (
-              <img 
-                src={currentPhoto.url} 
-                alt={`현재 ${currentPhoto.type}`}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover'
-                }}
+              <Checkup3DrawBoard 
+                boardId={`current-${comparison.type}`}
+                panes={[{}, { size: '0px', collapsible: false, resizable: false }]}
+                panelOrientation={"vertical"} 
+                drawEditMode={false}
+                imageListEditMode={false} 
+                showZoomEnable={false}
+                images={[{
+                  path: currentPhoto.url,
+                  file_url: currentPhoto.url,
+                  filename: comparison.type,
+                  drawInfo: (() => {
+                    const checkupData = allSessionData.checkup?.checkupResult?.[comparison.type] || {};
+                    const currentLines = comparison.drawing_data?.lines || [];
+                    const drawInfo = {
+                      // Checkup 페이지의 검진 항목 (resin, crown 등)
+                      ...checkupData,
+                      // Compare 페이지의 현재회차 직선
+                      lines: currentLines
+                    };
+                    console.log(`[OrthodonticDiarySummary] Current DrawInfo for ${comparison.type}:`, {
+                      checkupData,
+                      currentLines,
+                      finalDrawInfo: drawInfo,
+                      allSessionData: allSessionData
+                    });
+                    return drawInfo;
+                  })()
+                }]}
+                boardWidth={"100%"} 
+                boardHeight={"100%"}
+                imageSizeHeightBase={true}
+                drawDataMode={true}
+                pageType="orthodontic_summary"
+                isShowFileName={false}
               />
             ) : (
               <span>이미지 없음</span>
@@ -177,14 +206,34 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
             overflow: 'hidden',
             position: 'relative'
           }}>
-            <img 
-              src={previousPhotoUrl} 
-              alt={`과거 ${comparison.type}`}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover'
-              }}
+            <Checkup3DrawBoard 
+              boardId={`previous-${comparison.type}`}
+              panes={[{}, { size: '0px', collapsible: false, resizable: false }]}
+              panelOrientation={"vertical"} 
+              drawEditMode={false}
+              imageListEditMode={false} 
+              showZoomEnable={false}
+              images={[{
+                path: previousPhotoUrl,
+                file_url: previousPhotoUrl,
+                filename: comparison.type,
+                drawInfo: (() => {
+                  // 이전회차의 직선 데이터 표시
+                  const drawingData = typeof comparison.drawing_data === 'string' 
+                    ? JSON.parse(comparison.drawing_data) 
+                    : comparison.drawing_data;
+                  
+                  return {
+                    lines: drawingData?.previous_lines || []
+                  };
+                })()
+              }]}
+              boardWidth={"100%"} 
+              boardHeight={"100%"}
+              imageSizeHeightBase={true}
+              drawDataMode={true}
+              pageType="orthodontic_summary"
+              isShowFileName={false}
             />
           </div>
         </div>
@@ -633,7 +682,7 @@ const OrthodonticDiarySummary = () => {
         checkup_result: JSON.stringify(allSessionData.checkup?.checkupResult || {}),
         image_comparisons: (allSessionData.compare?.comparisons || []).map(comp => ({
           comment: comp.comment || '',
-          drawing_data: JSON.stringify(comp.drawing_data || {}),
+          drawing_data: JSON.stringify(comp.drawing_data || { lines: [], shapes: [] }),
           image_type: comp.type || '',
           reference_page_id: comp.referencePageId ? Number(comp.referencePageId) : null
         })),

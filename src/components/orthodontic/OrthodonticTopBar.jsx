@@ -33,6 +33,7 @@ import {
   BadgeSpan,
   useLoginInfoStore,
 } from "libs";
+import { clearOrthodonticDiaryMemory, getPatientIdFromSession } from "libs/utils/orthodonticDiaryUtils";
 
 // 교정일기 상태 정의
 const orthodonticStatusDef = {
@@ -377,17 +378,11 @@ export const OrthodonticTopBar = (props) => {
               <>
                 <Button
                   onClick={() => {
-                    // 환자 대시보드로 이동
-                    let patientId = diaryData?.patient_id;
+                    // 먼저 환자 ID 저장
+                    const patientId = getPatientIdFromSession(diaryData);
                     
-                    // diaryData에 없으면 sessionStorage에서 확인
-                    if (!patientId) {
-                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
-                      if (storedPatient) {
-                        const parsedPatient = JSON.parse(storedPatient);
-                        patientId = parsedPatient.patient_id;
-                      }
-                    }
+                    // 메모리 클리어
+                    clearOrthodonticDiaryMemory(diaryData?.id);
                     
                     if (patientId) {
                       navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
@@ -434,17 +429,11 @@ export const OrthodonticTopBar = (props) => {
               <>
                 <Button
                   onClick={() => {
-                    // 환자 대시보드로 이동
-                    let patientId = diaryData?.patient_id;
+                    // 먼저 환자 ID 저장
+                    const patientId = getPatientIdFromSession(diaryData);
                     
-                    // diaryData에 없으면 sessionStorage에서 확인
-                    if (!patientId) {
-                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
-                      if (storedPatient) {
-                        const parsedPatient = JSON.parse(storedPatient);
-                        patientId = parsedPatient.patient_id;
-                      }
-                    }
+                    // 메모리 클리어
+                    clearOrthodonticDiaryMemory(diaryData?.id);
                     
                     if (patientId) {
                       navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
@@ -481,17 +470,11 @@ export const OrthodonticTopBar = (props) => {
               <>
                 <Button
                   onClick={() => {
-                    // 환자 대시보드로 이동
-                    let patientId = diaryData?.patient_id;
+                    // 먼저 환자 ID 저장
+                    const patientId = getPatientIdFromSession(diaryData);
                     
-                    // diaryData에 없으면 sessionStorage에서 확인
-                    if (!patientId) {
-                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
-                      if (storedPatient) {
-                        const parsedPatient = JSON.parse(storedPatient);
-                        patientId = parsedPatient.patient_id;
-                      }
-                    }
+                    // 메모리 클리어
+                    clearOrthodonticDiaryMemory(diaryData?.id);
                     
                     if (patientId) {
                       navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
@@ -570,17 +553,11 @@ export const OrthodonticTopBar = (props) => {
                 
                 <Button
                   onClick={() => {
-                    // 환자 대시보드로 이동
-                    let patientId = diaryData?.patient_id;
+                    // 먼저 환자 ID 저장
+                    const patientId = getPatientIdFromSession(diaryData);
                     
-                    // diaryData에 없으면 sessionStorage에서 확인
-                    if (!patientId) {
-                      const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
-                      if (storedPatient) {
-                        const parsedPatient = JSON.parse(storedPatient);
-                        patientId = parsedPatient.patient_id;
-                      }
-                    }
+                    // 메모리 클리어
+                    clearOrthodonticDiaryMemory(diaryData?.id);
                     
                     if (patientId) {
                       navigate(`/main/orthodontic-diary-dashboard/${patientId}`);

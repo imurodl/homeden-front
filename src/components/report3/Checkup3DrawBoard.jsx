@@ -85,9 +85,14 @@ export const Checkup3DrawBoard = React.memo((props) => {
 	/* 선택된 이미지에 따른 선택 데이터 변경 */
 	React.useEffect(() => {
 		if(drawDataMode) {
-			const data = checkup3Data?.[currentSelectReportType]?.[selectImage?.filename] || null;
-			// boardId 여부에 따라 적절한 상태 업데이트
-			boardId ? setLocalSelectData(data) : setSelectData(data);
+			// 이미지에 drawInfo가 있으면 우선 사용 (Summary 페이지 등)
+			if (selectImage?.drawInfo) {
+				boardId ? setLocalSelectData(selectImage.drawInfo) : setSelectData(selectImage.drawInfo);
+			} else {
+				// 기존 방식: checkup3Data에서 가져오기
+				const data = checkup3Data?.[currentSelectReportType]?.[selectImage?.filename] || null;
+				boardId ? setLocalSelectData(data) : setSelectData(data);
+			}
 		}
 	},[checkup3Data,currentSelectReportType,selectImage,boardId,drawDataMode]);
 

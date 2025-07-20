@@ -28,7 +28,8 @@ import {
   FullLoading,
   useOrthodonticDiaryImageStore,
   updateDocument,
-  resizeFile
+  resizeFile,
+  clearOrthodonticDiaryMemory
 } from 'libs';
 
 // 사진 타입 정의
@@ -248,6 +249,19 @@ export const OrthodonticDiaryUpload = () => {
   const [isDetecting, setIsDetecting] = useState(false);
   const [showAICompleteModal, setShowAICompleteModal] = useState(false);
   const [detectionProgress, setDetectionProgress] = useState({ upper: null, lower: null });
+  
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // 다른 교정일기 관련 페이지로 이동하는 경우는 제외
+      const currentPath = window.location.pathname;
+      const isOrthodonticPage = currentPath.includes('/orthodontic-diary');
+      
+      if (!isOrthodonticPage) {
+        clearOrthodonticDiaryMemory(paramId);
+      }
+    };
+  }, [paramId]);
   
   // Function to get times/round consistently
   const getCurrentTimes = () => {
