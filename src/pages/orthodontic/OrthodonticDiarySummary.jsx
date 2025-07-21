@@ -7,6 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Card,
   CardBody,
@@ -36,6 +37,7 @@ import {
   useOrthodonticDiaryImageStore,
   useGet,
   usePost,
+  usePut,
   updateDocument
 } from 'libs';
 
@@ -151,12 +153,6 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
                       // Compare 페이지의 현재회차 직선
                       lines: currentLines
                     };
-                    console.log(`[OrthodonticDiarySummary] Current DrawInfo for ${comparison.type}:`, {
-                      checkupData,
-                      currentLines,
-                      finalDrawInfo: drawInfo,
-                      allSessionData: allSessionData
-                    });
                     return drawInfo;
                   })()
                 }]}
@@ -260,10 +256,11 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
   );
 };
 
-const OrthodonticDiarySummary = () => {
+export const OrthodonticDiarySummary = () => {
   const { diaryId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const { selectHospital } = useSelectHospitalStore();
   const { loginInfo } = useLoginInfoStore();
   const { getDiaryImages, clearDiaryImages } = useOrthodonticDiaryImageStore();
@@ -272,11 +269,65 @@ const OrthodonticDiarySummary = () => {
   const [msg, setMsg] = useState({ visible: false });
   const [sendToPatient, setSendToPatient] = useState(false);
   const [allSessionData, setAllSessionData] = useState({});
+  
+  // 수정 모드 관련 상태
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [existingComparisonIds, setExistingComparisonIds] = useState({});
   const [previousDiaryPhotos, setPreviousDiaryPhotos] = useState({});
+  const [existingCostItemIds, setExistingCostItemIds] = useState({
+    payment: [],
+    additional: []
+  });
+  const [originalComparisons, setOriginalComparisons] = useState([]);
   
   // Get photos from Zustand store
   const zustandPhotos = getDiaryImages(diaryId);
   const [previousDiaryPhotosPerType, setPreviousDiaryPhotosPerType] = useState({});
+  
+  // Get pageId and orthoDiaryId for API calls
+  const pageId = React.useMemo(() => {
+    return allSessionData.compare?.pageId || location.state?.pageId || diaryId;
+  }, [allSessionData.compare?.pageId, location.state?.pageId, diaryId]);
+  
+  // Get orthoDiaryId from various sources
+  const orthoDiaryIdFromSources = React.useMemo(() => {
+    // Try location state first
+    if (location.state?.orthoDiaryId) return location.state.orthoDiaryId;
+    
+    // Try sessionStorage patient data
+    const patientData = sessionStorage.getItem('orthodontic_diary_patient');
+    if (patientData) {
+      const parsed = JSON.parse(patientData);
+      if (parsed.id) return parsed.id;
+      if (parsed.patient_id) return parsed.patient_id;
+    }
+    
+    // Try allSessionData
+    if (allSessionData.patient?.id) return allSessionData.patient.id;
+    if (allSessionData.patient?.patient_id) return allSessionData.patient.patient_id;
+    
+    return null;
+  }, [location.state?.orthoDiaryId, allSessionData.patient]);
+  
+  // Fetch existing page data for edit mode
+  const { data: existingPageData, isLoading: isLoadingExisting } = useGet(
+    isEditMode && pageId && orthoDiaryIdFromSources ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryIdFromSources}/timeline/${pageId}` : null,
+    ['orthodonticDiaryTimelinePage', orthoDiaryIdFromSources, pageId, isEditMode],
+    0,
+    !!(isEditMode && pageId && orthoDiaryIdFromSources),
+    false
+  );
+  
+  // Fetch individual cost items for this orthoDiary (all costs for the patient)
+  const { data: costsData } = useGet(
+    isEditMode && orthoDiaryIdFromSources ? 
+      `/v1/member/ortho-diary/${orthoDiaryIdFromSources}/cost` : null,
+    ['orthodonticDiaryCostItems', orthoDiaryIdFromSources, isEditMode],
+    0,
+    !!(isEditMode && orthoDiaryIdFromSources),
+    false
+  );
   
   // Modal state for image viewer
   const [imageModalState, setImageModalState] = useState({
@@ -379,10 +430,10 @@ const OrthodonticDiarySummary = () => {
     !!orthoDiaryId
   );
   
-  // Get costs data including expected monthly cost
-  const { data: costsData } = useGet(
+  // Get costs data including expected monthly cost (for non-edit mode)
+  const { data: costsDataForMonthly } = useGet(
     `/v1/member/ortho-diary/detail/${orthoDiaryId}/costs`,
-    ['orthodonticDiaryCosts', orthoDiaryId],
+    ['orthodonticDiaryCostsMonthly', orthoDiaryId],
     0,
     !!orthoDiaryId
   );
@@ -500,6 +551,12 @@ const OrthodonticDiarySummary = () => {
     
     setAllSessionData(sessionData);
     
+    // 수정 모드 감지
+    if (sessionData.compare) {
+      setIsEditMode(sessionData.compare.isEditMode || false);
+      setExistingComparisonIds(sessionData.compare.existingComparisonIds || {});
+    }
+    
     // Process per-type selections from compare data
     if (sessionData.compare?.comparisons) {
       const perTypePhotos = {};
@@ -592,6 +649,66 @@ const OrthodonticDiarySummary = () => {
     }
   }, [allSessionData]);
   
+  // Pre-populate costs and memo in edit mode
+  useEffect(() => {
+    if (isEditMode && !isLoadingExisting && existingPageData?.data) {
+      const data = existingPageData.data;
+      
+      // Pre-populate memo
+      if (data.memo !== undefined) {
+        setFormData(prev => ({
+          ...prev,
+          roundMemo: data.memo || ''
+        }));
+      }
+      
+      // Pre-populate comparison comments
+      if (data.comparison_comments) {
+        setOriginalComparisons(data.comparison_comments);
+      }
+    }
+  }, [isEditMode, existingPageData, isLoadingExisting]);
+  
+  // Pre-populate cost items from cost API
+  useEffect(() => {
+    if (isEditMode && costsData?.data && pageId) {
+      const paymentItems = [];
+      const additionalItems = [];
+      const originalIds = { payment: [], additional: [] };
+      
+      // Filter cost items for the current page
+      const pageCostItems = costsData.data.filter(item => 
+        item.ortho_diary_page_id === parseInt(pageId)
+      );
+      
+      pageCostItems.forEach(item => {
+        const costItem = {
+          id: item.id,
+          name: item.label || '',
+          amount: typeof item.amount === 'string' ? parseInt(item.amount) : item.amount,
+          originalId: item.id // Keep track of original ID for deletion
+        };
+        
+        if (item.type === 'payment' || item.type === 'prepaid') {
+          paymentItems.push(costItem);
+          originalIds.payment.push(item.id);
+        } else if (item.type === 'additional' || item.type === 'discount' || item.type === 'refund') {
+          additionalItems.push(costItem);
+          originalIds.additional.push(item.id);
+        }
+      });
+      
+      setFormData(prev => ({
+        ...prev,
+        paymentItems: paymentItems,
+        additionalCostItems: additionalItems
+      }));
+      
+      // Store original cost IDs for tracking deletions
+      setExistingCostItemIds(originalIds);
+    }
+  }, [isEditMode, costsData, pageId]);
+  
   
   // API mutation for saving orthodontic diary page
   const { mutate: saveOrthodonticDiary } = usePost(
@@ -604,6 +721,7 @@ const OrthodonticDiarySummary = () => {
       sessionStorage.removeItem('orthodontic_diary_checkup');
       sessionStorage.removeItem('orthodontic_diary_compare');
       sessionStorage.removeItem('orthodontic_diary_patient');
+      sessionStorage.removeItem('orthodontic_diary_edit_mode');
       
       // Zustand 이미지 스토어도 클리어
       clearDiaryImages(diaryId);
@@ -611,7 +729,7 @@ const OrthodonticDiarySummary = () => {
       setMsg({
         visible: true,
         title: '성공',
-        msg: '교정일기가 성공적으로 저장되었습니다.',
+        msg: isEditMode ? '교정일기가 성공적으로 수정되었습니다.' : '교정일기가 성공적으로 저장되었습니다.',
         isSuccess: true,
         onOk: () => {
           const patientId = formData.patientInfo?.id || location.state?.patientId || '1';
@@ -638,6 +756,57 @@ const OrthodonticDiarySummary = () => {
     }
   );
   
+  // API mutation for updating orthodontic diary page in edit mode
+  const { mutate: updateOrthodonticDiary } = usePut(
+    ['updateOrthodonticDiaryPage'],
+    [],
+    0,
+    (responseData) => {
+      // Invalidate cached data to force refresh
+      queryClient.invalidateQueries(['orthodonticDiaryTimelinePage']);
+      queryClient.invalidateQueries(['orthodonticDiaryTimeline']);
+      queryClient.invalidateQueries(['orthodonticDiaryView']);
+      // 성공 시 sessionStorage 및 Zustand store 삭제
+      sessionStorage.removeItem('orthodontic_diary_images_meta');
+      sessionStorage.removeItem('orthodontic_diary_checkup');
+      sessionStorage.removeItem('orthodontic_diary_compare');
+      sessionStorage.removeItem('orthodontic_diary_patient');
+      sessionStorage.removeItem('orthodontic_diary_edit_mode');
+      
+      // Zustand 이미지 스토어도 클리어
+      clearDiaryImages(diaryId);
+      
+      setMsg({
+        visible: true,
+        title: '성공',
+        msg: '교정일기가 성공적으로 수정되었습니다.',
+        isSuccess: true,
+        onOk: () => {
+          const patientId = formData.patientInfo?.id || location.state?.patientId || '1';
+          navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+        }
+      });
+      
+      // Auto-redirect after 2 seconds
+      setTimeout(() => {
+        const patientId = formData.patientInfo?.id || location.state?.patientId || '1';
+        navigate(`/main/orthodontic-diary-dashboard/${patientId}`);
+      }, 2000);
+      
+      setIsLoading(false);
+    },
+    (error) => {
+      console.error('Update error:', error);
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: error?.response?.data?.message || error?.message || '교정일기 수정에 실패했습니다.',
+        isSuccess: false
+      });
+      setIsLoading(false);
+    }
+  );
+  
   // 저장 핸들러 - S3 업로드 포함
   const handleSave = async () => {
     try {
@@ -648,6 +817,17 @@ const OrthodonticDiarySummary = () => {
       
       // S3 업로드가 필요한 이미지들 처리
       const checkupImageData = {};
+      
+      // In edit mode, check if we have existing images
+      let hasExistingImages = false;
+      if (isEditMode && existingPageData?.data?.checkup_images) {
+        try {
+          const existingImages = JSON.parse(existingPageData.data.checkup_images);
+          hasExistingImages = Object.keys(existingImages).length > 0;
+        } catch (e) {
+          console.error('Failed to parse existing checkup_images:', e);
+        }
+      }
       
       for (const [type, photo] of Object.entries(zustandPhotos || {})) {
         // 이미 S3에 업로드된 경우 (이전 회차에서 가져온 이미지)
@@ -699,8 +879,18 @@ const OrthodonticDiarySummary = () => {
         // base64 데이터만 있는 경우는 건너뛰기 (백엔드에 보내지 않음)
       }
       
-      // 모든 이미지가 업로드되었는지 확인
-      if (Object.keys(checkupImageData).length === 0) {
+      // 모든 이미지가 업로드되었는지 확인 - edit mode에서는 기존 이미지가 있으면 OK
+      if (!isEditMode && Object.keys(checkupImageData).length === 0) {
+        setMsg({
+          visible: true,
+          title: '저장 실패',
+          msg: '업로드된 이미지가 없습니다.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      } else if (isEditMode && Object.keys(checkupImageData).length === 0 && !hasExistingImages) {
+        // Edit mode but no images at all
         setMsg({
           visible: true,
           title: '저장 실패',
@@ -712,11 +902,12 @@ const OrthodonticDiarySummary = () => {
       }
       
       // Build API payload according to backend schema
+      // In edit mode, only include checkup_image if there are new images
       const apiData = {
         ai_report: JSON.stringify(allSessionData.checkup?.aiReport || {}),
         checkup_date: new Date().toISOString().split('T')[0],
-        checkup_image: JSON.stringify(checkupImageData),
         checkup_result: JSON.stringify(allSessionData.checkup?.checkupResult || {}),
+        ...(Object.keys(checkupImageData).length > 0 && { checkup_image: JSON.stringify(checkupImageData) }),
         image_comparisons: (allSessionData.compare?.comparisons || []).map(comp => ({
           comment: comp.comment || '',
           drawing_data: JSON.stringify(comp.drawing_data || { lines: [], shapes: [] }),
@@ -739,11 +930,131 @@ const OrthodonticDiarySummary = () => {
         ]
       };
       
-      // Call the API
-      saveOrthodonticDiary({
-        url: `/v1/member/ortho-diary/${diaryId}/page`,
-        body: apiData
-      });
+      // Call the API based on mode
+      if (isEditMode && allSessionData.compare?.pageId) {
+        // Edit mode - build update payload
+        // Use pageId from state or sessionStorage
+        
+        // Process comparisons - determine adds, updates, deletes
+        const existingIds = allSessionData.compare?.existingComparisonIds || {};
+        const currentComparisons = (allSessionData.compare?.comparisons || []);
+        
+        // Comparisons to add (new ones without existing ID)
+        const addComparisons = [];
+        // Comparisons to update (existing ones that were modified)
+        const updateComparisons = [];
+        // IDs to delete (existing ones that were removed)
+        const deleteComparisonIds = [];
+        
+        // Get original comparisons to check if reference_page_id changed
+        const originalComparisons = existingPageData?.data?.comparison_comments || [];
+        
+        // Check each image type
+        const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+        imageTypes.forEach(type => {
+          const existingId = existingIds[type];
+          const currentComparison = currentComparisons.find(c => c.type === type);
+          const originalComparison = originalComparisons.find(c => c.image_type === type);
+          
+          if (existingId && !currentComparison) {
+            // Existing comparison was removed
+            deleteComparisonIds.push(existingId);
+          } else if (existingId && currentComparison) {
+            // Check if reference_page_id changed
+            const originalReferenceId = originalComparison?.reference_page_id;
+            const currentReferenceId = currentComparison.referencePageId ? Number(currentComparison.referencePageId) : null;
+            
+            if (originalReferenceId !== currentReferenceId && currentReferenceId !== null) {
+              // Reference page changed - delete old and add new
+              deleteComparisonIds.push(existingId);
+              addComparisons.push({
+                comment: currentComparison.comment || '',
+                image_type: type,
+                reference_page_id: currentReferenceId
+              });
+            } else {
+              // Only comment was updated
+              updateComparisons.push({
+                comment_id: existingId,
+                comment: currentComparison.comment || '',
+                image_type: type
+              });
+            }
+          } else if (!existingId && currentComparison) {
+            // New comparison added
+            addComparisons.push({
+              comment: currentComparison.comment || '',
+              image_type: type,
+              reference_page_id: currentComparison.referencePageId ? Number(currentComparison.referencePageId) : null
+            });
+          }
+        });
+        
+        // Process cost items - track additions and deletions
+        const currentPaymentIds = formData.paymentItems
+          .filter(item => item.originalId)
+          .map(item => item.originalId);
+        const currentAdditionalIds = formData.additionalCostItems
+          .filter(item => item.originalId)
+          .map(item => item.originalId);
+        
+        // Find deleted items - ensure we only include numeric IDs
+        const deletedPaymentIds = existingCostItemIds.payment
+          .filter(id => !currentPaymentIds.includes(id))
+          .filter(id => typeof id === 'number' || !isNaN(parseInt(id)));
+        const deletedAdditionalIds = existingCostItemIds.additional
+          .filter(id => !currentAdditionalIds.includes(id))
+          .filter(id => typeof id === 'number' || !isNaN(parseInt(id)));
+        const deleteCostIds = [...deletedPaymentIds, ...deletedAdditionalIds].map(id => 
+          typeof id === 'number' ? id : parseInt(id)
+        );
+        
+        // IMPORTANT: If the backend only provides aggregated amounts (payment_amount, additional_cost)
+        // instead of individual cost items, we cannot track deletions. In this case,
+        // deleteCostIds will be empty and we can only add new items.
+        // The backend will manage the total amounts based on what we add.
+        
+        // Find new items (items without originalId)
+        const newCostItems = [
+          ...formData.paymentItems
+            .filter(item => !item.originalId)
+            .map(item => ({
+              amount: Number(item.amount) || 0,
+              label: item.name,
+              type: 'payment'
+            })),
+          ...formData.additionalCostItems
+            .filter(item => !item.originalId)
+            .map(item => ({
+              amount: Number(item.amount) || 0,
+              label: item.name,
+              type: 'additional'
+            }))
+        ];
+        
+        const updateData = {
+          add_comparison_comments: addComparisons,
+          update_comparison_comments: updateComparisons,
+          delete_comparison_comment_ids: deleteComparisonIds,
+          add_cost_items: newCostItems, // Only add new items
+          delete_cost_item_ids: deleteCostIds, // Delete removed items
+          is_visible: !!sendToPatient,
+          memo: formData.roundMemo || ''
+        };
+        
+        updateOrthodonticDiary({
+          url: `/v1/member/ortho-diary/page/${pageId}/timeline`,
+          body: updateData
+        });
+      } else {
+        // Create mode - use existing logic
+        const apiUrl = `/v1/member/ortho-diary/${diaryId}/page`;
+        
+        saveOrthodonticDiary({
+          url: apiUrl,
+          body: apiData
+        });
+      }
     } catch (error) {
       console.error('Save error:', error);
       setMsg({
@@ -998,7 +1309,7 @@ const OrthodonticDiarySummary = () => {
                 alignItems: 'center'
               }}>
                 <span>납입금액</span>
-                {costsData?.data?.expected_monthly_cost && (
+                {costsDataForMonthly?.data?.expected_monthly_cost && (
                   <Button
                     onClick={() => {
                       const currentDate = new Date();
@@ -1007,7 +1318,7 @@ const OrthodonticDiarySummary = () => {
                       
                       handleAddPaymentItem({
                         name: `${currentMonth} 월비`,
-                        amount: costsData.data.expected_monthly_cost.toString()
+                        amount: costsDataForMonthly.data.expected_monthly_cost.toString()
                       });
                     }}
                     size="small"
@@ -1372,5 +1683,3 @@ const OrthodonticDiarySummary = () => {
   );
 };
 
-export { OrthodonticDiarySummary };
-export default OrthodonticDiarySummary;

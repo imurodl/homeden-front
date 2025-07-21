@@ -129,6 +129,9 @@ export const OrthodonticDiaryCompare = () => {
   const [currentImageLines, setCurrentImageLines] = React.useState({});
   const [previousImageLines, setPreviousImageLines] = React.useState({});
   
+  // Edit mode detection
+  const [isEditMode, setIsEditMode] = React.useState(false);
+  
   // Per-image-type state management
   const [selectedPreviousDiaryPerType, setSelectedPreviousDiaryPerType] = React.useState({
     maxilla: null,
@@ -229,14 +232,16 @@ export const OrthodonticDiaryCompare = () => {
     }
   }, [diaryId]);
 
-  // Navigation source 확인 및 코멘트 초기화/복원
+  // Edit mode detection and navigation source 확인
   React.useEffect(() => {
+    // Check if in edit mode
+    const editModeFlag = sessionStorage.getItem('orthodontic_diary_edit_mode');
+    const isEdit = editModeFlag === 'true' || location.state?.isEditMode;
+    setIsEditMode(isEdit);
+    
     // Check navigation source from sessionStorage
     const navigationFrom = sessionStorage.getItem('orthodontic_diary_navigation_from');
     const fromCheckup = navigationFrom === 'checkup';
-    
-    console.log('Navigation from:', navigationFrom);
-    console.log('From checkup:', fromCheckup);
     
     if (fromCheckup) {
       // Clear comparison data if coming from checkup
@@ -277,6 +282,77 @@ export const OrthodonticDiaryCompare = () => {
     }
   }, [diaryId]);
 
+  /* 이전 교정일기 목록 - Timeline API 사용 */
+  // Using the ortho diary ID to get timeline - moved before useEffect that uses it
+  const { data: timelineData, isLoading: isPreviousLoading } = useGet(
+    `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline`,
+    ['orthodonticDiaryTimeline', orthoDiaryId],
+    0,
+    !!orthoDiaryId,
+    false
+  );
+
+  // Get existing timeline data for edit mode - for pre-filling comments and drawings
+  const { data: existingTimelineData, isLoading: isLoadingExisting } = useGet(
+    isEditMode && diaryId && orthoDiaryId ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${diaryId}` : null,
+    ['orthodonticDiaryTimelineEdit', orthoDiaryId, diaryId],
+    0,
+    !!(isEditMode && diaryId && orthoDiaryId),
+    false
+  );
+
+  // Pre-populate comparison data in edit mode from timeline API
+  React.useEffect(() => {
+    if (isEditMode && existingTimelineData?.data?.comparison_comments) {
+      const comparisons = existingTimelineData.data.comparison_comments;
+      const newCommentsPerType = { ...commentsPerType };
+      const newCurrentLines = {};
+      const newPreviousLines = {};
+      const existingIds = {};
+      
+      // Process each existing comparison
+      comparisons.forEach(comp => {
+        // Store existing comparison ID for tracking
+        existingIds[comp.image_type] = comp.id;
+        
+        // Set comment
+        newCommentsPerType[comp.image_type] = comp.comment || '';
+        
+        // Parse and set drawing data
+        if (comp.drawing_data) {
+          try {
+            const drawingData = typeof comp.drawing_data === 'string' 
+              ? JSON.parse(comp.drawing_data) 
+              : comp.drawing_data;
+            
+            if (drawingData.lines) {
+              newCurrentLines[comp.image_type] = drawingData.lines;
+            }
+            if (drawingData.previous_lines) {
+              newPreviousLines[comp.image_type] = drawingData.previous_lines;
+            }
+          } catch (e) {
+            console.error('Failed to parse drawing_data:', e);
+          }
+        }
+      });
+      
+      // Update states with loaded data
+      setCommentsPerType(newCommentsPerType);
+      setCurrentImageLines(newCurrentLines);
+      setPreviousImageLines(newPreviousLines);
+      
+      // Store existing IDs in sessionStorage for summary page
+      const compareData = sessionStorage.getItem('orthodontic_diary_compare');
+      if (compareData) {
+        const parsed = JSON.parse(compareData);
+        parsed.existingComparisonIds = existingIds;
+        sessionStorage.setItem('orthodontic_diary_compare', JSON.stringify(parsed));
+      }
+    }
+  }, [isEditMode, existingTimelineData]);
+
   // Get current image type for API call
   const currentImageType = React.useMemo(() => {
     const types = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
@@ -292,16 +368,6 @@ export const OrthodonticDiaryCompare = () => {
     ['orthodonticDiaryTimelineDetail', orthoDiaryId, selectedPreviousDiaryForCurrentType?.id],
     0,
     !!selectedPreviousDiaryForCurrentType?.id,
-    false
-  );
-
-  /* 이전 교정일기 목록 - Timeline API 사용 */
-  // Using the ortho diary ID to get timeline
-  const { data: timelineData, isLoading: isPreviousLoading } = useGet(
-    `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline`,
-    ['orthodonticDiaryTimeline', orthoDiaryId],
-    0,
-    !!orthoDiaryId,
     false
   );
   
@@ -940,6 +1006,14 @@ export const OrthodonticDiaryCompare = () => {
         }
       });
       
+      // Get existing comparison IDs from timeline data
+      let existingIds = {};
+      if (isEditMode && existingTimelineData?.data?.comparison_comments) {
+        existingTimelineData.data.comparison_comments.forEach(comp => {
+          existingIds[comp.image_type] = comp.id;
+        });
+      }
+      
       // 비교 데이터 저장
       const compareDataForStorage = {
         diaryId,
@@ -948,7 +1022,13 @@ export const OrthodonticDiaryCompare = () => {
         selectedPreviousDiaryId: selectedPreviousDiary?.id, // Keep for backward compatibility
         selectedPreviousDiaryPerType: selectedPreviousDiaryPerType, // Store per-type selections
         commentsPerType: commentsPerType, // Store per-type comments
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        // 수정 모드 관련 정보 추가
+        isEditMode: isEditMode,
+        pageId: diaryId, // summary API 호출 시 필요
+        currentImageLines: currentImageLines,
+        previousImageLines: previousImageLines,
+        existingComparisonIds: existingIds // Store existing IDs for update logic
       };
       
       sessionStorage.setItem('orthodontic_diary_compare', JSON.stringify(compareDataForStorage));
@@ -1123,6 +1203,7 @@ export const OrthodonticDiaryCompare = () => {
           step={"compare"} 
           onSave={onSave}
           hasUnsavedChanges={hasUnsavedChanges}
+          isEditMode={isEditMode}
         /> 
       }
       </CardHeader>		

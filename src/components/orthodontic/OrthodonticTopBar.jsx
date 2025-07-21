@@ -51,6 +51,7 @@ export const OrthodonticTopBar = (props) => {
     sendToPatient,
     onSendToPatientChange,
     hasPhotos = false,  // 사진 업로드 여부
+    isEditMode = false,  // 수정 모드 여부
   } = props;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -488,14 +489,16 @@ export const OrthodonticTopBar = (props) => {
                 >
                   작성 취소
                 </Button>
-                <Button
-                  onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
-                  fillMode="outline"
-                  className="action-button"
-                >
-                  <SvgIcon icon={arrowLeftIcon} size="small" />
-                  <span style={{ marginLeft: '6px' }}>이전 단계</span>
-                </Button>
+                {!isEditMode && (
+                  <Button
+                    onClick={() => navigate(`/main/orthodontic-diary-checkup/${diaryData?.id}`)}
+                    fillMode="outline"
+                    className="action-button"
+                  >
+                    <SvgIcon icon={arrowLeftIcon} size="small" />
+                    <span style={{ marginLeft: '6px' }}>이전 단계</span>
+                  </Button>
+                )}
                 <Button
                   onClick={() => {
                     // 저장 후 다음 페이지로 이동
