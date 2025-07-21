@@ -407,8 +407,28 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                   </span>
                   <input
                     type="date"
-                    value={formData.treatmentStartDate ? formData.treatmentStartDate.toISOString().split('T')[0] : ''}
-                    onChange={(e) => setFormData({ ...formData, treatmentStartDate: new Date(e.target.value) })}
+                    value={(() => {
+                      if (!formData.treatmentStartDate) return '';
+                      try {
+                        if (formData.treatmentStartDate instanceof Date && !isNaN(formData.treatmentStartDate)) {
+                          return formData.treatmentStartDate.toISOString().split('T')[0];
+                        }
+                        return '';
+                      } catch (e) {
+                        return '';
+                      }
+                    })()}
+                    onChange={(e) => {
+                      const dateValue = e.target.value;
+                      if (dateValue) {
+                        const newDate = new Date(dateValue);
+                        if (!isNaN(newDate.getTime())) {
+                          setFormData({ ...formData, treatmentStartDate: newDate });
+                        }
+                      } else {
+                        setFormData({ ...formData, treatmentStartDate: null });
+                      }
+                    }}
                     style={{
                       flex: 1,
                       height: '32px',

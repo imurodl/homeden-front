@@ -1120,8 +1120,8 @@ export const OrthodonticDiaryCompare = () => {
      {showFirstTimeDialog && (
        <Dialog 
          title="첫 회차 안내" 
-         onClose={() => setShowFirstTimeDialog(false)}
          width={500}
+         closable={false}
        >
          <div style={{ padding: '20px' }}>
            <div style={{ marginBottom: '20px', textAlign: 'center' }}>
@@ -1149,18 +1149,11 @@ export const OrthodonticDiaryCompare = () => {
                color: '#6b7280'
              }}>
                첫 회차는 비교할 이전 기록이 없습니다.<br/>
-               바로 요약 페이지로 이동하시거나,<br/>
-               현재 페이지에서 코멘트를 작성하실 수 있습니다.
+               바로 요약 페이지로 이동해주세요.
              </p>
            </div>
          </div>
          <DialogActionsBar>
-           <Button 
-             onClick={() => setShowFirstTimeDialog(false)}
-             fillMode="outline"
-           >
-             여기서 코멘트 작성
-           </Button>
            <Button 
              onClick={() => {
                setShowFirstTimeDialog(false);

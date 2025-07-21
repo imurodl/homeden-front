@@ -249,6 +249,7 @@ export const OrthodonticDiaryUpload = () => {
   const [isDetecting, setIsDetecting] = useState(false);
   const [showAICompleteModal, setShowAICompleteModal] = useState(false);
   const [detectionProgress, setDetectionProgress] = useState({ upper: null, lower: null });
+  const [dragOverType, setDragOverType] = useState(null);
   
   // Cleanup on unmount
   useEffect(() => {
@@ -616,13 +617,32 @@ export const OrthodonticDiaryUpload = () => {
   
   // 사진 타입 할당
   const assignPhotoType = (photoId, type) => {
-    setPendingPhotos(prev => 
-      prev.map(photo => 
-        photo.id === photoId 
-          ? { ...photo, assignedType: type }
-          : photo
-      )
-    );
+    setPendingPhotos(prev => {
+      // If assigning to null (removing), just update the photo
+      if (type === null) {
+        return prev.map(photo => 
+          photo.id === photoId 
+            ? { ...photo, assignedType: null }
+            : photo
+        );
+      }
+      
+      // Check if the target type already has a photo assigned
+      const existingPhotoWithType = prev.find(p => p.assignedType === type);
+      
+      return prev.map(photo => {
+        // If this is the photo being dragged
+        if (photo.id === photoId) {
+          return { ...photo, assignedType: type };
+        }
+        // If this photo currently has the target type, unassign it (swap)
+        else if (existingPhotoWithType && photo.id === existingPhotoWithType.id) {
+          return { ...photo, assignedType: null };
+        }
+        // Otherwise, keep the photo as is
+        return photo;
+      });
+    });
   };
   
   // 일괄 업로드 적용
@@ -874,7 +894,7 @@ export const OrthodonticDiaryUpload = () => {
           }}>
             <div style={{ marginBottom: '15px' }}>
               <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
-                업로드한 사진을 각 위치에 드래그하여 배치해주세요.
+                업로드한 사진을 각 위치에 드래그하여 배치해주세요. 이미 배치된 위치에 드래그하면 사진이 교체됩니다.
               </p>
             </div>
             
@@ -933,26 +953,37 @@ export const OrthodonticDiaryUpload = () => {
               }}>
               {Object.entries(PHOTO_TYPES).map(([type, info]) => {
                 const assignedPhoto = pendingPhotos.find(p => p.assignedType === type);
+                const isDragOver = dragOverType === type;
                 return (
                   <div
                     key={type}
-                    onDragOver={(e) => e.preventDefault()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverType(type);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      setDragOverType(null);
+                    }}
                     onDrop={(e) => {
                       e.preventDefault();
+                      setDragOverType(null);
                       const photoId = e.dataTransfer.getData('photoId');
                       assignPhotoType(photoId, type);
                     }}
                     style={{
                       aspectRatio: '4/3',
-                      border: '2px dashed #d1d5db',
+                      border: `2px ${isDragOver ? 'solid' : 'dashed'} ${isDragOver ? (assignedPhoto ? '#f59e0b' : '#3b82f6') : '#d1d5db'}`,
                       borderRadius: '6px',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: assignedPhoto ? '#ffffff' : '#f9fafb',
+                      backgroundColor: isDragOver ? (assignedPhoto ? '#fef3c7' : '#eff6ff') : (assignedPhoto ? '#ffffff' : '#f9fafb'),
                       position: 'relative',
-                      overflow: 'hidden'
+                      overflow: 'hidden',
+                      transition: 'all 0.2s ease',
+                      cursor: isDragOver ? 'copy' : 'default'
                     }}
                   >
                     {assignedPhoto ? (
@@ -983,6 +1014,31 @@ export const OrthodonticDiaryUpload = () => {
                         >
                           제거
                         </button>
+                        {isDragOver && (
+                          <div style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            backgroundColor: 'rgba(251, 146, 60, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            pointerEvents: 'none'
+                          }}>
+                            <div style={{
+                              backgroundColor: 'rgba(251, 146, 60, 0.9)',
+                              color: 'white',
+                              padding: '4px 12px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '500'
+                            }}>
+                              교체
+                            </div>
+                          </div>
+                        )}
                       </>
                     ) : (
                       <>
