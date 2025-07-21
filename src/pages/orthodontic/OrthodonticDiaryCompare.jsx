@@ -990,12 +990,12 @@ export const OrthodonticDiaryCompare = () => {
         const previousDiary = selectedPreviousDiaryPerType[type];
         const comment = commentsPerType[type];
         
-        // 비교 코멘트가 있는 경우만 저장
-        if (previousDiary && comment && comment.trim() !== '') {
+        // 이전 회차가 선택된 경우 저장 (코멘트는 선택사항)
+        if (previousDiary) {
           const comparisonItem = {
             type: type,
             referencePageId: previousDiary.id,
-            comment: comment.trim(),
+            comment: comment?.trim() || '',  // 코멘트가 없어도 빈 문자열로 저장
             drawing_data: {
               lines: currentImageLines[type] || [],  // 현재회차 직선
               previous_lines: previousImageLines[type] || [],  // 이전회차 직선
