@@ -140,6 +140,7 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
                 drawEditMode={false}
                 imageListEditMode={false} 
                 showZoomEnable={false}
+                hideDrawingTools={true}
                 images={[{
                   path: currentPhoto.url,
                   file_url: currentPhoto.url,
@@ -147,11 +148,14 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
                   drawInfo: (() => {
                     const checkupData = allSessionData.checkup?.checkupResult?.[comparison.type] || {};
                     const currentLines = comparison.drawing_data?.lines || [];
+                    const currentShapes = comparison.drawing_data?.shapes || [];
                     const drawInfo = {
                       // Checkup 페이지의 검진 항목 (resin, crown 등)
                       ...checkupData,
                       // Compare 페이지의 현재회차 직선
-                      lines: currentLines
+                      lines: currentLines,
+                      // Compare 페이지의 현재회차 자유곡선
+                      etc: currentShapes
                     };
                     return drawInfo;
                   })()
@@ -210,18 +214,20 @@ const ComparisonCard = ({ comparison, currentPhoto, orthoDiaryId, allSessionData
               drawEditMode={false}
               imageListEditMode={false} 
               showZoomEnable={false}
+              hideDrawingTools={true}
               images={[{
                 path: previousPhotoUrl,
                 file_url: previousPhotoUrl,
                 filename: comparison.type,
                 drawInfo: (() => {
-                  // 이전회차의 직선 데이터 표시
+                  // 이전회차의 직선 및 자유곡선 데이터 표시
                   const drawingData = typeof comparison.drawing_data === 'string' 
                     ? JSON.parse(comparison.drawing_data) 
                     : comparison.drawing_data;
                   
                   return {
-                    lines: drawingData?.previous_lines || []
+                    lines: drawingData?.previous_lines || [],
+                    etc: drawingData?.previous_shapes || []
                   };
                 })()
               }]}
@@ -910,7 +916,7 @@ export const OrthodonticDiarySummary = () => {
         ...(Object.keys(checkupImageData).length > 0 && { checkup_image: JSON.stringify(checkupImageData) }),
         image_comparisons: (allSessionData.compare?.comparisons || []).map(comp => ({
           comment: comp.comment || '',
-          drawing_data: JSON.stringify(comp.drawing_data || { lines: [], shapes: [] }),
+          drawing_data: JSON.stringify(comp.drawing_data || { lines: [], shapes: [], previous_lines: [], previous_shapes: [] }),
           image_type: comp.type || '',
           reference_page_id: comp.referencePageId ? Number(comp.referencePageId) : null
         })),

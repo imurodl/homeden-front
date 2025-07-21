@@ -699,14 +699,26 @@ export const OrthodonticDiaryUpload = () => {
 
   // AI 검진 실행 함수
   const handleAIDetection = async () => {
-    // 필수 사진 체크 (상악 또는 하악 중 하나라도 있어야 함)
+    // 상악/하악 사진이 하나도 없으면 검진 건너뛰고 바로 비교 페이지로 이동
     if (!images.maxilla && !images.mandible) {
-      setMsg({
-        visible: true,
-        title: '사진 업로드 필요',
-        message: '상악 또는 하악 사진 중 최소 하나는 업로드해주세요.',
-        isSuccess: false
-      });
+      // 빈 검진 결과 데이터 저장
+      const emptyCheckupData = {
+        diaryId: id,
+        checkupResult: {
+          maxilla: { resin: [], inlay: [], crown: [], implant: [] },
+          mandible: { resin: [], inlay: [], crown: [], implant: [] }
+        },
+        aiReport: {
+          maxilla: { resin: [], inlay: [], crown: [], implant: [] },
+          mandible: { resin: [], inlay: [], crown: [], implant: [] }
+        },
+        updatedAt: new Date().toISOString()
+      };
+      
+      sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(emptyCheckupData));
+      
+      // 바로 비교 페이지로 이동
+      navigate(`/main/orthodontic-diary-compare/${id}`);
       return;
     }
 

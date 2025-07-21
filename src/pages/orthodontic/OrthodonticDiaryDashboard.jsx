@@ -17,6 +17,7 @@ import {
 import { Button } from '@progress/kendo-react-buttons';
 import { Dialog } from '@progress/kendo-react-dialogs';
 import { ProgressBar } from '@progress/kendo-react-progressbars';
+import { Switch } from '@progress/kendo-react-inputs';
 import { 
   UserIcon, CalendarIcon, EditIcon, 
   FileAltIcon, MoneyIcon, CheckCircleIcon
@@ -121,6 +122,32 @@ const OrthodonticDiaryDashboard = () => {
         visible: true,
         title: '오류',
         msg: '교정일기 수정에 실패했습니다.'
+      });
+    }
+  );
+  
+  // 공개여부 수정 mutation
+  const { mutate: updateVisibility, isLoading: isUpdatingVisibility } = usePut(
+    ['updateOrthoDiaryVisibility'],
+    [],
+    0,
+    (response) => {
+      if (response?.code === '0000') {
+        // 성공 시 타임라인 데이터 갱신
+        queryClient.invalidateQueries(['orthodonticDiaryTimeline', patientId]);
+      } else {
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: '공개 설정 변경에 실패했습니다.'
+        });
+      }
+    },
+    (error) => {
+      setMsg({
+        visible: true,
+        title: '오류',
+        msg: '공개 설정 변경에 실패했습니다.'
       });
     }
   );
@@ -420,6 +447,16 @@ const OrthodonticDiaryDashboard = () => {
       state: {
         orthoDiaryId: patientId, // Pass the actual ortho_diary_id
         previousDiaryId: previousDiary?.id || null
+      }
+    });
+  };
+  
+  // 공개여부 변경 핸들러
+  const handleVisibilityChange = (pageId, currentVisibility) => {
+    updateVisibility({
+      url: `/v1/member/ortho-diary/page/${pageId}/visibility`,
+      body: {
+        is_visible: !currentVisibility
       }
     });
   };
@@ -882,20 +919,13 @@ const OrthodonticDiaryDashboard = () => {
                               textAlign: 'center',
                               borderRight: '1px solid #f3f4f6'
                             }}>
-                              <div style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: '80px',
-                                height: '32px',
-                                borderRadius: '16px',
-                                fontSize: '13px',
-                                fontWeight: '600',
-                                backgroundColor: diary.is_visible ? '#dcfce7' : '#fee2e2',
-                                color: diary.is_visible ? '#166534' : '#991b1b'
-                              }}>
-                                {diary.is_visible ? '전송완료' : '미전송'}
-                              </div>
+                              <Switch
+                                checked={diary.is_visible}
+                                onChange={() => handleVisibilityChange(diary.id, diary.is_visible)}
+                                disabled={isUpdatingVisibility}
+                                onLabel="공개"
+                                offLabel="비공개"
+                              />
                             </td>
                             <td style={{ padding: '20px 24px', textAlign: 'center' }}>
                               <Button

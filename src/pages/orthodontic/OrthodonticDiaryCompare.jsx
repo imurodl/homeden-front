@@ -128,6 +128,8 @@ export const OrthodonticDiaryCompare = () => {
   const [previousImageMap, setPreviousImageMap] = React.useState({});
   const [currentImageLines, setCurrentImageLines] = React.useState({});
   const [previousImageLines, setPreviousImageLines] = React.useState({});
+  const [currentImageShapes, setCurrentImageShapes] = React.useState({});
+  const [previousImageShapes, setPreviousImageShapes] = React.useState({});
   
   // Edit mode detection
   const [isEditMode, setIsEditMode] = React.useState(false);
@@ -228,6 +230,10 @@ export const OrthodonticDiaryCompare = () => {
         if (parsedCheckup.lines) {
           setCurrentImageLines(parsedCheckup.lines);
         }
+        // 자유곡선 데이터 복원
+        if (parsedCheckup.shapes) {
+          setCurrentImageShapes(parsedCheckup.shapes);
+        }
       }
     }
   }, [diaryId]);
@@ -277,6 +283,13 @@ export const OrthodonticDiaryCompare = () => {
           if (parsedCompare.comment) {
             setComment(parsedCompare.comment);
           }
+          // Restore shape data if available
+          if (parsedCompare.currentImageShapes) {
+            setCurrentImageShapes(parsedCompare.currentImageShapes);
+          }
+          if (parsedCompare.previousImageShapes) {
+            setPreviousImageShapes(parsedCompare.previousImageShapes);
+          }
         }
       }
     }
@@ -309,6 +322,8 @@ export const OrthodonticDiaryCompare = () => {
       const newCommentsPerType = { ...commentsPerType };
       const newCurrentLines = {};
       const newPreviousLines = {};
+      const newCurrentShapes = {};
+      const newPreviousShapes = {};
       const existingIds = {};
       
       // Process each existing comparison
@@ -332,6 +347,12 @@ export const OrthodonticDiaryCompare = () => {
             if (drawingData.previous_lines) {
               newPreviousLines[comp.image_type] = drawingData.previous_lines;
             }
+            if (drawingData.shapes) {
+              newCurrentShapes[comp.image_type] = drawingData.shapes;
+            }
+            if (drawingData.previous_shapes) {
+              newPreviousShapes[comp.image_type] = drawingData.previous_shapes;
+            }
           } catch (e) {
             console.error('Failed to parse drawing_data:', e);
           }
@@ -342,6 +363,8 @@ export const OrthodonticDiaryCompare = () => {
       setCommentsPerType(newCommentsPerType);
       setCurrentImageLines(newCurrentLines);
       setPreviousImageLines(newPreviousLines);
+      setCurrentImageShapes(newCurrentShapes);
+      setPreviousImageShapes(newPreviousShapes);
       
       // Store existing IDs in sessionStorage for summary page
       const compareData = sessionStorage.getItem('orthodontic_diary_compare');
@@ -425,7 +448,8 @@ export const OrthodonticDiaryCompare = () => {
             file_url: imageUrl,  // file_url 추가
             filename: type,  // filename 추가
             drawInfo: checkupResult[type] || {},  // 검진 데이터 전달
-            lines: checkupResult[type]?.lines || []  // 직선 데이터 포함
+            lines: checkupResult[type]?.lines || [],  // 직선 데이터 포함
+            etc: checkupResult[type]?.etc || []  // 자유곡선 데이터 포함
           };
           
           imageList.push(imageData);
@@ -514,18 +538,23 @@ export const OrthodonticDiaryCompare = () => {
         // currentSelectReportType을 'checkup_result'로 설정
         // 별도의 useEffect에서 처리
         
-        // 저장된 직선 데이터 복원
+        // 저장된 직선 및 자유곡선 데이터 복원
         if(checkupResult) {
           const savedLines = {};
+          const savedShapes = {};
           
-          // 각 이미지에서 직선 데이터 가져오기
+          // 각 이미지에서 직선 및 자유곡선 데이터 가져오기
           Object.entries(checkupResult).forEach(([imageType, data]) => {
             if(data?.lines) {
               savedLines[imageType] = data.lines;
             }
+            if(data?.etc) {
+              savedShapes[imageType] = data.etc;
+            }
           });
           
           setCurrentImageLines(savedLines);
+          setCurrentImageShapes(savedShapes);
         }
       }
     } else if (!images || Object.keys(images).length === 0) {
@@ -901,6 +930,13 @@ export const OrthodonticDiaryCompare = () => {
         [typeKey]: lines || []
       }));
       
+      // 자유곡선(shapes) 데이터 저장
+      const shapes = drawData?.etc || [];
+      setCurrentImageShapes(prev => ({
+        ...prev,
+        [typeKey]: shapes
+      }));
+      
       // checkup3Data의 etc 필드 업데이트 - 함수형 업데이트 사용
       setCheckup3Data(prevData => {
         const updatedData = { ...prevData };
@@ -913,10 +949,14 @@ export const OrthodonticDiaryCompare = () => {
           updatedData.checkup_result[typeKey] = {};
         }
         
-        // Compare 페이지에서는 직선 데이터만 저장
-        // drawData (곡선 등)는 저장하지 않음
+        // Compare 페이지에서 직선과 자유곡선 모두 저장
         if (lines && lines.length >= 0) {  // 빈 배열도 저장
           updatedData.checkup_result[typeKey].lines = lines;
+        }
+        
+        // 자유곡선(etc) 데이터도 저장
+        if (shapes && shapes.length >= 0) {  // 빈 배열도 저장
+          updatedData.checkup_result[typeKey].etc = shapes;
         }
         
         // sessionStorage에 저장
@@ -933,6 +973,7 @@ export const OrthodonticDiaryCompare = () => {
         // checkupResult 업데이트 (교정일기 형식 그대로 저장)
         checkupData.checkupResult = updatedData.checkup_result;
         checkupData.lines = currentImageLines;  // 직선 데이터 저장
+        checkupData.shapes = currentImageShapes;  // 자유곡선 데이터 저장
         checkupData.updatedAt = new Date().toISOString();
         
         sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
@@ -942,9 +983,9 @@ export const OrthodonticDiaryCompare = () => {
       
       setHasUnsavedChanges(true);
     }
-  }, [selectedTab, currentImages, setCheckup3Data, diaryId, currentImageLines]);
+  }, [selectedTab, currentImages, setCheckup3Data, diaryId, currentImageLines, currentImageShapes]);
 
-  /* 이전회차 직선 데이터 변경 핸들러 */
+  /* 이전회차 직선 및 자유곡선 데이터 변경 핸들러 */
   const handlePreviousDataChange = React.useCallback((drawData, lines) => {
     const typeKey = currentImages[selectedTab]?.type;
     
@@ -953,6 +994,13 @@ export const OrthodonticDiaryCompare = () => {
       setPreviousImageLines(prev => ({
         ...prev,
         [typeKey]: lines || []
+      }));
+      
+      // 이전회차 자유곡선(shapes) 데이터 저장
+      const shapes = drawData?.etc || [];
+      setPreviousImageShapes(prev => ({
+        ...prev,
+        [typeKey]: shapes
       }));
       
       setHasUnsavedChanges(true);
@@ -1003,7 +1051,8 @@ export const OrthodonticDiaryCompare = () => {
             drawing_data: {
               lines: currentImageLines[type] || [],  // 현재회차 직선
               previous_lines: previousImageLines[type] || [],  // 이전회차 직선
-              shapes: []  // 빈 배열 (호환성 유지)
+              shapes: currentImageShapes[type] || [],  // 현재회차 자유곡선
+              previous_shapes: previousImageShapes[type] || []  // 이전회차 자유곡선
             }
           };
           comparisonsArray.push(comparisonItem);
@@ -1032,6 +1081,8 @@ export const OrthodonticDiaryCompare = () => {
         pageId: diaryId, // summary API 호출 시 필요
         currentImageLines: currentImageLines,
         previousImageLines: previousImageLines,
+        currentImageShapes: currentImageShapes,
+        previousImageShapes: previousImageShapes,
         existingComparisonIds: existingIds // Store existing IDs for update logic
       };
       
@@ -1110,7 +1161,7 @@ export const OrthodonticDiaryCompare = () => {
     } catch (error) {
       setMsg({visible: true, title: "저장 실패", msg: "저장 중 오류가 발생했습니다."});
     }
-  }, [diaryId, comment, selectedPreviousDiary, images, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines, previousImageLines, currentImageMap, previousImageMap]);
+  }, [diaryId, comment, selectedPreviousDiary, images, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines, previousImageLines, currentImageShapes, previousImageShapes, currentImageMap, previousImageMap, isEditMode, existingTimelineData]);
 
   // 로딩 상태 개선 - sessionStorage 데이터가 없어도 진입 가능하도록
   const isLoading = isPreviousLoading;

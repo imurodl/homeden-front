@@ -89,7 +89,7 @@ const usePreviousPhotoForComparison = (orthoDiaryId, comparison) => {
 };
 
 // ComparisonCard component that fetches the specific round image if needed
-const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
+const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo, checkupData }) => {
   // If reference_page_id exists, fetch the specific round's image
   const fetchedPreviousImage = usePreviousPhotoForComparison(
     orthoDiaryId, 
@@ -114,11 +114,22 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo }) => {
   // drawing_data가 lines/previous_lines만 가지고 있는 경우와
   // 전체 검진 데이터를 가지고 있는 경우를 구분
   const hasOnlyLines = drawingData.lines !== undefined || drawingData.previous_lines !== undefined;
+  
+  // 현재 회차의 검진 결과 가져오기
+  const currentCheckupResult = checkupData?.checkupResult?.[comparison.type] || {};
+  
   const currentDrawInfo = hasOnlyLines ? 
-    { ...drawingData, lines: drawingData.lines || [] } : 
+    { 
+      // 검진 결과 추가
+      ...currentCheckupResult,
+      ...drawingData, 
+      lines: drawingData.lines || [],
+      etc: drawingData.shapes || [] // 자유곡선 데이터 추가
+    } : 
     drawingData;
   const previousDrawInfo = { 
-    lines: drawingData.previous_lines || [] 
+    lines: drawingData.previous_lines || [],
+    etc: drawingData.previous_shapes || [] // 이전회차 자유곡선 데이터 추가
   };
   
   return (
@@ -504,6 +515,7 @@ const OrthodonticDiaryView = () => {
 
   // Process data from APIs
   const [viewData, setViewData] = useState(null);
+  const [checkupData, setCheckupData] = useState(null);
   
   // Try to extract orthoDiaryId from URL path if summary API contains it
   const extractOrthoDiaryIdFromPath = () => {
@@ -722,6 +734,14 @@ const OrthodonticDiaryView = () => {
         roundMemo: timeline.memo || ''
       });
       
+      // Set checkup data if available
+      if (timeline.checkup_result || timeline.ai_report) {
+        setCheckupData({
+          checkupResult: timeline.checkup_result ? JSON.parse(timeline.checkup_result) : {},
+          aiReport: timeline.ai_report ? JSON.parse(timeline.ai_report) : {}
+        });
+      }
+      
     }
   }, [isLoading, summaryData, timelineData, fullTimelineData, costsData, pageId, currentMaxillaData, currentMandibleData, 
       previousMaxillaData, previousMandibleData, orthoDiaryId]);
@@ -741,7 +761,7 @@ const OrthodonticDiaryView = () => {
       imageType: imageType,
       imageSrc: imageSrc,
       imageAlt: IMAGE_TYPE_LABELS[imageType] || imageType,
-      showAIResults: false  // View 페이지에서는 AI 결과 표시 안함
+      showAIResults: (imageType === 'maxilla' || imageType === 'mandible') && !!checkupData
     });
   };
   
@@ -926,7 +946,28 @@ const OrthodonticDiaryView = () => {
                     sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
                   }
                   
-                  // 5. 수정 모드 플래그 설정
+                  // 5. 비교 데이터 저장 (수정 모드에서 복원용)
+                  if (timelineData?.data?.comparison_comments) {
+                    // 각 비교에 대한 회차 선택 정보 구성
+                    const commentsPerType = {};
+                    
+                    timelineData.data.comparison_comments.forEach(comp => {
+                      // 코멘트만 저장 (회차 정보는 API에 없음)
+                      commentsPerType[comp.image_type] = comp.comment || '';
+                    });
+                    
+                    const compareData = {
+                      diaryId: pageId,
+                      comparisons: timelineData.data.comparison_comments,
+                      commentsPerType: commentsPerType,
+                      isEditMode: true,
+                      pageId: pageId,
+                      updatedAt: new Date().toISOString()
+                    };
+                    sessionStorage.setItem('orthodontic_diary_compare', JSON.stringify(compareData));
+                  }
+                  
+                  // 6. 수정 모드 플래그 설정
                   sessionStorage.setItem('orthodontic_diary_edit_mode', 'true');
                   
                   // Navigate to compare page with necessary state
@@ -973,6 +1014,7 @@ const OrthodonticDiaryView = () => {
                     comparison={comparison} 
                     orthoDiaryId={orthoDiaryId} 
                     patientInfo={viewData.patientInfo}
+                    checkupData={checkupData}
                   />
                 ))}
 
@@ -1292,6 +1334,7 @@ const OrthodonticDiaryView = () => {
         imageType={imageModalState.imageType}
         imageSrc={imageModalState.imageSrc}
         imageAlt={imageModalState.imageAlt}
+        checkupData={checkupData}
         showAIResults={imageModalState.showAIResults}
       />
     </>
