@@ -1214,39 +1214,51 @@ export const OrthodonticDiaryCompare = () => {
             borderBottom: '1px solid #e5e7eb',
             flexWrap: 'wrap'
           }}>
-            {['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'].map((type, index) => (
-              <div
-                key={type}
-                onClick={() => setSelectedTab(index)}
-                style={{
-                  padding: '8px 20px',
-                  backgroundColor: selectedTab === index ? '#3b82f6' : 'white',
-                  color: selectedTab === index ? 'white' : '#6b7280',
-                  border: selectedTab === index ? '2px solid #3b82f6' : '2px solid #e5e7eb',
-                  borderRadius: '20px',
-                  fontWeight: selectedTab === index ? '600' : '500',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  boxShadow: selectedTab === index ? '0 2px 4px rgba(59, 130, 246, 0.2)' : 'none',
-                  transform: selectedTab === index ? 'scale(1.05)' : 'scale(1)'
-                }}
-                onMouseEnter={(e) => {
-                  if (selectedTab !== index) {
-                    e.currentTarget.style.backgroundColor = '#f3f4f6';
-                    e.currentTarget.style.transform = 'scale(1.02)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (selectedTab !== index) {
-                    e.currentTarget.style.backgroundColor = 'white';
-                    e.currentTarget.style.transform = 'scale(1)';
-                  }
-                }}
-              >
-                {IMAGE_TYPE_LABELS[type]}
-              </div>
-            ))}
+            {['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'].map((type, index) => {
+              const hasCurrentImage = currentImageMap[type]?.path;
+              const isDisabled = !hasCurrentImage;
+              
+              return (
+                <div
+                  key={type}
+                  onClick={() => {
+                    if (!isDisabled) {
+                      setSelectedTab(index);
+                    }
+                  }}
+                  style={{
+                    padding: '8px 20px',
+                    backgroundColor: selectedTab === index ? '#3b82f6' : 'white',
+                    color: selectedTab === index ? 'white' : isDisabled ? '#d1d5db' : '#6b7280',
+                    border: selectedTab === index ? '2px solid #3b82f6' : isDisabled ? '2px solid #e5e7eb' : '2px solid #e5e7eb',
+                    borderRadius: '20px',
+                    fontWeight: selectedTab === index ? '600' : '500',
+                    fontSize: '14px',
+                    cursor: isDisabled ? 'not-allowed' : 'pointer',
+                    transition: 'all 0.2s ease',
+                    boxShadow: selectedTab === index ? '0 2px 4px rgba(59, 130, 246, 0.2)' : 'none',
+                    transform: selectedTab === index ? 'scale(1.05)' : 'scale(1)',
+                    opacity: isDisabled ? 0.5 : 1,
+                    position: 'relative'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (selectedTab !== index && !isDisabled) {
+                      e.currentTarget.style.backgroundColor = '#f3f4f6';
+                      e.currentTarget.style.transform = 'scale(1.02)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (selectedTab !== index && !isDisabled) {
+                      e.currentTarget.style.backgroundColor = 'white';
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }
+                  }}
+                  title={isDisabled ? '현재 이미지가 없습니다' : ''}
+                >
+                  {IMAGE_TYPE_LABELS[type]}
+                </div>
+              );
+            })}
           </div>
 
           {/* 이미지 비교 영역 */}
@@ -1312,6 +1324,7 @@ export const OrthodonticDiaryCompare = () => {
                 <div className="mode-indicator">
                   <select
                     value={selectedPreviousDiaryPerType[currentImageType]?.id || ''}
+                    disabled={!currentImageMap[currentImageType]?.path}
                     onChange={(e) => {
                       if (e.target.value === '') {
                         // "회차 선택"을 선택한 경우 - 선택 초기화
@@ -1330,10 +1343,12 @@ export const OrthodonticDiaryCompare = () => {
                       border: '1px solid #e5e7eb',
                       fontSize: '13px',
                       backgroundColor: 'white',
-                      cursor: 'pointer',
+                      cursor: currentImageMap[currentImageType]?.path ? 'pointer' : 'not-allowed',
                       minWidth: '140px',
-                      height: '28px'
+                      height: '28px',
+                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5
                     }}
+                    title={!currentImageMap[currentImageType]?.path ? '현재 이미지가 없어 비교할 수 없습니다' : ''}
                   >
                     <option value="">회차 선택</option>
                     {previousData?.data?.filter(item => 
@@ -1421,6 +1436,7 @@ export const OrthodonticDiaryCompare = () => {
                     상용구 선택
                   </h4>
                   <select
+                    disabled={!currentImageMap[currentImageType]?.path}
                     onChange={(e) => {
                       if (e.target.value) {
                         const selectedTemplate = COMMENT_TEMPLATES.find(t => t.id === parseInt(e.target.value));
@@ -1440,8 +1456,10 @@ export const OrthodonticDiaryCompare = () => {
                       border: '1px solid #e5e7eb',
                       fontSize: '14px',
                       backgroundColor: 'white',
-                      cursor: 'pointer'
+                      cursor: currentImageMap[currentImageType]?.path ? 'pointer' : 'not-allowed',
+                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5
                     }}
+                    title={!currentImageMap[currentImageType]?.path ? '현재 이미지가 없어 비교할 수 없습니다' : ''}
                   >
                     <option value="">상용구를 선택하세요</option>
                     {COMMENT_TEMPLATES.map((template) => (
@@ -1459,8 +1477,11 @@ export const OrthodonticDiaryCompare = () => {
                   </h4>
                   <textarea
                     value={commentsPerType[currentImageType] || ''}
+                    disabled={!currentImageMap[currentImageType]?.path}
                     onChange={(e) => handleCommentChange(e.target.value, currentImageType)}
-                    placeholder={`현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[currentImageType]} 변화를 비교하여 코멘트를 작성해주세요...`}
+                    placeholder={!currentImageMap[currentImageType]?.path 
+                      ? '현재 이미지가 없어 비교할 수 없습니다' 
+                      : `현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[currentImageType]} 변화를 비교하여 코멘트를 작성해주세요...`}
                     style={{
                       width: '100%',
                       minHeight: '350px',
@@ -1468,7 +1489,10 @@ export const OrthodonticDiaryCompare = () => {
                       borderRadius: '8px',
                       border: '2px solid #e5e7eb',
                       fontSize: '14px',
-                      resize: 'vertical'
+                      resize: 'vertical',
+                      cursor: currentImageMap[currentImageType]?.path ? 'text' : 'not-allowed',
+                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5,
+                      backgroundColor: currentImageMap[currentImageType]?.path ? 'white' : '#f9fafb'
                     }}
                   />
                 </div>
