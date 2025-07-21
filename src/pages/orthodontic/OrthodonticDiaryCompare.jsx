@@ -990,8 +990,12 @@ export const OrthodonticDiaryCompare = () => {
         const previousDiary = selectedPreviousDiaryPerType[type];
         const comment = commentsPerType[type];
         
-        // 이전 회차가 선택된 경우 저장 (코멘트는 선택사항)
-        if (previousDiary) {
+        // 현재 이미지와 이전 이미지가 모두 있는지 확인
+        const hasCurrentImage = currentImageMap[type]?.path;
+        const hasPreviousImage = previousImageMap[type]?.path;
+        
+        // 이전 회차가 선택되고, 현재와 이전 이미지가 모두 있는 경우에만 저장
+        if (previousDiary && hasCurrentImage && hasPreviousImage) {
           const comparisonItem = {
             type: type,
             referencePageId: previousDiary.id,
@@ -1106,7 +1110,7 @@ export const OrthodonticDiaryCompare = () => {
     } catch (error) {
       setMsg({visible: true, title: "저장 실패", msg: "저장 중 오류가 발생했습니다."});
     }
-  }, [diaryId, comment, selectedPreviousDiary, images, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines, previousImageLines]);
+  }, [diaryId, comment, selectedPreviousDiary, images, selectedPreviousDiaryPerType, commentsPerType, checkup3Data, currentImageLines, previousImageLines, currentImageMap, previousImageMap]);
 
   // 로딩 상태 개선 - sessionStorage 데이터가 없어도 진입 가능하도록
   const isLoading = isPreviousLoading;
@@ -1366,43 +1370,50 @@ export const OrthodonticDiaryCompare = () => {
                 {(() => {
                   const imageType = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab];
                   const previousImage = previousImageMap[imageType];
-                  return previousImage && previousImage.path ? (
-                    <Checkup3DrawBoard 
-                      panes={IMAGE_PANE} 
-                      panelOrientation={"vertical"} 
-                      drawEditMode={false} 
-                      imageListEditMode={false} 
-                      showZoomEnable={false}
-                      images={[previousImage]}
-                      boardWidth={"100%"} 
-                      boardHeight={IMAGE_PANEL_HEIGHT}
-                      imagePath={""}
-                      imageSizeHeightBase={imageType === 'ceph' ? false : true}
-                      drawDataMode={true}
-                      updateData={() => {}}
-                      pageType="orthodontic_compare"
-                      imageWarnings={{}}
-                      isShowFileName={false}
-                      onDataChange={handlePreviousDataChange}
-                      currentSelectReportType={currentSelectReportType}
-                    />
-                  ) : (
-                    <div style={{
-                      height: IMAGE_PANEL_HEIGHT,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#f9fafb',
-                      borderRadius: '8px'
-                    }}>
+                  const hasPreviousSelection = selectedPreviousDiaryPerType[currentImageType];
+                  
+                  if (previousImage && previousImage.path) {
+                    return (
+                      <Checkup3DrawBoard 
+                        panes={IMAGE_PANE} 
+                        panelOrientation={"vertical"} 
+                        drawEditMode={false} 
+                        imageListEditMode={false} 
+                        showZoomEnable={false}
+                        images={[previousImage]}
+                        boardWidth={"100%"} 
+                        boardHeight={IMAGE_PANEL_HEIGHT}
+                        imagePath={""}
+                        imageSizeHeightBase={imageType === 'ceph' ? false : true}
+                        drawDataMode={true}
+                        updateData={() => {}}
+                        pageType="orthodontic_compare"
+                        imageWarnings={{}}
+                        isShowFileName={false}
+                        onDataChange={handlePreviousDataChange}
+                        currentSelectReportType={currentSelectReportType}
+                      />
+                    );
+                  } else {
+                    // 이전 회차를 선택하지 않은 경우 또는 이미지가 없는 경우
+                    return (
                       <div style={{
-                        textAlign: 'center',
-                        color: '#6b7280'
+                        height: IMAGE_PANEL_HEIGHT,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#f9fafb',
+                        borderRadius: '8px'
                       }}>
-                        <p style={{ fontSize: '14px', marginBottom: '8px' }}>이전 회차를 선택해주세요</p>
+                        <div style={{
+                          textAlign: 'center',
+                          color: '#6b7280'
+                        }}>
+                          <p style={{ fontSize: '14px', marginBottom: '8px' }}>이전 회차를 선택해주세요</p>
+                        </div>
                       </div>
-                    </div>
-                  );
+                    );
+                  }
                 })()}
               </div>
             </div>
