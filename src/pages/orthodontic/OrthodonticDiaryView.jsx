@@ -332,86 +332,7 @@ const OrthodonticDiaryView = () => {
   
   // 2. Basic Info API - REMOVED: Using summary API instead for all basic info
   
-  // 3. Fetch all image types - we need to call hooks at top level
-  // Maxilla
-  const { data: currentMaxillaData, isLoading: currentMaxillaLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', pageId, 'maxilla'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Mandible
-  const { data: currentMandibleData, isLoading: currentMandibleLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', pageId, 'mandible'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Frontal
-  const { data: currentFrontalData, isLoading: currentFrontalLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=frontal` : null,
-    ['orthodonticDiaryImages', pageId, 'frontal'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Left Buccal
-  const { data: currentLeftData, isLoading: currentLeftLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=left` : null,
-    ['orthodonticDiaryImages', pageId, 'left'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Right Buccal
-  const { data: currentRightData, isLoading: currentRightLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=right` : null,
-    ['orthodonticDiaryImages', pageId, 'right'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Panoramic
-  const { data: currentXrayData, isLoading: currentXrayLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=xray` : null,
-    ['orthodonticDiaryImages', pageId, 'xray'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Cephalometric
-  const { data: currentCephalometricData, isLoading: currentCephalometricLoading } = useGet(
-    pageId ? `/v1/member/ortho-diary/${pageId}/images?type=ceph` : null,
-    ['orthodonticDiaryImages', pageId, 'ceph'],
-    0,
-    !!pageId,
-    false
-  );
-  
-  // Previous images - for now just maxilla and mandible for comparison
-  const { data: previousMaxillaData, isLoading: previousMaxillaLoading } = useGet(
-    previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=maxilla` : null,
-    ['orthodonticDiaryImages', previousDiaryId, 'maxilla'],
-    0,
-    !!previousDiaryId,
-    false
-  );
-  
-  const { data: previousMandibleData, isLoading: previousMandibleLoading } = useGet(
-    previousDiaryId ? `/v1/member/ortho-diary/${previousDiaryId}/images?type=mandible` : null,
-    ['orthodonticDiaryImages', previousDiaryId, 'mandible'],
-    0,
-    !!previousDiaryId,
-    false
-  );
+  // 3. Images are loaded from timeline API - no need for individual image API calls
   
   // 5. Timeline API - for costs per checkup and page-specific data
   // Try with orthoDiaryId if available, otherwise wait for it
@@ -440,13 +361,6 @@ const OrthodonticDiaryView = () => {
     !!orthoDiaryId,
     false
   );
-  
-  const currentImagesLoading = currentMaxillaLoading || currentMandibleLoading || 
-                               currentFrontalLoading || currentLeftLoading || 
-                               currentRightLoading || currentXrayLoading || 
-                               currentCephalometricLoading;
-  
-  const previousImagesLoading = previousDiaryId ? (previousMaxillaLoading || previousMandibleLoading) : false;
   
   // Loading state includes checking if we're waiting for orthoDiaryId
   const isLoading = !orthoDiaryId || summaryLoading || timelineLoading || fullTimelineLoading || costsLoading;
@@ -743,8 +657,7 @@ const OrthodonticDiaryView = () => {
       }
       
     }
-  }, [isLoading, summaryData, timelineData, fullTimelineData, costsData, pageId, currentMaxillaData, currentMandibleData, 
-      previousMaxillaData, previousMandibleData, orthoDiaryId]);
+  }, [isLoading, summaryData, timelineData, fullTimelineData, costsData, pageId, orthoDiaryId]);
 
   // 목록으로 돌아가기
   const handleGoBack = () => {
