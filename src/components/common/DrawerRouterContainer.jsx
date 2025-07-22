@@ -29,7 +29,7 @@
 
   /* 사이드 메뉴 커스텀 */
 const CustomDrawItem2 = (props) => {
-	const {type, myInfo, openInNewTab, ...others} = props;
+	const {type, myInfo, ...others} = props;
 
 	return (
 		<>

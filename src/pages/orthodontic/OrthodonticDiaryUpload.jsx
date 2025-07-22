@@ -627,6 +627,17 @@ export const OrthodonticDiaryUpload = () => {
         );
       }
       
+      // When assigning to a type that already has an existing image,
+      // remove the existing image from the main images state
+      if (images[type]) {
+        setImages(prevImages => {
+          const newImages = { ...prevImages };
+          delete newImages[type];
+          return newImages;
+        });
+        setHasUnsavedChanges(true);
+      }
+      
       // Check if the target type already has a photo assigned
       const existingPhotoWithType = prev.find(p => p.assignedType === type);
       
@@ -964,7 +975,9 @@ export const OrthodonticDiaryUpload = () => {
                 padding: '5px'
               }}>
               {Object.entries(PHOTO_TYPES).map(([type, info]) => {
+                const existingImage = images[type];
                 const assignedPhoto = pendingPhotos.find(p => p.assignedType === type);
+                const hasImage = assignedPhoto || existingImage;
                 const isDragOver = dragOverType === type;
                 return (
                   <div
@@ -985,23 +998,23 @@ export const OrthodonticDiaryUpload = () => {
                     }}
                     style={{
                       aspectRatio: '4/3',
-                      border: `2px ${isDragOver ? 'solid' : 'dashed'} ${isDragOver ? (assignedPhoto ? '#f59e0b' : '#3b82f6') : '#d1d5db'}`,
+                      border: `2px ${isDragOver ? 'solid' : 'dashed'} ${isDragOver ? (hasImage ? '#f59e0b' : '#3b82f6') : '#d1d5db'}`,
                       borderRadius: '6px',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: isDragOver ? (assignedPhoto ? '#fef3c7' : '#eff6ff') : (assignedPhoto ? '#ffffff' : '#f9fafb'),
+                      backgroundColor: isDragOver ? (hasImage ? '#fef3c7' : '#eff6ff') : (hasImage ? '#ffffff' : '#f9fafb'),
                       position: 'relative',
                       overflow: 'hidden',
                       transition: 'all 0.2s ease',
                       cursor: isDragOver ? 'copy' : 'default'
                     }}
                   >
-                    {assignedPhoto ? (
+                    {hasImage ? (
                       <>
                         <img 
-                          src={assignedPhoto.preview}
+                          src={assignedPhoto ? assignedPhoto.preview : (existingImage.preview || existingImage.url)}
                           alt=""
                           style={{
                             width: '100%',
@@ -1010,7 +1023,19 @@ export const OrthodonticDiaryUpload = () => {
                           }}
                         />
                         <button
-                          onClick={() => assignPhotoType(assignedPhoto.id, null)}
+                          onClick={() => {
+                            if (assignedPhoto) {
+                              assignPhotoType(assignedPhoto.id, null);
+                            } else if (existingImage) {
+                              // Remove existing image from main images state
+                              setImages(prev => {
+                                const newImages = { ...prev };
+                                delete newImages[type];
+                                return newImages;
+                              });
+                              setHasUnsavedChanges(true);
+                            }
+                          }}
                           style={{
                             position: 'absolute',
                             top: '4px',

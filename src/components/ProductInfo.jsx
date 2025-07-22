@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { plans } from '../config/config.js'
+import { plans } from '../data/defineDatas.js'
 
 export default function ProductInfo() {
   const [isYearly, setIsYearly] = useState(false);
