@@ -273,7 +273,7 @@ export const OrthodonticDiarySummary = () => {
   
   const [isLoading, setIsLoading] = useState(false);
   const [msg, setMsg] = useState({ visible: false });
-  const [sendToPatient, setSendToPatient] = useState(false);
+  const [sendToPatient, setSendToPatient] = useState(true);
   const [allSessionData, setAllSessionData] = useState({});
   
   // 수정 모드 관련 상태
