@@ -976,14 +976,16 @@ export const OrthodonticDiarySummary = () => {
               addComparisons.push({
                 comment: currentComparison.comment || '',
                 image_type: type,
-                reference_page_id: currentReferenceId
+                reference_page_id: currentReferenceId,
+                drawing_data: JSON.stringify(currentComparison.drawing_data || { lines: [], shapes: [], previous_lines: [], previous_shapes: [] })
               });
             } else {
               // Only comment was updated
               updateComparisons.push({
                 comment_id: existingId,
                 comment: currentComparison.comment || '',
-                image_type: type
+                image_type: type,
+                drawing_data: JSON.stringify(currentComparison.drawing_data || { lines: [], shapes: [], previous_lines: [], previous_shapes: [] })
               });
             }
           } else if (!existingId && currentComparison) {
@@ -991,7 +993,8 @@ export const OrthodonticDiarySummary = () => {
             addComparisons.push({
               comment: currentComparison.comment || '',
               image_type: type,
-              reference_page_id: currentComparison.referencePageId ? Number(currentComparison.referencePageId) : null
+              reference_page_id: currentComparison.referencePageId ? Number(currentComparison.referencePageId) : null,
+              drawing_data: JSON.stringify(currentComparison.drawing_data || { lines: [], shapes: [], previous_lines: [], previous_shapes: [] })
             });
           }
         });
