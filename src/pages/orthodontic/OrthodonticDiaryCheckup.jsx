@@ -117,10 +117,7 @@ export const OrthodonticDiaryCheckup = () => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	},[bChangeSizeToggle]);
 
-  /* ========================================================================================= */
   /* ====================================== API 호출 ========================================= */
-  /* ========================================================================================= */
-  
   /* 치료 항목 목록 조회 - 스마트 검진과 동일한 엔드포인트 사용 */
   const { data: data2, isLoading: isLoading2} = useGet(
     `/v1/dentist/checkup-report3/hospital-treatment-item/list/${selectHospitalId}`,
@@ -430,11 +427,11 @@ export const OrthodonticDiaryCheckup = () => {
 
   if (!id) {
     return (
-      <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
+      <Card className='treatment-card'>
         <CardBody className='p-0 d-flex flex-wrap justify-content-center align-items-center'>
-          <div style={{textAlign: 'center'}}>
+          <div className="error-container">
             <h3>교정일기 ID를 찾을 수 없습니다.</h3>
-            <Button onClick={() => navigate('/main/orthodontic-diary')} themeColor="primary" style={{marginTop: '20px'}}>
+            <Button onClick={() => navigate('/main/orthodontic-diary')} themeColor="primary">
               목록으로 돌아가기
             </Button>
           </div>
@@ -445,10 +442,10 @@ export const OrthodonticDiaryCheckup = () => {
   
   if (isLoading || isLoading2 || !checkup3Data) {return (<FullLoading />)} 
   return  (
-    <>
+    <div className="orthodontic-diary-checkup">
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
      <TreatmentItemInfo data={openTreatmentItemInfo} setData={setOpenTreatmentItemInfo} />
-     <Card className='treatment-card' style={{margin: '15px', padding: '10px', display: 'flex', flex: 1}}>
+     <Card className='treatment-card'>
       <CardHeader className='p-0'>
       { (selectHospitalIsLinked && isOpenPermission) &&
         <OrthodonticTopBar 
@@ -552,7 +549,7 @@ export const OrthodonticDiaryCheckup = () => {
               </div>
             </div>
             {/* 오른쪽 검진항목 표시 판넬 */}
-            <div className="panel-container" style={{ backgroundColor: '#f9fafb' }}>
+            <div className="panel-container right-panel">
               <div className="panel-header">
                 <h3 className="panel-title">검진 정보</h3>
               </div>
@@ -566,77 +563,14 @@ export const OrthodonticDiaryCheckup = () => {
           </Splitter>
         </>
       ) : (
-        <div style={{width:"100%",height:"100%",display:"flex",justifyContent:"center",alignItems:"center"}}>
+        <div className="no-permission">
           <h3>해당 화면을 볼 수 있는 권한이 없습니다.</h3>
         </div>
       )}
       </CardBody>
       </Card>
-
-      <style jsx="true">{`
-        .panel-container {
-          padding: 20px;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .panel-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 16px;
-          padding-bottom: 12px;
-          border-bottom: 2px solid #e5e7eb;
-        }
-
-        .panel-title {
-          font-size: 18px;
-          font-weight: 600;
-          color: #374151;
-          margin: 0;
-        }
-
-        .mode-indicator {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 14px;
-        }
-
-        .mode-label {
-          cursor: pointer;
-          color: #9ca3af;
-          transition: color 0.2s ease;
-        }
-
-        .mode-label:hover {
-          color: #6b7280;
-        }
-
-        .mode-label.active {
-          color: #3b82f6;
-          font-weight: 600;
-        }
-
-        .separator {
-          color: #d1d5db;
-        }
-
-        .image-container {
-          flex: 1;
-          background-color: #f9fafb;
-          border-radius: 12px;
-          padding: 12px;
-          overflow: hidden;
-        }
-
-        .treatment-card {
-          background-color: white;
-          border-radius: 16px;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-      `}</style>
-    </>
+    </div>
   )
 };
+
+export default OrthodonticDiaryCheckup;

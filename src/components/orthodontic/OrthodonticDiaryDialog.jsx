@@ -19,6 +19,7 @@ import {
   useSelectHospitalIdStore,
   useGet
 } from 'libs';
+import 'styles/OrthodonticDiary.scss';
 
 const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = null, onSave, isSaving = false }) => {
   const { selectHospitalId } = useSelectHospitalIdStore();
@@ -301,108 +302,37 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
   };
   
   return (
-    <>
-      <style>
-        {`
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-        `}
-      </style>
-      <Dialog
-        title={mode === 'create' ? '교정일기 신규 등록' : '교정일기 수정'}
-        onClose={onClose}
-        width={mode === 'edit' ? 1400 : 1200}
-        height={mode === 'edit' ? 900 : 800}
-      >
-      <div style={{ 
-        padding: '20px',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: '#f8f9fa',
-        position: 'relative'
-      }}>
+    <Dialog
+      title={mode === 'create' ? '교정일기 신규 등록' : '교정일기 수정'}
+      onClose={onClose}
+      width={mode === 'edit' ? 1400 : 1200}
+      height={mode === 'edit' ? 900 : 800}
+      className="orthodontic-diary-dialog"
+    >
+      <div className="dialog-container">
         {/* Loading overlay for edit mode - show while loading or if no data yet */}
         {mode === 'edit' && (isDiaryLoading || !orthoDiaryData) && (
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            borderRadius: '8px'
-          }}>
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '12px'
-            }}>
-              <div style={{
-                width: '32px',
-                height: '32px',
-                border: '3px solid #e5e7eb',
-                borderTop: '3px solid #3b82f6',
-                borderRadius: '50%',
-                animation: 'spin 1s linear infinite'
-              }}></div>
-              <span style={{ 
-                fontSize: '14px', 
-                color: '#6b7280',
-                fontWeight: '500'
-              }}>
+          <div className="loading-overlay">
+            <div className="loading-content">
+              <div className="spinner"></div>
+              <span className="loading-text">
                 데이터를 불러오는 중...
               </span>
             </div>
           </div>
         )}
         {/* 메인 컨테이너 */}
-        <div style={{ 
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: '15px',
-          flex: 1,
-          minHeight: 0
-        }}>
+        <div className="dialog-grid">
           {/* 왼쪽 열 */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', height: '100%' }}>
+          <div className="left-column">
             {/* 일정관리 */}
-            <Card style={{ 
-              flex: '0 0 auto',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card flex-auto">
+              <CardTitle className="card-title">
                 일정관리
               </CardTitle>
-              <CardBody style={{ padding: '16px' }}>
-                <div style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginBottom: '10px',
-                  gap: '10px'
-                }}>
-                  <span style={{ 
-                    fontSize: '13px', 
-                    color: '#374151',
-                    fontWeight: '500',
-                    minWidth: '90px'
-                  }}>
+              <CardBody className="card-body schedule-section">
+                <div className="form-row">
+                  <span className="form-label">
                     치료 시작일
                   </span>
                   <input
@@ -429,77 +359,37 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         setFormData({ ...formData, treatmentStartDate: null });
                       }
                     }}
-                    style={{
-                      flex: 1,
-                      height: '32px',
-                      padding: '4px 10px',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '6px',
-                      fontSize: '13px',
-                      backgroundColor: '#ffffff',
-                      outline: 'none'
-                    }}
+                    className="date-input"
                   />
                 </div>
                 
-                <div style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px'
-                }}>
-                  <span style={{ 
-                    fontSize: '13px', 
-                    color: '#374151',
-                    fontWeight: '500',
-                    minWidth: '90px'
-                  }}>
+                <div className="form-row">
+                  <span className="form-label">
                     예상 개월 수
                   </span>
-                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="months-input-group">
                     <input
                       type="number"
                       value={formData.expectedMonths === '' ? '' : formData.expectedMonths}
                       onChange={(e) => setFormData({ ...formData, expectedMonths: e.target.value === '' ? '' : parseInt(e.target.value) || 0 })}
                       min="1"
                       max="60"
-                      style={{
-                        width: '70px',
-                        height: '32px',
-                        padding: '4px 10px',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        backgroundColor: '#ffffff',
-                        outline: 'none',
-                        textAlign: 'center'
-                      }}
+                      className="months-input"
                     />
-                    <span style={{ fontSize: '13px', color: '#6b7280' }}>개월</span>
+                    <span className="unit-text">개월</span>
                   </div>
                 </div>
               </CardBody>
             </Card>
             
             {/* 재료관리 */}
-            <Card style={{ 
-              flex: '0 0 auto',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card flex-auto">
+              <CardTitle className="card-title">
                 치료 항목
               </CardTitle>
-              <CardBody style={{ padding: '16px' }}>
-                <div style={{ marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+              <CardBody className="card-body materials-section">
+                <div className="material-dropdown-container">
+                  <div className="dropdown-row">
                     <DropDownList
                       data={hospitalTreatmentItems.filter(item => 
                         // Filter out already selected items
@@ -534,37 +424,15 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         }
                       }}
                       placeholder={hospitalTreatmentItems.length > 0 ? "치료 항목을 선택하세요" : "치료 항목 불러오는 중..."}
-                      style={{
-                        flex: 1,
-                        height: '32px',
-                        fontSize: '13px'
-                      }}
                     />
                   </div>
                 </div>
                 
-                <div style={{ 
-                  display: 'flex', 
-                  flexWrap: 'wrap', 
-                  gap: '6px',
-                  maxHeight: '50px',
-                  overflowY: 'auto'
-                }}>
+                <div className="material-chips-container">
                   {formData.materialsUsed && formData.materialsUsed.map((material) => (
                     <div 
                       key={material.id}
-                      style={{ 
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        backgroundColor: '#eff6ff',
-                        color: '#1e40af',
-                        border: '1px solid #dbeafe',
-                        borderRadius: '14px',
-                        padding: '3px 8px',
-                        fontSize: '11px',
-                        height: 'fit-content'
-                      }}
+                      className="material-chip"
                     >
                       <span>{material.name}</span>
                       <button
@@ -578,15 +446,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                             materialsUsed: (formData.materialsUsed || []).filter(m => m.id !== material.id)
                           });
                         }}
-                        style={{ 
-                          background: 'none',
-                          border: 'none',
-                          color: '#1e40af',
-                          cursor: 'pointer',
-                          padding: '0',
-                          fontSize: '14px',
-                          lineHeight: '1'
-                        }}
+                        className="remove-button"
                       >
                         ×
                       </button>
@@ -597,24 +457,12 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
             </Card>
             
             {/* 예상월비 */}
-            <Card style={{ 
-              flex: '0 0 auto',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card flex-auto">
+              <CardTitle className="card-title">
                 예상월비
               </CardTitle>
-              <CardBody style={{ padding: '16px' }}>
-                <div style={{ position: 'relative' }}>
+              <CardBody className="card-body monthly-payment-section">
+                <div className="payment-input-wrapper">
                   <input
                     type="text"
                     value={(formData.monthlyPayment || 0).toLocaleString()}
@@ -623,37 +471,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       const numValue = parseInt(value) || 0;
                       setFormData({ ...formData, monthlyPayment: numValue });
                     }}
-                    style={{
-                      width: '100%',
-                      height: '40px',
-                      padding: '8px 35px 8px 12px',
-                      border: '2px solid #fbbf24',
-                      borderRadius: '8px',
-                      fontSize: '16px',
-                      fontWeight: '600',
-                      backgroundColor: '#fffbeb',
-                      outline: 'none',
-                      textAlign: 'right'
-                    }}
+                    className="payment-input"
                   />
-                  <span style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    fontSize: '13px',
-                    fontWeight: '500',
-                    color: '#92400e'
-                  }}>
+                  <span className="currency-suffix">
                     원
                   </span>
                 </div>
-                <div style={{ 
-                  textAlign: 'center',
-                  marginTop: '6px',
-                  fontSize: '11px',
-                  color: '#9ca3af'
-                }}>
+                <div className="payment-hint">
                   월 납입 예정 금액
                 </div>
               </CardBody>
@@ -662,55 +486,27 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
           
           {/* 가운데 열 - 비용관리 */}
           <div>
-            <Card style={{ 
-              height: '100%',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-              display: 'flex',
-              flexDirection: 'column',
-              height: '100%'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card full-height cost-card">
+              <CardTitle className="card-title">
                 비용관리
               </CardTitle>
-              <CardBody style={{ padding: '0', flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-                <div style={{ padding: '16px', flex: 1, overflowY: 'auto', minHeight: 0, maxHeight: '450px' }}>
+              <CardBody className="cost-body">
+                <div className="cost-scrollable">
                 {/* 견적비용 */}
-                <div style={{ marginBottom: '16px' }}>
-                  <div style={{ 
-                    fontSize: '13px', 
-                    fontWeight: '500', 
-                    marginBottom: '8px',
-                    color: '#374151'
-                  }}>
+                <div className="cost-section">
+                  <div className="section-title">
                     견적비용
                   </div>
                   {mode === 'create' ? (
                     // Create mode - allow adding estimates
                     <>
-                      <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
+                      <div className="input-row">
                         <input
                           type="text"
                           placeholder="항목명"
                           value={tempEstimate.name}
                           onChange={(e) => setTempEstimate({ ...tempEstimate, name: e.target.value })}
-                          style={{
-                            flex: 1,
-                            height: '30px',
-                            padding: '6px 10px',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            outline: 'none'
-                          }}
+                          className="name-input"
                         />
                         <input
                           type="text"
@@ -720,47 +516,20 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                             const value = e.target.value.replace(/[^0-9]/g, '');
                             setTempEstimate({ ...tempEstimate, cost: value });
                           }}
-                          style={{
-                            width: '90px',
-                            height: '30px',
-                            padding: '6px 10px',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            outline: 'none',
-                            textAlign: 'right'
-                          }}
+                          className="amount-input"
                         />
                         <Button
                           onClick={addEstimate}
-                          style={{ 
-                            backgroundColor: '#3b82f6',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '6px',
-                            padding: '6px 12px',
-                            fontSize: '12px',
-                            fontWeight: '500',
-                            cursor: 'pointer'
-                          }}
+                          className="add-button"
                         >
                           추가
                         </Button>
                       </div>
                       <div>
                         {formData.estimates && formData.estimates.map((item) => (
-                          <div key={item.id} style={{ 
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginBottom: '4px',
-                            padding: '8px 10px',
-                            backgroundColor: '#f9fafb',
-                            borderRadius: '6px',
-                            border: '1px solid #e5e7eb',
-                            fontSize: '12px'
-                          }}>
-                            <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                            <span style={{ fontWeight: '500', marginRight: '10px' }}>
+                          <div key={item.id} className="cost-item">
+                            <span className="item-name">{item.name}</span>
+                            <span className="item-amount">
                               {(item.cost || 0).toLocaleString()}원
                             </span>
                             <button
@@ -774,15 +543,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                                   estimates: (formData.estimates || []).filter(e => e.id !== item.id)
                                 });
                               }}
-                              style={{ 
-                                backgroundColor: '#ef4444',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '4px',
-                                padding: '2px 8px',
-                                fontSize: '11px',
-                                cursor: 'pointer'
-                              }}
+                              className="delete-button"
                             >
                               삭제
                             </button>
@@ -793,21 +554,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                   ) : (
                     // Edit mode - allow adding and deleting estimates
                     <>
-                      <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
+                      <div className="input-row">
                         <input
                           type="text"
                           placeholder="항목명"
                           value={tempEstimate.name}
                           onChange={(e) => setTempEstimate({ ...tempEstimate, name: e.target.value })}
-                          style={{
-                            flex: 1,
-                            height: '30px',
-                            padding: '6px 10px',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            outline: 'none'
-                          }}
+                          className="name-input"
                         />
                         <input
                           type="text"
@@ -817,47 +570,20 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                             const value = e.target.value.replace(/[^0-9]/g, '');
                             setTempEstimate({ ...tempEstimate, cost: value });
                           }}
-                          style={{
-                            width: '90px',
-                            height: '30px',
-                            padding: '6px 10px',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            outline: 'none',
-                            textAlign: 'right'
-                          }}
+                          className="amount-input"
                         />
                         <Button
                           onClick={addEstimate}
-                          style={{ 
-                            backgroundColor: '#3b82f6',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '6px',
-                            padding: '6px 12px',
-                            fontSize: '12px',
-                            fontWeight: '500',
-                            cursor: 'pointer'
-                          }}
+                          className="add-button"
                         >
                           추가
                         </Button>
                       </div>
                       <div>
                         {formData.estimates && formData.estimates.map((item) => (
-                        <div key={item.id} style={{ 
-                          display: 'flex',
-                          alignItems: 'center',
-                          marginBottom: '4px',
-                          padding: '8px 10px',
-                          backgroundColor: '#f9fafb',
-                          borderRadius: '6px',
-                          border: '1px solid #e5e7eb',
-                          fontSize: '12px'
-                        }}>
-                          <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                          <span style={{ fontWeight: '500', marginRight: '10px' }}>
+                        <div key={item.id} className="cost-item">
+                          <span className="item-name">{item.name}</span>
+                          <span className="item-amount">
                             {(item.cost || 0).toLocaleString()}원
                           </span>
                           <button
@@ -871,30 +597,14 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                                 estimates: (formData.estimates || []).filter(e => e.id !== item.id)
                               });
                             }}
-                            style={{ 
-                              backgroundColor: '#ef4444',
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '4px',
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              cursor: 'pointer'
-                            }}
+                            className="delete-button"
                           >
                             삭제
                           </button>
                         </div>
                       ))}
                       {(formData.estimates || []).length === 0 && (
-                        <div style={{ 
-                          textAlign: 'center', 
-                          padding: '12px',
-                          color: '#9ca3af',
-                          fontSize: '12px',
-                          backgroundColor: '#f9fafb',
-                          borderRadius: '6px',
-                          border: '1px dashed #e5e7eb'
-                        }}>
+                        <div className="empty-state">
                           견적비용 항목이 없습니다
                         </div>
                       )}
@@ -904,30 +614,17 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 </div>
                 
                 {/* 할인비용 */}
-                <div style={{ marginBottom: '16px' }}>
-                  <div style={{ 
-                    fontSize: '13px', 
-                    fontWeight: '500', 
-                    marginBottom: '8px',
-                    color: '#374151'
-                  }}>
+                <div className="cost-section">
+                  <div className="section-title">
                     할인비용
                   </div>
-                  <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
+                  <div className="input-row">
                     <input
                       type="text"
                       placeholder="항목명"
                       value={tempDiscount.name}
                       onChange={(e) => setTempDiscount({ ...tempDiscount, name: e.target.value })}
-                      style={{
-                        flex: 1,
-                        height: '30px',
-                        padding: '6px 10px',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        outline: 'none'
-                      }}
+                      className="name-input"
                     />
                     <input
                       type="text"
@@ -937,47 +634,20 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                         const value = e.target.value.replace(/[^0-9]/g, '');
                         setTempDiscount({ ...tempDiscount, cost: value });
                       }}
-                      style={{
-                        width: '90px',
-                        height: '30px',
-                        padding: '6px 10px',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        outline: 'none',
-                        textAlign: 'right'
-                      }}
+                      className="amount-input"
                     />
                     <Button
                       onClick={addDiscount}
-                      style={{ 
-                        backgroundColor: '#3b82f6',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '6px 12px',
-                        fontSize: '12px',
-                        fontWeight: '500',
-                        cursor: 'pointer'
-                      }}
+                      className="add-button"
                     >
                       추가
                     </Button>
                   </div>
                   <div>
                     {formData.discounts && formData.discounts.map((item) => (
-                      <div key={item.id} style={{ 
-                        display: 'flex',
-                        alignItems: 'center',
-                        marginBottom: '4px',
-                        padding: '8px 10px',
-                        backgroundColor: '#f9fafb',
-                        borderRadius: '6px',
-                        border: '1px solid #e5e7eb',
-                        fontSize: '12px'
-                      }}>
-                        <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                        <span style={{ fontWeight: '500', marginRight: '10px' }}>
+                      <div key={item.id} className="cost-item">
+                        <span className="item-name">{item.name}</span>
+                        <span className="item-amount">
                           {(item.cost || 0).toLocaleString()}원
                         </span>
                         <button
@@ -991,15 +661,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                               discounts: (formData.discounts || []).filter(d => d.id !== item.id)
                             });
                           }}
-                          style={{ 
-                            backgroundColor: '#ef4444',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            padding: '2px 8px',
-                            fontSize: '11px',
-                            cursor: 'pointer'
-                          }}
+                          className="delete-button"
                         >
                           삭제
                         </button>
@@ -1009,17 +671,12 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 </div>
                 
                 {/* 기수납금액 */}
-                <div style={{ marginBottom: '16px' }}>
+                <div className="cost-section prepaid-section">
                   <div>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      fontWeight: '500', 
-                      marginBottom: '8px',
-                      color: '#374151'
-                    }}>
+                    <div className="section-title">
                       기수납금액
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div className="prepaid-input-wrapper">
                       <input
                         type="text"
                         value={(formData.prepaidAmount || 0).toLocaleString()}
@@ -1028,25 +685,12 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                           const numValue = parseInt(value) || 0;
                           setFormData({ ...formData, prepaidAmount: numValue });
                         }}
-                        style={{
-                          flex: 1,
-                          height: '30px',
-                          padding: '6px 10px',
-                          border: '1px solid #e5e7eb',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          outline: 'none',
-                          textAlign: 'right'
-                        }}
+                        className="prepaid-input"
                       />
-                      <span style={{ fontSize: '12px', color: '#6b7280' }}>원</span>
+                      <span className="currency-text">원</span>
                     </div>
                     {mode === 'edit' && (
-                      <div style={{ 
-                        fontSize: '11px', 
-                        color: '#6b7280', 
-                        marginTop: '4px' 
-                      }}>
+                      <div className="prepaid-hint">
                         * 기수납금액을 변경하면 기존 금액은 삭제되고 새로운 금액으로 대체됩니다.
                       </div>
                     )}
@@ -1055,32 +699,18 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 
                 {/* 추가비용 - Edit Mode Only */}
                 {mode === 'edit' && (
-                  <div style={{ marginBottom: '16px' }}>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      fontWeight: '500', 
-                      marginBottom: '8px',
-                      color: '#374151'
-                    }}>
+                  <div className="cost-section">
+                    <div className="section-title">
                       추가비용
                     </div>
                     <div>
                       {(formData.additionalCosts || []).map((item) => (
-                        <div key={item.id} style={{ 
-                          display: 'flex',
-                          alignItems: 'center',
-                          marginBottom: '4px',
-                          padding: '8px 10px',
-                          backgroundColor: '#f9fafb',
-                          borderRadius: '6px',
-                          border: '1px solid #e5e7eb',
-                          fontSize: '12px'
-                        }}>
-                          <span style={{ fontSize: '11px', color: '#6b7280', marginRight: '8px' }}>
+                        <div key={item.id} className="cost-item">
+                          <span className="item-date">
                             {item.date}
                           </span>
-                          <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                          <span style={{ fontWeight: '500', marginRight: '10px', color: '#374151' }}>
+                          <span className="item-name">{item.name}</span>
+                          <span className="item-amount">
                             {(item.cost || 0).toLocaleString()}원
                           </span>
                           <button
@@ -1090,15 +720,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                                 date: item.date
                               });
                             }}
-                            style={{ 
-                              backgroundColor: '#3b82f6',
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '4px',
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              cursor: 'pointer'
-                            }}
+                            className="ortho-edit-button"
                           >
                             수정하기
                           </button>
@@ -1110,32 +732,18 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 
                 {/* 납입금액 - Edit Mode Only */}
                 {mode === 'edit' && (
-                  <div style={{ marginBottom: '16px' }}>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      fontWeight: '500', 
-                      marginBottom: '8px',
-                      color: '#374151'
-                    }}>
+                  <div className="cost-section">
+                    <div className="section-title">
                       납입금액
                     </div>
                     <div>
                       {(formData.paymentAmounts || []).map((item) => (
-                        <div key={item.id} style={{ 
-                          display: 'flex',
-                          alignItems: 'center',
-                          marginBottom: '4px',
-                          padding: '8px 10px',
-                          backgroundColor: '#f9fafb',
-                          borderRadius: '6px',
-                          border: '1px solid #e5e7eb',
-                          fontSize: '12px'
-                        }}>
-                          <span style={{ fontSize: '11px', color: '#6b7280', marginRight: '8px' }}>
+                        <div key={item.id} className="cost-item">
+                          <span className="item-date">
                             {item.date}
                           </span>
-                          <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                          <span style={{ fontWeight: '500', marginRight: '10px', color: '#374151' }}>
+                          <span className="item-name">{item.name}</span>
+                          <span className="item-amount">
                             {(item.cost || 0).toLocaleString()}원
                           </span>
                           <button
@@ -1145,15 +753,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                                 date: item.date
                               });
                             }}
-                            style={{ 
-                              backgroundColor: '#3b82f6',
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '4px',
-                              padding: '2px 8px',
-                              fontSize: '11px',
-                              cursor: 'pointer'
-                            }}
+                            className="ortho-edit-button"
                           >
                             수정하기
                           </button>
@@ -1165,43 +765,31 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                 
                 </div>
                 {/* 요약 - Outside scrollable area */}
-                <div style={{ 
-                  backgroundColor: '#f3f4f6',
-                  borderRadius: '0 0 8px 8px',
-                  padding: '16px',
-                  borderTop: '1px solid #e5e7eb',
-                  flexShrink: 0,
-                  marginTop: 'auto',
-                }}>
+                <div className="cost-summary">
                   {mode === 'create' ? (
                     // Create mode summary
                     <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '11px', color: '#6b7280' }}>견적비용</span>
-                        <span style={{ fontSize: '11px', fontWeight: '500' }}>
+                      <div className="summary-row">
+                        <span className="label">견적비용</span>
+                        <span className="value">
                           {(formData.estimates || []).reduce((sum, item) => sum + (item.cost || 0), 0).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '11px', color: '#6b7280' }}>할인비용</span>
-                        <span style={{ fontSize: '11px', fontWeight: '500' }}>
+                      <div className="summary-row">
+                        <span className="label">할인비용</span>
+                        <span className="value">
                           {(formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '11px', color: '#6b7280' }}>기수납금액</span>
-                        <span style={{ fontSize: '11px', fontWeight: '500' }}>
+                      <div className="summary-row divider">
+                        <span className="label">기수납금액</span>
+                        <span className="value">
                           {(formData.prepaidAmount || 0).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ 
-                        borderTop: '1px solid #e5e7eb',
-                        paddingTop: '10px',
-                        display: 'flex',
-                        justifyContent: 'space-between'
-                      }}>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#111827' }}>총 치료비용</span>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#111827' }}>
+                      <div className="total-row">
+                        <span className="label">총 치료비용</span>
+                        <span className="value">
                           {(
                             (formData.estimates || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
                             (formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0)
@@ -1211,10 +799,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                     </>
                   ) : (
                     // Edit mode summary
-                    <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '13px', color: '#374151' }}>총 치료비용</span>
-                        <span style={{ fontSize: '13px', fontWeight: '600' }}>
+                    <div className="cost-summary edit-mode">
+                      <div className="summary-row">
+                        <span className="label">총 치료비용</span>
+                        <span className="value">
                           {(
                             (formData.estimates || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
                             (formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0) +
@@ -1222,24 +810,18 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                           ).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                        <span style={{ fontSize: '13px', color: '#374151' }}>납입금액</span>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#059669' }}>
+                      <div className="summary-row payment-row">
+                        <span className="label">납입금액</span>
+                        <span className="value">
                           {(
                             (formData.prepaidAmount || 0) +
                             (formData.paymentAmounts || []).reduce((sum, item) => sum + (item.cost || 0), 0)
                           ).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ 
-                        borderTop: '1px solid #d1d5db',
-                        paddingTop: '12px',
-                        marginBottom: '12px',
-                        display: 'flex',
-                        justifyContent: 'space-between'
-                      }}>
-                        <span style={{ fontSize: '14px', fontWeight: '700', color: '#111827' }}>남은 금액</span>
-                        <span style={{ fontSize: '14px', fontWeight: '700', color: '#111827' }}>
+                      <div className="summary-row remaining-row">
+                        <span className="label">남은 금액</span>
+                        <span className="value">
                           {(
                             (formData.estimates || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
                             (formData.discounts || []).reduce((sum, item) => sum + (item.cost || 0), 0) -
@@ -1249,13 +831,13 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                           ).toLocaleString()}원
                         </span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '13px', color: '#6b7280' }}>예상 월비</span>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#3b82f6' }}>
+                      <div className="summary-row monthly-row">
+                        <span className="label">예상 월비</span>
+                        <span className="value">
                           {(formData.monthlyPayment || 0).toLocaleString()}원
                         </span>
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
               </CardBody>
@@ -1263,91 +845,33 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
           </div>
           
           {/* 오른쪽 열 */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', height: '100%' }}>
+          <div className="right-column">
             {/* 안내사항 */}
-            <Card style={{ 
-              flex: '1',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card flex-fill">
+              <CardTitle className="card-title">
                 안내사항
               </CardTitle>
-              <CardBody style={{ padding: '16px' }}>
+              <CardBody className="card-body notice-section">
                 <TextArea
                   value={formData.notice}
                   onChange={(e) => setFormData({ ...formData, notice: e.target.value })}
                   placeholder="환자에게 전달할 안내사항을 입력하세요..."
-                  style={{
-                    width: '100%',
-                    minHeight: '140px',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '6px',
-                    padding: '10px',
-                    fontSize: '13px',
-                    lineHeight: '1.5',
-                    resize: 'vertical',
-                    outline: 'none'
-                  }}
+                  className="notice-textarea"
                   maxLength={500}
                 />
-                <div style={{
-                  marginTop: '6px',
-                  fontSize: '11px',
-                  color: '#6b7280',
-                  textAlign: 'right'
-                }}>
+                <div className="char-count">
                   {(formData.notice || '').length}/500
                 </div>
               </CardBody>
             </Card>
             
             {/* 문서 첨부 */}
-            <Card style={{ 
-              flex: '1',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-              <CardTitle style={{ 
-                backgroundColor: '#ffffff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                borderBottom: '1px solid #f3f4f6'
-              }}>
+            <Card className="dialog-card flex-fill">
+              <CardTitle className="card-title">
                 문서 첨부
               </CardTitle>
-              <CardBody style={{ padding: '16px' }}>
-                <div style={{
-                  border: '2px dashed #e5e7eb',
-                  borderRadius: '8px',
-                  padding: '20px',
-                  textAlign: 'center',
-                  backgroundColor: '#fafbfc',
-                  cursor: 'pointer',
-                  position: 'relative',
-                  overflow: 'hidden'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#3b82f6';
-                  e.currentTarget.style.backgroundColor = '#eff6ff';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#e5e7eb';
-                  e.currentTarget.style.backgroundColor = '#fafbfc';
-                }}
-                >
+              <CardBody className="card-body file-upload-section">
+                <div className="upload-area">
                   <input
                     type="file"
                     multiple
@@ -1366,64 +890,25 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                       });
                       e.target.value = '';
                     }}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      opacity: 0,
-                      cursor: 'pointer'
-                    }}
+                    className="upload-input"
                   />
-                  <div style={{
-                    fontSize: '24px',
-                    marginBottom: '8px'
-                  }}>
+                  <div className="upload-icon">
                     ☁️
                   </div>
-                  <p style={{
-                    margin: 0,
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    color: '#374151'
-                  }}>
+                  <p className="upload-text">
                     파일을 클릭하거나 드래그하세요
                   </p>
-                  <p style={{
-                    margin: '2px 0 0 0',
-                    fontSize: '11px',
-                    color: '#6b7280'
-                  }}>
+                  <p className="upload-hint">
                     PDF, JPG, PNG (최대 10MB)
                   </p>
                 </div>
                 
                 {/* 첨부된 파일 리스트 */}
                 {(formData.attachedFiles || []).length > 0 && (
-                  <div style={{
-                    marginTop: '10px',
-                    maxHeight: '100px',
-                    overflowY: 'auto'
-                  }}>
+                  <div className="file-list">
                     {formData.attachedFiles && formData.attachedFiles.map((file) => (
-                      <div key={file.id} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '6px 10px',
-                        backgroundColor: '#f9fafb',
-                        borderRadius: '6px',
-                        border: '1px solid #e5e7eb',
-                        fontSize: '11px',
-                        marginBottom: '4px'
-                      }}>
-                        <span style={{ 
-                          flex: 1,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
+                      <div key={file.id} className="file-item">
+                        <span className="file-name">
                           📄 {file.name}
                         </span>
                         <button
@@ -1433,14 +918,7 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                               attachedFiles: (formData.attachedFiles || []).filter(f => f.id !== file.id)
                             });
                           }}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: '#ef4444',
-                            cursor: 'pointer',
-                            fontSize: '14px',
-                            padding: '0 4px'
-                          }}
+                          className="remove-file"
                         >
                           ×
                         </button>
@@ -1455,18 +933,11 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
         
         
         {/* 하단 버튼 */}
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          gap: '10px',
-          marginTop: '20px',
-          paddingBottom: '10px'
-        }}>
+        <div className="dialog-footer">
           <Button
             onClick={onClose}
             fillMode="outline"
             themeColor="base"
-            style={{ minWidth: '100px' }}
             disabled={isSaving}
           >
             취소
@@ -1474,7 +945,6 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
           <Button
             onClick={handleSave}
             themeColor="primary"
-            style={{ minWidth: '100px' }}
             disabled={isSaving}
           >
             {isSaving ? '저장 중...' : '저장'}
@@ -1485,263 +955,262 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
       {/* 수정 모달 */}
       {editModal.isOpen && (
         <Dialog
-          title={`${editModal.date} 금액 수정`}
-          onClose={() => {
-            setEditModal({ isOpen: false, date: null });
-            setTempAdditionalCost({ name: '', cost: '' });
-            setTempPaymentAmount({ name: '', cost: '' });
-          }}
-          width={500}
-        >
-          <div style={{ padding: '20px' }}>
-            {/* 납입금액 */}
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ 
-                fontSize: '14px', 
-                fontWeight: '600', 
-                marginBottom: '12px',
-                color: '#374151'
-              }}>
-                납입금액
-              </div>
-              <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="항목명"
-                  value={tempPaymentAmount.name}
-                  onChange={(e) => setTempPaymentAmount({ ...tempPaymentAmount, name: e.target.value })}
-                  style={{
-                    flex: 1,
-                    height: '32px',
-                    padding: '6px 10px',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    outline: 'none'
-                  }}
-                />
-                <input
-                  type="text"
-                  placeholder="금액"
-                  value={tempPaymentAmount.cost ? parseInt(tempPaymentAmount.cost).toLocaleString() : ''}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/[^0-9]/g, '');
-                    setTempPaymentAmount({ ...tempPaymentAmount, cost: value });
-                  }}
-                  style={{
-                    width: '100px',
-                    height: '32px',
-                    padding: '6px 10px',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    outline: 'none',
-                    textAlign: 'right'
-                  }}
-                />
-                <Button
-                  onClick={() => {
-                    if (tempPaymentAmount.name && tempPaymentAmount.cost) {
-                      const newItem = {
-                        id: Date.now(),
-                        date: editModal.date,
-                        name: tempPaymentAmount.name,
-                        cost: parseInt(tempPaymentAmount.cost) || 0
-                      };
-                      setFormData({
-                        ...formData,
-                        paymentAmounts: [...(formData.paymentAmounts || []), newItem]
-                      });
-                      setTempPaymentAmount({ name: '', cost: '' });
-                    }
-                  }}
-                  style={{ 
-                    backgroundColor: '#3b82f6',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    cursor: 'pointer'
-                  }}
-                >
-                  추가
-                </Button>
-              </div>
-              <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
-                {(formData.paymentAmounts || []).filter(item => item.date === editModal.date).map((item) => (
-                  <div key={item.id} style={{ 
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: '4px',
-                    padding: '8px 10px',
-                    backgroundColor: '#f9fafb',
-                    borderRadius: '6px',
-                    border: '1px solid #e5e7eb',
-                    fontSize: '12px'
-                  }}>
-                    <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                    <span style={{ fontWeight: '500', marginRight: '10px' }}>
-                      {(item.cost || 0).toLocaleString()}원
-                    </span>
-                    <button
-                      onClick={() => {
-                        setFormData({
-                          ...formData,
-                          paymentAmounts: (formData.paymentAmounts || []).filter(p => p.id !== item.id)
-                        });
-                      }}
-                      style={{ 
-                        backgroundColor: '#ef4444',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        padding: '2px 8px',
-                        fontSize: '11px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      삭제
-                    </button>
-                  </div>
-                ))}
-              </div>
+        title={`${editModal.date} 금액 수정`}
+        onClose={() => {
+          setEditModal({ isOpen: false, date: null });
+          setTempAdditionalCost({ name: '', cost: '' });
+          setTempPaymentAmount({ name: '', cost: '' });
+        }}
+        width={500}
+      >
+        <div style={{ padding: '20px' }}>
+          {/* 납입금액 */}
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ 
+              fontSize: '14px', 
+              fontWeight: '600', 
+              marginBottom: '12px',
+              color: '#374151'
+            }}>
+              납입금액
             </div>
-
-            {/* 추가비용 */}
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ 
-                fontSize: '14px', 
-                fontWeight: '600', 
-                marginBottom: '12px',
-                color: '#374151'
-              }}>
-                추가비용
-              </div>
-              <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="항목명"
-                  value={tempAdditionalCost.name}
-                  onChange={(e) => setTempAdditionalCost({ ...tempAdditionalCost, name: e.target.value })}
-                  style={{
-                    flex: 1,
-                    height: '32px',
-                    padding: '6px 10px',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    outline: 'none'
-                  }}
-                />
-                <input
-                  type="text"
-                  placeholder="금액"
-                  value={tempAdditionalCost.cost ? parseInt(tempAdditionalCost.cost).toLocaleString() : ''}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/[^0-9]/g, '');
-                    setTempAdditionalCost({ ...tempAdditionalCost, cost: value });
-                  }}
-                  style={{
-                    width: '100px',
-                    height: '32px',
-                    padding: '6px 10px',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '6px',
-                    fontSize: '13px',
-                    outline: 'none',
-                    textAlign: 'right'
-                  }}
-                />
-                <Button
-                  onClick={() => {
-                    if (tempAdditionalCost.name && tempAdditionalCost.cost) {
-                      const newItem = {
-                        id: Date.now(),
-                        date: editModal.date,
-                        name: tempAdditionalCost.name,
-                        cost: parseInt(tempAdditionalCost.cost) || 0
-                      };
-                      setFormData({
-                        ...formData,
-                        additionalCosts: [...(formData.additionalCosts || []), newItem]
-                      });
-                      setTempAdditionalCost({ name: '', cost: '' });
-                    }
-                  }}
-                  style={{ 
-                    backgroundColor: '#3b82f6',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    fontWeight: '500',
-                    cursor: 'pointer'
-                  }}
-                >
-                  추가
-                </Button>
-              </div>
-              <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
-                {(formData.additionalCosts || []).filter(item => item.date === editModal.date).map((item) => (
-                  <div key={item.id} style={{ 
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: '4px',
-                    padding: '8px 10px',
-                    backgroundColor: '#f9fafb',
-                    borderRadius: '6px',
-                    border: '1px solid #e5e7eb',
-                    fontSize: '12px'
-                  }}>
-                    <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
-                    <span style={{ fontWeight: '500', marginRight: '10px' }}>
-                      {(item.cost || 0).toLocaleString()}원
-                    </span>
-                    <button
-                      onClick={() => {
-                        setFormData({
-                          ...formData,
-                          additionalCosts: (formData.additionalCosts || []).filter(c => c.id !== item.id)
-                        });
-                      }}
-                      style={{ 
-                        backgroundColor: '#ef4444',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        padding: '2px 8px',
-                        fontSize: '11px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      삭제
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Button
-                themeColor="primary"
-                onClick={() => {
-                  setEditModal({ isOpen: false, date: null });
-                  setTempAdditionalCost({ name: '', cost: '' });
-                  setTempPaymentAmount({ name: '', cost: '' });
+            <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
+              <input
+                type="text"
+                placeholder="항목명"
+                value={tempPaymentAmount.name}
+                onChange={(e) => setTempPaymentAmount({ ...tempPaymentAmount, name: e.target.value })}
+                style={{
+                  flex: 1,
+                  height: '32px',
+                  padding: '6px 10px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  outline: 'none'
                 }}
-                style={{ minWidth: '80px' }}
+              />
+              <input
+                type="text"
+                placeholder="금액"
+                value={tempPaymentAmount.cost ? parseInt(tempPaymentAmount.cost).toLocaleString() : ''}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/[^0-9]/g, '');
+                  setTempPaymentAmount({ ...tempPaymentAmount, cost: value });
+                }}
+                style={{
+                  width: '100px',
+                  height: '32px',
+                  padding: '6px 10px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  outline: 'none',
+                  textAlign: 'right'
+                }}
+              />
+              <Button
+                onClick={() => {
+                  if (tempPaymentAmount.name && tempPaymentAmount.cost) {
+                    const newItem = {
+                      id: Date.now(),
+                      date: editModal.date,
+                      name: tempPaymentAmount.name,
+                      cost: parseInt(tempPaymentAmount.cost) || 0
+                    };
+                    setFormData({
+                      ...formData,
+                      paymentAmounts: [...(formData.paymentAmounts || []), newItem]
+                    });
+                    setTempPaymentAmount({ name: '', cost: '' });
+                  }
+                }}
+                style={{ 
+                  backgroundColor: '#3b82f6',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  cursor: 'pointer'
+                }}
               >
-                저장
+                추가
               </Button>
             </div>
+            <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
+              {(formData.paymentAmounts || []).filter(item => item.date === editModal.date).map((item) => (
+                <div key={item.id} style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+                  marginBottom: '4px',
+                  padding: '8px 10px',
+                  backgroundColor: '#f9fafb',
+                  borderRadius: '6px',
+                  border: '1px solid #e5e7eb',
+                  fontSize: '12px'
+                }}>
+                  <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
+                  <span style={{ fontWeight: '500', marginRight: '10px' }}>
+                    {(item.cost || 0).toLocaleString()}원
+                  </span>
+                  <button
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        paymentAmounts: (formData.paymentAmounts || []).filter(p => p.id !== item.id)
+                      });
+                    }}
+                    style={{ 
+                      backgroundColor: '#ef4444',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      padding: '2px 8px',
+                      fontSize: '11px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-        </Dialog>
+
+          {/* 추가비용 */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ 
+              fontSize: '14px', 
+              fontWeight: '600', 
+              marginBottom: '12px',
+              color: '#374151'
+            }}>
+              추가비용
+            </div>
+            <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
+              <input
+                type="text"
+                placeholder="항목명"
+                value={tempAdditionalCost.name}
+                onChange={(e) => setTempAdditionalCost({ ...tempAdditionalCost, name: e.target.value })}
+                style={{
+                  flex: 1,
+                  height: '32px',
+                  padding: '6px 10px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  outline: 'none'
+                }}
+              />
+              <input
+                type="text"
+                placeholder="금액"
+                value={tempAdditionalCost.cost ? parseInt(tempAdditionalCost.cost).toLocaleString() : ''}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/[^0-9]/g, '');
+                  setTempAdditionalCost({ ...tempAdditionalCost, cost: value });
+                }}
+                style={{
+                  width: '100px',
+                  height: '32px',
+                  padding: '6px 10px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  outline: 'none',
+                  textAlign: 'right'
+                }}
+              />
+              <Button
+                onClick={() => {
+                  if (tempAdditionalCost.name && tempAdditionalCost.cost) {
+                    const newItem = {
+                      id: Date.now(),
+                      date: editModal.date,
+                      name: tempAdditionalCost.name,
+                      cost: parseInt(tempAdditionalCost.cost) || 0
+                    };
+                    setFormData({
+                      ...formData,
+                      additionalCosts: [...(formData.additionalCosts || []), newItem]
+                    });
+                    setTempAdditionalCost({ name: '', cost: '' });
+                  }
+                }}
+                style={{ 
+                  backgroundColor: '#3b82f6',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  cursor: 'pointer'
+                }}
+              >
+                추가
+              </Button>
+            </div>
+            <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
+              {(formData.additionalCosts || []).filter(item => item.date === editModal.date).map((item) => (
+                <div key={item.id} style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+                  marginBottom: '4px',
+                  padding: '8px 10px',
+                  backgroundColor: '#f9fafb',
+                  borderRadius: '6px',
+                  border: '1px solid #e5e7eb',
+                  fontSize: '12px'
+                }}>
+                  <span style={{ flex: 1, color: '#374151' }}>{item.name}</span>
+                  <span style={{ fontWeight: '500', marginRight: '10px' }}>
+                    {(item.cost || 0).toLocaleString()}원
+                  </span>
+                  <button
+                    onClick={() => {
+                      setFormData({
+                        ...formData,
+                        additionalCosts: (formData.additionalCosts || []).filter(c => c.id !== item.id)
+                      });
+                    }}
+                    style={{ 
+                      backgroundColor: '#ef4444',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      padding: '2px 8px',
+                      fontSize: '11px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <Button
+              themeColor="primary"
+              onClick={() => {
+                setEditModal({ isOpen: false, date: null });
+                setTempAdditionalCost({ name: '', cost: '' });
+                setTempPaymentAmount({ name: '', cost: '' });
+              }}
+              style={{ minWidth: '80px' }}
+            >
+              저장
+            </Button>
+          </div>
+        </div>
+      </Dialog>
       )}
       </Dialog>
-    </>
   );
 };
 

@@ -480,67 +480,47 @@ const OrthodonticDiaryDashboard = () => {
           />
         )}
         
-        <Card className="card-container" style={{ width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
-          <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
-          
-          <CardBody style={{ padding: '24px' }}>
+        <Card className="orthodontic-diary-dashboard">
+          <div className="card-container no-diary-container">
+            <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
+            
+            <CardBody className="card-body">
             {/* 환자 인적사항 */}
-            <Card style={{ 
-              marginBottom: '32px', 
-              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-              backgroundColor: '#f8f9fa'
-            }}>
-              <CardTitle style={{ 
-                padding: '16px 20px',
-                fontSize: '16px',
-                fontWeight: '600',
-                borderBottom: '1px solid #e5e7eb',
-                backgroundColor: '#ffffff'
-              }}>
+            <Card className="patient-info-card">
+              <CardTitle className="card-title">
                 환자 정보
               </CardTitle>
               <CardBody>
-                <div style={{ display: 'flex', gap: '40px', alignItems: 'center' }}>
-                  <div>
-                    <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>환자명</p>
-                    <p style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>-</p>
+                <div className="info-grid">
+                  <div className="info-item">
+                    <p className="label">환자명</p>
+                    <p className="value">-</p>
                   </div>
-                  <div>
-                    <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>생년월일</p>
-                    <p style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>-</p>
+                  <div className="info-item">
+                    <p className="label">생년월일</p>
+                    <p className="value">-</p>
                   </div>
-                  <div>
-                    <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>자녀명</p>
-                    <p style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>-</p>
+                  <div className="info-item">
+                    <p className="label">자녀명</p>
+                    <p className="value">-</p>
                   </div>
-                  <div>
-                    <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>자녀 생년월일</p>
-                    <p style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>-</p>
+                  <div className="info-item">
+                    <p className="label">자녀 생년월일</p>
+                    <p className="value">-</p>
                   </div>
                 </div>
               </CardBody>
             </Card>
             
             {/* 수첩 생성 안내 */}
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              minHeight: '400px',
-              textAlign: 'center',
-              backgroundColor: '#ffffff',
-              borderRadius: '12px',
-              border: '2px dashed #e5e7eb',
-              padding: '40px'
-            }}>
-              <div style={{ marginBottom: '24px' }}>
+            <div className="empty-state">
+              <div className="empty-icon">
                 <FileAltIcon size={56} color="#9ca3af" />
               </div>
-              <h2 style={{ fontSize: '20px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+              <h2 className="empty-title">
                 아직 생성된 교정일기 수첩이 없습니다
               </h2>
-              <p style={{ fontSize: '15px', color: '#6b7280', marginBottom: '24px', lineHeight: '1.6' }}>
+              <p className="empty-description">
                 교정일기 수첩을 생성하여 환자의 교정 진행 상황을 기록해보세요.<br/>
                 일정, 비용, 재료 등을 관리할 수 있습니다.
               </p>
@@ -548,19 +528,13 @@ const OrthodonticDiaryDashboard = () => {
                 onClick={handleCreateDiary}
                 themeColor="primary"
                 size="large"
-                style={{ 
-                  padding: '12px 28px',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}
+                className="create-button"
               >
                 수첩 생성하기
               </Button>
             </div>
           </CardBody>
+          </div>
         </Card>
       </>
     );
@@ -583,49 +557,34 @@ const OrthodonticDiaryDashboard = () => {
         />
       )}
       
-      <Card className="card-container" style={{ width: '100%', maxWidth: '1400px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
-          <Button
-            onClick={() => navigate('/main/orthodontic-diary')}
-            fillMode="outline" 
-            themeColor="base"
-            icon="arrow-left"
-            style={{ 
-              marginRight: '24px',
-              border: '1px solid #e5e7eb',
-              backgroundColor: '#ffffff',
-              color: '#374151',
-              fontSize: '14px',
-              padding: '8px 16px'
-            }}
-          >
-            목록으로
-          </Button>
-        </div>
-        
-        <CardBody style={{ padding: '24px' }}>
+      <Card className="orthodontic-diary-dashboard">
+        <div className="card-container">
+          <div className="header-container">
+            <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 수첩" />
+            <Button
+              onClick={() => navigate('/main/orthodontic-diary')}
+              fillMode="outline" 
+              themeColor="base"
+              icon="arrow-left"
+              className="back-button"
+            >
+              목록으로
+            </Button>
+          </div>
+          
+          <CardBody className="card-body">
           
           {/* 환자 정보 및 상태 - 전체 너비 */}
-          <Card style={{ marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
+          <Card className="patient-summary-card">
             <CardBody>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', gap: '40px' }}>
+              <div className="summary-content">
+                <div className="patient-details">
                   {/* 환자 정보 */}
-                  <div>
-                    <h3 style={{ 
-                      fontSize: '20px', 
-                      fontWeight: '700', 
-                      marginBottom: '8px',
-                      color: '#111827'
-                    }}>
+                  <div className="main-info">
+                    <h3>
                       {diaryData.patient_name}
                     </h3>
-                    <p style={{ 
-                      fontSize: '14px', 
-                      color: '#6b7280',
-                      marginBottom: '4px'
-                    }}>
+                    <p>
                       생년월일: {diaryData.patient_birthday ? diaryData.patient_birthday.split('T')[0].replace(/-/g, '.') : '-'}
                     </p>
                   </div>
@@ -634,26 +593,13 @@ const OrthodonticDiaryDashboard = () => {
                   {diaryData.child_name && diaryData.child_birthday && (
                     <>
                       {/* 구분선 */}
-                      <div style={{ 
-                        width: '1px', 
-                        backgroundColor: '#e5e7eb',
-                        margin: '0 20px'
-                      }} />
+                      <div className="separator" />
                       
-                      <div>
-                        <h3 style={{ 
-                          fontSize: '20px', 
-                          fontWeight: '700', 
-                          marginBottom: '8px',
-                          color: '#111827'
-                        }}>
+                      <div className="child-info">
+                        <h3>
                           {diaryData.child_name}
                         </h3>
-                        <p style={{ 
-                          fontSize: '14px', 
-                          color: '#6b7280',
-                          marginBottom: '4px'
-                        }}>
+                        <p>
                           생년월일: {diaryData.child_birthday.split('T')[0].replace(/-/g, '.')}
                         </p>
                       </div>
@@ -661,17 +607,8 @@ const OrthodonticDiaryDashboard = () => {
                   )}
                   
                   {/* 상태 */}
-                  <div style={{ marginLeft: '40px' }}>
-                    <span style={{ 
-                      backgroundColor: diaryData.status === '진행' ? '#dbeafe' : '#e5e7eb',
-                      color: diaryData.status === '진행' ? '#1e40af' : '#374151',
-                      padding: '6px 16px',
-                      borderRadius: '20px',
-                      fontSize: '14px',
-                      fontWeight: '600',
-                      display: 'inline-block',
-                      marginTop: '8px'
-                    }}>
+                  <div className="status-section">
+                    <span className={`status-badge ${diaryData.status === '진행' ? 'in-progress' : 'completed'}`}>
                       {diaryData.status}
                     </span>
                   </div>
@@ -685,7 +622,7 @@ const OrthodonticDiaryDashboard = () => {
                   }}
                   fillMode="outline"
                   themeColor="info"
-                  style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+                  className="ortho-edit-button"
                 >
                   <EditIcon size={16} /> 수정 및 추가
                 </Button>
@@ -693,94 +630,52 @@ const OrthodonticDiaryDashboard = () => {
             </CardBody>
           </Card>
           
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '24px' }}>
+          <div className="content-grid">
             {/* 왼쪽 영역 */}
-            <div>
+            <div className="left-column">
               
               {/* 치료 진행 상황 */}
-              <Card style={{ marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-                <CardTitle style={{ 
-                  padding: '16px 20px',
-                  fontSize: '18px',
-                  fontWeight: '600',
-                  borderBottom: '1px solid #e5e7eb'
-                }}>
+              <Card className="progress-card">
+                <CardTitle className="card-title">
                   치료진행상황
                 </CardTitle>
                 <CardBody>
-                  <div style={{ position: 'relative' }}>
+                  <div className="progress-content">
                     {/* 상단 정보 */}
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
-                      alignItems: 'center',
-                      marginBottom: '16px'
-                    }}>
-                      <div style={{ fontSize: '16px', fontWeight: '600' }}>
+                    <div className="progress-header">
+                      <div className="start-date">
                         {diaryData.start_date ? 
                           diaryData.start_date.slice(2).replace(/-/g, '.') : 
                           '시작일'}
                       </div>
-                      <div style={{ 
-                        fontSize: '24px', 
-                        fontWeight: '700'
-                      }}>
+                      <div className="progress-percentage">
                         {diaryData.treatment_progress}%
                       </div>
-                      <div style={{ 
-                        fontSize: '20px', 
-                        fontWeight: '700'
-                      }}>
+                      <div className="duration">
                         {diaryData.total_months}개월
                       </div>
                     </div>
                     
                     {/* 진행바 */}
-                    <div style={{ position: 'relative' }}>
-                      <div style={{ 
-                        width: '100%',
-                        height: '24px',
-                        backgroundColor: '#e5e7eb',
-                        borderRadius: '12px',
-                        overflow: 'hidden',
-                        position: 'relative'
-                      }}>
-                        <div style={{
-                          width: `${diaryData.treatment_progress}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, #3b82f6 0%, #2563eb 100%)',
-                          position: 'relative',
-                          borderRadius: '12px',
-                          boxShadow: '0 2px 4px rgba(59, 130, 246, 0.3)'
-                        }}>
-                          <div style={{
-                            position: 'absolute',
-                            right: '-6px',
-                            top: '50%',
-                            transform: 'translateY(-50%)',
-                            width: '12px',
-                            height: '12px',
-                            backgroundColor: '#1e40af',
-                            borderRadius: '50%',
-                            border: '3px solid white',
-                            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)'
-                          }} />
+                    <div className="progress-bar-container">
+                      <div className="progress-track">
+                        <div 
+                          className="progress-fill" 
+                          style={{ width: `${diaryData.treatment_progress}%` }}
+                        >
+                          <div className="progress-indicator" />
                         </div>
                       </div>
                     </div>
                     
                     {/* 하단 라벨 */}
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between',
-                      marginTop: '8px'
-                    }}>
-                      <div style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
+                    <div className="progress-dates">
+                      <div className="date-label">
                         치료 시작일
                       </div>
-                      <div style={{ fontSize: '14px', fontWeight: '500', color: '#6b7280' }}>
+                      <div className="date-label">
                         치료종료 예상일
-                        <span style={{ marginLeft: '8px', color: '#374151' }}>
+                        <span className="expected-date">
                           {diaryData.expected_end_date ? 
                             diaryData.expected_end_date.slice(2).replace(/-/g, '.') : 
                             '-'}
@@ -792,133 +687,54 @@ const OrthodonticDiaryDashboard = () => {
               </Card>
               
               {/* 교정일기 목록 */}
-              <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-                <CardTitle style={{ 
-                  padding: '16px 20px',
-                  fontSize: '18px',
-                  fontWeight: '600',
-                  borderBottom: '1px solid #e5e7eb'
-                }}>
+              <Card className="diary-entries-card">
+                <CardTitle className="card-title">
                   교정일기
                 </CardTitle>
                 <CardBody style={{ padding: 0 }}>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <div className="table-container">
+                    <table>
                       <thead>
-                        <tr style={{ backgroundColor: '#f9fafb', borderBottom: '2px solid #e5e7eb' }}>
-                          <th style={{ 
-                            padding: '16px 24px', 
-                            textAlign: 'center', 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
-                            color: '#111827',
-                            letterSpacing: '-0.01em'
-                          }}>
+                        <tr>
+                          <th className="text-center">
                             회차
                           </th>
-                          <th style={{ 
-                            padding: '16px 24px', 
-                            textAlign: 'right', 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
-                            color: '#111827',
-                            letterSpacing: '-0.01em'
-                          }}>
+                          <th className="text-right">
                             납입금액
                           </th>
-                          <th style={{ 
-                            padding: '16px 24px', 
-                            textAlign: 'right', 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
-                            color: '#111827',
-                            letterSpacing: '-0.01em'
-                          }}>
+                          <th className="text-right">
                             추가비용
                           </th>
-                          <th style={{ 
-                            padding: '16px 24px', 
-                            textAlign: 'center', 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
-                            color: '#111827',
-                            letterSpacing: '-0.01em'
-                          }}>
+                          <th className="text-center">
                             환자전송여부
                           </th>
-                          <th style={{ 
-                            padding: '16px 24px', 
-                            textAlign: 'center', 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
-                            color: '#111827',
-                            letterSpacing: '-0.01em'
-                          }}>
+                          <th className="text-center">
                             보러가기
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {diaryData.diaries.map((diary, index) => (
-                          <tr key={diary.id} style={{ 
-                            borderBottom: '1px solid #e5e7eb',
-                            transition: 'background-color 0.2s',
-                            cursor: 'pointer'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
-                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
-                            <td style={{ 
-                              padding: '20px 24px', 
-                              textAlign: 'center',
-                              borderRight: '1px solid #f3f4f6'
-                            }}>
-                              <div style={{ 
-                                fontSize: '16px', 
-                                fontWeight: '700', 
-                                color: '#111827',
-                                marginBottom: '4px'
-                              }}>
+                          <tr key={diary.id}>
+                            <td className="text-center with-border">
+                              <div className="round-number">
                                 {diaryData.diaries.length - index}회차
                               </div>
-                              <div style={{ 
-                                fontSize: '13px', 
-                                color: '#6b7280',
-                                fontWeight: '500'
-                              }}>
+                              <div className="round-type">
                                 ({diary.date ? diary.date.slice(2).replace(/-/g, '.') : '-'})
                               </div>
                             </td>
-                            <td style={{ 
-                              padding: '20px 24px', 
-                              textAlign: 'right',
-                              borderRight: '1px solid #f3f4f6'
-                            }}>
-                              <div style={{ 
-                                fontSize: '15px', 
-                                fontWeight: '600', 
-                                color: diary.paid > 0 ? '#059669' : '#9ca3af'
-                              }}>
+                            <td className="text-right with-border">
+                              <div className={`paid-amount ${diary.paid > 0 ? 'positive' : 'zero'}`}>
                                 {diary.paid > 0 ? convertKoreanPrice(diary.paid) : '-'}
                               </div>
                             </td>
-                            <td style={{ 
-                              padding: '20px 24px', 
-                              textAlign: 'right',
-                              borderRight: '1px solid #f3f4f6'
-                            }}>
-                              <div style={{ 
-                                fontSize: '15px', 
-                                fontWeight: '600', 
-                                color: diary.amount > 0 ? '#dc2626' : '#9ca3af'
-                              }}>
+                            <td className="text-right with-border">
+                              <div className={`diary-amount ${diary.amount > 0 ? 'positive' : 'zero'}`}>
                                 {diary.amount > 0 ? convertKoreanPrice(diary.amount) : '-'}
                               </div>
                             </td>
-                            <td style={{ 
-                              padding: '20px 24px', 
-                              textAlign: 'center',
-                              borderRight: '1px solid #f3f4f6'
-                            }}>
+                            <td className="text-center with-border">
                               <Switch
                                 checked={diary.is_visible}
                                 onChange={() => handleVisibilityChange(diary.id, diary.is_visible)}
@@ -927,18 +743,12 @@ const OrthodonticDiaryDashboard = () => {
                                 offLabel="비공개"
                               />
                             </td>
-                            <td style={{ padding: '20px 24px', textAlign: 'center' }}>
+                            <td className="text-center">
                               <Button
                                 onClick={() => handleViewEntry(diary, index)}
                                 themeColor="primary"
                                 size="small"
-                                style={{
-                                  padding: '6px 16px',
-                                  fontSize: '13px',
-                                  fontWeight: '600',
-                                  borderRadius: '6px',
-                                  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
-                                }}
+                                className="view-button"
                               >
                                 보러가기
                               </Button>
@@ -950,19 +760,12 @@ const OrthodonticDiaryDashboard = () => {
                   </div>
                   
                   {/* 새 일기 작성하기 버튼 */}
-                  <div style={{ padding: '20px', borderTop: '1px solid #e5e7eb' }}>
+                  <div className="create-entry-section">
                     <Button
                       onClick={handleCreateEntry}
                       themeColor="primary"
                       size="large"
-                      style={{ 
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '12px'
-                      }}
+                      className="create-entry-button"
                       icon="plus"
                     >
                       새 일기 작성하기
@@ -973,42 +776,31 @@ const OrthodonticDiaryDashboard = () => {
             </div>
             
             {/* 오른쪽 비용 섹션 */}
-            <div>
-              <Card style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-                <CardTitle style={{ 
-                  padding: '16px 20px',
-                  fontSize: '18px',
-                  fontWeight: '600',
-                  borderBottom: '1px solid #e5e7eb',
-                  backgroundColor: '#fef2f2'
-                }}>
+            <div className="right-column">
+              <Card className="cost-summary-card">
+                <CardTitle className="card-title">
                   비용
                 </CardTitle>
-                <CardBody style={{ padding: '20px' }}>
+                <CardBody className="cost-content">
                   {/* 총 치료비용 */}
-                  <div style={{ marginBottom: '20px' }}>
-                    <div style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#111827' }}>
+                  <div className="cost-section">
+                    <div className="section-title">
                       총 치료비용
-                      <span style={{ float: 'right', color: '#dc2626', fontSize: '18px' }}>
+                      <span className="total-amount negative">
                         {convertKoreanPrice(diaryData.total_price)}
                       </span>
                     </div>
                     
                     {/* 견적비용 */}
                     {diaryData.costItemsByType.estimate.length > 0 && (
-                      <div style={{ 
-                        backgroundColor: '#f9fafb', 
-                        padding: '12px', 
-                        borderRadius: '8px',
-                        marginBottom: '12px'
-                      }}>
-                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#111827', marginBottom: '10px' }}>
+                      <div className="cost-breakdown estimate">
+                        <div className="breakdown-title">
                           견적비용
                         </div>
                         {diaryData.costItemsByType.estimate.map((item, index) => (
-                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.estimate.length - 1 ? '6px' : 0 }}>
-                            <span style={{ color: '#374151' }}>{item.label}</span>
-                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                          <div key={index} className="cost-item">
+                            <span className="item-label">{item.label}</span>
+                            <span className="item-amount">{convertKoreanPrice(item.amount)}</span>
                           </div>
                         ))}
                       </div>
@@ -1016,19 +808,14 @@ const OrthodonticDiaryDashboard = () => {
                     
                     {/* 할인비용 */}
                     {diaryData.costItemsByType.discount.length > 0 && (
-                      <div style={{ 
-                        backgroundColor: '#fef3c7', 
-                        padding: '12px', 
-                        borderRadius: '8px',
-                        marginBottom: '12px'
-                      }}>
-                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#d97706', marginBottom: '10px' }}>
+                      <div className="cost-breakdown discount">
+                        <div className="breakdown-title">
                           할인비용
                         </div>
                         {diaryData.costItemsByType.discount.map((item, index) => (
-                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.discount.length - 1 ? '6px' : 0 }}>
-                            <span style={{ color: '#78350f' }}>{item.label}</span>
-                            <span style={{ fontWeight: '600', color: '#dc2626' }}>-{convertKoreanPrice(item.amount)}</span>
+                          <div key={index} className="cost-item">
+                            <span className="item-label">{item.label}</span>
+                            <span className="item-amount">-{convertKoreanPrice(item.amount)}</span>
                           </div>
                         ))}
                       </div>
@@ -1036,25 +823,21 @@ const OrthodonticDiaryDashboard = () => {
                     
                     {/* 추가비용 */}
                     {diaryData.costItemsByType.additional.length > 0 && (
-                      <div style={{ 
-                        backgroundColor: '#fee2e2', 
-                        padding: '12px', 
-                        borderRadius: '8px'
-                      }}>
-                        <div style={{ fontSize: '15px', fontWeight: '700', color: '#dc2626', marginBottom: '10px' }}>
+                      <div className="cost-breakdown additional">
+                        <div className="breakdown-title">
                           추가비용
                         </div>
                         {diaryData.costItemsByType.additional.map((item, index) => (
-                          <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.additional.length - 1 ? '6px' : 0 }}>
-                            <span style={{ color: '#7f1d1d' }}>
+                          <div key={index} className="cost-item">
+                            <span className="item-label">
                               {item.created_at && item.created_at !== '1970-01-01' && (
-                                <span style={{ fontSize: '12px', color: '#9ca3af', marginRight: '8px' }}>
+                                <span className="item-date">
                                   {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)}
                                 </span>
                               )}
                               {item.label}
                             </span>
-                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                            <span className="item-amount">{convertKoreanPrice(item.amount)}</span>
                           </div>
                         ))}
                       </div>
@@ -1133,6 +916,7 @@ const OrthodonticDiaryDashboard = () => {
             </div>
           </div>
         </CardBody>
+        </div>
       </Card>
     </>
   );

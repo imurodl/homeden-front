@@ -34,6 +34,7 @@ import {
   useLoginInfoStore,
 } from "libs";
 import { clearOrthodonticDiaryMemory, getPatientIdFromSession } from "libs/utils/orthodonticDiaryUtils";
+import 'styles/OrthodonticDiary.scss';
 
 // 교정일기 상태 정의
 const orthodonticStatusDef = {
@@ -144,33 +145,18 @@ export const OrthodonticTopBar = (props) => {
     }
   };
 
-  /* 상태별 색상 설정 */
-  const getStatusBadgeStyle = () => {
+  /* 상태별 CSS 클래스 생성 */
+  const getStatusBadgeClass = () => {
     const status = diaryData?.checkup_status || 0;
     switch(status) {
       case 0: // 신청
-        return { 
-          backgroundColor: '#e8f5e9', 
-          color: '#388e3c',
-          boxShadow: '0 2px 4px rgba(56, 142, 60, 0.15)',
-          border: '1px solid #c8e6c9'
-        };
+        return 'status-badge status-application';
       case 1: // 작성중
-        return { 
-          backgroundColor: '#fff8e5', 
-          color: '#975a00',
-          boxShadow: '0 2px 4px rgba(151, 90, 0, 0.15)',
-          border: '1px solid #ffe5b2'
-        };
+        return 'status-badge status-in-progress';
       case 2: // 전송완료
-        return { 
-          backgroundColor: '#f5f5f5', 
-          color: '#5a5a5a',
-          boxShadow: '0 2px 4px rgba(90, 90, 90, 0.1)',
-          border: '1px solid #e0e0e0'
-        };
+        return 'status-badge status-completed';
       default:
-        return {};
+        return 'status-badge';
     }
   };
 
@@ -218,7 +204,7 @@ export const OrthodonticTopBar = (props) => {
       {/* 저장 확인 다이얼로그 */}
       {showConfirmDialog && (
         <Dialog title="저장되지 않은 변경사항" onClose={() => setShowConfirmDialog(false)} width={400}>
-          <p style={{ margin: '20px 0' }}>
+          <p className="dialog-confirm-text">
             저장되지 않은 변경사항이 있습니다. 저장하시겠습니까?
           </p>
           <DialogActionsBar>
@@ -237,7 +223,7 @@ export const OrthodonticTopBar = (props) => {
           width={600}
           height={500}
         >
-          <div style={{ padding: '20px' }}>
+          <div className="process-overview-content">
             <div className="process-steps">
               {processSteps.map((processStep, index) => (
                 <div key={processStep.id} className={`process-step ${processStep.status}`}>
@@ -281,99 +267,55 @@ export const OrthodonticTopBar = (props) => {
         </Dialog>
       )}
 
-      <AppBar
-        className="orthodontic-topbar"
-        style={{
-          backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e5e7eb',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-          padding: '12px 24px'
-        }}
-      >
-        <div className="d-flex align-items-center justify-content-between w-100" style={{ flexWrap: 'wrap', gap: '16px' }}>
+      <AppBar className="orthodontic-topbar">
+        <div className="topbar-container">
           {/* 왼쪽: 환자 정보 및 진행 상태 */}
-          <div className="d-flex align-items-center" style={{ gap: '20px', flexWrap: 'wrap', minWidth: 0 }}>
+          <div className="topbar-left">
             {/* 회차 표시 */}
-            <div style={{ 
-              backgroundColor: '#ec4899',
-              color: 'white',
-              padding: '8px 16px',
-              borderRadius: '8px',
-              fontSize: '16px',
-              fontWeight: '700',
-              boxShadow: '0 2px 8px rgba(236, 72, 153, 0.3)'
-            }}>
+            <div className="round-badge">
               {diaryData?.times || 1}회차
             </div>
 
             {/* 환자 정보 */}
-            <div className="d-flex align-items-center" style={{ gap: '8px' }}>
-              <span style={{ fontSize: '16px', fontWeight: '500', color: '#374151', whiteSpace: 'nowrap' }}>
+            <div className="patient-info">
+              <span className="patient-name">
                 {patientInfo.patient_name}
               </span>
-              <span style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
+              <span className="patient-birthdate">
                 {patientInfo.patient_birthdate ? patientInfo.patient_birthdate.slice(2).replace(/-/g, '.') : ''}
               </span>
             </div>
 
             {/* 구분선 */}
-            <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
+            <div className="divider"></div>
 
             {/* 치료시작일 */}
-            <div style={{ fontSize: '14px', color: '#6b7280', whiteSpace: 'nowrap' }}>
+            <div className="treatment-date">
               치료시작일: {patientInfo.orthodontic_start_date ? patientInfo.orthodontic_start_date.slice(2).replace(/-/g, '.') : ''}
             </div>
           </div>
 
           {/* 중앙: 단계 표시 */}
-          <div className="d-flex align-items-center gap-2" style={{ flexWrap: 'nowrap', overflowX: 'auto', flex: '1 1 auto', justifyContent: 'center' }}>
-              <div style={{
-                padding: '8px 20px',
-                backgroundColor: step === 'upload' ? '#fbbf24' : diaryData?.checkup_status > 0 ? '#10b981' : '#f3f4f6',
-                color: step === 'upload' ? 'white' : diaryData?.checkup_status > 0 ? 'white' : '#9ca3af',
-                borderRadius: '20px',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}>
+          <div className="topbar-center">
+              <div className={`step-pill ${step === 'upload' ? 'active' : diaryData?.checkup_status > 0 ? 'completed' : 'pending'}`}>
                 사진 업로드
               </div>
-              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
-              <div style={{
-                padding: '8px 20px',
-                backgroundColor: step === 'checkup' ? '#fbbf24' : (step === 'compare' || step === 'complete') ? '#10b981' : '#f3f4f6',
-                color: step === 'checkup' ? 'white' : (step === 'compare' || step === 'complete') ? 'white' : '#9ca3af',
-                borderRadius: '20px',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}>
+              <SvgIcon icon={chevronRightIcon} size="medium" className="step-arrow" />
+              <div className={`step-pill ${step === 'checkup' ? 'active' : (step === 'compare' || step === 'complete') ? 'completed' : 'pending'}`}>
                 AI 검진
               </div>
-              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
-              <div style={{
-                padding: '8px 20px',
-                backgroundColor: step === 'compare' ? '#fbbf24' : (step === 'summary' || step === 'complete') ? '#10b981' : '#f3f4f6',
-                color: step === 'compare' ? 'white' : (step === 'summary' || step === 'complete') ? 'white' : '#9ca3af',
-                borderRadius: '20px',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}>
+              <SvgIcon icon={chevronRightIcon} size="medium" className="step-arrow" />
+              <div className={`step-pill ${step === 'compare' ? 'active' : (step === 'summary' || step === 'complete') ? 'completed' : 'pending'}`}>
                 비교/코멘트
               </div>
-              <SvgIcon icon={chevronRightIcon} size="medium" style={{ color: '#d1d5db' }} />
-              <div style={{
-                padding: '8px 20px',
-                backgroundColor: step === 'summary' ? '#fbbf24' : step === 'complete' ? '#10b981' : '#f3f4f6',
-                color: step === 'summary' ? 'white' : step === 'complete' ? 'white' : '#9ca3af',
-                borderRadius: '20px',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}>
+              <SvgIcon icon={chevronRightIcon} size="medium" className="step-arrow" />
+              <div className={`step-pill ${step === 'summary' ? 'active' : step === 'complete' ? 'completed' : 'pending'}`}>
                 최종 확인
               </div>
           </div>
 
           {/* 오른쪽: 액션 버튼 */}
-          <div className="d-flex align-items-center" style={{ gap: '12px', flexWrap: 'wrap' }}>
+          <div className="topbar-right">
             {/* 단계별 버튼 */}
             {step === 'upload' && (
               <>
@@ -454,14 +396,14 @@ export const OrthodonticTopBar = (props) => {
                   className="action-button"
                 >
                   <SvgIcon icon={arrowLeftIcon} size="small" />
-                  <span style={{ marginLeft: '6px' }}>이전 단계</span>
+                  <span className="icon-text-left">이전 단계</span>
                 </Button>
                 <Button
                   onClick={() => handleNavigationWithConfirm(goToCompare)}
                   themeColor="primary"
                   className="action-button primary"
                 >
-                  <span style={{ marginRight: '6px' }}>비교 페이지</span>
+                  <span className="icon-text-right">비교 페이지</span>
                   <SvgIcon icon={chevronRightIcon} size="small" />
                 </Button>
               </>
@@ -496,7 +438,7 @@ export const OrthodonticTopBar = (props) => {
                     className="action-button"
                   >
                     <SvgIcon icon={arrowLeftIcon} size="small" />
-                    <span style={{ marginLeft: '6px' }}>이전 단계</span>
+                    <span className="icon-text-left">이전 단계</span>
                   </Button>
                 )}
                 <Button
@@ -510,7 +452,7 @@ export const OrthodonticTopBar = (props) => {
                   themeColor="primary"
                   className="action-button primary"
                 >
-                  <span style={{ marginRight: '6px' }}>다음</span>
+                  <span className="icon-text-right">다음</span>
                   <SvgIcon icon={chevronRightIcon} size="small" />
                 </Button>
               </>
@@ -523,24 +465,15 @@ export const OrthodonticTopBar = (props) => {
                 className="action-button"
               >
                 <SvgIcon icon={checkOutlineIcon} size="small" />
-                <span style={{ marginLeft: '6px' }}>목록으로</span>
+                <span className="icon-text-left">목록으로</span>
               </Button>
             )}
 
             {step === 'summary' && (
               <>
                 {/* 환자 전송 여부 토글 */}
-                <div style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '0 12px'
-                }}>
-                  <span style={{ 
-                    fontSize: '14px',
-                    fontWeight: '500',
-                    color: '#374151'
-                  }}>
+                <div className="send-toggle-container">
+                  <span className="toggle-label">
                     환자 전송
                   </span>
                   <Switch
@@ -552,7 +485,7 @@ export const OrthodonticTopBar = (props) => {
                   />
                 </div>
                 
-                <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
+                <div className="divider"></div>
                 
                 <Button
                   onClick={() => {
@@ -586,7 +519,7 @@ export const OrthodonticTopBar = (props) => {
                   className="action-button"
                 >
                   <SvgIcon icon={arrowLeftIcon} size="small" />
-                  <span style={{ marginLeft: '6px' }}>이전</span>
+                  <span className="icon-text-left">이전</span>
                 </Button>
                 <Button
                   onClick={onSave}
@@ -594,285 +527,13 @@ export const OrthodonticTopBar = (props) => {
                   className="action-button primary"
                 >
                   <SvgIcon icon={saveIcon} size="small" />
-                  <span style={{ marginLeft: '6px' }}>저장</span>
+                  <span className="icon-text-left">저장</span>
                 </Button>
               </>
             )}
           </div>
         </div>
       </AppBar>
-
-      <style jsx="true">{`
-        .orthodontic-topbar {
-          backdrop-filter: blur(10px);
-          background-color: rgba(255, 255, 255, 0.95) !important;
-        }
-
-        .step-indicator {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 16px;
-          border-radius: 24px;
-          background-color: #f3f4f6;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          cursor: pointer;
-          position: relative;
-          overflow: hidden;
-        }
-
-        .step-indicator::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: linear-gradient(135deg, transparent, rgba(59, 130, 246, 0.1));
-          opacity: 0;
-          transition: opacity 0.3s ease;
-        }
-
-        .step-indicator:hover::before {
-          opacity: 1;
-        }
-
-        .step-indicator.active {
-          background: linear-gradient(135deg, #3b82f6, #2563eb);
-          color: white;
-          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-          transform: scale(1.05);
-        }
-
-        .step-indicator.completed {
-          background-color: #e0f2fe;
-          color: #0369a1;
-        }
-
-        .step-number {
-          width: 28px;
-          height: 28px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: rgba(0, 0, 0, 0.1);
-          border-radius: 50%;
-          font-size: 13px;
-          font-weight: 700;
-          transition: all 0.3s ease;
-          position: relative;
-        }
-
-        .step-indicator.active .step-number {
-          background-color: rgba(255, 255, 255, 0.3);
-          color: white;
-          animation: pulse 2s infinite;
-        }
-
-        .step-indicator.completed .step-number {
-          background-color: #0369a1;
-          color: white;
-        }
-
-        .step-indicator.completed .step-number::after {
-          content: '✓';
-          position: absolute;
-          font-size: 16px;
-          font-weight: bold;
-        }
-
-        .step-text {
-          font-size: 14px;
-          font-weight: 600;
-          letter-spacing: -0.01em;
-        }
-
-        .step-arrow {
-          color: #cbd5e1;
-          transition: all 0.3s ease;
-        }
-
-        .step-indicator.completed + .step-arrow {
-          color: #3b82f6;
-        }
-
-
-        .process-overview-button {
-          width: 36px;
-          height: 36px;
-          padding: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          transition: all 0.2s ease;
-        }
-
-        .process-overview-button:hover {
-          background-color: #f3f4f6;
-          transform: rotate(15deg);
-        }
-
-        .action-button {
-          display: flex;
-          align-items: center;
-          padding: 10px 20px;
-          font-size: 14px;
-          font-weight: 600;
-          border-radius: 8px;
-          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-          position: relative;
-          overflow: hidden;
-        }
-
-        .action-button::before {
-          content: '';
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: 0;
-          height: 0;
-          background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
-          transform: translate(-50%, -50%);
-          transition: width 0.6s, height 0.6s;
-        }
-
-        .action-button:hover::before {
-          width: 300px;
-          height: 300px;
-        }
-
-        .action-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-        }
-
-        .action-button.primary {
-          background: linear-gradient(135deg, #3b82f6, #2563eb);
-          color: white;
-          border: none;
-        }
-
-        .action-button.primary:hover {
-          background: linear-gradient(135deg, #2563eb, #1d4ed8);
-          box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
-        }
-
-        .action-button.pulse {
-          animation: pulse 2s infinite;
-        }
-
-        .action-button:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-          transform: none;
-          box-shadow: none;
-        }
-
-        @keyframes pulse {
-          0% {
-            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
-          }
-          70% {
-            box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
-          }
-        }
-
-        /* 전체 과정 모달 스타일 */
-        .process-steps {
-          position: relative;
-          padding: 20px 0;
-        }
-
-        .process-step {
-          position: relative;
-          margin-bottom: 24px;
-          padding-left: 60px;
-        }
-
-        .process-step:not(:last-child) .step-connector {
-          position: absolute;
-          left: 28px;
-          top: 50px;
-          width: 2px;
-          height: calc(100% + 24px);
-          background-color: #e5e7eb;
-        }
-
-        .process-step.completed:not(:last-child) .step-connector {
-          background-color: #3b82f6;
-        }
-
-        .step-content {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 16px;
-          background-color: #f9fafb;
-          border-radius: 12px;
-          border: 2px solid #e5e7eb;
-          transition: all 0.3s ease;
-        }
-
-        .process-step.current .step-content {
-          border-color: #3b82f6;
-          background-color: #eff6ff;
-          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-        }
-
-        .process-step.completed .step-content {
-          border-color: #10b981;
-          background-color: #f0fdf4;
-        }
-
-        .step-header {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-        }
-
-        .step-icon {
-          position: absolute;
-          left: 0;
-          width: 56px;
-          height: 56px;
-          background-color: white;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 3px solid #e5e7eb;
-          transition: all 0.3s ease;
-        }
-
-        .process-step.current .step-icon {
-          border-color: #3b82f6;
-          color: #3b82f6;
-          background-color: #eff6ff;
-        }
-
-        .process-step.completed .step-icon {
-          border-color: #10b981;
-          color: #10b981;
-          background-color: #f0fdf4;
-        }
-
-        .step-info h4 {
-          margin: 0 0 4px 0;
-          font-size: 16px;
-          font-weight: 600;
-          color: #111827;
-        }
-
-        .step-info p {
-          margin: 0;
-          font-size: 14px;
-          color: #6b7280;
-        }
-      `}</style>
     </>
   );
 };

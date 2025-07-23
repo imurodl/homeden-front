@@ -133,51 +133,17 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo, checkupData }) 
   };
   
   return (
-    <Card style={{ 
-      backgroundColor: '#ffffff',
-      borderRadius: '12px',
-      boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-      overflow: 'hidden'
-    }}>
-      <CardTitle style={{ 
-        padding: '16px 20px',
-        fontSize: '18px',
-        fontWeight: '600',
-        borderBottom: '1px solid #e5e7eb',
-        backgroundColor: '#f9fafb'
-      }}>
+    <Card className="comparison-card">
+      <CardTitle className="comparison-title">
         {comparison.label} 비교
       </CardTitle>
-      <CardBody style={{ padding: '24px' }}>
-        <div style={{ 
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '16px',
-          marginBottom: '24px'
-        }}>
-          <div>
-            <div style={{ 
-              fontSize: '14px',
-              fontWeight: '500',
-              marginBottom: '8px',
-              color: '#6b7280',
-              textAlign: 'center'
-            }}>
+      <CardBody className="comparison-body">
+        <div className="comparison-images">
+          <div className="image-section">
+            <div className="image-label">
               현재 ({patientInfo.round}회차)
             </div>
-            <div style={{ 
-              aspectRatio: '4/3',
-              backgroundColor: '#f3f4f6',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '14px',
-              color: '#6b7280',
-              border: '1px solid #e5e7eb',
-              overflow: 'hidden',
-              position: 'relative'
-            }}>
+            <div className="image-container" style={{ height: '300px' }}>
               {comparison.currentImage ? (
                 <Checkup3DrawBoard 
                   boardId={`view-current-${comparison.type}`}
@@ -194,40 +160,22 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo, checkupData }) 
                     drawInfo: currentDrawInfo
                   }]}
                   boardWidth={"100%"} 
-                  boardHeight={"100%"}
+                  boardHeight={"300px"}
                   imageSizeHeightBase={true}
                   drawDataMode={true}
                   pageType="orthodontic_view"
                   isShowFileName={false}
                 />
               ) : (
-                <span>이미지 없음</span>
+                <span className="no-image">이미지 없음</span>
               )}
             </div>
           </div>
-          <div>
-            <div style={{ 
-              fontSize: '14px',
-              fontWeight: '500',
-              marginBottom: '8px',
-              color: '#6b7280',
-              textAlign: 'center'
-            }}>
+          <div className="image-section">
+            <div className="image-label">
               이전
             </div>
-            <div style={{ 
-              aspectRatio: '4/3',
-              backgroundColor: '#f3f4f6',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '14px',
-              color: '#6b7280',
-              border: '1px solid #e5e7eb',
-              overflow: 'hidden',
-              position: 'relative'
-            }}>
+            <div className="image-container" style={{ height: '300px' }}>
               <Checkup3DrawBoard 
                 boardId={`view-previous-${comparison.type}`}
                 panes={[{}, { size: '0px', collapsible: false, resizable: false }]}
@@ -243,7 +191,7 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo, checkupData }) 
                   drawInfo: previousDrawInfo
                 }]}
                 boardWidth={"100%"} 
-                boardHeight={"100%"}
+                boardHeight={"300px"}
                 imageSizeHeightBase={true}
                 drawDataMode={true}
                 pageType="orthodontic_view"
@@ -254,18 +202,8 @@ const ComparisonCard = ({ comparison, orthoDiaryId, patientInfo, checkupData }) 
         </div>
         
         {/* 코멘트 박스 */}
-        <div style={{ 
-          backgroundColor: '#f3f4f6',
-          borderRadius: '8px',
-          padding: '16px',
-          minHeight: '80px'
-        }}>
-          <p style={{ 
-            margin: 0,
-            fontSize: '14px',
-            color: '#374151',
-            lineHeight: '1.6'
-          }}>
+        <div className="comment-box">
+          <p>
             {comparison.comment || '코멘트가 없습니다.'}
           </p>
         </div>
@@ -697,16 +635,18 @@ const OrthodonticDiaryView = () => {
   
   if (apiError) {
     return (
-      <Card className='treatment-card' style={{margin: '15px', padding: '40px', textAlign: 'center'}}>
-        <CardBody>
-          <div style={{ color: '#ef4444', fontSize: '16px', marginBottom: '20px' }}>
-            {apiError}
-          </div>
-          <Button onClick={handleGoBack} themeColor="primary">
-            목록으로 돌아가기
-          </Button>
-        </CardBody>
-      </Card>
+      <div className="orthodontic-diary-view">
+        <Card className='treatment-card error-container'>
+          <CardBody>
+            <div className="error-message">
+              {apiError}
+            </div>
+            <Button onClick={handleGoBack} themeColor="primary">
+              목록으로 돌아가기
+            </Button>
+          </CardBody>
+        </Card>
+      </div>
     );
   }
   
@@ -717,56 +657,40 @@ const OrthodonticDiaryView = () => {
   
   
   return (
-    <>
+    <div className="orthodontic-diary-view">
       <MessageDialog msg={msg} setMsg={setMsg} onOk={() => setMsg({ visible: false })} />
       
-      <Card className='treatment-card' style={{margin: '15px', display: 'flex', flex: 1}}>
+      <Card className='treatment-card'>
         <CardHeader className='p-0'>
           {/* 상단 헤더 */}
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderBottom: '1px solid #e5e7eb',
-            padding: '16px 24px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '16px'
-          }}>
+          <div className="view-header">
             {/* 왼쪽: 환자 정보 및 상태 */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+            <div className="header-left">
               <Button
                 onClick={handleGoBack}
                 fillMode="flat"
                 size="small"
-                style={{ padding: '6px' }}
+                className="back-button"
               >
                 <SvgIcon icon={arrowLeftIcon} size="medium" />
               </Button>
               
               {/* 회차 표시 */}
-              <div style={{ 
-                backgroundColor: '#ec4899',
-                color: 'white',
-                padding: '4px 12px',
-                borderRadius: '6px',
-                fontSize: '14px',
-                fontWeight: '600'
-              }}>
+              <div className="round-badge">
                 {viewData.patientInfo.round}회차
               </div>
 
               {/* 환자 정보 */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '16px', fontWeight: '500', color: '#374151' }}>
+              <div className="patient-info">
+                <span className="patient-name">
                   {viewData.patientInfo.name}
                 </span>
-                <span style={{ fontSize: '14px', color: '#6b7280' }}>
+                <span className="patient-birthdate">
                   {viewData.patientInfo.birthdate}
                 </span>
               </div>
 
-              <div style={{ width: '1px', height: '24px', backgroundColor: '#e5e7eb' }}></div>
+              <div className="divider"></div>
 
               {/* 상태 및 날짜 */}
               <Chip 
@@ -776,7 +700,7 @@ const OrthodonticDiaryView = () => {
                 size="small"
               />
               
-              <span style={{ fontSize: '14px', color: '#6b7280' }}>
+              <span className="date-info">
                 작성일: {viewData.createdDate}
               </span>
               
@@ -791,7 +715,7 @@ const OrthodonticDiaryView = () => {
             </div>
 
             {/* 오른쪽: 액션 버튼 */}
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div className="header-actions">
               <Button
                 onClick={() => {
                   // sessionStorage에 필요한 데이터 저장
@@ -907,19 +831,10 @@ const OrthodonticDiaryView = () => {
         </CardHeader>
         
         <CardBody className='p-0 d-flex flex-column'>
-          <div style={{ 
-            padding: '20px',
-            backgroundColor: '#f8f9fa',
-            minHeight: 'calc(100vh - 60px)',
-            flex: 1
-          }}>
-            <div style={{ 
-              display: 'grid',
-              gridTemplateColumns: '2fr 1fr',
-              gap: '20px'
-            }}>
+          <div className="view-content">
+            <div className="content-grid">
               {/* 왼쪽 영역 */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div className="left-column">
                 {/* 비교 사진 섹션 - 비교 데이터가 있을 때만 표시 */}
                 {viewData.comparisonComments && viewData.comparisonComments.length > 0 && viewData.comparisonComments.map((comparison, index) => (
                   <ComparisonCard 
@@ -932,93 +847,35 @@ const OrthodonticDiaryView = () => {
                 ))}
 
                 {/* 나머지 사진 섹션 */}
-                <Card style={{ 
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-                }}>
-                  <CardTitle style={{ 
-                    padding: '16px 20px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
-                  }}>
+                <Card className="all-photos-card">
+                  <CardTitle className="card-title">
                     전체 사진 보기
                   </CardTitle>
-                  <CardBody style={{ padding: '20px' }}>
-                    <div style={{ 
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-                      gap: '16px'
-                    }}>
+                  <CardBody>
+                    <div className="photos-grid">
                       {Object.entries(IMAGE_TYPE_LABELS).map(([type, label]) => {
                         const image = viewData.checkupImages?.[type];
                         return (
                         <div 
                           key={type}
-                          style={{ 
-                            position: 'relative',
-                            aspectRatio: '4/3',
-                            backgroundColor: '#f3f4f6',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            border: '2px solid #e5e7eb',
-                            marginBottom: '16px',
-                            cursor: image ? 'pointer' : 'default',
-                            transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-                          }}
+                          className={`photo-item ${!image ? 'no-cursor' : ''}`}
                           onClick={() => image && openImageModal(type, image)}
-                          onMouseEnter={(e) => {
-                            if (image) {
-                              e.currentTarget.style.transform = 'scale(1.02)';
-                              e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'scale(1)';
-                            e.currentTarget.style.boxShadow = 'none';
-                          }}
                         >
                           {image ? (
                             <img 
                               src={image}
                               alt={IMAGE_TYPE_LABELS[type] || type}
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover'
-                              }}
                               onError={(e) => {
                                 console.error(`Image failed to load: ${type} - ${image}`, e);
                               }}
                             />
                           ) : (
-                            <div style={{
-                              width: '100%',
-                              height: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              backgroundColor: '#e5e7eb',
-                              fontSize: '14px',
-                              color: '#6b7280'
-                            }}>
+                            <div className="no-image-placeholder">
                               이미지 없음
                             </div>
                           )}
                           
-                          <div style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            backgroundColor: 'rgba(0,0,0,0.7)',
-                            color: 'white',
-                            padding: '4px 8px',
-                            fontSize: '12px',
-                            textAlign: 'center'
-                          }}>
+                          <div className="photo-label">
                             {label}
                           </div>
                         </div>
@@ -1030,44 +887,24 @@ const OrthodonticDiaryView = () => {
               </div>
 
               {/* 오른쪽 영역 */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div className="right-column">
                 {/* 납입금액 */}
-                <Card style={{ 
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-                }}>
-                  <CardTitle style={{ 
-                    padding: '16px 20px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
-                  }}>
+                <Card className="payment-card">
+                  <CardTitle className="card-title">
                     납입금액
                   </CardTitle>
-                  <CardBody style={{ padding: '20px' }}>
+                  <CardBody className="card-body">
                     {viewData.paymentItems.length > 0 ? (
                       <>
                         {/* Group items by type like dashboard does */}
                           {viewData.paymentItems.filter(item => item.type === 'payment').length > 0 && (
-                            <div style={{ 
-                              backgroundColor: '#f0fdf4',
-                              borderRadius: '8px',
-                              padding: '12px',
-                              marginBottom: '12px'
-                            }}>
+                            <div className="payment-items">
                               {viewData.paymentItems
                                 .filter(item => item.type === 'payment')
                                 .map((item, index) => (
-                                  <div key={item.id} style={{ 
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    marginBottom: index === viewData.paymentItems.filter(i => i.type === 'payment').length - 1 ? 0 : '8px'
-                                  }}>
-                                    <span style={{ fontSize: '14px', color: '#064e3b' }}>{item.name}</span>
-                                    <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                                  <div key={item.id} className="payment-item">
+                                    <span className="item-name">{item.name}</span>
+                                    <span className="item-amount">
                                       {item.amount.toLocaleString()}원
                                     </span>
                                   </div>
@@ -1076,31 +913,17 @@ const OrthodonticDiaryView = () => {
                             </div>
                           )}
                         
-                          <div style={{
-                            marginTop: '12px',
-                            paddingTop: '12px',
-                            borderTop: '1px solid #e5e7eb',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                          }}>
-                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                          <div className="total-section">
+                            <span className="total-label">
                               합계
                             </span>
-                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#3b82f6' }}>
+                            <span className="total-amount">
                               {viewData.paymentItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
                             </span>
                           </div>
                         </>
                       ) : (
-                        <div style={{ 
-                          backgroundColor: '#f3f4f6',
-                          borderRadius: '8px',
-                          padding: '20px',
-                          textAlign: 'center',
-                          color: '#9ca3af',
-                          fontSize: '14px'
-                        }}>
+                        <div className="empty-state">
                           납입 내역이 없습니다
                         </div>
                       )}
@@ -1108,67 +931,34 @@ const OrthodonticDiaryView = () => {
                 </Card>
 
                 {/* 추가비용 */}
-                <Card style={{ 
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-                }}>
-                  <CardTitle style={{ 
-                    padding: '16px 20px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
-                  }}>
+                <Card className="additional-cost-card">
+                  <CardTitle className="card-title">
                     추가비용
                   </CardTitle>
-                  <CardBody style={{ padding: '20px' }}>
+                  <CardBody className="card-body">
                     {viewData.additionalCostItems.length > 0 ? (
                         <>
-                          <div style={{ 
-                            backgroundColor: '#fee2e2',
-                            borderRadius: '8px',
-                            padding: '12px'
-                          }}>
+                          <div className="cost-items">
                             {viewData.additionalCostItems.map((item, index) => (
-                              <div key={item.id} style={{ 
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                marginBottom: index === viewData.additionalCostItems.length - 1 ? 0 : '8px'
-                              }}>
-                                <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{item.name}</span>
-                                <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                              <div key={item.id} className="cost-item">
+                                <span className="item-name">{item.name}</span>
+                                <span className="item-amount">
                                   {item.amount.toLocaleString()}원
                                 </span>
                               </div>
                             ))}
                           </div>
-                          <div style={{
-                            marginTop: '12px',
-                            paddingTop: '12px',
-                            borderTop: '1px solid #e5e7eb',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                          }}>
-                            <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>
+                          <div className="total-section">
+                            <span className="total-label">
                               합계
                             </span>
-                            <span style={{ fontSize: '16px', fontWeight: '700', color: '#f59e0b' }}>
+                            <span className="total-amount">
                               {viewData.additionalCostItems.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}원
                             </span>
                           </div>
                         </>
                       ) : (
-                        <div style={{ 
-                          backgroundColor: '#f3f4f6',
-                          borderRadius: '8px',
-                          padding: '20px',
-                          textAlign: 'center',
-                          color: '#9ca3af',
-                          fontSize: '14px'
-                        }}>
+                        <div className="empty-state">
                           추가 비용이 없습니다
                         </div>
                       )}
@@ -1176,35 +966,13 @@ const OrthodonticDiaryView = () => {
                 </Card>
 
                 {/* 회차메모 */}
-                <Card style={{ 
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                  flex: 1
-                }}>
-                  <CardTitle style={{ 
-                    padding: '16px 20px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    borderBottom: '1px solid #e5e7eb',
-                    backgroundColor: '#fee2e2'
-                  }}>
+                <Card className="round-memo-card">
+                  <CardTitle className="card-title">
                     회차메모
                   </CardTitle>
-                  <CardBody style={{ padding: '20px' }}>
-                    <div style={{
-                        backgroundColor: '#fef2f2',
-                        borderRadius: '8px',
-                        padding: '16px',
-                        minHeight: '120px'
-                      }}>
-                        <p style={{
-                          margin: 0,
-                          fontSize: '14px',
-                          color: '#374151',
-                          lineHeight: '1.6',
-                          whiteSpace: 'pre-wrap'
-                        }}>
+                  <CardBody className="card-body">
+                    <div className="memo-content">
+                        <p>
                           {viewData.roundMemo || '메모가 없습니다.'}
                         </p>
                       </div>
@@ -1216,30 +984,6 @@ const OrthodonticDiaryView = () => {
         </CardBody>
       </Card>
       
-      {/* 커스텀 스타일 */}
-      <style jsx="true">{`
-        .treatment-card {
-          background-color: white;
-          border-radius: 16px;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        
-        .action-button {
-          display: flex;
-          align-items: center;
-          padding: 8px 16px;
-          font-size: 14px;
-          font-weight: 500;
-          border-radius: 8px;
-          transition: all 0.2s ease;
-        }
-        
-        .action-button:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-      `}</style>
-      
       {/* 이미지 모달 */}
       <OrthoImageModal 
         isOpen={imageModalState.isOpen}
@@ -1250,7 +994,7 @@ const OrthodonticDiaryView = () => {
         checkupData={checkupData}
         showAIResults={imageModalState.showAIResults}
       />
-    </>
+    </div>
   );
 };
 

@@ -35,6 +35,7 @@ import {
   useLoginInfoStore,
   updateDocument
 } from 'libs';
+import 'styles/OrthodonticDiary.scss';
 
 const DATA_ITEM_KEY = "id";
 const INITIAL_SORT = [ { field: "created", dir: "desc"}]; //등록일 최신순으로 정렬
@@ -283,37 +284,16 @@ const FilterPanel = ({ filters, setFilters, data }) => {
   };
   
   return (
-    <Card style={{ 
-      backgroundColor: '#f9fafb',
-      border: 'none',
-      marginBottom: '20px',
-      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)'
-    }}>
-      <CardBody style={{ padding: '12px' }}>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+    <Card className="filter-panel-card">
+      <CardBody className="filter-panel-body">
+        <div className="filter-controls">
           {/* 검색 입력 */}
-          <div style={{ position: 'relative', minWidth: '180px', flexShrink: 0 }}>
-            <span style={{ 
-              position: 'absolute', 
-              left: '10px', 
-              top: '50%', 
-              transform: 'translateY(-50%)', 
-              color: '#9ca3af',
-              fontSize: '14px'
-            }}>🔍</span>
+          <div className="search-input-wrapper">
+            <span className="search-icon">🔍</span>
             <Input 
               value={filters.patientName} 
               onChange={(e) => handleFilterChange('patientName', e.target.value)}
               placeholder="환자명 검색" 
-              style={{ 
-                paddingLeft: '32px',
-                height: '36px',
-                backgroundColor: 'white',
-                border: '1px solid #e5e7eb',
-                borderRadius: '6px',
-                fontSize: '13px',
-                width: '100%'
-              }}
             />
           </div>
           
@@ -338,12 +318,7 @@ const FilterPanel = ({ filters, setFilters, data }) => {
                 handleFilterChange('status', e.target.value.value);
               }
             }}
-            style={{ 
-              height: '36px',
-              width: '150px',
-              fontSize: '13px',
-              flexShrink: 0
-            }}
+            className="filter-dropdown"
           />
           
           {/* 재료 필터 */}
@@ -361,12 +336,7 @@ const FilterPanel = ({ filters, setFilters, data }) => {
                 handleFilterChange('material', e.target.value.value);
               }
             }}
-            style={{ 
-              height: '36px',
-              width: '180px',
-              fontSize: '13px',
-              flexShrink: 0
-            }}
+            className="filter-dropdown material-dropdown"
           />
           
           {/* 초기화 버튼 */}
@@ -374,23 +344,9 @@ const FilterPanel = ({ filters, setFilters, data }) => {
             onClick={() => setFilters({ patientName: '', status: '', material: '' })}
             themeColor="base"
             fillMode="flat"
-            style={{ 
-              height: '36px',
-              padding: '0 16px',
-              fontSize: '13px',
-              fontWeight: '500',
-              color: '#6b7280',
-              backgroundColor: 'transparent',
-              border: '1px solid #e5e7eb',
-              borderRadius: '6px',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}
+            className="reset-button"
           >
-            <span style={{ fontSize: '12px' }}>↻</span> 초기화
+            <span className="reset-icon">↻</span> 초기화
           </Button>
         </div>
       </CardBody>
@@ -662,37 +618,25 @@ export const OrthodonticDiary = () => {
     }
 
     return (
-      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+      <div className="command-buttons-container">
         {dataItem?.status === '신청' && (
           <Button 
             onClick={() => handleOpenCreateDialog(dataItem)} 
             themeColor="success"
             size="medium"
-            style={{ 
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              fontSize: '14px',
-              padding: '8px 16px'
-            }}
+            className="action-button"
           >
-            <span>📔</span> 수첩 생성
+            <span className="button-icon">📔</span> 수첩 생성
           </Button>
         )}
-        {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '환불') && (
+        {(dataItem?.status === '진행' || dataItem?.status === '완료' || dataItem?.status === '현불') && (
           <Button 
             onClick={goOrthodonticDiaryView} 
             themeColor="info"
             size="medium"
-            style={{ 
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              fontSize: '14px',
-              padding: '8px 16px'
-            }}
+            className="action-button"
           >
-            <span>📔</span> 수첩 보기
+            <span className="button-icon">📔</span> 수첩 보기
           </Button>
         )}
       </div>
@@ -702,7 +646,7 @@ export const OrthodonticDiary = () => {
   if (isLoading) {return (<FullLoading />)} 
 
   return  (
-    <>
+    <div className="orthodontic-diary-page">
      <MessageDialog msg={msg} setMsg={setMsg} onOk={()=>setMsg({visible: false})}/>
       <Card className="card-container" style={{ width: '100%' }}>
       <PageHeader hospitalName={selectHospital?.name} pageTitle="교정일기 환자목록" />
@@ -710,124 +654,65 @@ export const OrthodonticDiary = () => {
       {selectHospitalIsLinked ? (
         <div style={{ width: '100%' }}>
           {/* 통계 카드 섹션 */}
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
-            gap: '20px', 
-            marginBottom: '32px',
-            width: '100%',
-            padding: '0 8px'
-          }}>
-            <Card style={{ 
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-              border: 'none',
-              boxShadow: '0 10px 20px rgba(102, 126, 234, 0.2)',
-              transition: 'transform 0.2s ease',
-              cursor: 'default'
-            }}>
-              <CardBody style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>전체 환자</p>
-                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+          <div className="stats-grid">
+            <Card className="stat-card total-patients">
+              <CardBody className="stat-card-body">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <p className="stat-label">전체 환자</p>
+                    <p className="stat-value">
                       {data?.data?.totalElements || 0}
                     </p>
                   </div>
-                  <div style={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
-                    borderRadius: '12px', 
-                    padding: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
+                  <div className="stat-icon-wrapper">
                     <UsersIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
             </Card>
             
-            <Card style={{ 
-              background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-              border: 'none',
-              boxShadow: '0 10px 20px rgba(240, 147, 251, 0.2)',
-              transition: 'transform 0.2s ease',
-              cursor: 'default'
-            }}>
-              <CardBody style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>신청</p>
-                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+            <Card className="stat-card requested">
+              <CardBody className="stat-card-body">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <p className="stat-label">신청</p>
+                    <p className="stat-value">
                       {gridDatas.filter(p => p.status === '신청').length}
                     </p>
                   </div>
-                  <div style={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
-                    borderRadius: '12px', 
-                    padding: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
+                  <div className="stat-icon-wrapper">
                     <CalendarIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
             </Card>
             
-            <Card style={{ 
-              background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-              border: 'none',
-              boxShadow: '0 10px 20px rgba(79, 172, 254, 0.2)',
-              transition: 'transform 0.2s ease',
-              cursor: 'default'
-            }}>
-              <CardBody style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>진행</p>
-                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+            <Card className="stat-card in-progress">
+              <CardBody className="stat-card-body">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <p className="stat-label">진행</p>
+                    <p className="stat-value">
                       {gridDatas.filter(p => p.status === '진행').length}
                     </p>
                   </div>
-                  <div style={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
-                    borderRadius: '12px', 
-                    padding: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
+                  <div className="stat-icon-wrapper">
                     <EditIcon size={28} color="#ffffff" />
                   </div>
                 </div>
               </CardBody>
             </Card>
             
-            <Card style={{ 
-              background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-              border: 'none',
-              boxShadow: '0 10px 20px rgba(250, 112, 154, 0.2)',
-              transition: 'transform 0.2s ease',
-              cursor: 'default'
-            }}>
-              <CardBody style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div>
-                    <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', marginBottom: '8px', fontWeight: '500' }}>완료</p>
-                    <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#ffffff', margin: 0 }}>
+            <Card className="stat-card completed">
+              <CardBody className="stat-card-body">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <p className="stat-label">완료</p>
+                    <p className="stat-value">
                       {gridDatas.filter(p => p.status === '완료').length}
                     </p>
                   </div>
-                  <div style={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)', 
-                    borderRadius: '12px', 
-                    padding: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
+                  <div className="stat-icon-wrapper">
                     <CheckCircleIcon size={28} color="#ffffff" />
                   </div>
                 </div>
@@ -843,105 +728,48 @@ export const OrthodonticDiary = () => {
           />
           
           {/* 환자 카드 목록 */}
-          <Card style={{ marginTop: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', width: '100%' }}>
-            <CardBody style={{ width: '100%' }}>
+          <Card className="patient-list-card">
+            <CardBody className="patient-list-body">
               {/* 헤더 정보 */}
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                marginBottom: '20px',
-                paddingBottom: '16px',
-                borderBottom: '1px solid #e5e7eb'
-              }}>
-                <div style={{ fontSize: '18px', fontWeight: '600' }}>
-                  환자 목록 <span style={{ 
-                    backgroundColor: '#e5e7eb', 
-                    padding: '4px 12px', 
-                    borderRadius: '16px',
-                    fontSize: '14px',
-                    fontWeight: 'normal',
-                    marginLeft: '8px'
-                  }}>{data?.data?.totalElements || gridDatas.length}명</span>
+              <div className="list-header">
+                <div className="list-title">
+                  환자 목록 <span className="count-badge">{data?.data?.totalElements || gridDatas.length}명</span>
                 </div>
               </div>
 
               {/* 환자 카드 리스트 */}
               {isLoading ? (
-                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{ marginBottom: '16px' }}>
+                <div className="loading-state">
+                  <div className="loading-icon">
                     <HourglassHalfIcon size={48} color="#3b82f6" />
                   </div>
-                  <p style={{ color: '#6b7280' }}>데이터를 불러오는 중...</p>
+                  <p>데이터를 불러오는 중...</p>
                 </div>
               ) : paginatedData.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div className="patient-cards-container">
                   {paginatedData.map((patient) => {
                     return (
                       <Card 
                         key={patient.id} 
-                        style={{ 
-                          transition: 'all 0.2s ease',
-                          borderLeft: `4px solid ${getStatusBorderColor(patient.status)}`,
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                          transform: 'translateY(0)'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.12)';
-                          e.currentTarget.style.transform = 'translateY(-2px)';
-                          e.currentTarget.style.backgroundColor = '#f9fafb';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-                          e.currentTarget.style.transform = 'translateY(0)';
-                          e.currentTarget.style.backgroundColor = '#ffffff';
-                        }}
+                        className={`patient-card status-${patient.status === '신청' ? 'requested' : patient.status === '진행' ? 'in-progress' : patient.status === '완료' ? 'completed' : 'refund'}`}
                       >
-                        <CardBody style={{ padding: '20px' }}>
-                          <div style={{ 
-                            display: 'flex',
-                            flexWrap: 'nowrap',
-                            gap: '20px',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            width: '100%',
-                            overflow: 'hidden'
-                          }}>
+                        <CardBody className="patient-card-body">
+                          <div className="patient-info-row">
                             {/* 환자 기본 정보 */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: '200px' }}>
-                              <div style={{ 
-                                width: '48px', 
-                                height: '48px', 
-                                backgroundColor: '#eff6ff',
-                                borderRadius: '50%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0
-                              }}>
+                            <div className="patient-basic-info">
+                              <div className="patient-avatar">
                                 <UserIcon size={24} color="#3b82f6" />
                               </div>
-                              <div style={{ flex: '1' }}>
-                                <h3 style={{ 
-                                  fontSize: '18px', 
-                                  fontWeight: '600',
-                                  color: '#111827',
-                                  marginBottom: '4px',
-                                  margin: 0,
-                                  lineHeight: '24px'
-                                }}>
-                                  {patient.patient_name}
-                                </h3>
-                                <p style={{ fontSize: '14px', color: '#6b7280', margin: 0, lineHeight: '20px' }}>
-                                  {patient.child_name ? `자녀: ${patient.child_name}` : ''}
-                                </p>
+                              <div className="patient-details">
+                                <h3>{patient.patient_name}</h3>
+                                <p>{patient.child_name ? `자녀: ${patient.child_name}` : ''}</p>
                               </div>
                             </div>
 
                             {/* 생년월일 */}
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
-                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>생년월일</p>
-                              <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
+                            <div className="info-section">
+                              <p className="info-label">생년월일</p>
+                              <p className="info-value">
                                 {(() => {
                                   let birthdayToDisplay = null;
                                   
@@ -967,45 +795,45 @@ export const OrthodonticDiary = () => {
                             </div>
 
                             {/* 치료 시작일 */}
-                            <div className="treatment-date-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '100px' }}>
-                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>치료시작일</p>
-                              <p style={{ fontSize: '15px', color: '#374151', fontWeight: '500', margin: 0, lineHeight: '22px' }}>
+                            <div className="info-section treatment-date-section">
+                              <p className="info-label">치료시작일</p>
+                              <p className="info-value">
                                 {patient.start_date ? patient.start_date.replace(/-/g, '.') : '-'}
                               </p>
                             </div>
 
                             {/* 상태 */}
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '80px' }}>
-                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>상태</p>
+                            <div className="info-section">
+                              <p className="info-label">상태</p>
                               <StatusCustomCell dataItem={patient} />
                             </div>
 
                             {/* 금액 정보 */}
-                            <div className="price-info-section" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                              <div style={{ width: '100px' }}>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>총 비용</p>
-                                <p style={{ fontSize: '16px', color: '#374151', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div className="price-info-section">
+                              <div className="price-item">
+                                <p className="price-label">총 비용</p>
+                                <p className="price-value">
                                   {patient.total_price_formatted}
                                 </p>
                               </div>
-                              <div style={{ width: '100px' }}>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>예상월비</p>
-                                <p style={{ fontSize: '16px', color: '#1e40af', fontWeight: '700', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              <div className="price-item">
+                                <p className="price-label">예상월비</p>
+                                <p className="price-value monthly">
                                   {patient.expected_price_formatted}
                                 </p>
                               </div>
-                              <div style={{ width: '100px' }}>
-                                <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>남은 금액</p>
-                                <p style={{ fontSize: '16px', color: patient.remaining_price > 0 ? '#dc2626' : '#059669', fontWeight: '600', margin: 0, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              <div className="price-item">
+                                <p className="price-label">남은 금액</p>
+                                <p className={`price-value ${patient.remaining_price > 0 ? 'remaining-positive' : 'remaining-zero'}`}>
                                   {patient.remaining_price_formatted}
                                 </p>
                               </div>
                             </div>
 
                             {/* 재료 정보 */}
-                            <div style={{ minWidth: '150px' }}>
-                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '4px', margin: '0 0 4px 0', lineHeight: '18px' }}>재료</p>
-                              <div style={{ fontSize: '14px', color: '#374151' }}>
+                            <div className="materials-section">
+                              <p className="materials-label">재료</p>
+                              <div className="materials-value">
                                 {(() => {
                                   const materials = patient.treatment_material_names;
                                   if (!materials || materials.length === 0) return '-';
@@ -1017,7 +845,7 @@ export const OrthodonticDiary = () => {
                             </div>
 
                             {/* 액션 버튼 */}
-                            <div style={{ flexShrink: 0 }}>
+                            <div className="action-section">
                               <CommandCell dataItem={patient} />
                             </div>
                           </div>
@@ -1027,12 +855,12 @@ export const OrthodonticDiary = () => {
                   })}
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <FileAltIcon size={48} color="#9ca3af" style={{ marginBottom: '16px', display: 'block' }} />
-                  <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
+                <div className="empty-state">
+                  <FileAltIcon size={48} color="#9ca3af" className="empty-icon" />
+                  <h4>
                     {gridDatas.length === 0 ? '등록된 교정일기가 없습니다' : '현재 페이지에 표시할 데이터가 없습니다'}
                   </h4>
-                  <p style={{ color: '#6b7280' }}>
+                  <p>
                     {gridDatas.length === 0 ? '새로운 교정일기를 신청하면 이곳에 표시됩니다' : '다른 페이지를 확인해주세요'}
                   </p>
                 </div>
@@ -1040,29 +868,18 @@ export const OrthodonticDiary = () => {
               
               {/* 페이지네이션 */}
               {gridDatas.length > itemsPerPage && (
-                <div style={{ 
-                  marginTop: '24px', 
-                  display: 'flex', 
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}>
+                <div className="pagination-container">
                   <Button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
                     fillMode="outline"
                     size="small"
-                    style={{
-                      padding: '6px 12px',
-                      fontSize: '14px',
-                      borderColor: currentPage === 1 ? '#e5e7eb' : '#d1d5db',
-                      color: currentPage === 1 ? '#9ca3af' : '#374151'
-                    }}
+                    className="pagination-button"
                   >
                     이전
                   </Button>
                   
-                  <div style={{ display: 'flex', gap: '4px' }}>
+                  <div className="page-numbers">
                     {(() => {
                       const pageNumbers = [];
                       const maxPagesToShow = 5;
@@ -1082,15 +899,7 @@ export const OrthodonticDiary = () => {
                             fillMode={currentPage === i ? "solid" : "flat"}
                             themeColor={currentPage === i ? "primary" : undefined}
                             size="small"
-                            style={{
-                              minWidth: '36px',
-                              height: '36px',
-                              padding: '0',
-                              fontSize: '14px',
-                              backgroundColor: currentPage === i ? '#3b82f6' : 'transparent',
-                              color: currentPage === i ? 'white' : '#374151',
-                              fontWeight: currentPage === i ? '600' : '400'
-                            }}
+                            className={`page-button ${currentPage === i ? 'active' : ''}`}
                           >
                             {i}
                           </Button>
@@ -1106,21 +915,12 @@ export const OrthodonticDiary = () => {
                     disabled={currentPage === totalPages}
                     fillMode="outline"
                     size="small"
-                    style={{
-                      padding: '6px 12px',
-                      fontSize: '14px',
-                      borderColor: currentPage === totalPages ? '#e5e7eb' : '#d1d5db',
-                      color: currentPage === totalPages ? '#9ca3af' : '#374151'
-                    }}
+                    className="pagination-button"
                   >
                     다음
                   </Button>
                   
-                  <span style={{ 
-                    marginLeft: '16px',
-                    fontSize: '14px',
-                    color: '#6b7280'
-                  }}>
+                  <span className="page-info">
                     {currentPage} / {totalPages} 페이지
                   </span>
                 </div>
@@ -1161,45 +961,7 @@ export const OrthodonticDiary = () => {
         />
       )}
       
-      {/* 커스텀 스타일 */}
-      <style jsx="true">{`
-        .command-buttons-container {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        
-        .hospital-access-denied {
-          text-align: center;
-          padding: 60px 20px;
-        }
-        
-        .access-denied-icon {
-          margin-bottom: 24px;
-        }
-        
-        .access-denied-title {
-          font-size: 24px;
-          font-weight: 600;
-          color: #111827;
-          margin-bottom: 12px;
-        }
-        
-        .access-denied-description {
-          font-size: 16px;
-          color: #6b7280;
-          line-height: 1.5;
-        }
-        
-        /* 태블릿 반응형 스타일 */
-        @media (max-width: 1024px) {
-          .price-info-section,
-          .treatment-date-section {
-            display: none !important;
-          }
-        }
-      `}</style>
-    </>
+    </div>
   );
 }
 
