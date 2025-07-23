@@ -105,10 +105,15 @@ const OrthodonticDiaryDashboard = () => {
           msg: '교정일기가 성공적으로 수정되었습니다.'
         });
         setIsDialogOpen(false);
-        // Refetch data
+        // Refetch data - force immediate refetch
         queryClient.invalidateQueries(['orthodonticDiarySummary', patientId]);
         queryClient.invalidateQueries(['orthodonticDiaryCosts', patientId]);
         queryClient.invalidateQueries(['orthodonticDiaryBasicInfo', patientId]);
+        queryClient.invalidateQueries(['orthodonticDiaryTimeline', patientId]);
+        
+        // Force refetch of costs and timeline data immediately
+        queryClient.refetchQueries(['orthodonticDiaryCosts', patientId]);
+        queryClient.refetchQueries(['orthodonticDiaryTimeline', patientId]);
       } else {
         setMsg({
           visible: true,
@@ -167,6 +172,9 @@ const OrthodonticDiaryDashboard = () => {
     if (timelineData && !timelineData.success) {
       console.error('Timeline API 오류:', timelineData);
     }
+    
+    // Debug: Log costs data to check if new items are included
+    console.log('Costs API response:', costsData);
     
     // Wait for at least costs data to be available
     if (!costsData) {
@@ -363,6 +371,37 @@ const OrthodonticDiaryDashboard = () => {
             type: "prepaid"
           });
         }
+        
+        // Handle additional costs (추가비용) - new items added in edit modal
+        if (formData.additionalCosts && formData.additionalCosts.length > 0) {
+          formData.additionalCosts.forEach(item => {
+            // Only add if it's a new item (no ID or timestamp ID)
+            if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+              addCostItems.push({
+                label: item.name,
+                amount: item.cost,
+                type: "additional"
+              });
+            }
+          });
+        }
+        
+        // Handle payment amounts (납입금액) - new items added in edit modal
+        if (formData.paymentAmounts && formData.paymentAmounts.length > 0) {
+          formData.paymentAmounts.forEach(item => {
+            // Only add if it's a new item (no ID or timestamp ID)
+            if (!item.id || typeof item.id === 'number' && item.id > 1000000000000) {
+              addCostItems.push({
+                label: item.name,
+                amount: item.cost,
+                type: "payment"
+              });
+            }
+          });
+        }
+        
+        // Debug: Log the items being added
+        console.log('Adding cost items:', addCostItems);
         
         // Prepare request data
         const requestData = {

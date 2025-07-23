@@ -1057,6 +1057,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                   </span>
                   <button
                     onClick={() => {
+                      // Track deletion if it's an existing item from database
+                      if (item.id && originalCostItems.includes(item.id)) {
+                        setDeletedCostItemIds(prev => [...prev, item.id]);
+                      }
                       setFormData({
                         ...formData,
                         paymentAmounts: (formData.paymentAmounts || []).filter(p => p.id !== item.id)
@@ -1172,6 +1176,10 @@ const OrthodonticDiaryDialog = ({ isOpen, onClose, mode = 'create', diaryData = 
                   </span>
                   <button
                     onClick={() => {
+                      // Track deletion if it's an existing item from database
+                      if (item.id && originalCostItems.includes(item.id)) {
+                        setDeletedCostItemIds(prev => [...prev, item.id]);
+                      }
                       setFormData({
                         ...formData,
                         additionalCosts: (formData.additionalCosts || []).filter(c => c.id !== item.id)
