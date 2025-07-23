@@ -134,6 +134,9 @@ export const OrthodonticDiaryCompare = () => {
   // Edit mode detection
   const [isEditMode, setIsEditMode] = React.useState(false);
   
+  // Auto-selection tracking
+  const [hasAutoSelected, setHasAutoSelected] = React.useState(false);
+  
   // Per-image-type state management
   const [selectedPreviousDiaryPerType, setSelectedPreviousDiaryPerType] = React.useState({
     maxilla: null,
@@ -834,6 +837,32 @@ export const OrthodonticDiaryCompare = () => {
       });
     }
   }, [diaryId, images, checkupFromStorage]); // 필요한 의존성 추가
+
+  /* 첫 번째 사용 가능한 이미지 탭 자동 선택 */
+  React.useEffect(() => {
+    // currentImageMap이 비어있으면 실행하지 않음
+    if (!currentImageMap || Object.keys(currentImageMap).length === 0) {
+      return;
+    }
+
+    // 자동 선택이 이미 실행되었으면 실행하지 않음
+    if (hasAutoSelected) {
+      return;
+    }
+
+    const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+    
+    // 첫 번째 사용 가능한 이미지 탭 찾기
+    for (let i = 0; i < imageTypes.length; i++) {
+      const imageType = imageTypes[i];
+      if (currentImageMap[imageType]?.path) {
+        console.log(`Auto-selecting tab ${i} (${imageType}) as it has an image`);
+        setSelectedTab(i);
+        setHasAutoSelected(true);
+        break;
+      }
+    }
+  }, [currentImageMap, hasAutoSelected]);
 
   /* report type 설정 */
   React.useEffect(() => {
