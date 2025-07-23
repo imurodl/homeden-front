@@ -293,6 +293,10 @@ export const OrthodonticDiaryCompare = () => {
           if (parsedCompare.previousImageShapes) {
             setPreviousImageShapes(parsedCompare.previousImageShapes);
           }
+          // Restore selected previous diary per type
+          if (parsedCompare.selectedPreviousDiaryPerType) {
+            setSelectedPreviousDiaryPerType(parsedCompare.selectedPreviousDiaryPerType);
+          }
         }
       }
     }
