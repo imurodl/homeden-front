@@ -81,18 +81,130 @@ const COMMENT_TEMPLATES = [
 ];
 
 // 이미지 데이터 생성 헬퍼 함수
-const createImageData = (type, imageUrl, checkupResult) => {
+const createImageData = (type, imageUrl, checkupResult, checkupFromStorage = null) => {
+  const drawingLines = checkupFromStorage?.lines?.[type] || [];
+  const drawingShapes = checkupFromStorage?.shapes?.[type] || [];
+  
   return {
     name: IMAGE_TYPE_LABELS[type] || type,
     path: imageUrl,
     orgPath: imageUrl,
     file_url: imageUrl,
     filename: type,
-    drawInfo: checkupResult?.[type] || {},
-    lines: checkupResult?.[type]?.lines || []
+    drawInfo: {
+      ...checkupResult?.[type],  // AI 결과 포함
+      lines: drawingLines,       // 드로잉 데이터 오버라이드
+      etc: drawingShapes         // 자유곡선 데이터 오버라이드
+    }
   };
 };
 
+
+// Memoized current image display component
+const CurrentImageDisplay = React.memo(({ 
+  imageType, 
+  currentImage, 
+  updateOrthodonticDiary, 
+  handleDataChange,
+  currentSelectReportType 
+}) => {
+  if (!currentImage || !currentImage.path) {
+    return (
+      <div style={{
+        height: IMAGE_PANEL_HEIGHT,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f9fafb',
+        borderRadius: '8px'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          color: '#6b7280'
+        }}>
+          <p style={{ fontSize: '14px', marginBottom: '8px' }}>이미지 없음</p>
+        </div>
+      </div>
+    );
+  }
+  
+  return (
+    <Checkup3DrawBoard 
+      panes={IMAGE_PANE} 
+      panelOrientation={"vertical"} 
+      drawEditMode={true}
+      imageListEditMode={false} 
+      showZoomEnable={false}
+      images={[currentImage]}
+      boardWidth={"100%"} 
+      boardHeight={IMAGE_PANEL_HEIGHT}
+      imagePath={""}
+      imageSizeHeightBase={imageType === 'ceph' ? false : true}
+      drawDataMode={true}
+      updateData={updateOrthodonticDiary}
+      pageType="orthodontic_compare"
+      imageWarnings={{}}
+      isShowFileName={false}
+      onDataChange={handleDataChange}
+      currentSelectReportType={currentSelectReportType}
+    />
+  );
+});
+
+// Memoized previous image display component
+const PreviousImageDisplay = React.memo(({ 
+  imageType, 
+  previousImage, 
+  hasPreviousSelection,
+  handlePreviousDataChange 
+}) => {
+  if (!previousImage || !previousImage.path) {
+    return (
+      <div style={{
+        height: IMAGE_PANEL_HEIGHT,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f9fafb',
+        borderRadius: '8px'
+      }}>
+        <div style={{
+          textAlign: 'center',
+          color: '#6b7280'
+        }}>
+          <p style={{ fontSize: '14px', marginBottom: '8px' }}>
+            {
+              !hasPreviousSelection 
+                ? '회차를 선택해주세요'
+                : '해당 회차에 이미지가 없습니다'
+            }
+          </p>
+        </div>
+      </div>
+    );
+  }
+  
+  return (
+    <Checkup3DrawBoard 
+      panes={IMAGE_PANE} 
+      panelOrientation={"vertical"} 
+      drawEditMode={false} 
+      imageListEditMode={false} 
+      showZoomEnable={false}
+      images={[previousImage]}
+      boardWidth={"100%"} 
+      boardHeight={IMAGE_PANEL_HEIGHT}
+      imagePath={""}
+      imageSizeHeightBase={imageType === 'ceph' ? false : true}
+      drawDataMode={true}
+      updateData={() => {}}
+      pageType="orthodontic_compare"
+      imageWarnings={{}}
+      isShowFileName={false}
+      onDataChange={handlePreviousDataChange}
+    />
+  );
+});
 
 export const OrthodonticDiaryCompare = () => {
   const {diaryId} = useParams();
@@ -131,11 +243,19 @@ export const OrthodonticDiaryCompare = () => {
   const [currentImageShapes, setCurrentImageShapes] = React.useState({});
   const [previousImageShapes, setPreviousImageShapes] = React.useState({});
   
+  // Preserve original AI checkup data separately to prevent overwrites
+  const [originalCheckupData, setOriginalCheckupData] = React.useState(null);
+  const [originalDrawingData, setOriginalDrawingData] = React.useState({
+    lines: {},
+    shapes: {}
+  });
+  
   // Edit mode detection
   const [isEditMode, setIsEditMode] = React.useState(false);
   
   // Auto-selection tracking
   const [hasAutoSelected, setHasAutoSelected] = React.useState(false);
+  const [hasAutoSelectedComparison, setHasAutoSelectedComparison] = React.useState(false);
   
   // Per-image-type state management
   const [selectedPreviousDiaryPerType, setSelectedPreviousDiaryPerType] = React.useState({
@@ -229,13 +349,18 @@ export const OrthodonticDiaryCompare = () => {
       if (parsedCheckup.diaryId === diaryId) {
         setCheckupFromStorage(parsedCheckup);
         
+        // 원본 AI 체크업 데이터를 별도로 저장
+        setOriginalCheckupData(parsedCheckup);
+        
         // 직선 데이터 복원
         if (parsedCheckup.lines) {
           setCurrentImageLines(parsedCheckup.lines);
+          setOriginalDrawingData(prev => ({ ...prev, lines: parsedCheckup.lines }));
         }
         // 자유곡선 데이터 복원
         if (parsedCheckup.shapes) {
           setCurrentImageShapes(parsedCheckup.shapes);
+          setOriginalDrawingData(prev => ({ ...prev, shapes: parsedCheckup.shapes }));
         }
       }
     }
@@ -423,6 +548,28 @@ export const OrthodonticDiaryCompare = () => {
         comparisons: loadedComparisons,
         timestamp: new Date().toISOString()
       }));
+      
+      // In edit mode, also load the checkup data if available
+      if (existingTimelineData.data.checkup_result) {
+        const checkupData = {
+          diaryId: diaryId,
+          checkupResult: typeof existingTimelineData.data.checkup_result === 'string' 
+            ? JSON.parse(existingTimelineData.data.checkup_result)
+            : existingTimelineData.data.checkup_result,
+          lines: newCurrentLines,
+          shapes: newCurrentShapes,
+          aiReport: existingTimelineData.data.ai_report ? 
+            (typeof existingTimelineData.data.ai_report === 'string' 
+              ? JSON.parse(existingTimelineData.data.ai_report)
+              : existingTimelineData.data.ai_report) : {},
+          updatedAt: new Date().toISOString()
+        };
+        
+        // Save to sessionStorage for the image loading effect
+        sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
+        setCheckupFromStorage(checkupData);
+        setOriginalCheckupData(checkupData);
+      }
     }
   }, [isEditMode, existingTimelineData, timelineData, diaryId]);
 
@@ -457,71 +604,138 @@ export const OrthodonticDiaryCompare = () => {
     !!selectedPreviousDiaryForCurrentType?.id,
     false
   );
-
-  // Pre-fetch all referenced timeline details in edit mode
-  // Only fetch if we have both current image and reference_page_id
-  const { data: maxillaEpisode } = useGet(
-    editModeImageFetchNeeded.maxilla && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.maxilla}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'maxilla', editModeImageFetchNeeded.maxilla],
+  
+  // Helper function to determine if we should fetch comparison for a type
+  const shouldFetchComparison = React.useCallback((imageType) => {
+    const shouldFetch = currentImageMap[imageType]?.path && 
+           selectedPreviousDiaryPerType[imageType]?.id &&
+           orthoDiaryId &&
+           !previousImageMap[imageType]?.path; // Don't refetch if already loaded
+    
+    if (shouldFetch) {
+      console.log(`[OrthodonticDiaryCompare] Will fetch comparison for ${imageType}:`, {
+        currentImage: currentImageMap[imageType]?.path,
+        selectedDiaryId: selectedPreviousDiaryPerType[imageType]?.id,
+        orthoDiaryId: orthoDiaryId,
+        alreadyLoaded: !!previousImageMap[imageType]?.path
+      });
+    }
+    
+    return shouldFetch;
+  }, [currentImageMap, selectedPreviousDiaryPerType, orthoDiaryId, previousImageMap]);
+  
+  // API hooks for all image types to load comparisons automatically
+  const { data: maxillaComparison } = useGet(
+    shouldFetchComparison('maxilla') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.maxilla.id}` : null,
+    ['comparisonLoad', 'maxilla', orthoDiaryId, selectedPreviousDiaryPerType.maxilla?.id],
     0,
-    !!editModeImageFetchNeeded.maxilla,
+    shouldFetchComparison('maxilla'),
+    false
+  );
+  
+  const { data: mandibleComparison } = useGet(
+    shouldFetchComparison('mandible') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.mandible.id}` : null,
+    ['comparisonLoad', 'mandible', orthoDiaryId, selectedPreviousDiaryPerType.mandible?.id],
+    0,
+    shouldFetchComparison('mandible'),
+    false
+  );
+  
+  const { data: frontalComparison } = useGet(
+    shouldFetchComparison('frontal') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.frontal.id}` : null,
+    ['comparisonLoad', 'frontal', orthoDiaryId, selectedPreviousDiaryPerType.frontal?.id],
+    0,
+    shouldFetchComparison('frontal'),
+    false
+  );
+  
+  const { data: leftComparison } = useGet(
+    shouldFetchComparison('left') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.left.id}` : null,
+    ['comparisonLoad', 'left', orthoDiaryId, selectedPreviousDiaryPerType.left?.id],
+    0,
+    shouldFetchComparison('left'),
+    false
+  );
+  
+  const { data: rightComparison } = useGet(
+    shouldFetchComparison('right') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.right.id}` : null,
+    ['comparisonLoad', 'right', orthoDiaryId, selectedPreviousDiaryPerType.right?.id],
+    0,
+    shouldFetchComparison('right'),
+    false
+  );
+  
+  const { data: xrayComparison } = useGet(
+    shouldFetchComparison('xray') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.xray.id}` : null,
+    ['comparisonLoad', 'xray', orthoDiaryId, selectedPreviousDiaryPerType.xray?.id],
+    0,
+    shouldFetchComparison('xray'),
+    false
+  );
+  
+  const { data: cephComparison } = useGet(
+    shouldFetchComparison('ceph') ? 
+      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${selectedPreviousDiaryPerType.ceph.id}` : null,
+    ['comparisonLoad', 'ceph', orthoDiaryId, selectedPreviousDiaryPerType.ceph?.id],
+    0,
+    shouldFetchComparison('ceph'),
     false
   );
 
-  const { data: mandibleEpisode } = useGet(
-    editModeImageFetchNeeded.mandible && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.mandible}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'mandible', editModeImageFetchNeeded.mandible],
+  // Batch API call for all edit mode images
+  // Create array of needed images for batch fetching
+  const editModeImageRequests = React.useMemo(() => {
+    if (!isEditMode || !orthoDiaryId) return [];
+    
+    const requests = [];
+    Object.entries(editModeImageFetchNeeded).forEach(([imageType, pageId]) => {
+      if (pageId) {
+        requests.push({ imageType, pageId });
+      }
+    });
+    return requests;
+  }, [isEditMode, orthoDiaryId, editModeImageFetchNeeded]);
+  
+  // Single batch API call for all images
+  const { data: batchImagesData } = useGet(
+    editModeImageRequests.length > 0 && orthoDiaryId ? 
+      `/v1/member/ortho-diary/${orthoDiaryId}/images` : null,
+    ['orthodonticDiaryBatchImages', orthoDiaryId, ...editModeImageRequests.map(r => r.pageId)],
     0,
-    !!editModeImageFetchNeeded.mandible,
+    editModeImageRequests.length > 0,
     false
   );
-
-  const { data: frontalEpisode } = useGet(
-    editModeImageFetchNeeded.frontal && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.frontal}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'frontal', editModeImageFetchNeeded.frontal],
-    0,
-    !!editModeImageFetchNeeded.frontal,
-    false
-  );
-
-  const { data: leftEpisode } = useGet(
-    editModeImageFetchNeeded.left && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.left}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'left', editModeImageFetchNeeded.left],
-    0,
-    !!editModeImageFetchNeeded.left,
-    false
-  );
-
-  const { data: rightEpisode } = useGet(
-    editModeImageFetchNeeded.right && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.right}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'right', editModeImageFetchNeeded.right],
-    0,
-    !!editModeImageFetchNeeded.right,
-    false
-  );
-
-  const { data: xrayEpisode } = useGet(
-    editModeImageFetchNeeded.xray && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.xray}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'xray', editModeImageFetchNeeded.xray],
-    0,
-    !!editModeImageFetchNeeded.xray,
-    false
-  );
-
-  const { data: cephEpisode } = useGet(
-    editModeImageFetchNeeded.ceph && orthoDiaryId ? 
-      `/v1/member/ortho-diary/detail/${orthoDiaryId}/timeline/${editModeImageFetchNeeded.ceph}` : null,
-    ['orthodonticDiaryTimelineDetailEdit', orthoDiaryId, 'ceph', editModeImageFetchNeeded.ceph],
-    0,
-    !!editModeImageFetchNeeded.ceph,
-    false
-  );
+  
+  // Process batch images data
+  const processedEditModeImages = React.useMemo(() => {
+    if (!batchImagesData?.data) return {};
+    
+    const processed = {};
+    editModeImageRequests.forEach(({ imageType, pageId }) => {
+      const imageData = batchImagesData.data.find(
+        img => img.page_id === pageId && img.image_type === imageType
+      );
+      if (imageData) {
+        processed[imageType] = {
+          data: {
+            checkup_images: JSON.stringify({
+              [imageType]: {
+                file_url: imageData.image_url,
+                url: imageData.image_url
+              }
+            })
+          }
+        };
+      }
+    });
+    return processed;
+  }, [batchImagesData, editModeImageRequests]);
   
   // Transform timeline data to previous diaries format
   const previousData = React.useMemo(() => {
@@ -545,24 +759,36 @@ export const OrthodonticDiaryCompare = () => {
     }
     return { success: false, data: [] };
   }, [timelineData, diaryId, orthoDiaryId]);
+  
+  // Memoized previous diary options to prevent re-rendering
+  const previousDiaryOptions = React.useMemo(() => {
+    if (!previousData?.data) return [];
+    
+    const currentTimes = checkup3Data?.times || topBarDiaryData?.times || 1;
+    
+    return previousData.data.filter(item => {
+      const isNotCurrentDiary = item.id !== parseInt(diaryId);
+      const isCompleted = item.checkup_status === 2;
+      const isNotSameRound = item.times !== currentTimes;
+      
+      // Add condition to hide future rounds in edit mode
+      if (isEditMode) {
+        const isNotFuture = item.times <= currentTimes;
+        return isNotCurrentDiary && isCompleted && isNotFuture && isNotSameRound;
+      }
+      
+      return isNotCurrentDiary && isCompleted && isNotSameRound;
+    });
+  }, [previousData, diaryId, checkup3Data?.times, topBarDiaryData?.times, isEditMode]);
 
-  // Process all pre-fetched episode data in edit mode
+  // Process batch-fetched images for edit mode
   React.useEffect(() => {
     if (!isEditMode || Object.keys(editModeImageFetchNeeded).length === 0) return;
     
-    const episodeDataMap = {
-      maxilla: maxillaEpisode,
-      mandible: mandibleEpisode,
-      frontal: frontalEpisode,
-      left: leftEpisode,
-      right: rightEpisode,
-      xray: xrayEpisode,
-      ceph: cephEpisode
-    };
-    
     const newPreviousImageMap = { ...previousImageMap };
     
-    Object.entries(episodeDataMap).forEach(([type, episodeData]) => {
+    // Use processedEditModeImages instead of individual episode data
+    Object.entries(processedEditModeImages).forEach(([type, episodeData]) => {
       if (episodeData?.data?.checkup_images && editModeImageFetchNeeded[type]) {
         try {
           const checkupImages = JSON.parse(episodeData.data.checkup_images);
@@ -587,45 +813,13 @@ export const OrthodonticDiaryCompare = () => {
                 file_url: imageUrl,
                 filename: type,
                 drawInfo: {},
-                lines: []
+                lines: [],
+                etc: []
               };
             }
           }
         } catch (e) {
           console.error(`Error parsing checkup_images for ${type}:`, e);
-          
-          // Try checkup_image (singular) as fallback
-          if (episodeData.data.checkup_image) {
-            try {
-              const checkupImages = JSON.parse(episodeData.data.checkup_image);
-              if (checkupImages[type]) {
-                let imageUrl = null;
-                const imageData = checkupImages[type];
-                
-                if (typeof imageData === 'string') {
-                  imageUrl = imageData;
-                } else if (imageData?.file_url) {
-                  imageUrl = imageData.file_url;
-                } else if (imageData?.url) {
-                  imageUrl = imageData.url;
-                }
-                
-                if (imageUrl) {
-                  newPreviousImageMap[type] = {
-                    name: IMAGE_TYPE_LABELS[type] || type,
-                    path: imageUrl,
-                    orgPath: imageUrl,
-                    file_url: imageUrl,
-                    filename: type,
-                    drawInfo: {},
-                    lines: []
-                  };
-                }
-              }
-            } catch (e2) {
-              console.error(`Error parsing checkup_image for ${type}:`, e2);
-            }
-          }
         }
       }
     });
@@ -634,13 +828,7 @@ export const OrthodonticDiaryCompare = () => {
   }, [
     isEditMode, 
     editModeImageFetchNeeded,
-    maxillaEpisode,
-    mandibleEpisode,
-    frontalEpisode,
-    leftEpisode,
-    rightEpisode,
-    xrayEpisode,
-    cephEpisode
+    processedEditModeImages
   ]);
 
   /* 현재 이미지 설정 - Zustand store에서 데이터 사용 */
@@ -664,8 +852,10 @@ export const OrthodonticDiaryCompare = () => {
             label: IMAGE_TYPE_LABELS[type] || type
           });
           
-          // sessionStorage에서 가져온 검진 데이터 사용
+          // 원본 AI 체크업 데이터 사용 (상태 변경에 영향받지 않도록)
           const checkupResult = checkupFromStorage?.checkupResult || {};
+          const drawingLines = checkupFromStorage?.lines?.[type] || [];
+          const drawingShapes = checkupFromStorage?.shapes?.[type] || [];
           
           const imageData = {
             name: IMAGE_TYPE_LABELS[type] || type,
@@ -673,9 +863,11 @@ export const OrthodonticDiaryCompare = () => {
             orgPath: imageUrl,
             file_url: imageUrl,  // file_url 추가
             filename: type,  // filename 추가
-            drawInfo: checkupResult[type] || {},  // 검진 데이터 전달
-            lines: checkupResult[type]?.lines || [],  // 직선 데이터 포함
-            etc: checkupResult[type]?.etc || []  // 자유곡선 데이터 포함
+            drawInfo: {
+              ...checkupResult[type],  // 모든 AI 결과 포함
+              lines: drawingLines,     // 드로잉 직선 데이터
+              etc: drawingShapes       // 드로잉 자유곡선 데이터
+            }
           };
           
           imageList.push(imageData);
@@ -696,7 +888,7 @@ export const OrthodonticDiaryCompare = () => {
           });
           
           // X-ray 이미지도 imageMap과 imageList에 추가
-          const imageData = createImageData(type, imageUrl, checkupFromStorage?.checkupResult);
+          const imageData = createImageData(type, imageUrl, checkupFromStorage?.checkupResult, checkupFromStorage);
           
           imageList.push(imageData);
           imageMap[type] = imageData;
@@ -764,24 +956,7 @@ export const OrthodonticDiaryCompare = () => {
         // currentSelectReportType을 'checkup_result'로 설정
         // 별도의 useEffect에서 처리
         
-        // 저장된 직선 및 자유곡선 데이터 복원
-        if(checkupResult) {
-          const savedLines = {};
-          const savedShapes = {};
-          
-          // 각 이미지에서 직선 및 자유곡선 데이터 가져오기
-          Object.entries(checkupResult).forEach(([imageType, data]) => {
-            if(data?.lines) {
-              savedLines[imageType] = data.lines;
-            }
-            if(data?.etc) {
-              savedShapes[imageType] = data.etc;
-            }
-          });
-          
-          setCurrentImageLines(savedLines);
-          setCurrentImageShapes(savedShapes);
-        }
+        // 저장된 직선 및 자유곡선 데이터는 originalDrawingData에서 처리됨
       }
     } else if (!images || Object.keys(images).length === 0) {
       // Zustand store에 데이터가 없는 경우
@@ -841,6 +1016,113 @@ export const OrthodonticDiaryCompare = () => {
       });
     }
   }, [diaryId, images, checkupFromStorage]); // 필요한 의존성 추가
+  
+  /* 모든 비교 데이터 처리 - 탭 클릭 없이 자동 로드 */
+  React.useEffect(() => {
+    const allComparisons = {
+      maxilla: maxillaComparison,
+      mandible: mandibleComparison,
+      frontal: frontalComparison,
+      left: leftComparison,
+      right: rightComparison,
+      xray: xrayComparison,
+      ceph: cephComparison
+    };
+    
+    const newPreviousImageMap = {};
+    let hasUpdates = false;
+    
+    // Process all loaded comparison data
+    Object.entries(allComparisons).forEach(([imageType, comparisonData]) => {
+      if (comparisonData?.code === '0000' && comparisonData?.data) {
+        // Process checkup_images
+        if (comparisonData.data.checkup_images) {
+          try {
+            const checkupImages = JSON.parse(comparisonData.data.checkup_images);
+            if (checkupImages[imageType]) {
+              let imageUrl = null;
+              const imageData = checkupImages[imageType];
+              
+              if (typeof imageData === 'string') {
+                imageUrl = imageData;
+              } else if (imageData?.file_url) {
+                imageUrl = imageData.file_url;
+              } else if (imageData?.url) {
+                imageUrl = imageData.url;
+              }
+              
+              if (imageUrl) {
+                newPreviousImageMap[imageType] = {
+                  name: IMAGE_TYPE_LABELS[imageType] || imageType,
+                  path: imageUrl,
+                  orgPath: imageUrl,
+                  file_url: imageUrl,
+                  filename: imageType,
+                  drawInfo: {},
+                  lines: [],
+                  etc: []
+                };
+                hasUpdates = true;
+              }
+            }
+          } catch (e) {
+            console.error(`Error parsing checkup_images for ${imageType}:`, e);
+            
+            // Try checkup_image (singular) as fallback
+            if (comparisonData.data.checkup_image) {
+              try {
+                const checkupImages = JSON.parse(comparisonData.data.checkup_image);
+                if (checkupImages[imageType]) {
+                  let imageUrl = null;
+                  const imageData = checkupImages[imageType];
+                  
+                  if (typeof imageData === 'string') {
+                    imageUrl = imageData;
+                  } else if (imageData?.file_url) {
+                    imageUrl = imageData.file_url;
+                  } else if (imageData?.url) {
+                    imageUrl = imageData.url;
+                  }
+                  
+                  if (imageUrl) {
+                    newPreviousImageMap[imageType] = {
+                      name: IMAGE_TYPE_LABELS[imageType] || imageType,
+                      path: imageUrl,
+                      orgPath: imageUrl,
+                      file_url: imageUrl,
+                      filename: imageType,
+                      drawInfo: {},
+                      lines: [],
+                      etc: []
+                    };
+                    hasUpdates = true;
+                  }
+                }
+              } catch (e2) {
+                console.error(`Error parsing checkup_image for ${imageType}:`, e2);
+              }
+            }
+          }
+        }
+      }
+    });
+    
+    // Update previousImageMap if we have new data
+    if (hasUpdates) {
+      setPreviousImageMap(prev => ({
+        ...prev,
+        ...newPreviousImageMap
+      }));
+    }
+  }, [
+    maxillaComparison,
+    mandibleComparison,
+    frontalComparison,
+    leftComparison,
+    rightComparison,
+    xrayComparison,
+    cephComparison
+  ]);
 
   /* 첫 번째 사용 가능한 이미지 탭 자동 선택 */
   React.useEffect(() => {
@@ -860,7 +1142,6 @@ export const OrthodonticDiaryCompare = () => {
     for (let i = 0; i < imageTypes.length; i++) {
       const imageType = imageTypes[i];
       if (currentImageMap[imageType]?.path) {
-        console.log(`Auto-selecting tab ${i} (${imageType}) as it has an image`);
         setSelectedTab(i);
         setHasAutoSelected(true);
         break;
@@ -874,6 +1155,8 @@ export const OrthodonticDiaryCompare = () => {
       setCurrentSelectReportType('checkup_result');
     }
   }, [checkupFromStorage, setCurrentSelectReportType]);
+  
+  // Removed useEffect that was causing re-renders
 
   /* 탭 변경 시에도 currentSelectReportType 유지 */
   React.useEffect(() => {
@@ -922,12 +1205,33 @@ export const OrthodonticDiaryCompare = () => {
           item.checkup_status === 2 // 전송완료된 것만
         );
       
-      // 자동 선택 제거 - 사용자가 직접 선택하도록 함
-      // if (filtered.length > 0) {
-      //   handlePreviousDiarySelect(filtered[0]);
-      // }
+      // 자동 선택: edit mode가 아니고, 아직 자동 선택을 하지 않은 경우
+      // 각 이미지 타입별로 가장 최근 diary를 자동 선택
+      if (filtered.length > 0 && !isEditMode && !hasAutoSelectedComparison) {
+        const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+        const mostRecentDiary = filtered[0]; // 이미 시간순으로 정렬됨 (최신이 먼저)
+        
+        const newSelections = {};
+        let hasAnySelection = false;
+        
+        imageTypes.forEach(imageType => {
+          // 현재 이미지가 있고, 아직 선택이 없는 경우에만 자동 선택
+          if (currentImageMap[imageType]?.path && !selectedPreviousDiaryPerType[imageType]) {
+            newSelections[imageType] = mostRecentDiary;
+            hasAnySelection = true;
+          }
+        });
+        
+        if (hasAnySelection) {
+          setSelectedPreviousDiaryPerType(prev => ({
+            ...prev,
+            ...newSelections
+          }));
+          setHasAutoSelectedComparison(true);
+        }
+      }
     }
-  }, [previousData, diaryId]);
+  }, [previousData, diaryId, isEditMode, currentImageMap, hasAutoSelectedComparison]);
 
   /* 이전 교정일기 선택 시 해당 이미지 로드 */
   const handlePreviousDiarySelect = React.useCallback(async (diary, imageType) => {
@@ -1132,44 +1436,50 @@ export const OrthodonticDiaryCompare = () => {
     const typeKey = currentImages[selectedTab]?.type;
     if (!typeKey) return;
     
-    
-    // checkup3Data 업데이트
-    const updatedData = { ...checkup3Data };
-    if (!updatedData.checkup_result) {
-      updatedData.checkup_result = {};
-    }
-    if (!updatedData.checkup_result[typeKey]) {
-      updatedData.checkup_result[typeKey] = {};
-    }
-    
-    // 검진 박스 데이터 병합
-    updatedData.checkup_result[typeKey] = {
-      ...updatedData.checkup_result[typeKey],
-      ...drawInfo
-    };
-    
-    setCheckup3Data(updatedData);
-    
-    // 즉시 sessionStorage에 저장
-    const storedCheckup = sessionStorage.getItem('orthodontic_diary_checkup');
-    let checkupData = {};
-    
-    if (storedCheckup) {
-      const parsedCheckup = JSON.parse(storedCheckup);
-      if (parsedCheckup.diaryId === diaryId) {
-        checkupData = parsedCheckup;
+    // 원본 AI 데이터를 보존하면서 업데이트
+    setCheckup3Data(prevData => {
+      const updatedData = { ...prevData };
+      if (!updatedData.checkup_result) {
+        updatedData.checkup_result = {};
       }
-    }
-    
-    // checkupResult 업데이트
-    checkupData.checkupResult = updatedData.checkup_result;
-    checkupData.lines = currentImageLines;  // 직선 데이터 저장
-    checkupData.updatedAt = new Date().toISOString();
-    
-    sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
+      
+      // 원본 AI 데이터가 있으면 보존
+      const originalAIData = originalCheckupData?.checkupResult?.[typeKey] || {};
+      
+      if (!updatedData.checkup_result[typeKey]) {
+        updatedData.checkup_result[typeKey] = originalAIData;
+      }
+      
+      // 검진 박스 데이터 병합 (원본 AI 데이터 유지)
+      updatedData.checkup_result[typeKey] = {
+        ...originalAIData,
+        ...updatedData.checkup_result[typeKey],
+        ...drawInfo
+      };
+      
+      // 즉시 sessionStorage에 저장
+      const storedCheckup = sessionStorage.getItem('orthodontic_diary_checkup');
+      let checkupData = {};
+      
+      if (storedCheckup) {
+        const parsedCheckup = JSON.parse(storedCheckup);
+        if (parsedCheckup.diaryId === diaryId) {
+          checkupData = parsedCheckup;
+        }
+      }
+      
+      // checkupResult 업데이트
+      checkupData.checkupResult = updatedData.checkup_result;
+      checkupData.lines = currentImageLines;  // 직선 데이터 저장
+      checkupData.updatedAt = new Date().toISOString();
+      
+      sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
+      
+      return updatedData;
+    });
     
     setHasUnsavedChanges(true);
-  }, [selectedTab, currentImages, setCheckup3Data, diaryId]);
+  }, [selectedTab, currentImages, setCheckup3Data, diaryId, originalCheckupData, currentImageLines]);
   
   /* 드로잉 및 직선 데이터 변경 핸들러 */
   const handleDataChange = React.useCallback((drawData, lines) => {
@@ -1196,10 +1506,19 @@ export const OrthodonticDiaryCompare = () => {
           updatedData.checkup_result = {};
         }
         
+        // 원본 AI 데이터 보존
+        const originalAIData = originalCheckupData?.checkupResult?.[typeKey] || {};
+        
         // 이미지별로 드로잉 데이터 저장
         if (!updatedData.checkup_result[typeKey]) {
-          updatedData.checkup_result[typeKey] = {};
+          updatedData.checkup_result[typeKey] = originalAIData;
         }
+        
+        // 원본 AI 데이터를 유지하면서 드로잉 데이터만 업데이트
+        updatedData.checkup_result[typeKey] = {
+          ...originalAIData,
+          ...updatedData.checkup_result[typeKey]
+        };
         
         // Compare 페이지에서 직선과 자유곡선 모두 저장
         if (lines && lines.length >= 0) {  // 빈 배열도 저장
@@ -1235,7 +1554,7 @@ export const OrthodonticDiaryCompare = () => {
       
       setHasUnsavedChanges(true);
     }
-  }, [selectedTab, currentImages, setCheckup3Data, diaryId, currentImageLines, currentImageShapes]);
+  }, [selectedTab, currentImages, setCheckup3Data, diaryId, currentImageLines, currentImageShapes, originalCheckupData]);
 
   /* 이전회차 직선 및 자유곡선 데이터 변경 핸들러 */
   const handlePreviousDataChange = React.useCallback((drawData, lines) => {
@@ -1580,47 +1899,13 @@ export const OrthodonticDiaryCompare = () => {
                 <h3 className="panel-title" style={{ paddingTop: '6px' }}>현재 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}</h3>
               </div>
               <div className="image-container">
-                {(() => {
-                  const imageType = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab];
-                  const currentImage = currentImageMap[imageType];
-                  return currentImage && currentImage.path ? (
-                    <Checkup3DrawBoard 
-                      panes={IMAGE_PANE} 
-                      panelOrientation={"vertical"} 
-                      drawEditMode={true}  // 편집 가능하도록 변경
-                      imageListEditMode={false} 
-                      showZoomEnable={false}
-                      images={[currentImage]}
-                      boardWidth={"100%"} 
-                      boardHeight={IMAGE_PANEL_HEIGHT}
-                      imagePath={""}
-                      imageSizeHeightBase={imageType === 'ceph' ? false : true}
-                      drawDataMode={true}
-                      updateData={updateOrthodonticDiary}
-                      pageType="orthodontic_compare"
-                      imageWarnings={{}}
-                      isShowFileName={false}
-                      onDataChange={handleDataChange}
-                      currentSelectReportType={currentSelectReportType}
-                    />
-                  ) : (
-                    <div style={{
-                      height: IMAGE_PANEL_HEIGHT,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#f9fafb',
-                      borderRadius: '8px'
-                    }}>
-                      <div style={{
-                        textAlign: 'center',
-                        color: '#6b7280'
-                      }}>
-                        <p style={{ fontSize: '14px', marginBottom: '8px' }}>이미지 없음</p>
-                      </div>
-                    </div>
-                  );
-                })()}
+                <CurrentImageDisplay
+                  imageType={['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]}
+                  currentImage={currentImageMap[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}
+                  updateOrthodonticDiary={updateOrthodonticDiary}
+                  handleDataChange={handleDataChange}
+                  currentSelectReportType={currentSelectReportType}
+                />
               </div>
             </div>
 
@@ -1658,20 +1943,7 @@ export const OrthodonticDiaryCompare = () => {
                     title={!currentImageMap[currentImageType]?.path ? '현재 이미지가 없어 비교할 수 없습니다' : ''}
                   >
                     <option value="">회차 선택</option>
-                    {previousData?.data?.filter(item => {
-                      const isNotCurrentDiary = item.id !== parseInt(diaryId);
-                      const isCompleted = item.checkup_status === 2;
-                      const currentTimes = checkup3Data?.times || topBarDiaryData?.times || 1;
-                      const isNotSameRound = item.times !== currentTimes;
-                      
-                      // Add condition to hide future rounds in edit mode
-                      if (isEditMode) {
-                        const isNotFuture = item.times <= currentTimes;
-                        return isNotCurrentDiary && isCompleted && isNotFuture && isNotSameRound;
-                      }
-                      
-                      return isNotCurrentDiary && isCompleted && isNotSameRound;
-                    }).map((diary) => (
+                    {previousDiaryOptions.map((diary) => (
                       <option key={diary.id} value={diary.id}>
                         {diary.times || 1}회차 - {diary.checkup_date ? diary.checkup_date.substring(0, 10).replace(/-/g, '.') : ''}
                       </option>
@@ -1680,54 +1952,12 @@ export const OrthodonticDiaryCompare = () => {
                 </div>
               </div>
               <div className="image-container">
-                {(() => {
-                  const imageType = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab];
-                  const previousImage = previousImageMap[imageType];
-                  const hasPreviousSelection = selectedPreviousDiaryPerType[currentImageType];
-                  
-                  if (previousImage && previousImage.path) {
-                    return (
-                      <Checkup3DrawBoard 
-                        panes={IMAGE_PANE} 
-                        panelOrientation={"vertical"} 
-                        drawEditMode={false} 
-                        imageListEditMode={false} 
-                        showZoomEnable={false}
-                        images={[previousImage]}
-                        boardWidth={"100%"} 
-                        boardHeight={IMAGE_PANEL_HEIGHT}
-                        imagePath={""}
-                        imageSizeHeightBase={imageType === 'ceph' ? false : true}
-                        drawDataMode={true}
-                        updateData={() => {}}
-                        pageType="orthodontic_compare"
-                        imageWarnings={{}}
-                        isShowFileName={false}
-                        onDataChange={handlePreviousDataChange}
-                        currentSelectReportType={currentSelectReportType}
-                      />
-                    );
-                  } else {
-                    // 이전 회차를 선택하지 않은 경우 또는 이미지가 없는 경우
-                    return (
-                      <div style={{
-                        height: IMAGE_PANEL_HEIGHT,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: '#f9fafb',
-                        borderRadius: '8px'
-                      }}>
-                        <div style={{
-                          textAlign: 'center',
-                          color: '#6b7280'
-                        }}>
-                          <p style={{ fontSize: '14px', marginBottom: '8px' }}>이전 회차를 선택해주세요</p>
-                        </div>
-                      </div>
-                    );
-                  }
-                })()}
+                <PreviousImageDisplay
+                  imageType={['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]}
+                  previousImage={previousImageMap[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}
+                  hasPreviousSelection={selectedPreviousDiaryPerType[currentImageType]}
+                  handlePreviousDataChange={handlePreviousDataChange}
+                />
               </div>
             </div>
 
