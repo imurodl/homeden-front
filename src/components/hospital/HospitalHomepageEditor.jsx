@@ -7,32 +7,33 @@
  * - 소셜 미디어 링크 관리
  *-------------------------------------------------------------------------------------------
  */
-import React, {useState} from 'react';
-import { Button } from '@progress/kendo-react-buttons';
-import { Input } from '@progress/kendo-react-inputs';
-import { Switch } from '@progress/kendo-react-inputs';
-import { Loader } from '@progress/kendo-react-indicators';
-import { useGet, usePut, usePost } from 'libs';
-import { MessageDialog } from 'components/common/MessageDialog';
+import React, { useState } from "react";
+import { Button } from "@progress/kendo-react-buttons";
+import { Input } from "@progress/kendo-react-inputs";
+import { Switch } from "@progress/kendo-react-inputs";
+import { Loader } from "@progress/kendo-react-indicators";
+import { useGet, usePut, usePost } from "libs";
+import { MessageDialog } from "components/common/MessageDialog";
+import { FaLaptopMedical } from "react-icons/fa";
 
 export const HospitalHomepageEditor = ({ hospitalId }) => {
   const [msg, setMsg] = useState({ visible: false });
   const [useHomepage, setUseHomepage] = useState(false);
   const [homepageLoading, setHomepageLoading] = useState(false);
-  const [urlSlug, setUrlSlug] = useState('');
+  const [urlSlug, setUrlSlug] = useState("");
   const [urlSlugAvailable, setUrlSlugAvailable] = useState(null);
   const [checkingSlug, setCheckingSlug] = useState(false);
   const [savingSlug, setSavingSlug] = useState(false);
   const [socialLinks, setSocialLinks] = useState({
-    kakaoLinkUrl: '',
-    naverLinkUrl: '',
-    instaLinkUrl: ''
+    kakaoLinkUrl: "",
+    naverLinkUrl: "",
+    instaLinkUrl: "",
   });
   const [savingLinks, setSavingLinks] = useState(false);
 
   // 홈페이지 사용 여부 변경 API
   const { mutate: updateHomepageUse } = usePut(
-    ['updateHomepageUse', hospitalId],
+    ["updateHomepageUse", hospitalId],
     [],
     0,
     (response) => {
@@ -40,29 +41,27 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       if (response?.success && response?.data) {
         // API 응답에서 데이터 추출하여 상태 업데이트 (toggle 상태는 제외)
         const data = response.data;
-        
+
         if (data.url_slug) {
           setUrlSlug(data.url_slug);
         }
-        
-        // 소셜 미디어 링크 업데이트
         setSocialLinks({
-          kakaoLinkUrl: data.kakao_link_url || '',
-          naverLinkUrl: data.naver_link_url || '',
-          instaLinkUrl: data.insta_link_url || ''
+          kakaoLinkUrl: data.kakao_link_url || "",
+          naverLinkUrl: data.naver_link_url || "",
+          instaLinkUrl: data.insta_link_url || "",
         });
-        
+
         setMsg({
           visible: true,
-          title: '성공',
-          msg: '홈페이지 사용 설정이 변경되었습니다.'
+          title: "성공",
+          msg: "홈페이지 사용 설정이 변경되었습니다.",
         });
       } else if (response?.success) {
         // 데이터가 없어도 성공 메시지는 표시
         setMsg({
           visible: true,
-          title: '성공',
-          msg: '홈페이지 사용 설정이 변경되었습니다.'
+          title: "성공",
+          msg: "홈페이지 사용 설정이 변경되었습니다.",
         });
       }
     },
@@ -70,15 +69,15 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       setHomepageLoading(false);
       setMsg({
         visible: true,
-        title: '오류',
-        msg: '홈페이지 사용 설정 변경에 실패했습니다.'
+        title: "오류",
+        msg: "홈페이지 사용 설정 변경에 실패했습니다.",
       });
     }
   );
 
   // URL 슬러그 저장 API
   const { mutate: saveUrlSlug } = usePost(
-    ['saveUrlSlug', hospitalId],
+    ["saveUrlSlug", hospitalId],
     [],
     0,
     (response) => {
@@ -86,8 +85,8 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       if (response?.success) {
         setMsg({
           visible: true,
-          title: '성공',
-          msg: 'URL이 저장되었습니다.'
+          title: "성공",
+          msg: "URL이 저장되었습니다.",
         });
       }
     },
@@ -95,15 +94,15 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       setSavingSlug(false);
       setMsg({
         visible: true,
-        title: '오류',
-        msg: 'URL 저장에 실패했습니다.'
+        title: "오류",
+        msg: "URL 저장에 실패했습니다.",
       });
     }
   );
 
   // 소셜 미디어 링크 저장 API
   const { mutate: saveSocialLinks } = usePut(
-    ['saveSocialLinks', hospitalId],
+    ["saveSocialLinks", hospitalId],
     [],
     0,
     (response) => {
@@ -111,8 +110,8 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       if (response?.success) {
         setMsg({
           visible: true,
-          title: '성공',
-          msg: '소셜 미디어 링크가 저장되었습니다.'
+          title: "성공",
+          msg: "소셜 미디어 링크가 저장되었습니다.",
         });
       }
     },
@@ -120,32 +119,30 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       setSavingLinks(false);
       setMsg({
         visible: true,
-        title: '오류',
-        msg: '소셜 미디어 링크 저장에 실패했습니다.'
+        title: "오류",
+        msg: "소셜 미디어 링크 저장에 실패했습니다.",
       });
     }
   );
 
-  // 홈페이지 사용 여부 토글
   const handleHomepageToggle = (e) => {
     const newValue = e.value;
     setUseHomepage(newValue);
     setHomepageLoading(true);
-    
+
     updateHomepageUse({
       url: `/v1/member/homepage-use/${hospitalId}`,
-      body: { useHomepage: newValue }  // boolean 값 그대로 전송
+      body: { useHomepage: newValue }, // boolean 값 그대로 전송
     });
   };
-
 
   // URL 슬러그 중복 확인
   const checkUrlSlugAvailability = async () => {
     if (!urlSlug.trim()) {
       setMsg({
         visible: true,
-        title: '입력 오류',
-        msg: 'URL을 입력해주세요.'
+        title: "입력 오류",
+        msg: "URL을 입력해주세요.",
       });
       return;
     }
@@ -156,64 +153,66 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     }
 
     setCheckingSlug(true);
-    
+
     try {
-      // Using the same pattern as other APIs in the app
       const baseUrl = process.env.REACT_APP_BACK_END_API_URL;
-      const response = await fetch(`${baseUrl}/common/v1/member/url-slug/${hospitalId}/check/${urlSlug}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('HOMEDEN_ACCESS_TOKEN')}`
+      const response = await fetch(
+        `${baseUrl}/common/v1/member/url-slug/${hospitalId}/check/${urlSlug}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem(
+              "HOMEDEN_ACCESS_TOKEN"
+            )}`,
+          },
         }
-      });
-      
+      );
+
       const data = await response.json();
       setCheckingSlug(false);
-      
-      // Check for success using code "0000" instead of success field
+
       if (data?.code === "0000") {
         if (data?.data === false) {
           setUrlSlugAvailable(true);
           setMsg({
             visible: true,
-            title: '확인',
-            msg: '사용 가능한 URL입니다.'
+            title: "확인",
+            msg: "사용 가능한 URL입니다.",
           });
         } else {
           setUrlSlugAvailable(false);
           setMsg({
             visible: true,
-            title: '확인',
-            msg: '이미 사용 중인 URL입니다.'
+            title: "확인",
+            msg: "이미 사용 중인 URL입니다.",
           });
         }
       } else {
         // Handle API error
         setMsg({
           visible: true,
-          title: '오류',
-          msg: data?.message || 'URL 확인 중 오류가 발생했습니다.'
+          title: "오류",
+          msg: data?.message || "URL 확인 중 오류가 발생했습니다.",
         });
       }
     } catch (error) {
-      console.error('URL check error:', error);
+      console.error("URL check error:", error);
       setCheckingSlug(false);
       setMsg({
         visible: true,
-        title: '오류',
-        msg: 'URL 확인 중 오류가 발생했습니다.'
+        title: "오류",
+        msg: "URL 확인 중 오류가 발생했습니다.",
       });
     }
   };
 
-  // URL 슬러그 저장
   const handleSaveUrlSlug = () => {
     if (!urlSlugAvailable) {
       setMsg({
         visible: true,
-        title: '저장 불가',
-        msg: '먼저 URL 사용 가능 여부를 확인해주세요.'
+        title: "저장 불가",
+        msg: "먼저 URL 사용 가능 여부를 확인해주세요.",
       });
       return;
     }
@@ -221,24 +220,24 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     setSavingSlug(true);
     saveUrlSlug({
       url: `/v1/member/url-slug/${hospitalId}`,
-      body: { urlSlug: urlSlug }
+      body: { urlSlug: urlSlug },
     });
   };
 
-  // 소셜 미디어 링크 저장
   const handleSaveSocialLinks = () => {
     setSavingLinks(true);
     saveSocialLinks({
       url: `/v1/member/link/${hospitalId}`,
-      body: socialLinks
+      body: socialLinks,
     });
   };
 
-  // 소셜 링크가 모두 비어있는지 확인
   const areAllSocialLinksEmpty = () => {
-    return !socialLinks.kakaoLinkUrl.trim() && 
-           !socialLinks.naverLinkUrl.trim() && 
-           !socialLinks.instaLinkUrl.trim();
+    return (
+      !socialLinks.kakaoLinkUrl.trim() &&
+      !socialLinks.naverLinkUrl.trim() &&
+      !socialLinks.instaLinkUrl.trim()
+    );
   };
 
   // URL 슬러그 입력 변경 시 가용성 상태 초기화
@@ -247,28 +246,32 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     setUrlSlugAvailable(null);
   };
 
-
   return (
     <>
-      <MessageDialog 
+      <MessageDialog
         visible={msg.visible}
         title={msg.title}
         message={msg.msg}
-        onClose={() => setMsg({visible: false})}
+        onClose={() => setMsg({ visible: false })}
       />
-      
+
       <div className="section-card homepage-settings">
         <div className="section-header">
           <div className="section-title">
+            <div className="section-icon staff-icon">
+              <FaLaptopMedical />
+            </div>
             <h4>홈페이지 설정</h4>
           </div>
         </div>
-        
+
         <div className="section-content">
           {/* 홈페이지 사용 여부 섹션 */}
           <div className="homepage-section">
             <div className="setting-row">
-              <label className="setting-label">홈페이지를 사용하시겠습니까?</label>
+              <label className="setting-label">
+                홈페이지를 사용하시겠습니까?
+              </label>
               <div className="setting-control">
                 <Switch
                   checked={useHomepage}
@@ -295,8 +298,12 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
                         disabled={checkingSlug || savingSlug}
                       />
                       {urlSlugAvailable !== null && (
-                        <span className={`availability-indicator ${urlSlugAvailable ? 'available' : 'unavailable'}`}>
-                          {urlSlugAvailable ? '✓' : '✗'}
+                        <span
+                          className={`availability-indicator ${
+                            urlSlugAvailable ? "available" : "unavailable"
+                          }`}
+                        >
+                          {urlSlugAvailable ? "✓" : "✗"}
                         </span>
                       )}
                     </div>
@@ -306,27 +313,37 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
                         disabled={checkingSlug || !urlSlug.trim()}
                         themeColor="primary"
                       >
-                        {checkingSlug ? <Loader size="small" /> : '확인'}
+                        {checkingSlug ? <Loader size="small" /> : "확인"}
                       </Button>
                       <Button
                         onClick={handleSaveUrlSlug}
                         disabled={savingSlug || !urlSlugAvailable}
                         themeColor={urlSlugAvailable ? "success" : "tertiary"}
-                        title={!urlSlugAvailable ? "먼저 URL 확인이 필요합니다" : "URL을 저장합니다"}
-                        style={{ 
-                          visibility: 'visible',
-                          display: 'inline-flex',
-                          minWidth: '90px'
+                        title={
+                          !urlSlugAvailable
+                            ? "먼저 URL 확인이 필요합니다"
+                            : "URL을 저장합니다"
+                        }
+                        style={{
+                          visibility: "visible",
+                          display: "inline-flex",
+                          minWidth: "90px",
                         }}
                       >
-                        {savingSlug ? <Loader size="small" /> : 'URL 저장'}
+                        {savingSlug ? <Loader size="small" /> : "URL 저장"}
                       </Button>
                     </div>
                   </div>
                 </div>
                 {urlSlugAvailable !== null && (
-                  <div className={`url-status-message ${urlSlugAvailable ? 'available' : 'unavailable'}`}>
-                    {urlSlugAvailable ? '✓ 사용 가능한 URL입니다' : '✗ 이미 사용 중인 URL입니다'}
+                  <div
+                    className={`url-status-message ${
+                      urlSlugAvailable ? "available" : "unavailable"
+                    }`}
+                  >
+                    {urlSlugAvailable
+                      ? "✓ 사용 가능한 URL입니다"
+                      : "✗ 이미 사용 중인 URL입니다"}
                   </div>
                 )}
               </div>
@@ -339,50 +356,64 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
               <div className="setting-row">
                 <label className="setting-label">소셜 미디어 링크</label>
               </div>
-              
+
               <div className="social-links-grid">
                 <div className="social-link-item">
                   <label htmlFor="kakao-input">카카오톡</label>
                   <Input
                     id="kakao-input"
                     value={socialLinks.kakaoLinkUrl}
-                    onChange={(e) => setSocialLinks({...socialLinks, kakaoLinkUrl: e.value})}
+                    onChange={(e) =>
+                      setSocialLinks({ ...socialLinks, kakaoLinkUrl: e.value })
+                    }
                     placeholder="카카오톡 채널 URL"
                     disabled={savingLinks}
                   />
                 </div>
-                
+
                 <div className="social-link-item">
                   <label htmlFor="naver-input">네이버</label>
                   <Input
                     id="naver-input"
                     value={socialLinks.naverLinkUrl}
-                    onChange={(e) => setSocialLinks({...socialLinks, naverLinkUrl: e.value})}
+                    onChange={(e) =>
+                      setSocialLinks({ ...socialLinks, naverLinkUrl: e.value })
+                    }
                     placeholder="네이버 플레이스 URL"
                     disabled={savingLinks}
                   />
                 </div>
-                
+
                 <div className="social-link-item">
                   <label htmlFor="insta-input">인스타그램</label>
                   <Input
                     id="insta-input"
                     value={socialLinks.instaLinkUrl}
-                    onChange={(e) => setSocialLinks({...socialLinks, instaLinkUrl: e.value})}
+                    onChange={(e) =>
+                      setSocialLinks({ ...socialLinks, instaLinkUrl: e.value })
+                    }
                     placeholder="인스타그램 URL"
                     disabled={savingLinks}
                   />
                 </div>
               </div>
-              
+
               <div className="social-links-actions">
                 <Button
                   onClick={handleSaveSocialLinks}
                   disabled={savingLinks || areAllSocialLinksEmpty()}
                   themeColor="primary"
-                  title={areAllSocialLinksEmpty() ? "최소 하나의 소셜 미디어 링크를 입력해주세요" : ""}
+                  title={
+                    areAllSocialLinksEmpty()
+                      ? "최소 하나의 소셜 미디어 링크를 입력해주세요"
+                      : ""
+                  }
                 >
-                  {savingLinks ? <Loader size="small" /> : '소셜 미디어 링크 저장'}
+                  {savingLinks ? (
+                    <Loader size="small" />
+                  ) : (
+                    "소셜 미디어 링크 저장"
+                  )}
                 </Button>
               </div>
             </div>
