@@ -720,8 +720,38 @@ export const OrthodonticDiarySummary = () => {
   const { mutate: saveOrthodonticDiary } = usePost(
     ['saveOrthodonticDiaryPage'],
     [],
-    0,
+    2, // Retry 2 times on failure
     (responseData) => {
+      console.log('Save API Response:', responseData);
+      
+      // Check if response actually indicates success
+      // API interceptor returns {success: boolean, code: string, message: string, data: any}
+      if (!responseData || !responseData.success || responseData.code !== '0000') {
+        console.error('Save failed with response:', responseData);
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: responseData?.message || '교정일기 저장에 실패했습니다.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Additional validation: Check if we got valid response data
+      if (!responseData.data) {
+        console.error('Save returned no data:', responseData);
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: '저장은 완료되었으나 응답 데이터가 없습니다. 페이지를 새로고침해주세요.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Only proceed with success flow if actually successful
       // 성공 시 sessionStorage 및 Zustand store 삭제
       sessionStorage.removeItem('orthodontic_diary_images_meta');
       sessionStorage.removeItem('orthodontic_diary_checkup');
@@ -752,6 +782,7 @@ export const OrthodonticDiarySummary = () => {
       setIsLoading(false);
     },
     (error) => {
+      console.error('Save API Error:', error);
       setMsg({
         visible: true,
         title: '오류',
@@ -766,8 +797,38 @@ export const OrthodonticDiarySummary = () => {
   const { mutate: updateOrthodonticDiary } = usePut(
     ['updateOrthodonticDiaryPage'],
     [],
-    0,
+    2, // Retry 2 times on failure
     (responseData) => {
+      console.log('Update API Response:', responseData);
+      
+      // Check if response actually indicates success
+      // API interceptor returns {success: boolean, code: string, message: string, data: any}
+      if (!responseData || !responseData.success || responseData.code !== '0000') {
+        console.error('Update failed with response:', responseData);
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: responseData?.message || '교정일기 수정에 실패했습니다.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Additional validation: Check if we got valid response data
+      if (!responseData.data) {
+        console.error('Update returned no data:', responseData);
+        setMsg({
+          visible: true,
+          title: '오류',
+          msg: '수정은 완료되었으나 응답 데이터가 없습니다. 페이지를 새로고침해주세요.',
+          isSuccess: false
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Only proceed with success flow if actually successful
       // Invalidate cached data to force refresh
       queryClient.invalidateQueries(['orthodonticDiaryTimelinePage']);
       queryClient.invalidateQueries(['orthodonticDiaryTimeline']);
@@ -802,7 +863,7 @@ export const OrthodonticDiarySummary = () => {
       setIsLoading(false);
     },
     (error) => {
-      console.error('Update error:', error);
+      console.error('Update API Error:', error);
       setMsg({
         visible: true,
         title: '오류',
