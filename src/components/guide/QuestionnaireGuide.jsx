@@ -26,7 +26,7 @@ export function QuestionnaireGuide() {
 
   return (
     <div className="questionnaire-guide-content-container">
-      <h1 className="questionnaire-guide-main-title" id="link">📋 <span className="questionnaire-guide-bold">[문진 접수] 사용자 가이드</span></h1>
+      <h1 className="questionnaire-guide-main-title" id="link">📋 <span className="questionnaire-guide-bold">[문진 접수]</span></h1>
       <div className="questionnaire-guide-margin-bottom-18">
         환자 문진표 등록 및 확인 기능으로, 내원 전 환자의 상태와 요청사항을 미리 파악할 수 있습니다.
       </div>
@@ -107,6 +107,17 @@ export function QuestionnaireGuide() {
           <li>앱 설치 후 자동으로 우리 병원과 연결된 상태로 시작</li>
           <li>환자는 병원을 별도로 검색하거나 선택할 필요 없이, 바로 <span className="questionnaire-guide-blue">'나의 단골치과'</span>로 우리 병원이 등록됩니다!</li>
         </ol>
+      </section>
+
+      {/* Tip / 주의사항 */}
+      <section className="questionnaire-guide-section" id="tip-caution">
+        <div className="questionnaire-guide-step-title">💡 Tip / 주의사항</div>
+        <ul className="questionnaire-guide-list">
+          <li>이미 홈덴 앱이 설치되어 있는 경우, 초대 링크를 눌러도 단골치과가 자동 등록되지 않습니다.</li>
+          <li>병원 삽당님이 직접 테스트하실 때, 앱이 기기에 이미 깔려 있다면 단골 등록이 되지 않아 
+              오작동처럼 보일 수 있습니다. 테스트 전에는 기존 앱 삭제 후 다시 설치하거나, 다른 기기에서 
+              확인하시는 것을 권장드립니다.</li>
+        </ul>
       </section>
       <ImageModal 
         isOpen={modalState.isOpen}

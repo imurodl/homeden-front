@@ -7,32 +7,24 @@
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  Card,
-  CardBody,
-} from "@progress/kendo-react-layout";
+import { Card, CardBody} from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
 import { Upload } from '@progress/kendo-react-upload';
 import { Dialog, DialogActionsBar } from '@progress/kendo-react-dialogs';
-import {
-  EyeIcon, TrashIcon
-} from 'components/icons/Icons';
-
+import { EyeIcon, TrashIcon } from 'components/icons/Icons';
 import { MessageDialog } from 'components/common/MessageDialog';
 import { OrthodonticTopBar } from 'components/orthodontic/OrthodonticTopBar';
 import { 
   useGet,
-  usePost,
   useLoginInfoStore,
   useSelectHospitalIsLinkedStore,
   FullLoading,
   useOrthodonticDiaryImageStore,
-  updateDocument,
   resizeFile,
   clearOrthodonticDiaryMemory
 } from 'libs';
 
-// 사진 타입 정의
+const MAX_BULK_UPLOAD = 15;
 const PHOTO_TYPES = {
   'maxilla': { label: '상악', order: 1 },
   'mandible': { label: '하악', order: 2 },
@@ -48,6 +40,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
   const fileInputRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const isXrayType = type === 'xray' || type === 'ceph';
   
   const handleCardClick = () => {
     if (!photo) {
@@ -94,9 +87,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
       }
     }
   };
-  
-  const isXrayType = type === 'xray' || type === 'ceph';
-  
+    
   return (
     <div 
       className="photo-upload-card"
@@ -558,6 +549,15 @@ export const OrthodonticDiaryUpload = () => {
         visible: true,
         title: '업로드 실패',
         msg: '이미지 파일을 선택해주세요.'
+      });
+      return;
+    }
+    
+    if (imageFiles.length > MAX_BULK_UPLOAD) {
+      setMsg({
+        visible: true,
+        title: '업로드 실패',
+        msg: `한 번에 최대 ${MAX_BULK_UPLOAD}장까지만 업로드할 수 있습니다.`
       });
       return;
     }
@@ -1583,7 +1583,7 @@ export const OrthodonticDiaryUpload = () => {
                         사진 업로드
                       </h3>
                       <p style={{ margin: 0, fontSize: '14px', color: '#3730a3' }}>
-                        각 위치에 맞춰 사진을 업로드 해주세요. 한번 일기로 저장된 사진은 수정이 안되니 주의해주세요.
+                        각 위치에 맞춰 사진을 업로드 해주세요!
                       </p>
                     </div>
                     <div style={{ 
