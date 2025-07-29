@@ -7,16 +7,17 @@
  * - 소셜 미디어 링크 관리
  *-------------------------------------------------------------------------------------------
  */
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@progress/kendo-react-buttons";
 import { Input } from "@progress/kendo-react-inputs";
 import { Switch } from "@progress/kendo-react-inputs";
 import { Loader } from "@progress/kendo-react-indicators";
-import { useGet, usePut, usePost } from "libs";
+import { usePut, usePost, useSelectHospitalStore } from "libs";
 import { MessageDialog } from "components/common/MessageDialog";
 import { FaLaptopMedical } from "react-icons/fa";
 
 export const HospitalHomepageEditor = ({ hospitalId }) => {
+  const { selectHospital } = useSelectHospitalStore();
   const [msg, setMsg] = useState({ visible: false });
   const [useHomepage, setUseHomepage] = useState(false);
   const [homepageLoading, setHomepageLoading] = useState(false);
@@ -31,37 +32,33 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
   });
   const [savingLinks, setSavingLinks] = useState(false);
 
-  // 홈페이지 사용 여부 변경 API
+  // Prepopulating hospital data
+  useEffect(() => {
+    if (selectHospital) {
+      setUseHomepage(selectHospital.use_homepage === 1);
+      setUrlSlug(selectHospital.url_slug || "");
+      setSocialLinks({
+        kakaoLinkUrl: selectHospital.kakao_link_url || "",
+        naverLinkUrl: selectHospital.naver_link_url || "",
+        instaLinkUrl: selectHospital.insta_link_url || "",
+      });
+      setUrlSlugAvailable(null);
+    }
+  }, [selectHospital]);
+
+  // Data retrieving
   const { mutate: updateHomepageUse } = usePut(
     ["updateHomepageUse", hospitalId],
     [],
     0,
     (response) => {
       setHomepageLoading(false);
-      if (response?.success && response?.data) {
-        // API 응답에서 데이터 추출하여 상태 업데이트 (toggle 상태는 제외)
-        const data = response.data;
-
-        if (data.url_slug) {
-          setUrlSlug(data.url_slug);
-        }
-        setSocialLinks({
-          kakaoLinkUrl: data.kakao_link_url || "",
-          naverLinkUrl: data.naver_link_url || "",
-          instaLinkUrl: data.insta_link_url || "",
-        });
-
+      if (response?.success) {
         setMsg({
           visible: true,
           title: "성공",
           msg: "홈페이지 사용 설정이 변경되었습니다.",
-        });
-      } else if (response?.success) {
-        // 데이터가 없어도 성공 메시지는 표시
-        setMsg({
-          visible: true,
-          title: "성공",
-          msg: "홈페이지 사용 설정이 변경되었습니다.",
+          isSuccess: true,
         });
       }
     },
@@ -75,7 +72,6 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     }
   );
 
-  // URL 슬러그 저장 API
   const { mutate: saveUrlSlug } = usePost(
     ["saveUrlSlug", hospitalId],
     [],
@@ -87,6 +83,7 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
           visible: true,
           title: "성공",
           msg: "URL이 저장되었습니다.",
+          isSuccess: true,
         });
       }
     },
@@ -100,7 +97,6 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     }
   );
 
-  // 소셜 미디어 링크 저장 API
   const { mutate: saveSocialLinks } = usePut(
     ["saveSocialLinks", hospitalId],
     [],
@@ -112,6 +108,7 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
           visible: true,
           title: "성공",
           msg: "소셜 미디어 링크가 저장되었습니다.",
+          isSuccess: true,
         });
       }
     },
@@ -125,18 +122,6 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     }
   );
 
-  const handleHomepageToggle = (e) => {
-    const newValue = e.value;
-    setUseHomepage(newValue);
-    setHomepageLoading(true);
-
-    updateHomepageUse({
-      url: `/v1/member/homepage-use/${hospitalId}`,
-      body: { useHomepage: newValue }, // boolean 값 그대로 전송
-    });
-  };
-
-  // URL 슬러그 중복 확인
   const checkUrlSlugAvailability = async () => {
     if (!urlSlug.trim()) {
       setMsg({
@@ -175,18 +160,8 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
       if (data?.code === "0000") {
         if (data?.data === false) {
           setUrlSlugAvailable(true);
-          setMsg({
-            visible: true,
-            title: "확인",
-            msg: "사용 가능한 URL입니다.",
-          });
         } else {
           setUrlSlugAvailable(false);
-          setMsg({
-            visible: true,
-            title: "확인",
-            msg: "이미 사용 중인 URL입니다.",
-          });
         }
       } else {
         // Handle API error
@@ -205,6 +180,18 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
         msg: "URL 확인 중 오류가 발생했습니다.",
       });
     }
+  };
+
+  // Handlers
+  const handleHomepageToggle = (e) => {
+    const newValue = e.value;
+    setUseHomepage(newValue);
+    setHomepageLoading(true);
+
+    updateHomepageUse({
+      url: `/v1/member/homepage-use/${hospitalId}`,
+      body: { useHomepage: newValue }, // boolean 값 그대로 전송
+    });
   };
 
   const handleSaveUrlSlug = () => {
@@ -240,7 +227,6 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
     );
   };
 
-  // URL 슬러그 입력 변경 시 가용성 상태 초기화
   const handleUrlSlugChange = (e) => {
     setUrlSlug(e.value);
     setUrlSlugAvailable(null);
@@ -249,10 +235,9 @@ export const HospitalHomepageEditor = ({ hospitalId }) => {
   return (
     <>
       <MessageDialog
-        visible={msg.visible}
-        title={msg.title}
-        message={msg.msg}
-        onClose={() => setMsg({ visible: false })}
+        msg={msg}
+        setMsg={setMsg}
+        onOk={() => setMsg({ visible: false })}
       />
 
       <div className="section-card homepage-settings">
