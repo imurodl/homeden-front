@@ -144,7 +144,7 @@ React.useEffect(() => {
 			
 			// 상위 컴포넌트로 데이터 전달
 			if (onDataChange) {
-				onDataChange(drawData, newLines);
+				onDataChange({ ...drawData, boardId: boardId }, newLines);
 			}
 		}
 	};
@@ -227,7 +227,7 @@ const handleMouseDown = React.useCallback(
 				
 				// 상위 컴포넌트로 데이터 전달
 				if (onDataChange) {
-					onDataChange(drawData, newLines);
+					onDataChange({ ...drawData, boardId: boardId }, newLines);
 				}
 			}
 			return;
@@ -363,7 +363,7 @@ const handleMouseUp = React.useCallback(() => {
 			
 			// 상위 컴포넌트로 데이터 전달
 			if (onDataChange) {
-				onDataChange(newDrawData, lines);
+				onDataChange({ ...newDrawData, boardId: boardId }, lines);
 			}
 		}
 	}
@@ -645,13 +645,13 @@ return (
 							onClick={() => {
 								eraseDrawingData();
 								// orthodontic_compare 페이지에서는 직선도 함께 삭제
-								if (pageType === 'orthodontic_compare') {
+								if (pageType === 'orthodontic_compare' || pageType === 'orthodontic_compare_previous') {
 									setLines([]);
 									setSelectedLineId(null);
 									
 									// 상위 컴포넌트로 빈 데이터 전달
 									if (onDataChange) {
-										onDataChange({etc: []}, []);
+										onDataChange({etc: [], boardId: boardId}, []);
 									}
 								}
 								// 검출 추가 모드 해제
@@ -674,7 +674,7 @@ return (
 					}}
 				/>
 				{/* orthodontic_compare 페이지에서만 표시되는 직선 그리기 버튼 */}
-				{pageType === 'orthodontic_compare' && (
+				{(pageType === 'orthodontic_compare' || pageType === 'orthodontic_compare_previous') && (
 					<Button
 						size="medium"
 						className="k-toolbar-button"

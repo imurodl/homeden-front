@@ -1,0 +1,542 @@
+// BulkUploadModal Modern Styles
+@import '../../styles/variables';
+@import '../../styles/mixins';
+
+.bulk-upload-modal-modern {
+  .k-dialog {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .k-dialog-titlebar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    
+    .k-dialog-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    
+    .k-dialog-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      
+      .cancel-button {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+          transform: translateY(-1px);
+        }
+      }
+      
+      .k-button-icon {
+        color: white;
+        background: transparent;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        
+        &:hover {
+          background: rgba(255, 255, 255, 0.1);
+        }
+      }
+    }
+  }
+  
+  // Kendo Dialog의 기본 콘텐츠 스크롤 스타일링
+  .k-dialog-content {
+    &::-webkit-scrollbar {
+      width: 10px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 5px;
+      
+      &:hover {
+        background: #9ca3af;
+      }
+    }
+  }
+  
+  .bulk-upload-content {
+    padding: 0;
+    background: #f8fafb;
+    
+    // 헤더 섹션
+    .upload-header-section {
+      background: white;
+      padding: 24px 32px;
+      border-bottom: 1px solid #e5e7eb;
+      
+      .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        
+        .icon-wrapper {
+          width: 56px;
+          height: 56px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 8px 24px -8px rgba(102, 126, 234, 0.5);
+          
+          svg {
+            width: 28px;
+            height: 28px;
+            color: white;
+          }
+        }
+        
+        .header-text {
+          flex: 1;
+          
+          h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+          }
+          
+          p {
+            font-size: 15px;
+            color: #6b7280;
+            margin: 0;
+            line-height: 1.5;
+            
+            .ai-status {
+              display: inline-block;
+              margin-left: 8px;
+              padding: 4px 12px;
+              background: #eff6ff;
+              color: #3b82f6;
+              border-radius: 20px;
+              font-size: 13px;
+              font-weight: 500;
+              animation: pulse 2s infinite;
+            }
+          }
+        }
+      }
+    }
+    
+    // 대기 사진 섹션
+    .pending-photos-section {
+      padding: 24px 32px;
+      background: white;
+      margin: 24px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+      
+      h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        
+        &::before {
+          content: '';
+          width: 4px;
+          height: 16px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          border-radius: 2px;
+        }
+      }
+      
+      .pending-photos-container {
+        min-height: 140px;
+        // 스크롤 제거 - 최대 높이 제한 없음
+        
+        &.empty {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          
+          .empty-state {
+            text-align: center;
+            
+            svg {
+              margin-bottom: 12px;
+              color: #d1d5db;
+            }
+            
+            p {
+              font-size: 14px;
+              color: #9ca3af;
+              margin: 0;
+            }
+          }
+        }
+        
+        .pending-photos-grid {
+          display: flex;
+          gap: 16px;
+          flex-wrap: wrap;
+          
+          .pending-photo-item {
+            width: 110px;
+            height: 110px;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: grab;
+            position: relative;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            
+            &:hover {
+              transform: translateY(-4px) scale(1.02);
+              box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+            }
+            
+            &:active {
+              cursor: grabbing;
+              transform: scale(0.95);
+            }
+            
+            &.ai-classified {
+              border-color: #10b981;
+              
+              .ai-indicator {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                width: 28px;
+                height: 28px;
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.5);
+                
+                svg {
+                  width: 16px;
+                  height: 16px;
+                  color: white;
+                }
+              }
+            }
+            
+            img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+          }
+        }
+      }
+    }
+    
+    // 배치 섹션
+    .placement-sections-container {
+      padding: 0 24px 24px;
+      // 스크롤 제거 - 전체 페이지 스크롤만 사용
+      
+      .placement-category {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+        
+        .category-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 20px;
+          
+          .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+          }
+          
+          h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin: 0;
+          }
+        }
+        
+        &.intraoral .category-icon {
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        &.extraoral .category-icon {
+          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        
+        &.xray .category-icon {
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .placement-grid {
+          display: grid;
+          gap: 16px;
+          
+          &.intraoral-grid {
+            grid-template-columns: repeat(7, 1fr);
+            
+            @media (max-width: 1400px) {
+              grid-template-columns: repeat(4, 1fr);
+            }
+          }
+          
+          &.extraoral-grid {
+            grid-template-columns: repeat(4, 1fr);
+          }
+          
+          &.xray-grid {
+            grid-template-columns: repeat(7, 1fr);
+            
+            @media (max-width: 1400px) {
+              grid-template-columns: repeat(4, 1fr);
+            }
+          }
+          
+          .placement-slot {
+            border: 2px dashed #e5e7eb;
+            border-radius: 16px;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            
+            // Aspect ratios based on type
+            &[data-type*="maxilla"],
+            &[data-type*="mandible"],
+            &[data-type*="frontal"],
+            &[data-type*="left"],
+            &[data-type*="right"],
+            &[data-type*="overjet"],
+            &[data-type*="overbite"] {
+              aspect-ratio: 4/3;
+            }
+            
+            &[data-type*="face-frontal"],
+            &[data-type*="smile"],
+            &[data-type*="profile"],
+            &[data-type*="degree45"] {
+              aspect-ratio: 3/4;
+            }
+            
+            &[data-type*="panoramic"] {
+              aspect-ratio: 16/9;
+            }
+            
+            &[data-type*="ceph"],
+            &[data-type*="other-xray"] {
+              aspect-ratio: 1/1;
+            }
+            
+            &:hover {
+              border-color: #9ca3af;
+              background: #f3f4f6;
+              transform: translateY(-2px);
+            }
+            
+            &.drag-over {
+              border-color: #3b82f6;
+              background: #eff6ff;
+              transform: scale(1.02);
+            }
+            
+            &.ai-placed {
+              .slot-content.has-image {
+                &::after {
+                  content: '';
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  right: 0;
+                  bottom: 0;
+                  border: 3px solid #10b981;
+                  border-radius: 14px;
+                  pointer-events: none;
+                }
+              }
+            }
+            
+            .slot-content {
+              width: 100%;
+              height: 100%;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              position: relative;
+              
+              &.has-image {
+                padding: 0;
+                
+                img {
+                  width: 100%;
+                  height: 100%;
+                  object-fit: contain;
+                  background: white;
+                }
+                
+                .remove-button {
+                  position: absolute;
+                  top: 8px;
+                  right: 8px;
+                  width: 32px;
+                  height: 32px;
+                  background: rgba(239, 68, 68, 0.9);
+                  border: none;
+                  border-radius: 8px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  cursor: pointer;
+                  opacity: 0;
+                  transition: all 0.3s ease;
+                  backdrop-filter: blur(4px);
+                  
+                  svg {
+                    width: 16px;
+                    height: 16px;
+                    color: white;
+                  }
+                  
+                  &:hover {
+                    background: #ef4444;
+                    transform: scale(1.1);
+                  }
+                }
+                
+                &:hover .remove-button {
+                  opacity: 1;
+                }
+                
+                .ai-confidence {
+                  position: absolute;
+                  bottom: 8px;
+                  right: 8px;
+                  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                  color: white;
+                  padding: 4px 10px;
+                  border-radius: 6px;
+                  font-size: 11px;
+                  font-weight: 600;
+                  box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.5);
+                }
+              }
+              
+              &.empty {
+                gap: 8px;
+                
+                .empty-icon {
+                  width: 40px;
+                  height: 40px;
+                  background: #f3f4f6;
+                  border-radius: 10px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  
+                  svg {
+                    width: 20px;
+                    height: 20px;
+                    color: #9ca3af;
+                  }
+                }
+                
+                .slot-label {
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: #374151;
+                }
+                
+                .slot-hint {
+                  font-size: 11px;
+                  color: #9ca3af;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  .k-dialog-actions {
+    background: white;
+    border-top: 1px solid #e5e7eb;
+    padding: 20px 32px;
+    
+    .k-dialog-actions-container {
+      gap: 12px;
+      justify-content: center;
+      
+      .apply-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 12px 32px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px -8px rgba(102, 126, 234, 0.5);
+        transition: all 0.3s ease;
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 28px -10px rgba(102, 126, 234, 0.6);
+        }
+        
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          transform: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+}
+
+// 애니메이션
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 1;
+  }
+}

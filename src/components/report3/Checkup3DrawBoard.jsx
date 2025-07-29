@@ -163,6 +163,7 @@ export const Checkup3DrawBoard = React.memo((props) => {
 				<div className="image-panel-container">
 					<ImageBasicPanel 
 						key={`${selectImage?.filename}_${currentSelectReportType}`}
+						boardId={boardId}
 						drawDataMode={drawDataMode}
 						selectImage={selectImage} 
 						editMode={drawEditMode} 

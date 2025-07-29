@@ -87,6 +87,10 @@ export const OrthodonticDiaryCheckup = () => {
   const [msg, setMsg] = React.useState({visible:false});
   const [openTreatmentItemInfo, setOpenTreatmentItemInfo] = React.useState({visible:false, data:null});
   
+  // 드로잉 데이터 상태 추가
+  const [currentImageLines, setCurrentImageLines] = React.useState({});
+  const [currentImageShapes, setCurrentImageShapes] = React.useState({});
+  
   // Cleanup on unmount
   React.useEffect(() => {
     return () => {
@@ -166,6 +170,13 @@ export const OrthodonticDiaryCheckup = () => {
       const parsedCheckup = JSON.parse(storedCheckup);
       if (parsedCheckup.diaryId === id) {
         setExistingCheckupData(parsedCheckup);
+        // 기존 드로잉 데이터 복원
+        if (parsedCheckup.lines) {
+          setCurrentImageLines(parsedCheckup.lines);
+        }
+        if (parsedCheckup.shapes) {
+          setCurrentImageShapes(parsedCheckup.shapes);
+        }
       }
     }
     setDataLoaded(true);
@@ -364,12 +375,14 @@ export const OrthodonticDiaryCheckup = () => {
         diaryId: id,
         checkupResult: checkup3Data.checkup_result,
         aiReport: checkup3Data.ai_report,
+        lines: currentImageLines,  // 드로잉 직선 데이터 추가
+        shapes: currentImageShapes,  // 드로잉 자유곡선 데이터 추가
         updatedAt: new Date().toISOString()
       };
       
       sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupDataForStorage));
     }
-  }, [checkup3Data?.checkup_result, checkup3Data?.ai_report, id]);
+  }, [checkup3Data?.checkup_result, checkup3Data?.ai_report, id, currentImageLines, currentImageShapes]);
 
 
 
@@ -383,6 +396,8 @@ export const OrthodonticDiaryCheckup = () => {
         diaryId: id,
         checkupResult: checkup3Data.checkup_result,
         aiReport: checkup3Data.ai_report,
+        lines: currentImageLines,  // 드로잉 직선 데이터 추가
+        shapes: currentImageShapes,  // 드로잉 자유곡선 데이터 추가
         updatedAt: new Date().toISOString()
       };
       
@@ -406,12 +421,32 @@ export const OrthodonticDiaryCheckup = () => {
       }, 1500);
     }
 	
-  },[checkup3Data,id,navigate,location.state]);
+  },[checkup3Data,id,navigate,location.state,currentImageLines,currentImageShapes]);
 
   /* 모드 변경 함수 */
   const handleModeChange = (mode) => {
     setCurrentSelectReportType(mode);
   };
+
+  /* 드로잉 데이터 변경 핸들러 */
+  const handleDataChange = React.useCallback((drawData, lines) => {
+    const boardId = drawData?.boardId || 'maxilla'; // 기본값 설정
+    
+    if (lines !== undefined) {
+      setCurrentImageLines(prev => ({
+        ...prev,
+        [boardId]: lines
+      }));
+    }
+    
+    // shapes 데이터가 있으면 처리
+    if (drawData && drawData.etc) {
+      setCurrentImageShapes(prev => ({
+        ...prev,
+        [boardId]: drawData.etc
+      }));
+    }
+  }, []);
 
   /* 영상 정보 보기 */
   const handleOpenVideoInfo = (item) => {
@@ -504,6 +539,7 @@ export const OrthodonticDiaryCheckup = () => {
                   updateData={updateOrthodonticDiary}
                   pageType="checkup"
                   isShowFileName={true}
+                  onDataChange={handleDataChange}
                 />
               </div>
             </div>
@@ -545,6 +581,7 @@ export const OrthodonticDiaryCheckup = () => {
                   updateData={updateOrthodonticDiary}
                   pageType="checkup"
                   isShowFileName={true}
+                  onDataChange={handleDataChange}
                 />
               </div>
             </div>

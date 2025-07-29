@@ -42,6 +42,11 @@ import {
 } from 'components/report3/useCheckup3Stores'
 import { DRAW_INFO_ITEMS } from 'data/defineDatas';
 
+// 분리된 컴포넌트들
+import { CurrentImageDisplay, PreviousImageDisplay } from 'components/orthodontic/ImageComparisonPanel';
+import { ImageTypeSelector } from 'components/orthodontic/ImageTypeSelector';
+import { CommentSection } from 'components/orthodontic/CommentSection';
+
 /* 프레임 판넬  (좌:중:우) - 3.5:3.5:3 비율 */
 const FRAME_PANE = [
 	{ size: "35%", collapsible: true, resizable: false},
@@ -57,33 +62,70 @@ const IMAGE_PANE = [
 
 const IMAGE_PANEL_HEIGHT = "500px";
 
-// 이미지 타입별 라벨
+// 이미지 타입별 라벨 및 그룹
 const IMAGE_TYPE_LABELS = {
+  // 구강내사진
   'maxilla': '상악',
   'mandible': '하악',
   'frontal': '정면',
   'left': '좌측면',
   'right': '우측면',
-  'xray': 'Panoramic',
-  'ceph': 'Cephalometric'
+  'overjet': 'Overjet',
+  'overbite': 'Overbite',
+  // 구외사진
+  'face-frontal': '정면',
+  'smile': '스마일',
+  'degree45': '45도',
+  'profile': '측면',
+  // X-ray
+  'panoramic': 'Panoramic',
+  'ceph-lateral': 'Cephalometric 측면',
+  'ceph-frontal': 'Cephalometric 정면',
+  'other-xray-1': '기타 1',
+  'other-xray-2': '기타 2',
+  'other-xray-3': '기타 3',
+  'other-xray-4': '기타 4'
 };
 
-// 코멘트 템플릿 예시
-const COMMENT_TEMPLATES = [
-  { id: 1, category: '치료중', text: '치료 경과가 매우 양호합니다. 현재 계획대로 진행되고 있습니다.' },
-  { id: 2, category: '치료중', text: '구강 위생 관리에 더 신경 써주시기 바랍니다. 치태가 일부 관찰됩니다.' },
-  { id: 3, category: '치료중', text: '와이어를 조정하였습니다. 2-3일간 약간의 불편감이 있을 수 있습니다.' },
-  { id: 4, category: '치료중', text: '치아 이동이 순조롭게 진행되고 있습니다. 다음 내원시 추가 조정 예정입니다.' },
-  { id: 5, category: '치료중', text: '브라켓 주변 청결 상태가 개선되었습니다. 계속 유지해주세요.' },
-  { id: 6, category: '개선사항', text: '교정 장치 주변 음식물이 끼지 않도록 주의해주세요.' },
-  { id: 7, category: '개선사항', text: '다음 내원 시까지 고무줄을 꾸준히 착용해주세요.' },
-  { id: 8, category: '주의사항', text: '딱딱하거나 끈적이는 음식은 피해주세요.' }
-];
+// 이미지 그룹 정의
+const IMAGE_GROUPS = {
+  intraoral: {
+    label: '구강내사진',
+    types: ['maxilla', 'mandible', 'frontal', 'left', 'right', 'overjet', 'overbite']
+  },
+  extraoral: {
+    label: '구외사진',
+    types: ['face-frontal', 'smile', 'degree45', 'profile']
+  },
+  xray: {
+    label: 'X-ray',
+    types: ['panoramic', 'ceph-lateral', 'ceph-frontal', 'other-xray-1', 'other-xray-2', 'other-xray-3', 'other-xray-4']
+  }
+};
+
+// 코멘트 템플릿은 이제 CommentSection 컴포넌트에 정의됨
 
 // 이미지 데이터 생성 헬퍼 함수
-const createImageData = (type, imageUrl, checkupResult, checkupFromStorage = null) => {
-  const drawingLines = checkupFromStorage?.lines?.[type] || [];
-  const drawingShapes = checkupFromStorage?.shapes?.[type] || [];
+const createImageData = (type, imageUrl, checkupResult, checkupFromStorage = null, currentLines = {}, currentShapes = {}, existingDrawInfo = null) => {
+  // 기존 drawInfo가 있으면 그것을 우선 사용 (드로잉 데이터 보존)
+  if (existingDrawInfo?.lines || existingDrawInfo?.etc) {
+    return {
+      name: IMAGE_TYPE_LABELS[type] || type,
+      path: imageUrl,
+      orgPath: imageUrl,
+      file_url: imageUrl,
+      filename: type,
+      drawInfo: {
+        ...checkupResult?.[type],  // AI 결과 포함
+        lines: existingDrawInfo.lines || [],
+        etc: existingDrawInfo.etc || []
+      }
+    };
+  }
+  
+  // 현재 상태의 드로잉 데이터를 우선, 없으면 checkupFromStorage에서 가져옴
+  const drawingLines = currentLines[type] || checkupFromStorage?.lines?.[type] || [];
+  const drawingShapes = currentShapes[type] || checkupFromStorage?.shapes?.[type] || [];
   
   return {
     name: IMAGE_TYPE_LABELS[type] || type,
@@ -100,6 +142,10 @@ const createImageData = (type, imageUrl, checkupResult, checkupFromStorage = nul
 };
 
 
+// 컴포넌트들은 이제 별도 파일로 분리되었음
+// CurrentImageDisplay와 PreviousImageDisplay는 ImageComparisonPanel에서 import됨
+
+/* 
 // Memoized current image display component
 const CurrentImageDisplay = React.memo(({ 
   imageType, 
@@ -205,6 +251,7 @@ const PreviousImageDisplay = React.memo(({
     />
   );
 });
+*/
 
 export const OrthodonticDiaryCompare = () => {
   const {diaryId} = useParams();
@@ -257,25 +304,13 @@ export const OrthodonticDiaryCompare = () => {
   const [hasAutoSelected, setHasAutoSelected] = React.useState(false);
   const [hasAutoSelectedComparison, setHasAutoSelectedComparison] = React.useState(false);
   
-  // Per-image-type state management
-  const [selectedPreviousDiaryPerType, setSelectedPreviousDiaryPerType] = React.useState({
-    maxilla: null,
-    mandible: null,
-    frontal: null,
-    left: null,
-    right: null,
-    xray: null,
-    ceph: null
-  });
-  const [commentsPerType, setCommentsPerType] = React.useState({
-    maxilla: '',
-    mandible: '',
-    frontal: '',
-    left: '',
-    right: '',
-    xray: '',
-    ceph: ''
-  });
+  // Per-image-type state management - 모든 이미지 타입 포함
+  const allImageTypes = Object.keys(IMAGE_TYPE_LABELS);
+  const initialSelectedState = allImageTypes.reduce((acc, type) => ({...acc, [type]: null}), {});
+  const initialCommentsState = allImageTypes.reduce((acc, type) => ({...acc, [type]: ''}), {});
+  
+  const [selectedPreviousDiaryPerType, setSelectedPreviousDiaryPerType] = React.useState(initialSelectedState);
+  const [commentsPerType, setCommentsPerType] = React.useState(initialCommentsState);
   
   // Zustand store에서 이미지 가져오기
   const { getDiaryImages } = useOrthodonticDiaryImageStore();
@@ -378,21 +413,28 @@ export const OrthodonticDiaryCompare = () => {
     const fromCheckup = navigationFrom === 'checkup';
     
     if (fromCheckup) {
-      // Clear comparison data if coming from checkup
-      sessionStorage.removeItem('orthodontic_diary_compare');
+      // Clear navigation flag
       sessionStorage.removeItem('orthodontic_diary_navigation_from');
-      // Reset comments explicitly
-      setCommentsPerType({
-        maxilla: '',
-        mandible: '',
-        frontal: '',
-        left: '',
-        right: '',
-        xray: '',
-        ceph: ''
-      });
-      setComment(''); // Global comment도 초기화
-      setComparisons([]); // Comparisons도 초기화
+      
+      // Load existing comparison data to preserve drawing data
+      const storedCompare = sessionStorage.getItem('orthodontic_diary_compare');
+      if (storedCompare) {
+        const parsedCompare = JSON.parse(storedCompare);
+        if (parsedCompare.diaryId === diaryId) {
+          // Preserve drawing data but reset comments
+          setCommentsPerType(initialCommentsState);
+          setComment(''); // Global comment도 초기화
+          // Keep selectedPreviousDiaryPerType if exists
+          if (parsedCompare.selectedPreviousDiaryPerType) {
+            setSelectedPreviousDiaryPerType(parsedCompare.selectedPreviousDiaryPerType);
+          }
+        }
+      } else {
+        // No existing data, just reset comments
+        setCommentsPerType(initialCommentsState);
+        setComment('');
+        setComparisons([]);
+      }
     } else {
       // Load comparison data from sessionStorage only if not from checkup
       const storedCompare = sessionStorage.getItem('orthodontic_diary_compare');
@@ -410,6 +452,13 @@ export const OrthodonticDiaryCompare = () => {
           // Restore global comment
           if (parsedCompare.comment) {
             setComment(parsedCompare.comment);
+          }
+          // Restore line data if available
+          if (parsedCompare.currentImageLines) {
+            setCurrentImageLines(parsedCompare.currentImageLines);
+          }
+          if (parsedCompare.previousImageLines) {
+            setPreviousImageLines(parsedCompare.previousImageLines);
           }
           // Restore shape data if available
           if (parsedCompare.currentImageShapes) {
@@ -589,9 +638,9 @@ export const OrthodonticDiaryCompare = () => {
 
   // Get current image type for API call
   const currentImageType = React.useMemo(() => {
-    const types = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
-    return types[selectedTab];
-  }, [selectedTab]);
+    // currentImages 배열에서 현재 선택된 인덱스의 타입을 가져옴
+    return currentImages[selectedTab]?.type || null;
+  }, [selectedTab, currentImages]);
   
 
   // API call for fetching diary detail based on current image type selection
@@ -836,68 +885,44 @@ export const OrthodonticDiaryCompare = () => {
     if(images && Object.keys(images).length > 0) {
       const currentImages = [];
       const imageList = [];
-      const imageMap = {};
+      let tempImageMap = {};
       
-      // 정해진 순서대로 이미지 처리
-      const imageOrder = ['maxilla', 'mandible', 'frontal', 'left', 'right'];
+      // 현재 currentImageMap 가져오기 - 드로잉 데이터 보존용
+      const currentMap = currentImageMap || {};
       
-      imageOrder.forEach(type => {
-        const photo = images[type];
-        if (photo) {
-          const imageUrl = photo.url || photo.preview;
-          
-          currentImages.push({
-            type: type,
-            url: imageUrl,
-            label: IMAGE_TYPE_LABELS[type] || type
-          });
-          
-          // 원본 AI 체크업 데이터 사용 (상태 변경에 영향받지 않도록)
-          const checkupResult = checkupFromStorage?.checkupResult || {};
-          const drawingLines = checkupFromStorage?.lines?.[type] || [];
-          const drawingShapes = checkupFromStorage?.shapes?.[type] || [];
-          
-          const imageData = {
-            name: IMAGE_TYPE_LABELS[type] || type,
-            path: imageUrl,
-            orgPath: imageUrl,
-            file_url: imageUrl,  // file_url 추가
-            filename: type,  // filename 추가
-            drawInfo: {
-              ...checkupResult[type],  // 모든 AI 결과 포함
-              lines: drawingLines,     // 드로잉 직선 데이터
-              etc: drawingShapes       // 드로잉 자유곡선 데이터
-            }
-          };
-          
-          imageList.push(imageData);
-          imageMap[type] = imageData;
-        }
-      });
-      
-      // X-ray 이미지 처리
-      ['xray', 'ceph'].forEach(type => {
-        const photo = images[type];
-        if (photo) {
-          const imageUrl = photo.url || photo.preview;
-          
-          currentImages.push({
-            type: type,
-            url: imageUrl,
-            label: IMAGE_TYPE_LABELS[type] || 'X-ray'
-          });
-          
-          // X-ray 이미지도 imageMap과 imageList에 추가
-          const imageData = createImageData(type, imageUrl, checkupFromStorage?.checkupResult, checkupFromStorage);
-          
-          imageList.push(imageData);
-          imageMap[type] = imageData;
-        }
+      // 모든 이미지 타입을 그룹별로 처리
+      Object.values(IMAGE_GROUPS).forEach(group => {
+        group.types.forEach(type => {
+          const photo = images[type];
+          if (photo) {
+            const imageUrl = photo.url || photo.preview;
+            
+            currentImages.push({
+              type: type,
+              url: imageUrl,
+              label: IMAGE_TYPE_LABELS[type] || type
+            });
+            
+            // 이미지 데이터 생성 - 현재 드로잉 상태도 전달
+            const imageData = createImageData(
+              type, 
+              imageUrl, 
+              checkupFromStorage?.checkupResult, 
+              checkupFromStorage,
+              currentImageLines,
+              currentImageShapes,
+              currentMap[type]?.drawInfo  // 기존 drawInfo 전달
+            );
+            
+            imageList.push(imageData);
+            tempImageMap[type] = imageData;
+          }
+        });
       });
       
       setCurrentImages(currentImages);
       setCurrentImageList(imageList);
-      setCurrentImageMap(imageMap);
+      setCurrentImageMap(tempImageMap);
       
       // checkup3Data 설정 - 함수형 업데이트로 변경
       if(checkupFromStorage) {
@@ -960,10 +985,11 @@ export const OrthodonticDiaryCompare = () => {
       }
     } else if (!images || Object.keys(images).length === 0) {
       // Zustand store에 데이터가 없는 경우
-      // 비어있는 상태로 설정
+      // 드로잉 데이터는 유지하면서 이미지만 초기화
       setCurrentImages([]);
       setCurrentImageList([]);
-      setCurrentImageMap({});
+      // currentImageMap은 드로잉 데이터를 포함할 수 있으므로 초기화하지 않음
+      // setCurrentImageMap({});
       
       // sessionStorage에서 환자 정보 가져오기
       const storedPatient = sessionStorage.getItem('orthodontic_diary_patient');
@@ -1015,7 +1041,7 @@ export const OrthodonticDiaryCompare = () => {
         };
       });
     }
-  }, [diaryId, images, checkupFromStorage]); // 필요한 의존성 추가
+  }, [images, checkupFromStorage]); // 필요한 의존성만 추가 (diaryId 제거로 리렌더링 최소화)
   
   /* 모든 비교 데이터 처리 - 탭 클릭 없이 자동 로드 */
   React.useEffect(() => {
@@ -1136,7 +1162,7 @@ export const OrthodonticDiaryCompare = () => {
       return;
     }
 
-    const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+    const imageTypes = allImageTypes;
     
     // 첫 번째 사용 가능한 이미지 탭 찾기
     for (let i = 0; i < imageTypes.length; i++) {
@@ -1208,7 +1234,7 @@ export const OrthodonticDiaryCompare = () => {
       // 자동 선택: edit mode가 아니고, 아직 자동 선택을 하지 않은 경우
       // 각 이미지 타입별로 가장 최근 diary를 자동 선택
       if (filtered.length > 0 && !isEditMode && !hasAutoSelectedComparison) {
-        const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+        const imageTypes = allImageTypes;
         const mostRecentDiary = filtered[0]; // 이미 시간순으로 정렬됨 (최신이 먼저)
         
         const newSelections = {};
@@ -1237,6 +1263,7 @@ export const OrthodonticDiaryCompare = () => {
   const handlePreviousDiarySelect = React.useCallback(async (diary, imageType) => {
     if(!diary || !imageType) return;
     
+    
     // Update selection for specific image type only
     setSelectedPreviousDiaryPerType(prev => ({
       ...prev,
@@ -1245,7 +1272,7 @@ export const OrthodonticDiaryCompare = () => {
     
     // Keep global selection for backward compatibility
     setSelectedPreviousDiary(diary);
-  }, []);
+  }, [checkupFromStorage, currentImageMap]);
   
   /* 선택된 에피소드의 이미지 데이터 처리 */
   React.useEffect(() => {
@@ -1256,6 +1283,7 @@ export const OrthodonticDiaryCompare = () => {
         delete updated[currentImageType];
         return updated;
       });
+      // 드로잉 데이터는 유지 - 삭제하지 않음
       return;
     }
     
@@ -1295,8 +1323,10 @@ export const OrthodonticDiaryCompare = () => {
                 orgPath: imageUrl,
                 file_url: imageUrl,
                 filename: type,
-                drawInfo: {}, // Previous diary doesn't have draw info in compare mode
-                lines: []
+                drawInfo: {
+                  // 비교회차는 검진 데이터 없이 빈 객체로 시작
+                  // 드로잉 데이터는 별도로 관리됨
+                }
               };
               
               imageList.push(imageDataObj);
@@ -1338,8 +1368,10 @@ export const OrthodonticDiaryCompare = () => {
                 orgPath: imageUrl,
                 file_url: imageUrl,
                 filename: type,
-                drawInfo: {},
-                lines: []
+                drawInfo: {
+                  // 비교회차는 검진 데이터 없이 빈 객체로 시작
+                  // 드로잉 데이터는 별도로 관리됨
+                }
               };
               
               imageList.push(imageDataObj);
@@ -1483,7 +1515,16 @@ export const OrthodonticDiaryCompare = () => {
   
   /* 드로잉 및 직선 데이터 변경 핸들러 */
   const handleDataChange = React.useCallback((drawData, lines) => {
-    const typeKey = currentImages[selectedTab]?.type;
+    // boardId에서 이미지 타입 추출 (current_maxilla -> maxilla)
+    const boardId = drawData?.boardId || '';
+    let typeKey = boardId.replace('current_', '');
+    
+    // boardId가 없는 경우 현재 선택된 탭의 타입 사용
+    if (!typeKey || !boardId) {
+      typeKey = currentImages[selectedTab]?.type;
+    }
+    
+    // console.log('[handleDataChange] boardId:', boardId, 'typeKey:', typeKey, 'lines:', lines);
     
     if (typeKey) {
       // 직선 데이터 저장
@@ -1498,6 +1539,23 @@ export const OrthodonticDiaryCompare = () => {
         ...prev,
         [typeKey]: shapes
       }));
+      
+      // currentImageMap도 업데이트하여 드로잉 데이터 동기화
+      setCurrentImageMap(prevMap => {
+        if (!prevMap[typeKey]) return prevMap;
+        
+        return {
+          ...prevMap,
+          [typeKey]: {
+            ...prevMap[typeKey],
+            drawInfo: {
+              ...prevMap[typeKey].drawInfo,
+              lines: lines || [],
+              etc: shapes || []
+            }
+          }
+        };
+      });
       
       // checkup3Data의 etc 필드 업데이트 - 함수형 업데이트 사용
       setCheckup3Data(prevData => {
@@ -1543,8 +1601,15 @@ export const OrthodonticDiaryCompare = () => {
         
         // checkupResult 업데이트 (교정일기 형식 그대로 저장)
         checkupData.checkupResult = updatedData.checkup_result;
-        checkupData.lines = currentImageLines;  // 직선 데이터 저장
-        checkupData.shapes = currentImageShapes;  // 자유곡선 데이터 저장
+        // 최신 상태를 반영하여 저장
+        checkupData.lines = {
+          ...currentImageLines,
+          [typeKey]: lines || []
+        };
+        checkupData.shapes = {
+          ...currentImageShapes,
+          [typeKey]: shapes || []
+        };
         checkupData.updatedAt = new Date().toISOString();
         
         sessionStorage.setItem('orthodontic_diary_checkup', JSON.stringify(checkupData));
@@ -1554,11 +1619,20 @@ export const OrthodonticDiaryCompare = () => {
       
       setHasUnsavedChanges(true);
     }
-  }, [selectedTab, currentImages, setCheckup3Data, diaryId, currentImageLines, currentImageShapes, originalCheckupData]);
+  }, [setCheckup3Data, diaryId, currentImageLines, currentImageShapes, originalCheckupData, selectedTab, currentImages]);
 
   /* 이전회차 직선 및 자유곡선 데이터 변경 핸들러 */
   const handlePreviousDataChange = React.useCallback((drawData, lines) => {
-    const typeKey = currentImages[selectedTab]?.type;
+    // boardId에서 이미지 타입 추출 (previous_maxilla -> maxilla)
+    const boardId = drawData?.boardId || '';
+    let typeKey = boardId.replace('previous_', '');
+    
+    // boardId가 없는 경우 현재 선택된 탭의 타입 사용
+    if (!typeKey || !boardId) {
+      typeKey = currentImages[selectedTab]?.type;
+    }
+    
+    // console.log('[handlePreviousDataChange] boardId:', boardId, 'typeKey:', typeKey, 'lines:', lines);
     
     if (typeKey) {
       // 이전회차 직선 데이터 저장
@@ -1603,7 +1677,7 @@ export const OrthodonticDiaryCompare = () => {
     try {
       // Build comparisons array from per-type data
       const comparisonsArray = [];
-      const imageTypes = ['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'];
+      const imageTypes = allImageTypes;
       
       imageTypes.forEach(type => {
         const previousDiary = selectedPreviousDiaryPerType[type];
@@ -1831,61 +1905,18 @@ export const OrthodonticDiaryCompare = () => {
       { (selectHospitalIsLinked && isOpenPermission) ? 
       (
         <>
-          {/* 부위 선택 UI */}
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
-            padding: '16px 24px',
-            backgroundColor: 'white',
-            borderBottom: '1px solid #e5e7eb',
-            flexWrap: 'wrap'
-          }}>
-            {['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'].map((type, index) => {
-              const hasCurrentImage = currentImageMap[type]?.path;
-              const isDisabled = !hasCurrentImage;
-              
-              return (
-                <div
-                  key={type}
-                  onClick={() => {
-                    if (!isDisabled) {
-                      setSelectedTab(index);
-                    }
-                  }}
-                  style={{
-                    padding: '8px 20px',
-                    backgroundColor: selectedTab === index ? '#3b82f6' : 'white',
-                    color: selectedTab === index ? 'white' : isDisabled ? '#d1d5db' : '#6b7280',
-                    border: selectedTab === index ? '2px solid #3b82f6' : isDisabled ? '2px solid #e5e7eb' : '2px solid #e5e7eb',
-                    borderRadius: '20px',
-                    fontWeight: selectedTab === index ? '600' : '500',
-                    fontSize: '14px',
-                    cursor: isDisabled ? 'not-allowed' : 'pointer',
-                    transition: 'all 0.2s ease',
-                    boxShadow: selectedTab === index ? '0 2px 4px rgba(59, 130, 246, 0.2)' : 'none',
-                    transform: selectedTab === index ? 'scale(1.05)' : 'scale(1)',
-                    opacity: isDisabled ? 0.5 : 1,
-                    position: 'relative'
-                  }}
-                  onMouseEnter={(e) => {
-                    if (selectedTab !== index && !isDisabled) {
-                      e.currentTarget.style.backgroundColor = '#f3f4f6';
-                      e.currentTarget.style.transform = 'scale(1.02)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (selectedTab !== index && !isDisabled) {
-                      e.currentTarget.style.backgroundColor = 'white';
-                      e.currentTarget.style.transform = 'scale(1)';
-                    }
-                  }}
-                  title={isDisabled ? '현재 이미지가 없습니다' : ''}
-                >
-                  {IMAGE_TYPE_LABELS[type]}
-                </div>
-              );
-            })}
-          </div>
+          {/* 이미지 타입 선택 - 분리된 컴포넌트 사용 */}
+          <ImageTypeSelector
+            currentImages={currentImages}
+            selectedTab={selectedTab}
+            onTabSelect={setSelectedTab}
+            style={{
+              padding: '16px 24px',
+              backgroundColor: 'white',
+              borderBottom: '1px solid #e5e7eb',
+              borderRadius: 0
+            }}
+          />
 
           {/* 이미지 비교 영역 */}
           <Splitter
@@ -1893,72 +1924,160 @@ export const OrthodonticDiaryCompare = () => {
             panes={splitterPanes}
             onChange={onSplitterChange}
           >
-            {/* 왼쪽 패널: 현재 회차 선택된 부위 */}
-            <div className="panel-container">
-              <div className="panel-header">
-                <h3 className="panel-title" style={{ paddingTop: '6px' }}>현재 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}</h3>
-              </div>
-              <div className="image-container">
-                <CurrentImageDisplay
-                  imageType={['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]}
-                  currentImage={currentImageMap[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}
-                  updateOrthodonticDiary={updateOrthodonticDiary}
-                  handleDataChange={handleDataChange}
-                  currentSelectReportType={currentSelectReportType}
-                />
-              </div>
-            </div>
-
-            {/* 중앙 패널: 이전 회차 같은 부위 */}
-            <div className="panel-container">
-              <div className="panel-header">
-                <h3 className="panel-title">이전 회차 - {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}</h3>
-                <div className="mode-indicator">
-                  <select
-                    value={selectedPreviousDiaryPerType[currentImageType]?.id || ''}
-                    disabled={!currentImageMap[currentImageType]?.path}
-                    onChange={(e) => {
-                      if (e.target.value === '') {
-                        // "회차 선택"을 선택한 경우 - 선택 초기화
-                        setSelectedPreviousDiaryPerType(prev => ({
-                          ...prev,
-                          [currentImageType]: null
-                        }));
-                      } else {
-                        const diary = previousData?.data?.find(d => d.id === parseInt(e.target.value));
-                        if (diary) handlePreviousDiarySelect(diary, currentImageType);
+            {/* 현재 이미지 패널 */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <CardHeader style={{
+                padding: '16px 20px',
+                borderBottom: '1px solid #e5e7eb',
+                backgroundColor: '#ffffff'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  width: '100%'
+                }}>
+                  <h3 style={{
+                    fontSize: '18px',
+                    fontWeight: '600',
+                    color: '#374151',
+                    margin: 0
+                  }}>
+                    현재 ({topBarDiaryData?.times || 1}회차)
+                  </h3>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    minHeight: '34px'  // select 요소의 높이와 동일하게 설정
+                  }}>
+                    {drawEditMode && (
+                      <span style={{
+                        fontSize: '14px',
+                        color: '#3b82f6'
+                      }}>
+                        편집 모드
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </CardHeader>
+              <CardBody style={{
+                padding: '12px',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+                <div style={{
+                  flex: 1,
+                  backgroundColor: '#f9fafb',
+                  borderRadius: '12px',
+                  padding: '12px',
+                  overflow: 'hidden'
+                }}>
+                  <CurrentImageDisplay
+                    imageType={currentImageType}
+                    currentImage={{
+                      ...currentImageMap[currentImageType],
+                      drawInfo: {
+                        ...currentImageMap[currentImageType]?.drawInfo,
+                        lines: currentImageLines[currentImageType] || currentImageMap[currentImageType]?.drawInfo?.lines || [],
+                        etc: currentImageShapes[currentImageType] || currentImageMap[currentImageType]?.drawInfo?.etc || []
                       }
                     }}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '4px',
-                      border: '1px solid #e5e7eb',
-                      fontSize: '13px',
-                      backgroundColor: 'white',
-                      cursor: currentImageMap[currentImageType]?.path ? 'pointer' : 'not-allowed',
-                      minWidth: '140px',
-                      height: '28px',
-                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5
-                    }}
-                    title={!currentImageMap[currentImageType]?.path ? '현재 이미지가 없어 비교할 수 없습니다' : ''}
-                  >
-                    <option value="">회차 선택</option>
-                    {previousDiaryOptions.map((diary) => (
-                      <option key={diary.id} value={diary.id}>
-                        {diary.times || 1}회차 - {diary.checkup_date ? diary.checkup_date.substring(0, 10).replace(/-/g, '.') : ''}
-                      </option>
-                    ))}
-                  </select>
+                    updateOrthodonticDiary={updateOrthodonticDiary}
+                    handleDataChange={handleDataChange}
+                    currentSelectReportType={currentSelectReportType}
+                  />
                 </div>
-              </div>
-              <div className="image-container">
-                <PreviousImageDisplay
-                  imageType={['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]}
-                  previousImage={previousImageMap[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]}
-                  hasPreviousSelection={selectedPreviousDiaryPerType[currentImageType]}
-                  handlePreviousDataChange={handlePreviousDataChange}
-                />
-              </div>
+              </CardBody>
+            </div>
+
+            {/* 이전 이미지 패널 */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <CardHeader style={{
+                padding: '16px 20px',
+                borderBottom: '1px solid #e5e7eb',
+                backgroundColor: '#ffffff'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  width: '100%'
+                }}>
+                  <h3 style={{
+                    fontSize: '18px',
+                    fontWeight: '600',
+                    color: '#374151',
+                    margin: 0
+                  }}>
+                    비교 ({selectedPreviousDiaryPerType[currentImageType]?.times ? `${selectedPreviousDiaryPerType[currentImageType].times}회차` : '선택 필요'})
+                  </h3>
+                  <div style={{ minWidth: '200px' }}>
+                    <select
+                      value={selectedPreviousDiaryPerType?.[currentImageType]?.id || ''}
+                      onChange={(e) => {
+                        if (e.target.value === '') {
+                          handlePreviousDiarySelect(null, currentImageType);
+                        } else {
+                          const diary = previousDiaryOptions?.find(d => d.id === parseInt(e.target.value));
+                          if (diary) {
+                            handlePreviousDiarySelect(diary, currentImageType);
+                          }
+                        }
+                      }}
+                      disabled={!currentImageMap[currentImageType]?.path}
+                      style={{
+                        padding: '6px 10px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        color: '#374151',
+                        backgroundColor: !currentImageMap[currentImageType]?.path ? '#f3f4f6' : '#ffffff',
+                        cursor: !currentImageMap[currentImageType]?.path ? 'not-allowed' : 'pointer',
+                        outline: 'none',
+                        minWidth: '180px'
+                      }}
+                    >
+                      <option value="">회차 선택</option>
+                      {previousDiaryOptions?.map(diary => (
+                        <option key={diary.id} value={diary.id}>
+                          {diary.times}회차 ({getFormatDate(diary.checkup_date, 'yyyy-MM-dd')})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardBody style={{
+                padding: '12px',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+                <div style={{
+                  flex: 1,
+                  backgroundColor: '#f9fafb',
+                  borderRadius: '12px',
+                  padding: '12px',
+                  overflow: 'hidden'
+                }}>
+                  <PreviousImageDisplay
+                    imageType={currentImageType}
+                    previousImage={{
+                      ...previousImageMap[currentImageType],
+                      drawInfo: {
+                        // 비교회차는 검진 데이터 없이 드로잉 데이터만 표시
+                        lines: previousImageLines[currentImageType] || [],
+                        etc: previousImageShapes[currentImageType] || []
+                      }
+                    }}
+                    hasPreviousSelection={!!selectedPreviousDiaryPerType[currentImageType]}
+                    handlePreviousDataChange={handlePreviousDataChange}
+                  />
+                </div>
+              </CardBody>
             </div>
 
             {/* 오른쪽 패널: 비교 코멘트 */}
@@ -1967,89 +2086,15 @@ export const OrthodonticDiaryCompare = () => {
                 <h3 className="panel-title" style={{ paddingTop: '6px' }}>비교 코멘트</h3>
               </div>
               <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-                {/* 안내 문구 */}
-                <div style={{
-                  backgroundColor: '#fef3c7',
-                  border: '1px solid #fcd34d',
-                  borderRadius: '8px',
-                  padding: '12px',
-                  marginBottom: '16px',
-                  fontSize: '13px',
-                  color: '#92400e'
-                }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', marginRight: '8px', verticalAlign: 'text-bottom' }}>
-                    <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
-                      stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                  비교 코멘트가 작성된 부위만 저장됩니다.
-                </div>
-                
-                {/* 상용구 드롭다운 */}
-                <div style={{ marginBottom: '16px' }}>
-                  <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: '600' }}>
-                    상용구 선택
-                  </h4>
-                  <select
-                    disabled={!currentImageMap[currentImageType]?.path}
-                    onChange={(e) => {
-                      if (e.target.value) {
-                        const selectedTemplate = COMMENT_TEMPLATES.find(t => t.id === parseInt(e.target.value));
-                        if (selectedTemplate) {
-                          setCommentsPerType(prev => ({
-                            ...prev,
-                            [currentImageType]: prev[currentImageType] + (prev[currentImageType] ? '\n' : '') + selectedTemplate.text
-                          }));
-                        }
-                        e.target.value = ''; // 선택 후 초기화
-                      }
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid #e5e7eb',
-                      fontSize: '14px',
-                      backgroundColor: 'white',
-                      cursor: currentImageMap[currentImageType]?.path ? 'pointer' : 'not-allowed',
-                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5
-                    }}
-                    title={!currentImageMap[currentImageType]?.path ? '현재 이미지가 없어 비교할 수 없습니다' : ''}
-                  >
-                    <option value="">상용구를 선택하세요</option>
-                    {COMMENT_TEMPLATES.map((template) => (
-                      <option key={template.id} value={template.id}>
-                        [{template.category}] {template.text}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 비교 코멘트 입력 */}
-                <div>
-                  <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: '600' }}>
-                    {IMAGE_TYPE_LABELS[['maxilla', 'mandible', 'frontal', 'left', 'right', 'xray', 'ceph'][selectedTab]]} 비교 분석
-                  </h4>
-                  <textarea
-                    value={commentsPerType[currentImageType] || ''}
-                    disabled={!currentImageMap[currentImageType]?.path}
-                    onChange={(e) => handleCommentChange(e.target.value, currentImageType)}
-                    placeholder={!currentImageMap[currentImageType]?.path 
-                      ? '현재 이미지가 없어 비교할 수 없습니다' 
-                      : `현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[currentImageType]} 변화를 비교하여 코멘트를 작성해주세요...`}
-                    style={{
-                      width: '100%',
-                      minHeight: '350px',
-                      padding: '12px',
-                      borderRadius: '8px',
-                      border: '2px solid #e5e7eb',
-                      fontSize: '14px',
-                      resize: 'vertical',
-                      cursor: currentImageMap[currentImageType]?.path ? 'text' : 'not-allowed',
-                      opacity: currentImageMap[currentImageType]?.path ? 1 : 0.5,
-                      backgroundColor: currentImageMap[currentImageType]?.path ? 'white' : '#f9fafb'
-                    }}
-                  />
-                </div>
+                {/* 비교 코멘트 입력 - CommentSection 사용 */}
+                <CommentSection
+                  comment={commentsPerType[currentImageType] || ''}
+                  onCommentChange={(value) => handleCommentChange(value, currentImageType)}
+                  disabled={!currentImageMap[currentImageType]?.path}
+                  placeholder={!currentImageMap[currentImageType]?.path 
+                    ? '현재 이미지가 없어 비교할 수 없습니다' 
+                    : `현재 회차와 이전 회차의 ${IMAGE_TYPE_LABELS[currentImageType]} 변화를 비교하여 코멘트를 작성해주세요...`}
+                />
               </div>
             </div>
           </Splitter>

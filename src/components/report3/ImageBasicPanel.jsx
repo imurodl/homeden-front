@@ -122,6 +122,7 @@
 			>
 			{ backImage ? (
 				<ImageDraw 
+					boardId={props.boardId}
 					drawDataMode={drawDataMode}
 					selectImage={selectImage} 
 					drawSize={drawSize} backImage={backImage} editMode={editMode} origin={origin} backImageScale={backImageScale} 

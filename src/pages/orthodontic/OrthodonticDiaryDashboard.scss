@@ -1,0 +1,563 @@
+// OrthodonticDiaryDashboard styles
+@import '../../styles/variables';
+@import '../../styles/mixins';
+
+.orthodontic-diary-dashboard {
+  @include card-base;
+  margin: $spacing-lg;
+  
+  @include mobile {
+    margin: $spacing-md;
+  }
+
+  .card-container {
+    padding: $spacing-xl;
+    
+    @include mobile {
+      padding: $spacing-md;
+    }
+
+    &.no-diary-container {
+      min-height: calc(100vh - 200px);
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  // Header section
+  .header-container {
+    @include flex-between;
+    margin-bottom: $spacing-xl;
+    
+    @include mobile {
+      flex-direction: column;
+      gap: $spacing-md;
+      align-items: flex-start;
+    }
+
+    .back-button {
+      @include button-secondary;
+      @include button-sm;
+    }
+  }
+
+  .card-body {
+    padding: 0;
+  }
+
+  // Patient summary card
+  .patient-summary-card {
+    @include card-base;
+    margin-bottom: $spacing-lg;
+
+    .summary-content {
+      @include flex-between;
+      
+      @include mobile {
+        flex-direction: column;
+        gap: $spacing-md;
+      }
+
+      .patient-details {
+        display: flex;
+        align-items: center;
+        gap: $spacing-xl;
+        flex: 1;
+
+        @include mobile {
+          flex-direction: column;
+          gap: $spacing-md;
+          width: 100%;
+        }
+
+        .main-info, .child-info {
+          h3 {
+            @include heading-3;
+            color: $text-primary;
+            margin-bottom: $spacing-xs;
+          }
+
+          p {
+            @include body-text;
+            color: $text-secondary;
+          }
+        }
+
+        .separator {
+          width: 1px;
+          height: 48px;
+          background: $border-light;
+          margin: 0 $spacing-md;
+
+          @include mobile {
+            width: 100%;
+            height: 1px;
+            margin: $spacing-md 0;
+          }
+        }
+
+        .status-section {
+          margin-left: auto;
+
+          @include mobile {
+            margin-left: 0;
+          }
+
+          .status-badge {
+            @include button-sm;
+            border-radius: $border-radius-pill;
+            font-weight: $font-weight-medium;
+            padding: $spacing-xs $spacing-md;
+
+            &.in-progress {
+              background: $primary-light;
+              color: $primary;
+            }
+
+            &.completed {
+              background: $gray-100;
+              color: $text-secondary;
+            }
+          }
+        }
+      }
+
+      .ortho-edit-button {
+        @include button-secondary;
+        gap: $spacing-sm;
+        
+        @include mobile {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  // Content grid
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: $spacing-lg;
+    
+    @include max-width($breakpoint-lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Left column
+  .left-column {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+  }
+
+  // Right column
+  .right-column {
+    @include max-width($breakpoint-lg) {
+      width: 100%;
+    }
+  }
+
+  // Card title styles
+  .card-title {
+    @include heading-3;
+    color: $text-primary;
+    padding: $spacing-md $spacing-lg;
+    border-bottom: 1px solid $border-light;
+    margin: 0;
+  }
+
+  // Progress card
+  .progress-card {
+    @include card-base;
+
+    .progress-content {
+      .progress-header {
+        @include flex-between;
+        margin-bottom: $spacing-md;
+
+        .start-date, .duration {
+          @include small-text;
+          color: $text-secondary;
+        }
+
+        .progress-percentage {
+          @include heading-2;
+          color: $primary;
+          font-weight: $font-weight-bold;
+        }
+      }
+
+      .progress-bar-container {
+        margin-bottom: $spacing-md;
+
+        .progress-track {
+          height: 12px;
+          background: $gray-200;
+          border-radius: $border-radius-pill;
+          position: relative;
+          overflow: hidden;
+
+          .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, $primary 0%, $primary-dark 100%);
+            border-radius: $border-radius-pill;
+            position: relative;
+            transition: width 0.5s ease;
+
+            .progress-indicator {
+              position: absolute;
+              right: 0;
+              top: 50%;
+              transform: translateY(-50%);
+              width: 20px;
+              height: 20px;
+              background: $white;
+              border: 3px solid $primary;
+              border-radius: $border-radius-circle;
+              box-shadow: $shadow-md;
+            }
+          }
+        }
+      }
+
+      .progress-dates {
+        @include flex-between;
+
+        .date-label {
+          @include small-text;
+          color: $text-secondary;
+
+          .expected-date {
+            display: block;
+            color: $text-primary;
+            font-weight: $font-weight-medium;
+            margin-top: $spacing-xs;
+          }
+        }
+      }
+    }
+  }
+
+  // Diary entries card
+  .diary-entries-card {
+    @include card-base;
+
+    .table-container {
+      overflow-x: auto;
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+
+        thead {
+          background: $gray-100;
+
+          th {
+            @include body-text;
+            font-weight: $font-weight-medium;
+            color: $text-secondary;
+            padding: $spacing-md;
+            text-align: left;
+
+            &.text-center {
+              text-align: center;
+            }
+
+            &.text-right {
+              text-align: right;
+            }
+          }
+        }
+
+        tbody {
+          tr {
+            border-bottom: 1px solid $border-light;
+            transition: $transition-fast;
+
+            &:hover {
+              background: $gray-100;
+            }
+
+            td {
+              padding: $spacing-md;
+              vertical-align: middle;
+
+              &.text-center {
+                text-align: center;
+              }
+
+              &.text-right {
+                text-align: right;
+              }
+
+              &.with-border {
+                border-right: 1px solid $border-light;
+
+                &:last-child {
+                  border-right: none;
+                }
+              }
+
+              .round-number {
+                @include body-text;
+                font-weight: $font-weight-medium;
+                color: $text-primary;
+              }
+
+              .round-type {
+                @include small-text;
+                color: $text-secondary;
+                margin-top: $spacing-xs;
+              }
+
+              .paid-amount, .diary-amount {
+                @include body-text;
+                font-weight: $font-weight-medium;
+
+                &.positive {
+                  color: $success;
+                }
+
+                &.zero {
+                  color: $text-muted;
+                }
+              }
+
+              .view-button {
+                @include button-primary;
+                @include button-sm;
+              }
+
+              // Kendo Switch override
+              .k-switch {
+                margin: 0 auto;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .create-entry-section {
+      padding: $spacing-lg;
+      text-align: center;
+      border-top: 1px solid $border-light;
+
+      .create-entry-button {
+        @include button-primary;
+        gap: $spacing-sm;
+        
+        @include mobile {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  // Cost summary card
+  .cost-summary-card {
+    @include card-base;
+    position: sticky;
+    top: $spacing-lg;
+
+    .cost-content {
+      padding: $spacing-lg;
+
+      .cost-section {
+        .section-title {
+          @include body-text;
+          font-weight: $font-weight-bold;
+          color: $text-primary;
+          @include flex-between;
+          margin-bottom: $spacing-md;
+
+          .total-amount {
+            @include heading-3;
+            font-weight: $font-weight-bold;
+
+            &.negative {
+              color: $error;
+            }
+          }
+        }
+
+        .cost-breakdown {
+          background: $gray-100;
+          padding: $spacing-md;
+          border-radius: $border-radius-md;
+          margin-bottom: $spacing-md;
+
+          &.estimate {
+            background: #fef3c7;
+          }
+
+          &.discount {
+            background: #dbeafe;
+          }
+
+          &.additional {
+            background: #fee2e2;
+          }
+
+          .breakdown-title {
+            @include small-text;
+            font-weight: $font-weight-medium;
+            color: $text-secondary;
+            margin-bottom: $spacing-sm;
+          }
+
+          .cost-item {
+            @include flex-between;
+            margin-bottom: $spacing-xs;
+
+            &:last-child {
+              margin-bottom: 0;
+            }
+
+            .item-label {
+              @include small-text;
+              color: $text-primary;
+              display: flex;
+              align-items: center;
+              gap: $spacing-sm;
+
+              .item-date {
+                @include caption-text;
+                color: $text-muted;
+              }
+            }
+
+            .item-amount {
+              @include small-text;
+              font-weight: $font-weight-medium;
+              color: $text-primary;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Empty state (no diary)
+  .empty-state {
+    @include flex-center;
+    flex-direction: column;
+    padding: $spacing-xxxl 0;
+    text-align: center;
+
+    .empty-icon {
+      margin-bottom: $spacing-lg;
+    }
+
+    .empty-title {
+      @include heading-2;
+      color: $text-primary;
+      margin-bottom: $spacing-md;
+    }
+
+    .empty-description {
+      @include body-text;
+      color: $text-secondary;
+      margin-bottom: $spacing-xl;
+      max-width: 500px;
+      line-height: $line-height-lg;
+    }
+
+    .create-button {
+      @include button-primary;
+    }
+  }
+
+  // Patient info card (no diary state)
+  .patient-info-card {
+    @include card-base;
+    margin-bottom: $spacing-xl;
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: $spacing-lg;
+
+      .info-item {
+        .label {
+          @include small-text;
+          color: $text-secondary;
+          margin-bottom: $spacing-xs;
+        }
+
+        .value {
+          @include body-text;
+          color: $text-primary;
+          font-weight: $font-weight-medium;
+        }
+      }
+    }
+  }
+
+  // Payment section styles
+  .cost-breakdown.payment {
+    background: #f0fdf4;
+    padding: $spacing-md;
+    border-radius: $border-radius-md;
+    margin-bottom: $spacing-md;
+  }
+
+  // Remaining amount section
+  .remaining-amount-section {
+    background: $gray-100;
+    padding: $spacing-md;
+    border-radius: $border-radius-md;
+    margin-bottom: $spacing-md;
+
+    .amount-header {
+      @include flex-between;
+      margin-bottom: $spacing-sm;
+
+      .amount-title {
+        @include body-text;
+        font-weight: $font-weight-bold;
+        color: $text-primary;
+      }
+
+      .amount-value {
+        @include heading-3;
+        font-weight: $font-weight-bold;
+
+        &.negative {
+          color: $error;
+        }
+
+        &.positive {
+          color: $success;
+        }
+      }
+    }
+
+    .monthly-payment {
+      @include flex-between;
+      padding-top: $spacing-sm;
+      border-top: 1px solid $border-light;
+
+      .payment-label {
+        @include small-text;
+        color: $text-secondary;
+      }
+
+      .payment-value {
+        @include body-text;
+        font-weight: $font-weight-semibold;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+// Override Kendo styles
+.k-dialog-wrapper {
+  .orthodontic-diary-dialog {
+    .k-dialog {
+      border-radius: $border-radius-xl;
+    }
+  }
+}

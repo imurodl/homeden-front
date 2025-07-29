@@ -83,6 +83,8 @@ const CustomDrawItem2 = (props) => {
 	const [rightExpanded, setRightExpanded] = React.useState(false);
 	const [leftItems, setLeftItems] = React.useState([]);
 	const [rightItems, setRightItems] = React.useState([]);
+	const [isHoveringLeft, setIsHoveringLeft] = React.useState(false);
+	const hoverTimeoutRef = React.useRef(null);
 
 	
 	/* 로그아웃 API */
@@ -159,6 +161,38 @@ const CustomDrawItem2 = (props) => {
 	const toggleRight = (e) => {
 		setRightExpanded(prevState => !prevState);
 	}
+	
+	/* 마우스 호버 핸들러 */
+	const handleMouseEnterLeft = () => {
+		if (!isSmallerScreen && !leftExpanded) {
+			// 타임아웃 취소
+			if (hoverTimeoutRef.current) {
+				clearTimeout(hoverTimeoutRef.current);
+				hoverTimeoutRef.current = null;
+			}
+			setIsHoveringLeft(true);
+			setLeftExpanded(true);
+		}
+	};
+	
+	const handleMouseLeaveLeft = (e) => {
+		if (!isSmallerScreen && leftExpanded) {
+			// 150ms 딜레이 후 닫기
+			hoverTimeoutRef.current = setTimeout(() => {
+				setIsHoveringLeft(false);
+				setLeftExpanded(false);
+			}, 150);
+		}
+	};
+	
+	// 컴포넌트 언마운트 시 타임아웃 정리
+	React.useEffect(() => {
+		return () => {
+			if (hoverTimeoutRef.current) {
+				clearTimeout(hoverTimeoutRef.current);
+			}
+		};
+	}, []);
 	/* 왼쪽 메뉴 선택 */
 	const handleLeftSelect = ev => {
 		const selectMenuProps = ev?.itemTarget?.props;
@@ -216,11 +250,17 @@ const CustomDrawItem2 = (props) => {
             
 			<div className='center'>
 				{/* Left sideBar */}
-				<Drawer
-					className={isSmallerScreen ? 'left-mini' : 'left'}
-					expanded={leftExpanded}
-					animation={{ duration: 300 }}
-					items={(() => {
+				<div
+					onMouseEnter={handleMouseEnterLeft}
+					onMouseLeave={handleMouseLeaveLeft}
+					style={{ height: '100%' }}
+				>
+					<Drawer
+						className={isSmallerScreen ? 'left-mini' : 'left'}
+						expanded={leftExpanded}
+						animation={{ duration: 300 }}
+						mini={isSmallerScreen ? false : true}
+						items={(() => {
 						// 현재 경로에 따라 하나의 아이템만 선택하기 위한 로직
 						let selectedIndex = -1;
 						const currentPath = location.pathname;
@@ -266,10 +306,10 @@ const CustomDrawItem2 = (props) => {
 					position={`start`}
 					mode={isSmallerScreen ? 'overlay' : 'push'}
 					mini={isSmallerScreen ? false : true}
-					//mini={true}
 					onOverlayClick={toggleLeft}
 					onSelect={handleLeftSelect}
 				/>
+				</div>
 
 				{/* Main Contentr */}
 				<DrawerContent className={`main-content ${getMainContentClass()}`}>

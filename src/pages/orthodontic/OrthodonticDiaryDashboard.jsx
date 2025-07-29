@@ -23,6 +23,7 @@ import {
   FileAltIcon, MoneyIcon, CheckCircleIcon
 } from 'components/icons/Icons';
 import { plusIcon } from '@progress/kendo-svg-icons';
+import './OrthodonticDiaryDashboard-modern.scss';
 
 import { MessageDialog } from 'components/common/MessageDialog';
 import { PageHeader } from 'components/common/PageHeader';
@@ -884,38 +885,38 @@ const OrthodonticDiaryDashboard = () => {
                   </div>
                   
                   {/* 납입 금액 */}
-                  <div style={{ marginBottom: '20px' }}>
-                    <div style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#111827' }}>
+                  <div className="cost-section">
+                    <div className="section-title">
                       납입 금액
-                      <span style={{ float: 'right', color: '#059669', fontSize: '18px' }}>
+                      <span className="total-amount positive">
                         {convertKoreanPrice(diaryData.paid_amount)}
                       </span>
                     </div>
                     {(diaryData.costItemsByType.payment.length > 0 || diaryData.costItemsByType.prepaid.length > 0) && (
-                      <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '8px' }}>
+                      <div className="cost-breakdown payment">
                         {diaryData.costItemsByType.payment.map((item, index) => (
-                          <div key={`payment-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '6px' }}>
-                            <span style={{ color: '#064e3b' }}>
+                          <div key={`payment-${index}`} className="cost-item">
+                            <span className="item-label">
                               {item.created_at && item.created_at !== '1970-01-01' && (
-                                <span style={{ fontSize: '12px', color: '#6b7280', marginRight: '8px' }}>
+                                <span className="item-date">
                                   {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)}
                                 </span>
                               )}
                               {item.label}
                             </span>
-                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                            <span className="item-amount">{convertKoreanPrice(item.amount)}</span>
                           </div>
                         ))}
                         {diaryData.costItemsByType.prepaid.map((item, index) => (
-                          <div key={`prepaid-${index}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: index < diaryData.costItemsByType.prepaid.length - 1 ? '6px' : 0 }}>
-                            <span style={{ color: '#064e3b' }}>
+                          <div key={`prepaid-${index}`} className="cost-item">
+                            <span className="item-label">
                               {item.created_at && (
-                                <span style={{ fontSize: '12px', color: '#6b7280' }}>
-                                  {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)} {/* Convert 2025-07-07 to 25.07.07 */}
+                                <span className="item-date">
+                                  {item.created_at.split(' ')[0].replace(/-/g, '.').substring(2)}
                                 </span>
                               )} {item.label}
                             </span>
-                            <span style={{ fontWeight: '600' }}>{convertKoreanPrice(item.amount)}</span>
+                            <span className="item-amount">{convertKoreanPrice(item.amount)}</span>
                           </div>
                         ))}
                       </div>
@@ -923,29 +924,18 @@ const OrthodonticDiaryDashboard = () => {
                   </div>
                   
                   {/* 남은 금액 */}
-                  <div style={{ 
-                    backgroundColor: '#f3f4f6', 
-                    padding: '16px', 
-                    borderRadius: '8px',
-                    marginBottom: '12px'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '16px', fontWeight: '700', color: '#111827' }}>
+                  <div className="remaining-amount-section">
+                    <div className="amount-header">
+                      <span className="amount-title">
                         남은 금액
                       </span>
-                      <span style={{ fontSize: '20px', fontWeight: '700', color: '#dc2626' }}>
+                      <span className="amount-value negative">
                         {convertKoreanPrice(diaryData.remaining_price)}
                       </span>
                     </div>
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
-                      marginTop: '8px',
-                      paddingTop: '8px',
-                      borderTop: '1px solid #e5e7eb'
-                    }}>
-                      <span style={{ fontSize: '14px', color: '#6b7280' }}>예상월비</span>
-                      <span style={{ fontSize: '16px', fontWeight: '600', color: '#374151' }}>
+                    <div className="monthly-payment">
+                      <span className="payment-label">예상월비</span>
+                      <span className="payment-value">
                         {convertKoreanPrice(diaryData.monthly_payment)}
                       </span>
                     </div>

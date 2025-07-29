@@ -1,0 +1,248 @@
+// HomeDen Design System Variables
+
+// ===========================
+// Color Palette
+// ===========================
+
+// Primary Colors
+$primary: #1DBFB0;
+$primary-dark: #18A194;
+$primary-light: #E6FAF7;
+
+// Neutral Colors
+$white: #FFFFFF;
+$gray-100: #F8F9FA;
+$gray-200: #E5E5E5;
+$gray-300: #DEE2E6;
+$gray-400: #CED4DA;
+$gray-500: #ADB5BD;
+$gray-600: #6C757D;
+$gray-700: #495057;
+$gray-800: #343A40;
+$gray-900: #212529;
+$black: #000000;
+
+// Semantic Colors
+$success: #28A745;
+$warning: #FFC107;
+$error: #DC3545;
+$info: #17A2B8;
+
+// Feature Colors
+$hospital-color: #FF6B6B;
+$laboratory-color: #4ECDC4;
+$pharmacy-color: #95E1D3;
+$insurance-color: #F38181;
+
+// Text Colors
+$text-primary: $gray-900;
+$text-secondary: $gray-600;
+$text-muted: $gray-500;
+$text-white: $white;
+
+// Background Colors
+$bg-primary: $white;
+$bg-secondary: $gray-100;
+$bg-light: $gray-100;
+$bg-dark: $gray-800;
+
+// Border Colors
+$border-light: $gray-200;
+$border-normal: $gray-300;
+$border-dark: $gray-400;
+
+// ===========================
+// Typography
+// ===========================
+
+// Font Families
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+$font-family-korean: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+// Font Sizes
+$font-size-base: 14px;
+$font-size-xs: 11px;
+$font-size-sm: 12px;
+$font-size-md: 14px;
+$font-size-lg: 16px;
+$font-size-xl: 20px;
+$font-size-xxl: 24px;
+$font-size-xxxl: 32px;
+
+// Font Weights
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Line Heights
+$line-height-base: 1.5;
+$line-height-sm: 1.25;
+$line-height-lg: 1.75;
+
+// ===========================
+// Spacing System
+// ===========================
+
+// Base unit: 8px
+$spacing-unit: 8px;
+
+$spacing-xs: $spacing-unit * 0.5;   // 4px
+$spacing-sm: $spacing-unit;          // 8px
+$spacing-md: $spacing-unit * 2;     // 16px
+$spacing-lg: $spacing-unit * 3;     // 24px
+$spacing-xl: $spacing-unit * 4;     // 32px
+$spacing-xxl: $spacing-unit * 6;    // 48px
+$spacing-xxxl: $spacing-unit * 8;   // 64px
+
+// ===========================
+// Border Radius
+// ===========================
+
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+$border-radius-xxl: 24px;
+$border-radius-pill: 50rem;
+$border-radius-circle: 50%;
+
+// ===========================
+// Shadows
+// ===========================
+
+$shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.12);
+$shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+$shadow-primary: 0 4px 12px rgba(29, 191, 176, 0.3);
+
+// ===========================
+// Z-index
+// ===========================
+
+$z-index-dropdown: 1000;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;
+
+// ===========================
+// Transitions
+// ===========================
+
+$transition-base: all 0.3s ease;
+$transition-fast: all 0.2s ease;
+$transition-slow: all 0.4s ease;
+$transition-fade: opacity 0.15s linear;
+$transition-collapse: height 0.35s ease;
+
+// ===========================
+// Breakpoints
+// ===========================
+
+$breakpoint-xs: 576px;
+$breakpoint-sm: 768px;
+$breakpoint-md: 992px;
+$breakpoint-lg: 1200px;
+$breakpoint-xl: 1400px;
+
+// ===========================
+// Container
+// ===========================
+
+$container-max-width: 1200px;
+$container-padding-x: $spacing-lg;
+$container-padding-x-mobile: $spacing-md;
+
+// ===========================
+// Grid
+// ===========================
+
+$grid-columns: 12;
+$grid-gutter-width: $spacing-lg;
+$grid-gutter-width-mobile: $spacing-md;
+
+// ===========================
+// Components
+// ===========================
+
+// Buttons
+$btn-padding-y: $spacing-md * 0.75;  // 12px
+$btn-padding-x: $spacing-lg;          // 24px
+$btn-padding-y-sm: $spacing-sm;      // 8px
+$btn-padding-x-sm: $spacing-md;      // 16px
+$btn-padding-y-lg: $spacing-md;      // 16px
+$btn-padding-x-lg: $spacing-xl;      // 32px
+
+$btn-font-size: $font-size-md;
+$btn-font-size-sm: $font-size-sm;
+$btn-font-size-lg: $font-size-lg;
+
+$btn-font-weight: $font-weight-medium;
+$btn-line-height: $line-height-base;
+
+$btn-border-width: 2px;
+$btn-border-radius: $border-radius-md;
+
+$btn-transition: $transition-base;
+
+// Cards
+$card-padding: $spacing-lg;
+$card-padding-sm: $spacing-md;
+$card-padding-lg: $spacing-xl;
+
+$card-border-radius: $border-radius-xl;
+$card-border-color: transparent;
+$card-border-width: 0;
+
+$card-bg: $white;
+$card-shadow: $shadow-md;
+$card-shadow-hover: $shadow-hover;
+
+// Sidebar
+$sidebar-width: 200px;
+$sidebar-collapsed-width: 64px;
+$sidebar-bg: $white;
+$sidebar-padding: $spacing-lg $spacing-md;
+$sidebar-item-padding: $spacing-md * 0.75 $spacing-md;
+$sidebar-item-radius: $border-radius-md;
+
+// Hero Section
+$hero-padding: $spacing-xl * 1.25;  // 40px
+$hero-padding-mobile: $spacing-lg;
+$hero-radius: $border-radius-xxl;
+$hero-gradient: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+
+// Forms
+$input-padding-y: $spacing-md * 0.625;  // 10px
+$input-padding-x: $spacing-md;
+$input-font-size: $font-size-md;
+$input-font-weight: $font-weight-normal;
+$input-line-height: $line-height-base;
+
+$input-bg: $white;
+$input-disabled-bg: $gray-100;
+$input-color: $text-primary;
+$input-border-color: $border-light;
+$input-border-width: 2px;
+$input-border-radius: $border-radius-md;
+
+$input-focus-border-color: $primary;
+$input-focus-shadow: 0 0 0 3px rgba(29, 191, 176, 0.1);
+
+$input-placeholder-color: $gray-500;
+
+// Modals
+$modal-padding: $spacing-xl;
+$modal-header-padding: $spacing-lg;
+$modal-body-padding: $spacing-lg;
+$modal-footer-padding: $spacing-lg;
+
+$modal-radius: $border-radius-xl;
+$modal-backdrop-bg: rgba(0, 0, 0, 0.5);
+$modal-shadow: $shadow-xl;
