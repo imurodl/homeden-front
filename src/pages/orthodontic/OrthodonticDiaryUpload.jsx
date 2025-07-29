@@ -9,7 +9,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardBody} from "@progress/kendo-react-layout";
 import { Button } from '@progress/kendo-react-buttons';
-import { Upload } from '@progress/kendo-react-upload';
 import { Dialog, DialogActionsBar } from '@progress/kendo-react-dialogs';
 import { EyeIcon, TrashIcon } from 'components/icons/Icons';
 import { MessageDialog } from 'components/common/MessageDialog';
@@ -91,26 +90,16 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
   return (
     <div 
       className="photo-upload-card"
+      data-has-photo={!!photo}
+      data-hovered={isHovered}
+      data-dragging={isDragging}
+      data-type={type}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={{
-        position: 'relative',
-        border: isDragging ? '2px dashed #3b82f6' : '1px solid #e5e7eb',
-        borderRadius: '8px',
-        overflow: 'hidden',
-        cursor: photo ? 'default' : 'pointer',
-        transition: 'all 0.2s ease',
-        backgroundColor: photo ? '#ffffff' : (isDragging ? '#eff6ff' : '#fffbeb'),
-        transform: (isHovered || isDragging) && !photo ? 'translateY(-2px)' : 'translateY(0)',
-        boxShadow: (isHovered || isDragging) && !photo ? '0 4px 12px rgba(0, 0, 0, 0.1)' : 'none',
-        aspectRatio: type === 'xray' ? '16/9' : (type === 'ceph' ? '1/1' : '4/3'),
-        minHeight: isXrayType ? '180px' : '160px',
-        width: '100%'
-      }}
     >
       <input
         ref={fileInputRef}
@@ -125,25 +114,9 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
           <img 
             src={photo.url || photo.preview} 
             alt={PHOTO_TYPES[type].label}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: isXrayType ? 'contain' : 'cover'
-            }}
           />
           {isHovered && (
-            <div style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.6)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px'
-            }}>
+            <div className="hover-overlay">
               <Button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -152,9 +125,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
                 themeColor="info"
                 size="small"
                 style={{
-                  backgroundColor: 'rgba(59, 130, 246, 0.9)',
-                  border: 'none',
-                  color: 'white'
+                  backgroundColor: 'rgba(59, 130, 246, 0.9)'
                 }}
               >
                 <EyeIcon size={14} style={{ marginRight: '4px' }} /> 보기
@@ -167,9 +138,7 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
                 themeColor="error"
                 size="small"
                 style={{
-                  backgroundColor: 'rgba(239, 68, 68, 0.9)',
-                  border: 'none',
-                  color: 'white'
+                  backgroundColor: 'rgba(239, 68, 68, 0.9)'
                 }}
               >
                 <TrashIcon size={14} style={{ marginRight: '4px' }} /> 삭제
@@ -178,43 +147,18 @@ const PhotoUploadCard = ({ type, photo, onUpload, onDelete, onView }) => {
           )}
         </>
       ) : (
-        <div style={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '20px'
-        }}>
-          <div style={{
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            backgroundColor: isDragging ? '#dbeafe' : '#f3f4f6',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '8px',
-            transition: 'all 0.2s ease'
-          }}>
+        <div className="upload-placeholder">
+          <div className="upload-icon-wrapper">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke={isDragging ? "#3b82f6" : "#6b7280"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M7 10L12 15L17 10" stroke={isDragging ? "#3b82f6" : "#6b7280"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M12 15V3" stroke={isDragging ? "#3b82f6" : "#6b7280"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
-          <p style={{
-            fontSize: '12px',
-            fontWeight: '500',
-            color: isDragging ? '#1e40af' : '#374151',
-            marginBottom: '4px'
-          }}>
+          <p className="upload-text">
             {isDragging ? '여기에 놓으세요' : '이미지 첨부'}
           </p>
-          <p style={{
-            fontSize: '11px',
-            color: isDragging ? '#3b82f6' : '#9ca3af'
-          }}>
+          <p className="upload-hint">
             {isDragging ? '이미지를 놓아주세요' : `${PHOTO_TYPES[type].label} - 클릭 또는 드래그`}
           </p>
         </div>
@@ -909,71 +853,33 @@ export const OrthodonticDiaryUpload = () => {
           width="95%"
           height="90%"
         >
-          <div style={{ 
-            padding: '15px',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column'
-          }}>
-            <div style={{ marginBottom: '15px' }}>
-              <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
+          <div className="bulk-upload-content">
+            <div className="bulk-upload-info">
+              <p>
                 업로드한 사진을 각 위치에 드래그하여 배치해주세요. 이미 배치된 위치에 드래그하면 사진이 교체됩니다.
               </p>
             </div>
             
             {/* 대기중인 사진들 */}
-            <div style={{ 
-              display: 'flex', 
-              gap: '8px', 
-              flexWrap: 'wrap',
-              marginBottom: '15px',
-              padding: '15px',
-              backgroundColor: '#f9fafb',
-              borderRadius: '8px',
-              minHeight: '80px',
-              maxHeight: '100px',
-              overflowY: 'auto'
-            }}>
+            <div className="pending-photos-area">
               {pendingPhotos.filter(p => !p.assignedType).map(photo => (
                 <div
                   key={photo.id}
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData('photoId', photo.id)}
-                  style={{
-                    width: '70px',
-                    height: '70px',
-                    cursor: 'grab',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    border: '2px solid #e5e7eb',
-                    backgroundColor: '#ffffff',
-                    flexShrink: 0
-                  }}
+                  className="pending-photo"
                 >
                   <img 
                     src={photo.preview} 
                     alt=""
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover'
-                    }}
                   />
                 </div>
               ))}
             </div>
             
             {/* 배치 영역 */}
-            <div style={{ 
-              flex: 1,
-              overflowY: 'auto'
-            }}>
-              <div style={{ 
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '10px',
-                padding: '5px'
-              }}>
+            <div className="placement-area">
+              <div className="placement-grid">
               {Object.entries(PHOTO_TYPES).map(([type, info]) => {
                 const existingImage = images[type];
                 const assignedPhoto = pendingPhotos.find(p => p.assignedType === type);
@@ -982,6 +888,9 @@ export const OrthodonticDiaryUpload = () => {
                 return (
                   <div
                     key={type}
+                    className="placement-slot"
+                    data-has-image={!!hasImage}
+                    data-drag-over={isDragOver}
                     onDragOver={(e) => {
                       e.preventDefault();
                       setDragOverType(type);
@@ -996,31 +905,12 @@ export const OrthodonticDiaryUpload = () => {
                       const photoId = e.dataTransfer.getData('photoId');
                       assignPhotoType(photoId, type);
                     }}
-                    style={{
-                      aspectRatio: '4/3',
-                      border: `2px ${isDragOver ? 'solid' : 'dashed'} ${isDragOver ? (hasImage ? '#f59e0b' : '#3b82f6') : '#d1d5db'}`,
-                      borderRadius: '6px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: isDragOver ? (hasImage ? '#fef3c7' : '#eff6ff') : (hasImage ? '#ffffff' : '#f9fafb'),
-                      position: 'relative',
-                      overflow: 'hidden',
-                      transition: 'all 0.2s ease',
-                      cursor: isDragOver ? 'copy' : 'default'
-                    }}
                   >
                     {hasImage ? (
                       <>
                         <img 
                           src={assignedPhoto ? assignedPhoto.preview : (existingImage.preview || existingImage.url)}
                           alt=""
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover'
-                          }}
                         />
                         <button
                           onClick={() => {
@@ -1036,42 +926,13 @@ export const OrthodonticDiaryUpload = () => {
                               setHasUnsavedChanges(true);
                             }
                           }}
-                          style={{
-                            position: 'absolute',
-                            top: '4px',
-                            right: '4px',
-                            backgroundColor: 'rgba(239, 68, 68, 0.9)',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            padding: '2px 6px',
-                            cursor: 'pointer',
-                            fontSize: '11px'
-                          }}
+                          className="remove-btn"
                         >
                           제거
                         </button>
                         {isDragOver && (
-                          <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            backgroundColor: 'rgba(251, 146, 60, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            pointerEvents: 'none'
-                          }}>
-                            <div style={{
-                              backgroundColor: 'rgba(251, 146, 60, 0.9)',
-                              color: 'white',
-                              padding: '4px 12px',
-                              borderRadius: '6px',
-                              fontSize: '12px',
-                              fontWeight: '500'
-                            }}>
+                          <div className="drag-overlay">
+                            <div className="drag-overlay-text">
                               교체
                             </div>
                           </div>
@@ -1079,19 +940,10 @@ export const OrthodonticDiaryUpload = () => {
                       </>
                     ) : (
                       <>
-                        <div style={{
-                          fontSize: '12px',
-                          fontWeight: '500',
-                          color: '#374151',
-                          marginBottom: '2px',
-                          textAlign: 'center'
-                        }}>
+                        <div className="placement-label">
                           {info.label}
                         </div>
-                        <div style={{
-                          fontSize: '10px',
-                          color: '#9ca3af'
-                        }}>
+                        <div className="placement-hint">
                           드래그
                         </div>
                       </>
@@ -1127,31 +979,11 @@ export const OrthodonticDiaryUpload = () => {
           closable={false}
           width="400px"
         >
-          <div style={{
-            padding: '40px 20px',
-            textAlign: 'center'
-          }}>
+          <div className="ai-detection-content">
             {/* 애니메이션 로더 */}
-            <div style={{
-              position: 'relative',
-              width: '120px',
-              height: '120px',
-              margin: '0 auto 32px'
-            }}>
+            <div className="ai-loader">
               {/* 메인 원 */}
-              <div style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '100px',
-                height: '100px',
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+              <div className="main-circle">
                 <svg width="50" height="50" viewBox="0 0 24 24" fill="none">
                   <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="white" strokeWidth="2"/>
                   <path d="M12 6V12L16 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
@@ -1159,92 +991,35 @@ export const OrthodonticDiaryUpload = () => {
               </div>
               
               {/* 회전하는 링 */}
-              <div className="rotating-ring" style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '120px',
-                height: '120px',
-                borderRadius: '50%',
-                border: '3px solid transparent',
-                borderTopColor: '#3b82f6',
-                borderRightColor: '#3b82f6',
-                animation: 'rotate 2s linear infinite'
-              }} />
+              <div className="rotating-ring" />
               
               {/* 펄스 효과 */}
-              <div className="pulse-ring" style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '100px',
-                height: '100px',
-                borderRadius: '50%',
-                border: '2px solid #3b82f6',
-                animation: 'pulse 2s ease-out infinite'
-              }} />
+              <div className="pulse-ring" />
             </div>
             
             {/* 제목 */}
-            <h2 style={{
-              fontSize: '24px',
-              fontWeight: '700',
-              color: '#111827',
-              marginBottom: '16px'
-            }}>
+            <h2>
               AI 검진 진행 중
             </h2>
             
             {/* 진행 상태 */}
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-              marginBottom: '24px'
-            }}>
+            <div className="progress-container">
               {images.maxilla && (
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px'
-                }}>
-                  <span style={{
-                    fontSize: '16px',
-                    fontWeight: '500',
-                    color: '#374151',
-                    minWidth: '60px',
-                    textAlign: 'right'
-                  }}>
+                <div className="progress-item">
+                  <span className="progress-label">
                     상악
                   </span>
-                  <div style={{
-                    width: '200px',
-                    height: '6px',
-                    backgroundColor: '#e5e7eb',
-                    borderRadius: '3px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: detectionProgress.upper === 'completed' ? '100%' : 
-                             detectionProgress.upper === 'detecting' ? '70%' : '0%',
-                      height: '100%',
-                      backgroundColor: detectionProgress.upper === 'completed' ? '#10b981' : 
-                                      detectionProgress.upper === 'failed' ? '#ef4444' : '#3b82f6',
-                      transition: 'width 0.5s ease',
-                      borderRadius: '3px',
-                      animation: detectionProgress.upper === 'detecting' ? 'shimmer 1.5s infinite' : 'none'
-                    }} />
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill"
+                      data-status={detectionProgress.upper}
+                      style={{
+                        width: detectionProgress.upper === 'completed' ? '100%' : 
+                               detectionProgress.upper === 'detecting' ? '70%' : '0%'
+                      }}
+                    />
                   </div>
-                  <div style={{
-                    fontSize: '14px',
-                    color: detectionProgress.upper === 'completed' ? '#10b981' : 
-                           detectionProgress.upper === 'failed' ? '#ef4444' : '#6b7280',
-                    minWidth: '50px',
-                    textAlign: 'left'
-                  }}>
+                  <div className="progress-status" data-status={detectionProgress.upper}>
                     {detectionProgress.upper === 'completed' ? '완료' : 
                      detectionProgress.upper === 'failed' ? '실패' :
                      detectionProgress.upper === 'detecting' ? '분석중' : '대기중'}
@@ -1253,46 +1028,21 @@ export const OrthodonticDiaryUpload = () => {
               )}
               
               {images.mandible && (
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '12px'
-                }}>
-                  <span style={{
-                    fontSize: '16px',
-                    fontWeight: '500',
-                    color: '#374151',
-                    minWidth: '60px',
-                    textAlign: 'right'
-                  }}>
+                <div className="progress-item">
+                  <span className="progress-label">
                     하악
                   </span>
-                  <div style={{
-                    width: '200px',
-                    height: '6px',
-                    backgroundColor: '#e5e7eb',
-                    borderRadius: '3px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      width: detectionProgress.lower === 'completed' ? '100%' : 
-                             detectionProgress.lower === 'detecting' ? '70%' : '0%',
-                      height: '100%',
-                      backgroundColor: detectionProgress.lower === 'completed' ? '#10b981' : 
-                                      detectionProgress.lower === 'failed' ? '#ef4444' : '#3b82f6',
-                      transition: 'width 0.5s ease',
-                      borderRadius: '3px',
-                      animation: detectionProgress.lower === 'detecting' ? 'shimmer 1.5s infinite' : 'none'
-                    }} />
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill"
+                      data-status={detectionProgress.lower}
+                      style={{
+                        width: detectionProgress.lower === 'completed' ? '100%' : 
+                               detectionProgress.lower === 'detecting' ? '70%' : '0%'
+                      }}
+                    />
                   </div>
-                  <div style={{
-                    fontSize: '14px',
-                    color: detectionProgress.lower === 'completed' ? '#10b981' : 
-                           detectionProgress.lower === 'failed' ? '#ef4444' : '#6b7280',
-                    minWidth: '50px',
-                    textAlign: 'left'
-                  }}>
+                  <div className="progress-status" data-status={detectionProgress.lower}>
                     {detectionProgress.lower === 'completed' ? '완료' : 
                      detectionProgress.lower === 'failed' ? '실패' :
                      detectionProgress.lower === 'detecting' ? '분석중' : '대기중'}
@@ -1302,11 +1052,7 @@ export const OrthodonticDiaryUpload = () => {
             </div>
             
             {/* 안내 메시지 */}
-            <p style={{
-              fontSize: '14px',
-              color: '#6b7280',
-              margin: 0
-            }}>
+            <p className="message">
               AI가 치아 상태를 분석하고 있습니다.<br />
               잠시만 기다려 주세요.
             </p>
@@ -1354,32 +1100,10 @@ export const OrthodonticDiaryUpload = () => {
           width={500}
           style={{ borderRadius: '16px', overflow: 'hidden' }}
         >
-          <div style={{
-            padding: '40px',
-            textAlign: 'center',
-            backgroundColor: '#ffffff'
-          }}>
+          <div className="ai-complete-content">
             {/* 성공 아이콘 */}
-            <div style={{
-              width: '80px',
-              height: '80px',
-              borderRadius: '50%',
-              backgroundColor: '#f0fdf4',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 24px',
-              position: 'relative'
-            }}>
-              <div style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                backgroundColor: '#d1fae5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+            <div className="success-icon-wrapper">
+              <div className="success-icon-inner">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
                   <path 
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" 
@@ -1392,138 +1116,49 @@ export const OrthodonticDiaryUpload = () => {
               </div>
               
               {/* 애니메이션 효과 */}
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                borderRadius: '50%',
-                border: '2px solid #10b981',
-                animation: 'pulse 1.5s ease-out',
-                opacity: 0
-              }} />
+              <div className="success-animation" />
             </div>
             
             {/* 타이틀 */}
-            <h2 style={{
-              fontSize: '24px',
-              fontWeight: '700',
-              color: '#111827',
-              marginBottom: '12px',
-              letterSpacing: '-0.5px'
-            }}>
+            <h2>
               AI 검진이 완료되었습니다!
             </h2>
             
             {/* 설명 */}
-            <p style={{
-              fontSize: '16px',
-              color: '#6b7280',
-              lineHeight: '1.6',
-              marginBottom: '32px'
-            }}>
+            <p className="description">
               상악과 하악 사진의 AI 분석이 성공적으로 완료되었습니다.<br/>
               이제 검진 결과를 확인하고 수정할 수 있습니다.
             </p>
             
             {/* 진행 단계 표시 */}
-            <div style={{
-              backgroundColor: '#f9fafb',
-              borderRadius: '12px',
-              padding: '20px',
-              marginBottom: '32px'
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                marginBottom: '16px'
-              }}>
-                <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: '#10b981',
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '14px',
-                  fontWeight: '600'
-                }}>
+            <div className="progress-steps-wrapper">
+              <div className="progress-steps">
+                <div className="step completed">
                   ✓
                 </div>
-                <div style={{
-                  width: '60px',
-                  height: '2px',
-                  backgroundColor: '#10b981'
-                }} />
-                <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: '#fbbf24',
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '14px',
-                  fontWeight: '600'
-                }}>
+                <div className="step-connector completed" />
+                <div className="step active">
                   2
                 </div>
-                <div style={{
-                  width: '60px',
-                  height: '2px',
-                  backgroundColor: '#e5e7eb'
-                }} />
-                <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: '#e5e7eb',
-                  color: '#9ca3af',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '14px',
-                  fontWeight: '600'
-                }}>
+                <div className="step-connector" />
+                <div className="step">
                   3
                 </div>
               </div>
-              <div style={{
-                fontSize: '13px',
-                color: '#6b7280'
-              }}>
-                다음 단계: <span style={{ fontWeight: '600', color: '#374151' }}>AI 검진 결과 확인</span>
+              <div className="step-label">
+                다음 단계: <span className="step-highlight">AI 검진 결과 확인</span>
               </div>
             </div>
             
             {/* 버튼 */}
-            <div style={{
-              display: 'flex',
-              gap: '12px',
-              justifyContent: 'center'
-            }}>
+            <div className="button-container">
               <Button
                 onClick={() => {
                   setShowAICompleteModal(false);
                   navigate(`/main/orthodontic-diary-checkup/${id}`);
                 }}
                 themeColor="primary"
-                style={{
-                  padding: '10px 24px',
-                  fontSize: '15px',
-                  fontWeight: '600',
-                  borderRadius: '8px',
-                  minWidth: '120px',
-                  background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
-                  border: 'none',
-                  boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
-                }}
+                className="primary-button"
               >
                 검진 결과 보기
               </Button>
@@ -1546,15 +1181,7 @@ export const OrthodonticDiaryUpload = () => {
         </Dialog>
       )}
       
-      <Card className="treatment-card" style={{ 
-        margin: '15px', 
-        padding: '10px', 
-        display: 'flex', 
-        flex: 1,
-        backgroundColor: 'white',
-        borderRadius: '16px',
-        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-      }}>
+      <Card className="treatment-card">
         {selectHospitalIsLinked && isOpenPermission && (
           <OrthodonticTopBar
             diaryData={{
@@ -1571,26 +1198,22 @@ export const OrthodonticDiaryUpload = () => {
           />
         )}
         
-        <CardBody style={{ padding: '24px' }}>    
+        <CardBody>    
           {selectHospitalIsLinked && isOpenPermission ? (
             <>
               {/* 안내 메시지 및 일괄 업로드 */}
-              <Card style={{ marginBottom: '32px', backgroundColor: '#f0f9ff', border: '1px solid #bfdbfe' }}>
-                <CardBody style={{ padding: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <h3 style={{ margin: '0 0 8px 0', fontSize: '16px', fontWeight: '600', color: '#1e40af' }}>
+              <Card className="upload-info-card">
+                <CardBody>
+                  <div className="upload-info-content">
+                    <div className="upload-info-text">
+                      <h3>
                         사진 업로드
                       </h3>
-                      <p style={{ margin: 0, fontSize: '14px', color: '#3730a3' }}>
+                      <p>
                         각 위치에 맞춰 사진을 업로드 해주세요!
                       </p>
                     </div>
-                    <div style={{ 
-                      display: 'flex', 
-                      gap: '12px',
-                      alignItems: 'stretch'
-                    }}>
+                    <div className="upload-buttons">
                       
                       {/* 업로드 버튼들 */}
                       <input
@@ -1606,19 +1229,7 @@ export const OrthodonticDiaryUpload = () => {
                         themeColor="info"
                         fillMode="solid"
                         size="small"
-                        style={{
-                          backgroundColor: '#3b82f6',
-                          borderColor: '#3b82f6',
-                          color: 'white',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '8px 16px',
-                          fontSize: '14px',
-                          fontWeight: '600',
-                          borderRadius: '8px',
-                          height: '40px'
-                        }}
+                        className="bulk-upload-button"
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                           <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
@@ -1627,6 +1238,8 @@ export const OrthodonticDiaryUpload = () => {
                       </Button>
                       
                       <div
+                        className="drag-upload-area"
+                        data-dragging={isDraggingBulk}
                         onDragOver={(e) => {
                           e.preventDefault();
                           setIsDraggingBulk(true);
@@ -1639,22 +1252,6 @@ export const OrthodonticDiaryUpload = () => {
                           e.preventDefault();
                           setIsDraggingBulk(false);
                           handleBulkUpload(e.dataTransfer.files);
-                        }}
-                        style={{
-                          padding: '0 20px',
-                          border: `2px dashed ${isDraggingBulk ? '#3b82f6' : '#e5e7eb'}`,
-                          borderRadius: '8px',
-                          backgroundColor: isDraggingBulk ? '#eff6ff' : '#f9fafb',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          fontSize: '14px',
-                          fontWeight: '500',
-                          color: isDraggingBulk ? '#3b82f6' : '#6b7280',
-                          height: '40px',
-                          minWidth: '140px'
                         }}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -1669,22 +1266,11 @@ export const OrthodonticDiaryUpload = () => {
               </Card>
           
           {/* 구강 내 사진 섹션 */}
-          <div style={{ marginBottom: '40px' }}>
-            <h3 style={{ 
-              fontSize: '16px', 
-              fontWeight: '600', 
-              marginBottom: '20px',
-              color: '#374151'
-            }}>
+          <div className="photo-section">
+            <h3 className="photo-section-title">
               구강 내 사진
             </h3>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: '16px',
-              maxWidth: '1200px',
-              margin: '0 auto'
-            }}>
+            <div className="photo-grid">
               {['maxilla', 'mandible', 'frontal', 'left', 'right'].map(type => (
                 <PhotoUploadCard
                   key={type}
@@ -1699,30 +1285,13 @@ export const OrthodonticDiaryUpload = () => {
           </div>
           
           {/* X-ray 사진 섹션 */}
-          <div style={{ 
-            padding: '24px', 
-            backgroundColor: '#f0f9ff',
-            borderRadius: '12px',
-            marginBottom: '32px'
-          }}>
-            <h3 style={{ 
-              fontSize: '16px', 
-              fontWeight: '600', 
-              marginBottom: '20px',
-              color: '#374151'
-            }}>
+          <div className="xray-section">
+            <h3 className="xray-section-title">
               X-ray 사진
             </h3>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '16fr 9fr',
-              gap: '20px',
-              maxWidth: '800px',
-              margin: '0 auto',
-              alignItems: 'start'
-            }}>
-              <div>
-                <p style={{ fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#374151' }}>Panoramic</p>
+            <div className="xray-grid">
+              <div className="xray-item">
+                <p>Panoramic</p>
                 <PhotoUploadCard
                   type="xray"
                   photo={images['xray']}
@@ -1731,8 +1300,8 @@ export const OrthodonticDiaryUpload = () => {
                   onView={setViewPhoto}
                 />
               </div>
-              <div>
-                <p style={{ fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: '#374151' }}>Cephalometric</p>
+              <div className="xray-item">
+                <p>Cephalometric</p>
                 <PhotoUploadCard
                   type="ceph"
                   photo={images['ceph']}
@@ -1746,19 +1315,726 @@ export const OrthodonticDiaryUpload = () => {
           
             </>
           ) : (
-            <div style={{ 
-              width: "100%", 
-              height: "100%", 
-              display: "flex", 
-              justifyContent: "center", 
-              alignItems: "center",
-              minHeight: '400px'
-            }}>
+            <div className="no-permission">
               <h3>해당 화면을 볼 수 있는 권한이 없습니다.</h3>
             </div>
           )}
         </CardBody>
       </Card>
+      
+      {/* Component Styles */}
+      <style>{`
+        /* PhotoUploadCard Styles */
+        .photo-upload-card {
+          position: relative;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          overflow: hidden;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          width: 100%;
+        }
+        
+        .photo-upload-card[data-has-photo="true"] {
+          background-color: #ffffff;
+          cursor: default;
+        }
+        
+        .photo-upload-card[data-has-photo="false"] {
+          background-color: #fffbeb;
+        }
+        
+        .photo-upload-card[data-dragging="true"] {
+          border: 2px dashed #3b82f6;
+          background-color: #eff6ff !important;
+        }
+        
+        .photo-upload-card[data-hovered="true"][data-has-photo="false"] {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .photo-upload-card[data-type="xray"] {
+          aspect-ratio: 16/9;
+          min-height: 180px;
+        }
+        
+        .photo-upload-card[data-type="ceph"] {
+          aspect-ratio: 1/1;
+          min-height: 180px;
+        }
+        
+        .photo-upload-card:not([data-type="xray"]):not([data-type="ceph"]) {
+          aspect-ratio: 4/3;
+          min-height: 160px;
+        }
+        
+        .photo-upload-card img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        
+        .photo-upload-card[data-type="xray"] img,
+        .photo-upload-card[data-type="ceph"] img {
+          object-fit: contain;
+        }
+        
+        .photo-upload-card .hover-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: rgba(0, 0, 0, 0.6);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+        
+        .photo-upload-card .hover-overlay button {
+          border: none;
+          color: white;
+        }
+        
+        .photo-upload-card .upload-placeholder {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+        
+        .photo-upload-card .upload-icon-wrapper {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background-color: #f3f4f6;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 8px;
+          transition: all 0.2s ease;
+        }
+        
+        .photo-upload-card[data-dragging="true"] .upload-icon-wrapper {
+          background-color: #dbeafe;
+        }
+        
+        .photo-upload-card .upload-text {
+          font-size: 12px;
+          font-weight: 500;
+          color: #374151;
+          margin-bottom: 4px;
+        }
+        
+        .photo-upload-card[data-dragging="true"] .upload-text {
+          color: #1e40af;
+        }
+        
+        .photo-upload-card .upload-hint {
+          font-size: 11px;
+          color: #9ca3af;
+        }
+        
+        .photo-upload-card[data-dragging="true"] .upload-hint {
+          color: #3b82f6;
+        }
+        
+        /* Bulk Upload Modal Styles */
+        .bulk-upload-content {
+          padding: 15px;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+        }
+        
+        .bulk-upload-info {
+          margin-bottom: 15px;
+        }
+        
+        .bulk-upload-info p {
+          font-size: 13px;
+          color: #6b7280;
+          margin: 0;
+        }
+        
+        .pending-photos-area {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          margin-bottom: 15px;
+          padding: 15px;
+          background-color: #f9fafb;
+          border-radius: 8px;
+          min-height: 80px;
+          max-height: 100px;
+          overflow-y: auto;
+        }
+        
+        .pending-photo {
+          width: 70px;
+          height: 70px;
+          cursor: grab;
+          border-radius: 6px;
+          overflow: hidden;
+          border: 2px solid #e5e7eb;
+          background-color: #ffffff;
+          flex-shrink: 0;
+        }
+        
+        .pending-photo img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        
+        .placement-area {
+          flex: 1;
+          overflow-y: auto;
+        }
+        
+        .placement-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px;
+          padding: 5px;
+        }
+        
+        .placement-slot {
+          aspect-ratio: 4/3;
+          border: 2px dashed #d1d5db;
+          border-radius: 6px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background-color: #f9fafb;
+          position: relative;
+          overflow: hidden;
+          transition: all 0.2s ease;
+          cursor: default;
+        }
+        
+        .placement-slot[data-has-image="true"] {
+          border-style: solid;
+          background-color: #ffffff;
+        }
+        
+        .placement-slot[data-drag-over="true"] {
+          border-color: #3b82f6;
+          border-style: solid;
+          cursor: copy;
+        }
+        
+        .placement-slot[data-drag-over="true"]:not([data-has-image="true"]) {
+          background-color: #eff6ff;
+        }
+        
+        .placement-slot[data-drag-over="true"][data-has-image="true"] {
+          border-color: #f59e0b;
+          background-color: #fef3c7;
+        }
+        
+        .placement-slot img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        
+        .placement-slot .remove-btn {
+          position: absolute;
+          top: 4px;
+          right: 4px;
+          background-color: rgba(239, 68, 68, 0.9);
+          color: white;
+          border: none;
+          border-radius: 4px;
+          padding: 2px 6px;
+          cursor: pointer;
+          font-size: 11px;
+        }
+        
+        .placement-slot .drag-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: rgba(251, 146, 60, 0.3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+        }
+        
+        .placement-slot .drag-overlay-text {
+          background-color: rgba(251, 146, 60, 0.9);
+          color: white;
+          padding: 4px 12px;
+          border-radius: 6px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+        
+        .placement-label {
+          font-size: 12px;
+          font-weight: 500;
+          color: #374151;
+          margin-bottom: 2px;
+          text-align: center;
+        }
+        
+        .placement-hint {
+          font-size: 10px;
+          color: #9ca3af;
+        }
+        
+        /* AI Detection Modal Styles */
+        .ai-detection-content {
+          padding: 40px 20px;
+          text-align: center;
+        }
+        
+        .ai-loader {
+          position: relative;
+          width: 120px;
+          height: 120px;
+          margin: 0 auto 32px;
+        }
+        
+        .ai-loader .main-circle {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100px;
+          height: 100px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #3b82f6, #2563eb);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .ai-loader .rotating-ring {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          border: 3px solid transparent;
+          border-top-color: #3b82f6;
+          border-right-color: #3b82f6;
+          animation: rotate 2s linear infinite;
+        }
+        
+        .ai-loader .pulse-ring {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100px;
+          height: 100px;
+          border-radius: 50%;
+          border: 2px solid #3b82f6;
+          animation: pulse 2s ease-out infinite;
+        }
+        
+        .ai-detection-content h2 {
+          font-size: 24px;
+          font-weight: 700;
+          color: #111827;
+          margin-bottom: 16px;
+        }
+        
+        .progress-container {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          margin-bottom: 24px;
+        }
+        
+        .progress-item {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+        }
+        
+        .progress-label {
+          font-size: 16px;
+          font-weight: 500;
+          color: #374151;
+          min-width: 60px;
+          text-align: right;
+        }
+        
+        .progress-bar {
+          width: 200px;
+          height: 6px;
+          background-color: #e5e7eb;
+          border-radius: 3px;
+          overflow: hidden;
+        }
+        
+        .progress-fill {
+          height: 100%;
+          background-color: #3b82f6;
+          transition: width 0.5s ease;
+          border-radius: 3px;
+        }
+        
+        .progress-fill[data-status="completed"] {
+          background-color: #10b981;
+        }
+        
+        .progress-fill[data-status="failed"] {
+          background-color: #ef4444;
+        }
+        
+        .progress-status {
+          font-size: 14px;
+          color: #6b7280;
+          min-width: 50px;
+          text-align: left;
+        }
+        
+        .progress-status[data-status="completed"] {
+          color: #10b981;
+        }
+        
+        .progress-status[data-status="failed"] {
+          color: #ef4444;
+        }
+        
+        .ai-detection-content .message {
+          font-size: 14px;
+          color: #6b7280;
+          margin: 0;
+        }
+        
+        /* AI Complete Modal Styles */
+        .ai-complete-content {
+          padding: 40px;
+          text-align: center;
+          background-color: #ffffff;
+        }
+        
+        .success-icon-wrapper {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          background-color: #f0fdf4;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 24px;
+          position: relative;
+        }
+        
+        .success-icon-inner {
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          background-color: #d1fae5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .success-animation {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          border-radius: 50%;
+          border: 2px solid #10b981;
+          animation: pulse 1.5s ease-out;
+          opacity: 0;
+        }
+        
+        .ai-complete-content h2 {
+          font-size: 24px;
+          font-weight: 700;
+          color: #111827;
+          margin-bottom: 12px;
+          letter-spacing: -0.5px;
+        }
+        
+        .ai-complete-content .description {
+          font-size: 16px;
+          color: #6b7280;
+          line-height: 1.6;
+          margin-bottom: 32px;
+        }
+        
+        .progress-steps-wrapper {
+          background-color: #f9fafb;
+          border-radius: 12px;
+          padding: 20px;
+          margin-bottom: 32px;
+        }
+        
+        .progress-steps {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin-bottom: 16px;
+        }
+        
+        .step {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          background-color: #e5e7eb;
+          color: #9ca3af;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+          font-weight: 600;
+        }
+        
+        .step.completed {
+          background-color: #10b981;
+          color: white;
+        }
+        
+        .step.active {
+          background-color: #fbbf24;
+          color: white;
+        }
+        
+        .step-connector {
+          width: 60px;
+          height: 2px;
+          background-color: #e5e7eb;
+        }
+        
+        .step-connector.completed {
+          background-color: #10b981;
+        }
+        
+        .step-label {
+          font-size: 13px;
+          color: #6b7280;
+        }
+        
+        .step-highlight {
+          font-weight: 600;
+          color: #374151;
+        }
+        
+        .ai-complete-content .button-container {
+          display: flex;
+          gap: 12px;
+          justify-content: center;
+        }
+        
+        .ai-complete-content .primary-button {
+          padding: 10px 24px;
+          font-size: 15px;
+          font-weight: 600;
+          border-radius: 8px;
+          min-width: 120px;
+          background: linear-gradient(135deg, #3b82f6, #2563eb);
+          border: none;
+          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Main Layout Styles */
+        .treatment-card {
+          margin: 15px;
+          padding: 10px;
+          display: flex;
+          flex: 1;
+          background-color: white;
+          border-radius: 16px;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .treatment-card .k-card-body {
+          padding: 24px;
+        }
+        
+        .upload-info-card {
+          margin-bottom: 32px;
+          background-color: #f0f9ff;
+          border: 1px solid #bfdbfe;
+        }
+        
+        .upload-info-card .k-card-body {
+          padding: 20px;
+        }
+        
+        .upload-info-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+        
+        .upload-info-text h3 {
+          margin: 0 0 8px 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: #1e40af;
+        }
+        
+        .upload-info-text p {
+          margin: 0;
+          font-size: 14px;
+          color: #3730a3;
+        }
+        
+        .upload-buttons {
+          display: flex;
+          gap: 12px;
+          align-items: stretch;
+        }
+        
+        .bulk-upload-button {
+          background-color: #3b82f6;
+          border-color: #3b82f6;
+          color: white;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 16px;
+          font-size: 14px;
+          font-weight: 600;
+          border-radius: 8px;
+          height: 40px;
+        }
+        
+        .drag-upload-area {
+          padding: 0 20px;
+          border: 2px dashed #e5e7eb;
+          border-radius: 8px;
+          background-color: #f9fafb;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #6b7280;
+          height: 40px;
+          min-width: 140px;
+        }
+        
+        .drag-upload-area[data-dragging="true"] {
+          border-color: #3b82f6;
+          background-color: #eff6ff;
+          color: #3b82f6;
+        }
+        
+        .photo-section {
+          margin-bottom: 40px;
+        }
+        
+        .photo-section-title {
+          font-size: 16px;
+          font-weight: 600;
+          margin-bottom: 20px;
+          color: #374151;
+        }
+        
+        .photo-grid {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 16px;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        
+        .xray-section {
+          padding: 24px;
+          background-color: #f0f9ff;
+          border-radius: 12px;
+          margin-bottom: 32px;
+        }
+        
+        .xray-section-title {
+          font-size: 16px;
+          font-weight: 600;
+          margin-bottom: 20px;
+          color: #374151;
+        }
+        
+        .xray-grid {
+          display: grid;
+          grid-template-columns: 16fr 9fr;
+          gap: 20px;
+          max-width: 800px;
+          margin: 0 auto;
+          align-items: start;
+        }
+        
+        .xray-item p {
+          font-size: 14px;
+          font-weight: 500;
+          margin-bottom: 8px;
+          color: #374151;
+        }
+        
+        .no-permission {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 400px;
+        }
+        
+        /* Animations - Keep existing ones and add shimmer */
+        @keyframes rotate {
+          from {
+            transform: translate(-50%, -50%) rotate(0deg);
+          }
+          to {
+            transform: translate(-50%, -50%) rotate(360deg);
+          }
+        }
+        
+        @keyframes pulse {
+          0% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0.8;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 0;
+          }
+        }
+        
+        @keyframes shimmer {
+          0% {
+            background-position: -200% center;
+          }
+          100% {
+            background-position: 200% center;
+          }
+        }
+        
+        .progress-fill[data-status="detecting"] {
+          background-image: linear-gradient(
+            90deg,
+            #3b82f6 0%,
+            #60a5fa 50%,
+            #3b82f6 100%
+          );
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+        }
+      `}</style>
     </>
   );
 };
